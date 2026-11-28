@@ -5,37 +5,120 @@
  * what really happened there, its newspaper and the traces (sporen) you can still see.
  */
 import type { ArchiveImage } from "./chapters";
+import { ARCHIVE, shown } from "./archive";
 import { chapterById } from "./places";
 import { PAPERS } from "./newspapers";
 import type { FactId } from "./sources";
 import { haversine } from "@/lib/geo";
+
+/** The way to the next stop: walking distance, directions and what to look at on the way. */
+export interface Leg {
+  /** Metres along the streets (OpenStreetMap foot routing, Nov 2026), rounded to tens. */
+  metres: number;
+  /** Turn by turn, in plain words (navigation, no historical claims). */
+  way: string;
+  /** Things to notice on the way, from the fact register. */
+  tips: FactId[];
+}
 
 export interface Stop {
   /** Chapter or side-story id. */
   place: number;
   /** Ids in `sporen.ts` at this place. */
   sporen: string[];
+  /** Photographs shown only on the walk, before the place's own pictures. */
+  photos?: ArchiveImage[];
+  /** To the next stop; the last stop has none. */
+  leg?: Leg;
 }
 
 export const ROUTE: Stop[] = [
-  { place: 5, sporen: ["station"] },
-  { place: 13, sporen: [] },
-  { place: 14, sporen: [] },
-  { place: 2, sporen: ["zalm"] },
-  { place: 12, sporen: [] },
-  { place: 1, sporen: ["glas", "kerk"] },
-  { place: 11, sporen: [] },
-  { place: 3, sporen: [] },
+  {
+    place: 5,
+    sporen: ["station"],
+    photos: [shown(ARCHIVE.stationSeinhuis)].filter((p) => !!p),
+    leg: {
+      metres: 790,
+      way: "Loop met het station in je rug naar links, over het Stationsplein, en volg de weg tot de brug over de singel. Ga rechtsaf de brug over: dit is de Kleiweg, de winkelstraat naar het centrum. Loop hem bijna helemaal af en ga vlak voor de Markt rechtsaf de Blauwstraat in. Die komt uit op de Turfmarkt; loop langs het water rechtdoor tot nummer 23.",
+      tips: ["tip.kleiwegspoort", "tip.turfmarkt"],
+    },
+  },
+  {
+    place: 13,
+    sporen: [],
+    leg: {
+      metres: 240,
+      way: "Loop terug door de Blauwstraat. Aan het eind ga je rechtsaf de Hoogstraat in. Na een paar tientallen meter sta je op de Markt.",
+      tips: ["tip.stadhuis.veen"],
+    },
+  },
+  {
+    place: 14,
+    sporen: [],
+    leg: {
+      metres: 80,
+      way: "Loop langs de noordkant van de Markt naar de Waag, het vierkante gebouw tegenover de achterkant van het stadhuis. Via het straatje Achter de Waag kom je aan de achterkant.",
+      tips: ["tip.waag"],
+    },
+  },
+  {
+    place: 2,
+    sporen: ["zalm"],
+    leg: {
+      metres: 120,
+      way: "Loop terug naar de Markt en steek over naar het stadhuis, dat los midden op het plein staat. De stoep met de trap is aan de voorkant.",
+      tips: ["tip.klokkenspel"],
+    },
+  },
+  {
+    place: 12,
+    sporen: [],
+    leg: {
+      metres: 140,
+      way: "Steek de Markt over naar de zuidkant, waar je de kerk achter de huizen ziet. Neem het smalle steegje naar de kerk, de Kerksteeg. Aan het eind ga je linksaf, langs de kerk: dit is Achter de Kerk.",
+      tips: ["tip.langste"],
+    },
+  },
+  {
+    place: 1,
+    sporen: ["glas", "kerk"],
+    leg: {
+      metres: 180,
+      way: "Loop verder over Achter de Kerk, langs de kerk. Aan het eind ga je rechtsaf, over de brug, en na ruim honderd meter scherp linksaf het Willem Vroesenplein op. Het Weeshuis staat aan de Spieringstraat, aan de rand van het plein: zoek de poort.",
+      tips: ["tip.lazarus", "tip.jeruzalem"],
+    },
+  },
+  {
+    place: 11,
+    sporen: [],
+    leg: {
+      metres: 270,
+      way: "Loop terug over het plein en de Patersteeg in, naar het water. Steek over via de Molenwerfbrug en loop rechtdoor tot je bij de haven komt. Ga linksaf de Oosthaven op. Nummer 31 ligt zo'n honderd meter verder: kijk naar de stenen in de stoep.",
+      tips: ["tip.weeshuispoort", "tip.kasteel"],
+    },
+  },
+  {
+    place: 3,
+    sporen: [],
+    leg: {
+      metres: 120,
+      way: "Loop verder over de Oosthaven en steek bij de eerste brug, de Nood-Godsbrug, het water over. Ga linksaf de Westhaven op. Aan het eind, bij het Tolhuis, liggen de sluisdeuren.",
+      tips: ["tip.noodgods", "tip.tolhuis"],
+    },
+  },
   { place: 4, sporen: [] },
 ];
 
-/** Straight-line metres from stop `i` to the next one (the real walk is a little longer). */
-export function legMetres(i: number): number | null {
+/** Straight-line metres between stop `i` and the next one. */
+export function straightMetres(i: number): number | null {
   if (i >= ROUTE.length - 1) return null;
   return haversine(chapterById(ROUTE[i].place).coords, chapterById(ROUTE[i + 1].place).coords);
 }
 
-export const routeMetres = () => ROUTE.slice(0, -1).reduce((m, _, i) => m + (legMetres(i) ?? 0), 0);
+/** Walking metres from stop `i` to the next one, along the streets. */
+export const legMetres = (i: number): number | null => ROUTE[i]?.leg?.metres ?? null;
+
+export const routeMetres = () => ROUTE.reduce((m, s) => m + (s.leg?.metres ?? 0), 0);
 
 export interface StopPicture {
   src: string;
@@ -50,6 +133,7 @@ export function stopPictures(place: number): StopPicture[] {
   const out: StopPicture[] = [];
   const add = (p: StopPicture) => !out.some((o) => o.src === p.src) && out.push(p);
   const photo = (img: ArchiveImage) => add({ src: `/img/archive/${img.file}`, alt: img.alt, credit: img.credit });
+  for (const img of ROUTE.find((s) => s.place === place)?.photos ?? []) photo(img);
   for (const p of c.pages) {
     if (p.kind === "scene" && p.photo) photo(p.photo);
     if (p.kind === "then-now" && p.then.image) photo(p.then.image);

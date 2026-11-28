@@ -26,11 +26,15 @@ describe("archive photographs", () => {
       expect(img.credit.length, name).toBeGreaterThan(10);
       expect(img.alt.length, name).toBeGreaterThan(20);
       // a Commons page, or an anonymous old postcard the maker supplied (public domain, art. 38 Auteurswet)
+      // or a photo the maker supplied whose rights are still being checked: then the credit says so
       if (img.source.startsWith("Prentbriefkaart")) {
         expect(img.licence, name).toBe("Publiek domein");
         expect(img.credit, name).toMatch(/(maker|uitgever) onbekend/);
+      } else if (img.source.startsWith("Aangeleverd door de maker")) {
+        expect(img.licence, name).toBe("Nog na te gaan");
+        expect(img.credit, name).toMatch(/(herkomst|rechten) worden? nagegaan/);
       } else expect(img.source, name).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
-      expect(["Publiek domein", "CC BY-SA 4.0"], name).toContain(img.licence);
+      expect(["Publiek domein", "CC BY-SA 4.0", "Nog na te gaan"], name).toContain(img.licence);
       // a share-alike licence needs the licence named in the credit
       if (img.licence === "CC BY-SA 4.0") expect(img.credit, name).toContain("CC BY-SA 4.0");
       expect(img.file, name).toMatch(/^[a-z0-9-]+\.webp$/);
@@ -38,7 +42,7 @@ describe("archive photographs", () => {
   });
 
   it("every photograph is wired to a slot, and a listed file exists", () => {
-    const data = ["chapters.ts", "sides.ts"].map((f) => fs.readFileSync(path.join(__dirname, "..", "src", "data", f), "utf8")).join("\n");
+    const data = ["chapters.ts", "sides.ts", "route.ts"].map((f) => fs.readFileSync(path.join(__dirname, "..", "src", "data", f), "utf8")).join("\n");
     for (const key of Object.keys(ARCHIVE)) expect(data, key).toContain(`shown(ARCHIVE.${key})`);
     for (const f of present as string[]) expect(fs.existsSync(path.join(DIR, f)), `${f} is listed but missing`).toBe(true);
     const used = PLACES.flatMap(slots).flatMap((s) => (s.image ? [s.image.file] : []));

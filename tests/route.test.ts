@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasPaper, legMetres, ROUTE, routeMetres, stopFacts, stopPictures } from "@/data/route";
+import { hasPaper, legMetres, ROUTE, routeMetres, stopFacts, stopPictures, straightMetres } from "@/data/route";
 import { PLACES } from "@/data/places";
 import { SPOREN } from "@/data/sporen";
 import { FACTS } from "@/data/sources";
@@ -32,10 +32,22 @@ describe("city walk", () => {
       }
   });
 
-  it("is a walk, not a hike", () => {
-    for (let i = 0; i < ROUTE.length - 1; i++) expect(legMetres(i)!).toBeLessThan(900);
+  it("is a walk, not a hike, with directions and tips between every two stops", () => {
+    for (let i = 0; i < ROUTE.length - 1; i++) {
+      const leg = ROUTE[i].leg!;
+      expect(leg, `leg ${i}`).toBeDefined();
+      // along the streets is never shorter than as the crow flies, and not absurdly longer
+      expect(leg.metres).toBeGreaterThanOrEqual(straightMetres(i)! - 10);
+      expect(leg.metres).toBeLessThan(straightMetres(i)! * 2.2 + 50);
+      expect(leg.way.length).toBeGreaterThan(40);
+      for (const id of leg.tips) expect(FACTS[id], id).toBeDefined();
+    }
+    expect(ROUTE.at(-1)!.leg).toBeUndefined();
     expect(legMetres(ROUTE.length - 1)).toBeNull();
     expect(routeMetres()).toBeLessThan(4000);
+    // every tip is told once
+    const tips = ROUTE.flatMap((s) => s.leg?.tips ?? []);
+    expect(new Set(tips).size).toBe(tips.length);
     expect(ROUTE.some((s) => hasPaper(s.place))).toBe(true);
   });
 });

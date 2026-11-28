@@ -309,6 +309,12 @@ vallen de verzonnen delen weg, omdat er niets is gespeeld. De voortgang staat lo
 hoofdstukken, zodat je na de wandeling het verhaal nog onbevangen kunt spelen. Een stop toont maar
 drie feiten; de rest staat in de krant, anders herhaalt de stop het blad.
 
+De looproutes zijn met OpenStreetMap-routering uitgezet en in eigen woorden geschreven, zonder
+huisnummers of kleuren die we niet hebben gezien. De tips onderweg zitten achter een knop: wie
+alleen de weg wil, ziet alleen de weg. Ze gaan ook over gewone Goudse geschiedenis, maar elke bewering
+staat in het feitenregister. De NIOD-foto van het seinhuis staat er op verzoek van de maker, met
+"rechten worden nagegaan" in de credit; de archieftest staat dat alleen toe met die vermelding.
+
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
 - Blaeu-kaart: pin-posities zijn op het oog geplaatst. Georefereren met controlepunten in M8.

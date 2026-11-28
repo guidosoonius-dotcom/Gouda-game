@@ -25,7 +25,8 @@ export interface ArchiveImage {
   alt: string;
   /** Who made it and where it is kept, as shown under the picture. */
   credit: string;
-  licence: "Publiek domein" | "CC BY-SA 4.0";
+  /** "Nog na te gaan": supplied by the maker, rights being checked (said in the credit). */
+  licence: "Publiek domein" | "CC BY-SA 4.0" | "Nog na te gaan";
   /** Page of the source (with the licence and the description). */
   source: string;
   /** CSS object-position for the crop in a wide block. */

@@ -57,6 +57,15 @@ export const ARCHIVE = {
     source: "Prentbriefkaart uit 1916, uitgever onbekend; aangeleverd door de maker van dit spel",
     focus: "62% 50%",
   },
+  // Supplied by the maker for the walk: NIOD, Beeldbank WO2, image 73356. NIOD's rights differ per
+  // photograph; until checked the credit says so (see docs/progress.md).
+  stationSeinhuis: {
+    file: "station-seinhuis.webp",
+    alt: "Het zwaar beschadigde seinhuis bij het station van Gouda na het bombardement van 6 november 1944: kapotte muren en ramen, puin naast de rails, een man loopt over het spoor.",
+    credit: "Foto: NIOD, Beeldbank WO2, beeldnr. 73356 · rechten worden nagegaan",
+    licence: "Nog na te gaan",
+    source: "Aangeleverd door de maker van dit spel; NIOD Instituut voor Oorlogs-, Holocaust- en Genocidestudies, Beeldbank WO2, beeldnummer 73356, ‘Bombardement d.d. 6 november 1944 op het station van Gouda. Beschadigd seinhuis’",
+  },
 } as const satisfies Record<string, ArchiveImage>;
 
 /**

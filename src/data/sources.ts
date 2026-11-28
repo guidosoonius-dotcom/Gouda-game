@@ -366,6 +366,68 @@ export const FACTS = {
     todo: "andere uitzendingen vanuit Gouda (UNO, ds. Ten Brink) los daarvan",
     verified: false,
   },
+  // Along the city walk (route.ts): what you pass between the stops, not all about the war.
+  "tip.kleiwegspoort": {
+    claim: "Bij de brug over de singel stond vanaf 1378 de Kleiwegspoort, een van de poorten in de stadsmuur. In 1843 werd hij gesloopt.",
+    source: "W. Denslagen, ‘Gouda’ (Zeist 1977), hoofdstuk ‘De verdedigingswerken’, via DBNL; Oud-Gouda.nl, ‘Stadspoorten’",
+    verified: false,
+  },
+  "tip.turfmarkt": {
+    claim: "De Turfmarkt was eerst een stadsgracht. Hier werd turf verkocht, maar ook elzenhout, varkens en eieren. Kijk hoe laag de straat ligt: maar een paar centimeter boven het water.",
+    source: "Wikipedia, ‘Turfmarkt (Gouda)’",
+    verified: false,
+  },
+  "tip.stadhuis.veen": {
+    claim: "Na de stadsbrand van 1438 wilde het stadsbestuur een stadhuis dat vrij stond. Het kwam midden op het marktveld, toen nog drassig veen.",
+    source: "VVV Gouda (welkomingouda.nl), ‘Het oude Stadhuis’",
+    verified: false,
+  },
+  "tip.waag": {
+    claim: "Pieter Post ontwierp de Waag in 1668, maar zag hem nooit af: hij stierf een jaar voordat in 1670 de weegschalen werden opgehangen. Het marmeren reliëf aan de voorkant is een kopie; het gebroken origineel van Bartholomeus Eggers staat binnen.",
+    source: "Wikipedia, ‘Waag (Gouda)’; HIJM.info, ‘1668 Pieter Post bouwmeester Goudse Waag’",
+    verified: false,
+  },
+  "tip.klokkenspel": {
+    claim: "Aan de zijgevel van het stadhuis hangt sinds 1961 een klokkenspel met mechanische poppen. Twee minuten over het hele en het halve uur verleent graaf Floris V daar Gouda opnieuw stadsrechten, zoals in 1272.",
+    source: "VVV Gouda (welkomingouda.nl), ‘Het oude Stadhuis’",
+    todo: "speelt het klokkenspel tijdens de verbouwing van het stadhuis (2025–2027)?",
+    verified: false,
+  },
+  "tip.langste": {
+    claim: "Met 123 meter is de Sint-Jan de langste kerk van Nederland.",
+    source: "Sint-Jan Gouda (sintjan.com); Wikipedia, ‘Sint-Janskerk (Gouda)’",
+    verified: false,
+  },
+  "tip.lazarus": {
+    claim: "Het Lazaruspoortje uit 1609 was de ingang van het huis voor melaatsen. Het werd in 1940 afgebroken en in 1964 hier weer opgebouwd, als ingang van de tuin van Museum Gouda. Erop: de rijke man en de arme Lazarus, met honden die zijn zweren likken.",
+    source: "Wikipedia, ‘Lazaruspoortje’ (naar Groene Hart Archieven)",
+    verified: false,
+  },
+  "tip.jeruzalem": {
+    claim: "Vlak bij het Weeshuis staat de Jeruzalemkapel: twaalf zijden, gebouwd rond 1500 naar het voorbeeld van de Heilig Grafkerk in Jeruzalem, door een Goudse priester die daar op pelgrimstocht was geweest.",
+    source: "Wikipedia, ‘Jeruzalemkapel’; R. Glaudemans e.a., ‘De Jeruzalemkapel in Gouda’ (1998)",
+    verified: false,
+  },
+  "tip.weeshuispoort": {
+    claim: "Boven de poort van het Weeshuis staan twee weeskinderen met het wapen van Gouda, en het jaartal 1643.",
+    source: "Wikipedia, ‘Weeshuis (Gouda)’ (rijksmonument 16920)",
+    verified: false,
+  },
+  "tip.kasteel": {
+    claim: "Waar nu de Molenwerf is, verrees rond 1200 de ronde kasteelheuvel van de heren Van der Goude.",
+    source: "R. Stenvert e.a., ‘Monumenten in Nederland. Zuid-Holland’ (2004), Gouda, via DBNL",
+    verified: false,
+  },
+  "tip.noodgods": {
+    claim: "De Nood-Godsbrug heet naar de Noodgodskapel, die vroeger aan de Westhaven stond.",
+    source: "Wikipedia, ‘Nood-Godsbrug’",
+    verified: false,
+  },
+  "tip.tolhuis": {
+    claim: "Al in 1389 stond hier een tolhuis. Schepen tussen het zuiden en het noorden van Holland moesten door Gouda en betaalden hier tol, tot 1795. Gouda verdiende ook aan de schippers die in de stad op hun beurt wachtten.",
+    source: "Open Monumentendag Gouda, ‘Tolhuis’; R. Stenvert e.a., ‘Monumenten in Nederland. Zuid-Holland’ (2004), via DBNL",
+    verified: false,
+  },
 } as const satisfies Record<string, Fact>;
 
 export type FactId = keyof typeof FACTS;

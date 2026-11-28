@@ -8,9 +8,12 @@ import { spoorById } from "@/data/sporen";
 import { formatMetres, useDistance } from "@/lib/geo";
 import { sfx } from "@/lib/sound";
 import { useGameStore } from "@/store/useGameStore";
-import { FactLegend, FactText } from "@/components/ui/Fact";
+import { FactLegend } from "@/components/ui/Fact";
 import { Arrow, Back } from "@/components/ui/icons";
 import { SporenSheet } from "@/components/map/SporenSheet";
+import { SourceSheet } from "@/components/mirror/Article";
+import type { FactId } from "@/data/sources";
+import { TapFact, WalkLeg } from "./WalkLeg";
 
 /** One stop of the walk: the pictures, what really happened, the newspaper and the traces here. */
 export function WalkStopScreen() {
@@ -22,6 +25,7 @@ export function WalkStopScreen() {
   const next = walkStop + 1 < ROUTE.length ? chapterById(ROUTE[walkStop + 1].place) : null;
   const leg = legMetres(walkStop);
   const [spoor, setSpoor] = useState<string | null>(null);
+  const [source, setSource] = useState<FactId | null>(null);
   const [measuring, setMeasuring] = useState(false);
   const geo = useDistance(c.coords, measuring);
   const where =
@@ -74,9 +78,7 @@ export function WalkStopScreen() {
           <section className="flex flex-col gap-2.5">
             <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">{c.memorial ? "Hier wordt herdacht" : "Wat hier echt gebeurde"}</span>
             {facts.map((id) => (
-              <p key={id} className="m-0 font-news text-[length:calc(15.5px*var(--ts,1))] leading-relaxed">
-                <FactText id={id} dark />
-              </p>
+              <TapFact key={id} id={id} onPick={setSource} className="font-news text-[length:calc(15.5px*var(--ts,1))] leading-relaxed" />
             ))}
             <FactLegend ids={facts} dark />
           </section>
@@ -103,6 +105,8 @@ export function WalkStopScreen() {
               ))}
             </section>
           )}
+
+          {stop.leg && next && <WalkLeg key={walkStop} leg={stop.leg} to={next.place} onPick={setSource} />}
         </div>
       </div>
 
@@ -124,6 +128,7 @@ export function WalkStopScreen() {
         </button>
       </div>
       <AnimatePresence>{spoor && <SporenSheet initial={spoor} onClose={() => setSpoor(null)} />}</AnimatePresence>
+      <SourceSheet id={source} onClose={() => setSource(null)} />
     </div>
   );
 }

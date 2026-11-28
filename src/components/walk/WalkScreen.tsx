@@ -29,7 +29,7 @@ export function WalkScreen() {
             <span className="label text-[length:calc(11px*var(--ts,1))] text-ochre">Zonder spellen</span>
             <h1 className="m-0 font-fell text-[length:calc(30px*var(--ts,1))] font-normal leading-none">Stadswandeling</h1>
             <span className="font-label text-[length:calc(12.5px*var(--ts,1))] tracking-wide text-bone">
-              {ROUTE.length} plekken · ongeveer {formatMetres(routeMetres())} in rechte lijn · {walkSeen.length} bezocht
+              {ROUTE.length} plekken · ongeveer {formatMetres(routeMetres())} lopen · {walkSeen.length} bezocht
             </span>
           </div>
         </header>

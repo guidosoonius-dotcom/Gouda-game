@@ -264,6 +264,13 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   hoofdartikel, de krant zonder "Jouw verhaal", herstelcode of beloning, en de sporen. "Hoe ver is
   het?" meet de afstand alleen als je erom vraagt. Wat je zag (`walkSeen`) staat los van de
   hoofdstukken; die blijven open om later te spelen. Tests: `tests/route.test.ts`.
+- **Wandeling: looproute en tips.** Tussen elke twee stops een korte looproute in gewone woorden
+  (uitgezet met OpenStreetMap, looproutering; afstanden langs de straten, samen ongeveer 1,9 km) en
+  achter de knop "Onderweg te zien" twaalf tips over wat je passeert: Kleiwegspoort, Turfmarkt,
+  stadhuis op het veen, Waag, klokkenspel, langste kerk, Lazaruspoortje, Jeruzalemkapel,
+  weeshuispoort, kasteelheuvel, Nood-Godsbrug, Tolhuis (`tip.*` in `sources.ts`, ongecontroleerd,
+  bron één tik weg). Bij het station staat een foto van het kapotte seinhuis (NIOD, Beeldbank WO2,
+  beeldnr. 73356, aangeleverd door de maker).
 
 ## Half af
 - Nachtvaart is nog niet op een echte iPhone gespeeld (fps, duimbereik, moeilijkheid).
@@ -299,6 +306,9 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   (na een build) test de locatiemodus met een nagebootste gps en controleert manifest en service worker.
 
 ## Volgende stap
+0. Loop de stadswandeling één keer met de app: kloppen de looproutes en de plek van het Weeshuis,
+   de Waag en Oosthaven 31? Speelt het klokkenspel tijdens de verbouwing van het stadhuis? Vraag
+   NIOD toestemming voor beeld 73356 (de credit zegt nu "rechten worden nagegaan").
 1. Speel hoofdstuk 1 en 4 op een iPhone; pas daarna `src/game/tuning.ts` aan.
 2. Locatiemodus afmaken (M8): de ankers ter plekke, na een veldbezoek, en de veldtest met twee spelers.
    Daarna afwerking (M9): stemmen, toegankelijkheidscheck, archieffoto's. Kees (hoofdstuk 2) en Jaap (hoofdstuk 4) komen daar terug; de echo's staan als data klaar.
