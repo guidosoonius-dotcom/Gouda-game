@@ -57,14 +57,14 @@ export const ARCHIVE = {
     source: "Prentbriefkaart uit 1916, uitgever onbekend; aangeleverd door de maker van dit spel",
     focus: "62% 50%",
   },
-  // Supplied by the maker for the walk: NIOD, Beeldbank WO2, image 73356. NIOD's rights differ per
-  // photograph; until checked the credit says so (see docs/progress.md).
+  // Supplied by the maker for the walk, from Streekarchief Midden-Holland, free of rights. The same
+  // photograph is in the NIOD Beeldbank WO2 (image 73356), captioned 6 November 1944.
   stationSeinhuis: {
     file: "station-seinhuis.webp",
-    alt: "Het zwaar beschadigde seinhuis bij het station van Gouda na het bombardement van 6 november 1944: kapotte muren en ramen, puin naast de rails, een man loopt over het spoor.",
-    credit: "Foto: NIOD, Beeldbank WO2, beeldnr. 73356 · rechten worden nagegaan",
-    licence: "Nog na te gaan",
-    source: "Aangeleverd door de maker van dit spel; NIOD Instituut voor Oorlogs-, Holocaust- en Genocidestudies, Beeldbank WO2, beeldnummer 73356, ‘Bombardement d.d. 6 november 1944 op het station van Gouda. Beschadigd seinhuis’",
+    alt: "Het zwaar beschadigde seinhuis bij het station van Gouda na het bombardement van november 1944: kapotte muren en ramen, puin naast de rails, een man loopt over het spoor.",
+    credit: "Foto: Streekarchief Midden-Holland, Fotocollectie Midden-Holland, inv.nr. 0440.68543",
+    licence: "Publiek domein",
+    source: "Streekarchief Midden-Holland, Fotocollectie Midden-Holland, inventarisnummer 0440.68543 (rechtenvrij; aangeleverd door de maker van dit spel). Ook in NIOD Beeldbank WO2, beeldnummer 73356: ‘Bombardement d.d. 6 november 1944 op het station van Gouda. Beschadigd seinhuis’",
   },
 } as const satisfies Record<string, ArchiveImage>;
 

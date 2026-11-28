@@ -33,6 +33,10 @@ describe("archive photographs", () => {
       } else if (img.source.startsWith("Aangeleverd door de maker")) {
         expect(img.licence, name).toBe("Nog na te gaan");
         expect(img.credit, name).toMatch(/(herkomst|rechten) worden? nagegaan/);
+      } else if (img.source.startsWith("Streekarchief Midden-Holland")) {
+        // a rights-free archive photograph: the credit names the archive and the inventory number
+        expect(img.licence, name).toBe("Publiek domein");
+        expect(img.credit, name).toMatch(/Streekarchief Midden-Holland.*inv\.nr\. [\d.]+/);
       } else expect(img.source, name).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
       expect(["Publiek domein", "CC BY-SA 4.0", "Nog na te gaan"], name).toContain(img.licence);
       // a share-alike licence needs the licence named in the credit
