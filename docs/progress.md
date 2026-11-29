@@ -271,6 +271,14 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   weeshuispoort, kasteelheuvel, Nood-Godsbrug, Tolhuis (`tip.*` in `sources.ts`, ongecontroleerd,
   bron één tik weg). Bij het station staat een foto van het kapotte seinhuis (Streekarchief
   Midden-Holland, inv.nr. 0440.68543, rechtenvrij; dezelfde foto staat bij NIOD als beeldnr. 73356).
+- **Stillere beelden bij het station.** Het drukke Vluchtspoor-beeld (rennende mensen, vuur, een
+  fietser met gezicht) is vervangen door een smalle Goudse straat na het alarm, met de LBD-schuilkelder,
+  zandzakken en een fiets, mensen alleen klein en van achteren. De straat volgt een echte foto van
+  een gebombardeerde straat die de maker aanleverde (alleen als voorbeeld, niet getoond). Bij het
+  spoor "De inslagen in het staal" staat nu het perron met opengescheurde kap, naar de perronfoto van de
+  maker. Beide zijn Higgsfield-beelden in de stijl van het weeshuis en de Markt (`scenes/vluchtspoor.webp`,
+  `sporen/station.webp`), op de wandeling gemarkeerd als illustratie.
+
 
 ## Half af
 - Nachtvaart is nog niet op een echte iPhone gespeeld (fps, duimbereik, moeilijkheid).

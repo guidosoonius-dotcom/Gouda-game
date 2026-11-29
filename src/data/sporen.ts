@@ -83,7 +83,7 @@ export const SPOREN: Spoor[] = [
     title: "De inslagen in het staal",
     where: "Station Gouda, perron 3 en 5",
     coords: { lat: 52.0175, lng: 4.70556 },
-    image: { src: "/img/scenes/vluchtspoor.webp", alt: "Het stationsplein bij avond" },
+    image: { src: "/img/sporen/station.webp", alt: "Illustratie: het perron van het station van Gouda na het bombardement, met opengescheurde overkapping en rails vol kalkstof. Geen foto." },
     look: "Kijk omhoog naar de stalen balken van de overkapping bij perron 3 en 5.",
     intro: "Je kent dit station van het Vluchtspoor in Hoofdstuk 5. Dit is wat je er nu van kunt zien.",
     facts: ["spoor.station.doel", "station.raid", "spoor.station.inslagen", "spoor.station.blindgangers"],

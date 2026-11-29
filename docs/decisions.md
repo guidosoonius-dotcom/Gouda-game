@@ -315,6 +315,14 @@ alleen de weg wil, ziet alleen de weg. Ze gaan ook over gewone Goudse geschieden
 staat in het feitenregister. De foto van het seinhuis komt rechtenvrij uit het Streekarchief
 Midden-Holland, met het inventarisnummer in de credit (de archieftest eist dat).
 
+## Stil beeld bij het station (74)
+Het eerste beeld van hoofdstuk 5 was te filmisch: vuur, gejaagde mensen en herkenbare gezichten. Dat past
+niet bij de echte foto's in de app en las als gegenereerd. Nieuwe lijn voor beelden bij rampplekken: de
+nasleep in plaats van de klap, mensen klein en van achteren, geen gezichten, geen vuur, gedempt
+en schilderachtig als het weeshuis en de Markt. Elk beeld krijgt een echte foto als voorbeeld voor het
+gebouw en de straat (aangeleverd door de maker, zonder hem te tonen). Mag een foto niet worden getoond,
+dan blijft hij alleen referentie.
+
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
 - Blaeu-kaart: pin-posities zijn op het oog geplaatst. Georefereren met controlepunten in M8.
