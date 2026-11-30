@@ -60,8 +60,17 @@ describe("recovery code", () => {
     expect(decodeSave("KG-V0106A1-0")).toEqual({ completed: [1, 2, 12, 14], flags: { "ch1.pass": "glazen", "ch2.task": "telaat", "side12.bode": "lijstje" } });
   });
 
+  it("round-trips the card at the Kindervoeding, and still reads codes from before it (versions 1 to 4)", () => {
+    for (const kaartje of OUTCOMES["side15.kaartje"]) {
+      const p: Progress = { completed: [1, 2, 14, 15], flags: { "side15.kaartje": kaartje, "side14.brood": "kok", "side12.bode": "stil" } };
+      expect(decodeSave(encodeSave(p))).toEqual(p);
+    }
+    // written by version 4, before the Kindervoeding
+    expect(decodeSave("KG-W000485-4")).toEqual({ completed: [1, 2, 14], flags: { "side14.brood": "kok", "ch2.task": "gezien", "side12.bode": "lijstje" } });
+  });
+
   it("is short enough to write down", () => {
-    expect(encodeSave({ completed: [1, 2, 3, 4, 5, 6, 11, 12, 13, 14], flags: { "side12.bode": "weg" } }).length).toBeLessThanOrEqual(12);
+    expect(encodeSave({ completed: [1, 2, 3, 4, 5, 6, 11, 12, 13, 14], flags: { "side12.bode": "weg" } }).length).toBeLessThanOrEqual(13);
   });
 
   it("accepts sloppy typing: lower case, spaces, O for 0, I/L for 1", () => {

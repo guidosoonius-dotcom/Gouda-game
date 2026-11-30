@@ -346,6 +346,17 @@ kleur) en de plaatsing staat als gegevens in `rooftop/props.ts`, zodat een test 
 goede dak staat en niet op de looproute. Kleuren worden gedempt in `Kit.tsx` en niet in het bestand: het
 model blijft zoals Polyfork het levert.
 
+## Twee borden kwark: een keuze, geen minigame (78)
+Een kind dat zijn eten niet kan verdragen is geen spel om te winnen. Het spelelement is daarom één keuze
+bij de zijdeur van de Kindervoeding: geef je kaartje aan een vriend, of ga zelf naar binnen. Geen score, geen
+tijd, niets dat mislukt; beide wegen kosten iets, en beide keren terug in de krant en de epiloog. De
+getuige (Van der Kist) is bron, geen personage: het kind dat je speelt en Dirk zijn verzonnen, en dat staat
+erbij. Wat de bron zegt over het overgeven staat één keer, nuchter, zonder beeld. Waar bronnen over de sterfte
+verschillen (comité, gedenkplaat, burgemeester) staat het geschil naast elkaar, niet beslist: ze tellen
+mogelijk niet dezelfde mensen. De herstelcode kreeg versie 5 zodat het nieuwe zijspoor en zijn uitkomst
+erin passen; de lijsten van oudere versies staan nu vast (`LATER_OUTCOMES`, `V4_OUTCOMES`) en worden niet
+meer afgeleid van het einde van `OUTCOMES`.
+
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
 - Blaeu-kaart: pin-posities zijn op het oog geplaatst. Georefereren met controlepunten in M8.

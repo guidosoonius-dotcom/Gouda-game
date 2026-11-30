@@ -428,6 +428,119 @@ export const FACTS = {
     source: "Open Monumentendag Gouda, ‘Tolhuis’; R. Stenvert e.a., ‘Monumenten in Nederland. Zuid-Holland’ (2004), via DBNL",
     verified: false,
   },
+  "tip.gouwe": {
+    claim: "Gouda ontstond in de twaalfde eeuw rond de monding van de Gouwe in de Hollandse IJssel. Als Hoge en Lage Gouwe loopt die rivier nog altijd door de binnenstad.",
+    source: "R. Stenvert e.a., ‘Monumenten in Nederland. Zuid-Holland’ (2004), Gouda, via DBNL; Wikipedia, ‘Turfmarkt (Gouda)’",
+    verified: false,
+  },
+  // The Kindervoeding at Bonera, Lage Gouwe (side story 15) and the hunger winter in Gouda. Mostly from one local
+  // memory (AD, with Johannes van der Kist): to be checked against the committee's archive.
+  "bonera.fabriek": {
+    claim: "In 1897 begon de familie Arends aan de Lage Gouwe een koekfabriek. In 1936 nam Theo Smulders die over en ging verder als chocolade- en suikerwerkfabriek Bonera.",
+    source: "indebuurt Gouda, ‘Wist je dat… er aan de Lage Gouwe vroeger een chocoladefabriek zat?’ (Kirsten Spooren); AD, ‘Chocoladefabriek Bonera in Gouda speelde een bijzondere rol tijdens de Tweede Wereldoorlog’ (Groene Hart in…)",
+    todo: "bedrijfsarchief of Gouds adresboek; waar precies de oude fabriekspoort zat",
+    verified: false,
+  },
+  "bonera.gevel": {
+    claim: "De herkenbare fabrieksgevel met de klok en de keramiekletters is volgens archiefonderzoek van rond 1942, gebouwd als ingang voor een groot fabrieksblok aan de Lage Gouwe en de Nieuwe Haven.",
+    source: "ZoGouds.nl, ‘Originele fabrieksklok terug bij voormalige Bonerafabriek’ (21 oktober 2025)",
+    todo: "welk archiefstuk dit zegt; hoe het zich verhoudt tot indebuurt, dat een oudere ingang tussen twee kantoren noemt",
+    verified: false,
+  },
+  "bonera.klok": {
+    claim: "In oktober 2025 is de fabrieksklok aan de gevel hersteld, na meer dan 35 jaar stilstand.",
+    source: "ZoGouds.nl, ‘Originele fabrieksklok terug bij voormalige Bonerafabriek’ (21 oktober 2025); Goudse Post, idem",
+    verified: false,
+  },
+  "bonera.tegels": {
+    claim: "Aan de gevel aan de Lage Gouwe herinneren keramieken tegeltableaus en letters nog aan Bonera.",
+    source: "AD, ‘Chocoladefabriek Bonera in Gouda speelde een bijzondere rol tijdens de Tweede Wereldoorlog’ (foto Rijksdienst voor het Cultureel Erfgoed); indebuurt Gouda",
+    verified: false,
+  },
+  "bonera.stil": {
+    claim: "In de hongerwinter lag de fabriek stil, door gebrek aan grondstoffen, elektriciteit en brandstof, net als veel andere bedrijven.",
+    source: "AD, ‘Chocoladefabriek Bonera in Gouda speelde een bijzondere rol tijdens de Tweede Wereldoorlog’, met Johannes van der Kist",
+    todo: "bedrijfsarchief; wanneer de productie stopte en weer begon",
+    verified: false,
+  },
+  "bonera.kindervoeding": {
+    claim: "In de lege opslagruimten achter een zij-ingang aan de Nieuwe Haven stonden tafels en banken. Daar zat in de hongerwinter de ‘Kindervoeding’.",
+    source: "AD, ‘Chocoladefabriek Bonera in Gouda speelde een bijzondere rol tijdens de Tweede Wereldoorlog’, met Johannes van der Kist (herinnering)",
+    todo: "Groene Hart Archieven, Comité Kinderuitzending en -Voeding Gouda 1944-1953 (toegang 0398): wanneer en waar de Kindervoeding hier zat",
+    verified: false,
+  },
+  "bonera.kwark": {
+    claim: "Wie er at, kreeg onder meer kwark. Er was geen korreltje suiker meer, dus de kwark was behoorlijk zuur. Veel kinderen konden het voedsel niet meer verdragen en gaven het op weg naar huis weer over.",
+    source: "AD, ‘Chocoladefabriek Bonera in Gouda speelde een bijzondere rol tijdens de Tweede Wereldoorlog’, met Johannes van der Kist (herinnering)",
+    todo: "tweede bron voor het menu; of ‘achterlaten op de straat’ in zijn woorden ook ‘overgeven’ betekent",
+    verified: false,
+  },
+  "bonera.kaartje": {
+    claim: "Er at alleen wie een toegangskaartje had. Een jongen liet zijn vriendje stiekem met zijn kaartje naar binnen gaan. Ook dat vriendje liet zijn kwark buiten op straat achter.",
+    source: "AD, ‘Chocoladefabriek Bonera in Gouda speelde een bijzondere rol tijdens de Tweede Wereldoorlog’, met Johannes van der Kist (als kind)",
+    todo: "toestemming om zijn naam in het spel te noemen; Groene Hart Archieven (0398) voor hoe de kaartjes werkten",
+    verified: false,
+  },
+  "bonera.later": {
+    claim: "Na de oorlog maakte Bonera onder meer Goudse Arendjes en hopjes. Begin jaren vijftig verhuisde het bedrijf naar Breda en in 1961 nam Haribo het over. Het pand aan de Lage Gouwe is later verbouwd tot appartementen.",
+    source: "AD, ‘Chocoladefabriek Bonera in Gouda speelde een bijzondere rol tijdens de Tweede Wereldoorlog’; indebuurt Gouda (Kirsten Spooren)",
+    todo: "het jaar van de verhuizing naar Breda; de volgorde van drukkerij en appartementen",
+    verified: false,
+  },
+  "hongerwinter.comite": {
+    claim: "In Gouda bestond het Comité Kinderuitzending en -Voeding (1944-1953). Begin 1945 zat het aan de Karekietstraat.",
+    source: "Groene Hart Archieven, toegang 0398 (inventaris); reactie van een lezer bij Geschiedenis van Zuid-Holland, ‘Kinderuitzendingen in de Hongerwinter’",
+    todo: "wat het comité precies deed en of het de Kindervoeding bij Bonera beheerde; het adres bij de Karekietstraat",
+    verified: false,
+  },
+  "hongerwinter.geenkind": {
+    claim: "In de zomer van 1945 concludeerde een kindervoedingscomité in Gouda dat er dankzij de lokale hulp geen enkel kind aan de honger was gestorven.",
+    source: "I.J.J. de Zwarte, ‘The Hunger Winter’ (proefschrift UvA, 2019), hoofdstuk over lokale kindervoeding, noot 75",
+    todo: "welk comité en welk stuk; of het alleen kinderen telde die het hielp",
+    verified: false,
+  },
+  "hongerwinter.plaquette": {
+    claim: "Op de gedenkplaat aan het stadhuis, van vlak voor 4 mei 1948, staat: ‘In den hongerwinter steeg de sterfte tot het drievoudige.’",
+    source: "Goudse slachtoffers van de oorlog (gouda4045.nl), ‘Oorlogsmonumenten in Gouda’",
+    todo: "waar het cijfer ‘drievoudige’ op is gebaseerd en voor wie het geldt (alle Gouwenaars, of ook kinderen)",
+    verified: false,
+  },
+  "hongerwinter.burgemeester": {
+    claim: "Burgemeester Pieter Verhoeve zei in een toespraak op 4 mei dat in de hongerwinter in Gouda sommige kinderen letterlijk van de honger stierven.",
+    source: "Gouds Dagblad, ‘Toespraak van Goudse burgemeester Pieter Verhoeve op 4 mei’",
+    todo: "het jaartal van de toespraak en waarop hij dit baseert",
+    verified: false,
+  },
+  "hongerwinter.rantsoen": {
+    claim: "Het officiële dagrantsoen zakte in de winter van 1944-1945 ver onder de 1.000 kilocalorieën. Het Verzetsmuseum noemt ongeveer 550 in december en ongeveer 340 in februari.",
+    source: "Verzetsmuseum, ‘De Hongerwinter’; VRT NWS, ‘75 jaar geleden: het begin van de Hongerwinter’",
+    todo: "andere bronnen noemen rond de 580 voor januari of februari; nagaan wat per rantsoenperiode en gebied gold",
+    verified: false,
+  },
+  "hongerwinter.vuilnisauto": {
+    claim: "Op maandagavond 29 januari 1945 gingen uit Gouda in het diepste geheim kinderen in een vuilnisauto naar boerengezinnen in Overijssel en Drenthe. Een van hen herinnert zich dat er onderweg op hen werd geschoten en dat de melk bij aankomst haar direct ziek maakte.",
+    source: "Brief van mevrouw Herstel-De Ruiter, aangehaald in de toespraak van burgemeester Pieter Verhoeve op 4 mei (Gouds Dagblad)",
+    todo: "de volledige brief; het jaartal van de toespraak; wat de ‘Zwolsebrug’ is",
+    verified: false,
+  },
+  "hongerwinter.duiven": {
+    claim: "In de Kadenbuurt aten duivenmelkers hun eigen duiven op.",
+    source: "Gouds Dagblad, ‘Toespraak van Goudse burgemeester Pieter Verhoeve op 4 mei’",
+    todo: "tweede bron",
+    verified: false,
+  },
+  "gouda.hongertocht": {
+    claim: "Eind november 1944 liep een Gouwenaar met een geleend fabriekswagentje naar Raalte, ongeveer 150 kilometer, om huisraad te ruilen voor eten.",
+    source: "Nationaal Archief, Verhalenarchief, ‘Hongerwinter in Gouda’ (herinnering van zijn kind)",
+    todo: "naam van de verteller; datum van het verhaal",
+    verified: false,
+  },
+  "manna.gouda": {
+    claim: "Vanaf 29 april 1945 werd voedsel gedropt boven onder meer Rotterdam, Gouda en Ypenburg (Operatie Manna).",
+    source: "Wikipedia, ‘Hongerwinter’ (afspraken van Achterveld)",
+    todo: "de precieze plek van de dropping bij Gouda",
+    verified: false,
+  },
 } as const satisfies Record<string, Fact>;
 
 export type FactId = keyof typeof FACTS;

@@ -15,7 +15,9 @@ export type Puzzle =
   /** The rooms of the orphanage: a placement puzzle a month (`game/rooms.ts`). */
   | { kind: "rooms"; title: string; intro: string; done: string; /** Painted picture above the closing words. */ doneImage?: { src: string; alt: string } }
   /** Behind the counter at the Markt: coupons, margarine and bread for a queue (`game/toonbank.ts`). */
-  | { kind: "toonbank"; title: string; intro: string; done: string };
+  | { kind: "toonbank"; title: string; intro: string; done: string }
+  /** At the side door of the Kindervoeding: what do you do with your card? (`data/kaartje.ts`). */
+  | { kind: "kaartje"; title: string; intro: string; done: string };
 
 /** A real photograph with its rights: only images with a clear licence get in (see `data/archive.ts`). */
 export interface ArchiveImage {

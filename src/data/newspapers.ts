@@ -94,6 +94,27 @@ export const PAPERS: Record<number, Article[]> = {
       paras: ["spoor.zalm.1940"],
     },
   ],
+  15: [
+    {
+      headline: "Twee borden kwark",
+      deck: "Wat eet een kind als er geen suiker meer is?",
+      drawing: draw("kindervoeding", "Tekening: kinderen aan lange tafels in een kale fabriekshal, langs de muur lege kratten en zakken"),
+      paras: ["bonera.stil", "bonera.kindervoeding", { say: "Wat krijgt een kind te eten als er geen suiker meer is?" }, "bonera.kwark", "bonera.kaartje"],
+    },
+    {
+      headline: "Geen kind gestorven?",
+      deck: "Drie bronnen, drie verhalen.",
+      paras: ["hongerwinter.geenkind", "hongerwinter.plaquette", { say: "Wie heeft gelijk? Misschien tellen ze niet dezelfde mensen." }, "hongerwinter.burgemeester"],
+    },
+    {
+      headline: "Een vuilnisauto in het donker",
+      paras: ["hongerwinter.vuilnisauto"],
+    },
+    {
+      headline: "De fabriek daarna",
+      paras: ["bonera.later"],
+    },
+  ],
   14: [
     {
       headline: "Brood uit Zweden",

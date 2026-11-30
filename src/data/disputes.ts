@@ -29,6 +29,16 @@ export const DISPUTES = {
     ],
     settled: ["stadhuis.return", "liberation.may"],
   },
+  hongerwinter: {
+    question: "Zijn er in Gouda kinderen van de honger gestorven?",
+    intro: "Bronnen over de hongerwinter in Gouda zeggen niet hetzelfde. Hier zie je wie wat zegt, naast elkaar. Ze tellen misschien niet dezelfde mensen.",
+    voices: [
+      { year: "1945", who: "Kindervoedingscomité Gouda (volgens I.J.J. de Zwarte, 2019)", says: "Dankzij de lokale hulp is in de stad geen enkel kind aan de honger gestorven." },
+      { year: "1948", who: "Gedenkplaat aan het stadhuis", says: "In den hongerwinter steeg de sterfte tot het drievoudige." },
+      { year: "recent", who: "Burgemeester Pieter Verhoeve, toespraak op 4 mei (Gouds Dagblad)", says: "Sommige kinderen stierven letterlijk van de honger." },
+    ],
+    settled: ["hongerwinter.rantsoen", "hongerwinter.comite"],
+  },
 } as const satisfies Record<string, Dispute>;
 
 export type DisputeId = keyof typeof DISPUTES;

@@ -78,6 +78,8 @@ export const OUTCOMES = {
   "side12.bode": ["stil", "lijstje", "weg"],
   // Side story at the Markt: whether there was bread left for you, and if not, why not.
   "side14.brood": ["thuis", "kok", "leeg"],
+  // Side story at the Lage Gouwe: whether you gave your friend your card for the Kindervoeding.
+  "side15.kaartje": ["gedeeld", "gehouden"],
 } as const;
 export type OutcomeId = keyof typeof OUTCOMES;
 
@@ -211,6 +213,20 @@ export const ECHOES: readonly Echo[] = [
     slot: "epilogue",
     when: { flag: "ch5.puin", is: "zoeken" },
     text: "Een man drukt je hand en laat hem lang niet los.",
+  },
+  {
+    id: "kaartje-gedeeld-dirk",
+    chapter: EPILOGUE,
+    slot: "epilogue",
+    when: { flag: "side15.kaartje", is: "gedeeld" },
+    text: "Aan de rand van het plein staat Dirk. Hij draagt iets minder grauw dan in de winter en steekt even zijn hand op. Meer zeggen jullie niet.",
+  },
+  {
+    id: "kaartje-gehouden-dirk",
+    chapter: EPILOGUE,
+    slot: "epilogue",
+    when: { flag: "side15.kaartje", is: "gehouden" },
+    text: "Dirk staat achter in de menigte en kijkt over iedereen heen. Als jullie ogen elkaar vinden, kijkt hij weg, en dan toch weer naar jou.",
   },
   {
     id: "puin-groep-faces",

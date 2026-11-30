@@ -30,6 +30,8 @@ export interface Spoor {
 }
 
 const SINT_JAN = { lat: 52.01083, lng: 4.71139 };
+/** Where the Bonera facade stands on the Lage Gouwe, to within some tens of metres: check on location (Lage Gouwe 218-224?). */
+const BONERA = { lat: 52.0099, lng: 4.7075 };
 
 export const SPOREN: Spoor[] = [
   {
@@ -88,6 +90,21 @@ export const SPOREN: Spoor[] = [
     intro: "Je kent dit station van het Vluchtspoor in Hoofdstuk 5. Dit is wat je er nu van kunt zien.",
     facts: ["spoor.station.doel", "station.raid", "spoor.station.inslagen", "spoor.station.blindgangers"],
     sources: "Bronnen: Verzetsmuseum, Wikipedia, Vooronderzoek explosieven (2011)",
+  },
+  {
+    id: "bonera",
+    chapter: 15,
+    place: "Lage Gouwe",
+    title: "De klok en de letters",
+    where: "Lage Gouwe, bij de oude Bonerafabriek",
+    coords: BONERA,
+    image: { src: "/img/scenes/bonera.webp", alt: "Illustratie: de fabrieksgevel aan de Lage Gouwe in de winter, met een rij kinderen bij een zijdeur. Geen foto." },
+    look: "Kijk omhoog naar de klok en naar de keramieken letters boven de ramen, en zoek het opschrift ‘Chocolade- en Suikerwerkfabriek’. Loop daarna om de hoek naar de Nieuwe Haven.",
+    intro: "Je kent deze gevel van het zijspoor ‘Twee borden kwark’. Dit is wat je er nu van kunt zien.",
+    facts: ["bonera.gevel", "bonera.tegels", "bonera.klok", "bonera.later"],
+    sources: "Bronnen: ZoGouds, Goudse Post, indebuurt Gouda, AD",
+    dispute: "hongerwinter",
+    teaser: { label: "Kijk om je heen", text: "Waar de snoepfabriek stond, is nog iets terug te vinden. Tik om te zien wat." },
   },
 ];
 

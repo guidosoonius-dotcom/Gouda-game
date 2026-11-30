@@ -47,8 +47,17 @@ export const ROUTE: Stop[] = [
     place: 13,
     sporen: [],
     leg: {
-      metres: 240,
-      way: "Loop terug door de Blauwstraat. Aan het eind ga je rechtsaf de Hoogstraat in. Na een paar tientallen meter sta je op de Markt.",
+      metres: 340,
+      way: "Loop langs de Turfmarkt en ga na een paar tientallen meters linksaf het steegje in (Geertje den Bultsteeg). Ga meteen rechtsaf (Arie Kerssensteegje) en daarna weer linksaf, de Looierspoort door. Aan het eind ga je rechtsaf de Lange Groenendaal in. Na ruim honderd meter ga je linksaf: dit is de Lage Gouwe. Je herkent de oude fabriek aan de klok en de keramieken letters.",
+      tips: ["tip.gouwe"],
+    },
+  },
+  {
+    place: 15,
+    sporen: ["bonera"],
+    leg: {
+      metres: 420,
+      way: "Loop terug naar de Lange Groenendaal en ga rechtsaf. Volg die straat, ruim tweehonderd meter, tot hij uitkomt op de Markt. Ga linksaf het plein op: daar staan het stadhuis en de Waag.",
       tips: ["tip.stadhuis.veen"],
     },
   },

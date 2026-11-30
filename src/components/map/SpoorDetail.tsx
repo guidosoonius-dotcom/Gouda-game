@@ -27,7 +27,7 @@ export function SpoorDetail({ spoor, onBack }: { spoor: Spoor; onBack: () => voi
       <img src={spoor.image.src} alt={spoor.image.alt} className="-mx-5 h-[170px] max-w-none object-cover" style={{ width: "calc(100% + 2.5rem)" }} />
       <div className="flex flex-col gap-1">
         <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">
-          Hoofdstuk {spoor.chapter} · {spoor.where}
+          {spoor.chapter > 10 ? "Zijspoor" : `Hoofdstuk ${spoor.chapter}`} · {spoor.where}
         </span>
         <h3 className="m-0 font-fell text-[length:calc(26px*var(--ts,1))] font-normal leading-tight">{spoor.title}</h3>
       </div>

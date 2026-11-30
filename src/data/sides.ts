@@ -1,8 +1,8 @@
 /**
- * Zijsporen: four short side stories at places in the centre of Gouda, each with a small paper
+ * Zijsporen: short side stories at places in the centre of Gouda, each with a small paper
  * puzzle instead of a 3D game. They sit beside the five evenings, set no choices and are never
  * required. Fiction (people, notes, coupons) is labelled as such; facts live in `sources.ts`.
- * Ids 11..14 (the recovery code stores them as bits, see `game/save.ts`).
+ * Ids 11..15 (the recovery code stores them as bits, see `game/save.ts`).
  */
 import { yearPos, type Chapter } from "./chapters";
 import { ARCHIVE, shown } from "./archive";
@@ -313,6 +313,76 @@ export const SIDES: Chapter[] = [
         body: "Jij en je moeder zijn verzonnen. Deze jongen niet.",
       },
       reward: "Een bonkaart met een gat erin",
+    },
+  },
+  {
+    id: 15,
+    title: "Twee borden kwark",
+    date: "WINTER 1944–1945",
+    dateShort: "winter 1944–45",
+    time: "middag",
+    timeline: yearPos(1945, 2),
+    place: "De Bonerafabriek",
+    placeHint: "Aan de Lage Gouwe, voor de gevel met de klok",
+    // to within some tens of metres: to be checked on location (see `sporen.ts`)
+    coords: { lat: 52.0099, lng: 4.7075 },
+    map: { x: 40, y: 62 },
+    teaser: "De snoepfabriek staat stil. In de lege hal krijgen kinderen eten, als ze een kaartje hebben.",
+    status: "playable",
+    task: "puzzle",
+    side: { after: 5 },
+    pages: [
+      {
+        kind: "scene",
+        image: "/img/scenes/bonera.webp",
+        lines: [
+          "Winter 1945. In de fabriek aan de Lage Gouwe draait geen machine meer: geen kolen, geen stroom, geen suiker. In de lege hal om de hoek staan tafels en banken.",
+          "Je hebt een toegangskaartje. Zonder kaartje komt niemand binnen, en vandaag staat Dirk naast je.",
+        ],
+        quote: "‘Eén bord per kaartje. Niet vragen om meer.’",
+      },
+      {
+        kind: "then-now",
+        image: "/img/scenes/bonera.webp",
+        intro: "Sleep de schuif. Links de Bonerafabriek van toen, rechts de gevel van nu.",
+        then: { label: "ARCHIEFFOTO · de Bonerafabriek aan de Lage Gouwe", credit: "Rechten aanvragen: Streekarchief Midden-Holland" },
+        now: { label: "FOTO VAN NU · zelfde standpunt", credit: "Zelf maken bij veldbezoek" },
+        anchor: "Op locatie: zoek aan de Lage Gouwe de gevel met de klok en de keramieken letters. Loop dan om de hoek naar de Nieuwe Haven en kijk om je heen.",
+      },
+      {
+        kind: "task",
+        image: "/img/scenes/bonera.webp",
+        title: "Het toegangskaartje",
+        brief: "Bij de zijdeur wordt elk kaartje bekeken. Dirk heeft er geen, jij wel, en je weet wat er binnen op tafel staat. Bepaal wat je met je kaartje doet.",
+        cta: "Naar de zijdeur",
+      },
+    ],
+    puzzle: {
+      kind: "kaartje",
+      title: "Het toegangskaartje",
+      intro: "Dirk, het kaartje en jouw keuze zijn verzonnen. De Kindervoeding, de zure kwark en het toegangskaartje niet.",
+      done: "In de hal worden de banken tegen de muur geschoven. Buiten wordt het donker, en het vriest.",
+    },
+    mirror: {
+      edition: "Zijspoor",
+      dateline: "GOUDA · WINTER 1944–1945",
+      story: (flags) =>
+        flags["side15.kaartje"] === "gehouden"
+          ? {
+              headline: "Jongen eet de kwark op; vriend wacht buiten",
+              body: "Je at je bord leeg, langzaam, tot de bodem. Dirk stond nog op de stoep toen je naar buiten kwam. Onderweg naar huis moest je even blijven staan. Hij wachtte, en zei niets.",
+            }
+          : {
+              headline: "Jongen geeft kaartje weg; vriend eet, hij niet",
+              body: "Je gaf Dirk je kaartje en wachtte op de stoep. Hij at, en gaf het op straat weer terug. Jij hebt niets gegeten en liep met hem mee naar huis. Thuis zei je dat je geen trek had.",
+            },
+      scan: { label: "FOTO · de Bonerafabriek aan de Lage Gouwe, rond 1945", credit: "Bron volgt: Streekarchief Midden-Holland" },
+      notice: {
+        title: "Wat hij vertelde",
+        fact: "bonera.kaartje",
+        body: "Dirk en jouw keuze zijn verzonnen. Het toegangskaartje en het vriendje niet: een Gouwenaar vertelde dat hij ze als kind meemaakte.",
+      },
+      reward: "Een toegangskaartje voor de Kindervoeding (een afschrift)",
     },
   },
 ];

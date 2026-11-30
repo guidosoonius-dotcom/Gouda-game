@@ -295,6 +295,18 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   en vereenvoudigd (209 KB → 17 KB). Gemeten: de daken 109 draw calls en 124k driehoeken (was 85 en 110k;
   grens 200 en 270k); 3D op de daken samen ongeveer 1,13 MB van 1,5 MB (was 0,77 MB).
 
+- **Zijspoor 15: Twee borden kwark (Bonera, Lage Gouwe).** Winter 1944–45, nu na hoofdstuk 5 open. Op de plek
+  van de oude snoepfabriek zat de Kindervoeding: tafels en banken in de lege hal, zure kwark zonder suiker,
+  een toegangskaartje. Het spelelement is geen minigame maar één keuze, `data/kaartje.ts` (`side15.kaartje`):
+  geef Dirk (verzonnen) je kaartje, of eet zelf. Beide kosten iets, niets kan mislukken; elk keert terug in
+  de krant en met een regel in de epiloog. De nuchtere regel over het overgeven staat één keer (test). Tekst
+  is grotendeels uit één herinnering (AD, Johannes van der Kist); hij is niet het personage, hij staat als
+  bron. 17 nieuwe feiten (`bonera.*`, `hongerwinter.*`, `gouda.hongertocht`, `manna.gouda`) allemaal ongecontroleerd,
+  met wat nog nagegaan moet worden. Nieuw geschil "Zijn er in Gouda kinderen van de honger gestorven?" (comité
+  1945, gedenkplaat 1948, burgemeester). Spoor "De klok en de letters", en op de wandeling stop 3 van 10 met
+  looproutes van en naar de Markt. Herstelcode nu versie 5 (oude codes blijven werken, getest met een echte
+  versie-4-code). Beelden: een winterse gevel naar de AD-foto en een pentekening van de hal (Higgsfield).
+
 
 ## Half af
 - Nachtvaart is nog niet op een echte iPhone gespeeld (fps, duimbereik, moeilijkheid).
@@ -330,6 +342,10 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   (na een build) test de locatiemodus met een nagebootste gps en controleert manifest en service worker.
 
 ## Volgende stap
+00. Bonera: loop de Lage Gouwe en zoek de gevel (de coördinaten zijn op tientallen meters gezet), check de
+   looproute van de Synagoge en naar de Markt, en vraag het Streekarchief of Groene Hart Archieven om het
+   archief van het Comité Kinderuitzending en -Voeding (0398) en een foto van de fabriek. Vraag toestemming
+   aan Johannes van der Kist (via het AD of Die Goude) voor zijn naam in het spel.
 0. Loop de stadswandeling één keer met de app: kloppen de looproutes en de plek van het Weeshuis,
    de Waag en Oosthaven 31? Speelt het klokkenspel tijdens de verbouwing van het stadhuis?
 1. Speel hoofdstuk 1 en 4 op een iPhone; pas daarna `src/game/tuning.ts` aan.
