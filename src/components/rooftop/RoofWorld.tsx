@@ -9,14 +9,43 @@ import { rng } from "@/components/canal/layout";
 import { beamTexture, radialTexture } from "@/components/canal/textures";
 import { TUNING } from "@/game/tuning";
 import { CHIMNEY_Z, HOUSES, RIDGE_Z, TOWERS, TOWER_TOP, ridgeAt, roofAt, type RoofKind } from "./layout";
+import { roofProps } from "./props";
 import { ROOF, beamX, type RoofSim } from "./sim";
 
 const GABLES: ModelName[] = ["gevel_trap", "gevel_klok", "gevel_tuit"];
 const ROOFS: RoofKind[] = ["dakhuis", "dakhuis_steil", "dakhuis_plat"];
-preload([...GABLES, ...ROOFS, "waag", "zalm", "schoorsteen", "koerier", "uitkijk", "soldaat", "zoeklicht", "boom", "duif", "moves"]);
+preload([...GABLES, ...ROOFS, "waag", "zalm", "schoorsteen", "koerier", "uitkijk", "soldaat", "zoeklicht", "boom", "duif", "moves", "windvaan", "dakladder", "waslijn", "ton", "dakluik", "kat"]);
 /** Blocks of this many metres along the roofs are culled on their own (camera and shadow maps). */
 const CHUNK = 48;
+/** The props are few and small: bigger blocks, fewer draw calls. */
+const PROP_CHUNK = 96;
 const UP = new THREE.Vector3(0, 1, 0);
+const RIGHT = new THREE.Vector3(1, 0, 0);
+
+/** Weathervanes, ladders, washing, barrels, a hatch and a cat (see props.ts): one instanced batch per model. */
+function Props() {
+  const batches = useMemo(() => {
+    const by = new Map<ModelName, THREE.Matrix4[]>();
+    const q = new THREE.Quaternion();
+    const tilt = new THREE.Quaternion();
+    const at = new THREE.Vector3();
+    const scale = new THREE.Vector3();
+    for (const p of roofProps()) {
+      q.setFromAxisAngle(UP, p.yaw);
+      if (p.tilt) q.premultiply(tilt.setFromAxisAngle(RIGHT, p.tilt));
+      const m = new THREE.Matrix4().compose(at.set(p.x, p.y, p.z), q, scale.setScalar(p.s));
+      by.set(p.name, [...(by.get(p.name) ?? []), m]);
+    }
+    return [...by.entries()];
+  }, []);
+  return (
+    <>
+      {batches.map(([name, placements]) => (
+        <Instanced key={name} name={name} placements={placements} chunk={PROP_CHUNK} axis="x" />
+      ))}
+    </>
+  );
+}
 
 /**
  * Across the Markt, ahead and to the left: the Waag with De Zalm beside it. The back row of houses
@@ -137,6 +166,7 @@ export function RoofWorld({ sim }: { sim: React.RefObject<RoofSim> }) {
   return (
     <group>
       <Town />
+      <Props />
       <Lights sim={sim} />
     </group>
   );

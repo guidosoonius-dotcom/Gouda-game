@@ -1,4 +1,53 @@
 {
   "note": "Polyfork models used in the game (see CLAUDE.md rule 3): one entry per model: id, name, file (in public/models), credit, date (YYYY-MM-DD).",
-  "models": []
+  "models": [
+    {
+      "id": "weathervane-4b2013",
+      "name": "Weathervane (windvaan)",
+      "file": "windvaan.glb",
+      "credit": "Polyfork (polyfork.dev), Weathervane; free for use in games, mesh files CC BY 4.0",
+      "page": "https://polyfork.dev/asset/weathervane-4b2013",
+      "date": "2026-11-30"
+    },
+    {
+      "id": "rustic-wooden-ladder-a40b5f",
+      "name": "Rustic Wooden Ladder (dakladder)",
+      "file": "dakladder.glb",
+      "credit": "Polyfork (polyfork.dev), Rustic Wooden Ladder; free for use in games, mesh files CC BY 4.0",
+      "page": "https://polyfork.dev/asset/rustic-wooden-ladder-a40b5f",
+      "date": "2026-11-30"
+    },
+    {
+      "id": "clothes-line-ee47e4",
+      "name": "Clothes Line (waslijn)",
+      "file": "waslijn.glb",
+      "credit": "Polyfork (polyfork.dev), Clothes Line; free for use in games, mesh files CC BY 4.0",
+      "page": "https://polyfork.dev/asset/clothes-line-ee47e4",
+      "date": "2026-11-30"
+    },
+    {
+      "id": "oak-barrel-b65311",
+      "name": "Oak Barrel (ton)",
+      "file": "ton.glb",
+      "credit": "Polyfork (polyfork.dev), Oak Barrel; free for use in games, mesh files CC BY 4.0",
+      "page": "https://polyfork.dev/asset/oak-barrel-b65311",
+      "date": "2026-11-30"
+    },
+    {
+      "id": "roof-bulkhead-0f0acc",
+      "name": "Roof Bulkhead (dakluik)",
+      "file": "dakluik.glb",
+      "credit": "Polyfork (polyfork.dev), Roof Bulkhead; free for use in games, mesh files CC BY 4.0",
+      "page": "https://polyfork.dev/asset/roof-bulkhead-0f0acc",
+      "date": "2026-11-30"
+    },
+    {
+      "id": "arched-black-cat-407cf6",
+      "name": "Black Cat (kat), rest pose, no animations, simplified",
+      "file": "kat.glb",
+      "credit": "Polyfork (polyfork.dev), Black Cat; free for use in games, mesh files CC BY 4.0",
+      "page": "https://polyfork.dev/asset/arched-black-cat-407cf6",
+      "date": "2026-11-30"
+    }
+  ]
 }

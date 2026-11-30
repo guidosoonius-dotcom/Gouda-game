@@ -15,8 +15,23 @@ const NAMES = [
   "meerpaal", "wachtpost", "vracht", "gevel_trap", "gevel_klok", "gevel_tuit",
   "dakhuis", "schoorsteen", "koerier", "sintjan", "uitkijk", "man", "vrouw", "puin", "ruine", "schuilkelder",
   "gevel_trap_schade", "gevel_klok_schade", "gevel_tuit_schade", "vliegtuig", "handkar", "eend", "duif", "moves", "dakhuis_steil", "dakhuis_plat", "waag", "zalm",
+  // from Polyfork (assets/polyfork.json), imported with scripts/polyfork.cjs
+  "windvaan", "dakladder", "waslijn", "ton", "dakluik", "kat",
 ] as const;
 export type ModelName = (typeof NAMES)[number];
+
+/**
+ * Polyfork models are bright and saturated, the kit is dark and dusty. Per model: how much colour is kept
+ * (`sat`) and how bright it stays (`gain`), so the weathervane reads as iron and the washing as linen.
+ */
+const MUTED: Partial<Record<ModelName, { sat: number; gain: number }>> = {
+  windvaan: { sat: 0.1, gain: 0.2 },
+  dakladder: { sat: 0.75, gain: 0.55 },
+  waslijn: { sat: 0.25, gain: 1.1 },
+  ton: { sat: 0.6, gain: 0.65 },
+  dakluik: { sat: 0.4, gain: 0.38 },
+  kat: { sat: 0.5, gain: 1 },
+};
 export const url = (name: ModelName) => `/models/${name}.glb`;
 /** Fetch the models of one minigame before its scene mounts. */
 export const preload = (names: ModelName[]) => names.forEach((n) => useGLTF.preload(url(n)));
@@ -43,7 +58,7 @@ export function useWindowGlow(value: number) {
  * Bakes each material's colour into vertex colours and merges the primitives of a node, so a
  * whole model draws in one call. Node names and hierarchy (oars, legs, heads) stay intact.
  */
-function flatten(root: THREE.Object3D) {
+function flatten(root: THREE.Object3D, look?: { sat: number; gain: number }) {
   if (root.userData.flat) return root;
   root.userData.flat = true;
   const meshes: THREE.Mesh[] = [];
@@ -56,13 +71,27 @@ function flatten(root: THREE.Object3D) {
     const g = new THREE.BufferGeometry();
     for (const name of ["position", "normal"] as const) {
       const from = src.attributes[name];
+      if (!from) continue; // normals are recomputed below
       const data = new Float32Array(count * 3);
       for (let i = 0; i < count; i++) data.set([from.getX(i), from.getY(i), from.getZ(i)], i * 3);
       g.setAttribute(name, new THREE.BufferAttribute(data, 3));
     }
     const c = (mesh.material as THREE.MeshStandardMaterial).color;
+    // our own models carry their colour in the material, Polyfork's in COLOR_0 (times the material, white)
+    const vc = src.attributes.color;
     const colors = new Float32Array(count * 3);
-    for (let i = 0; i < colors.length; i += 3) colors.set([c.r, c.g, c.b], i);
+    for (let i = 0; i < count; i++) {
+      let r = c.r * (vc ? vc.getX(i) : 1);
+      let gr = c.g * (vc ? vc.getY(i) : 1);
+      let b = c.b * (vc ? vc.getZ(i) : 1);
+      if (look) {
+        const l = 0.2126 * r + 0.7152 * gr + 0.0722 * b;
+        r = (l + (r - l) * look.sat) * look.gain;
+        gr = (l + (gr - l) * look.sat) * look.gain;
+        b = (l + (b - l) * look.sat) * look.gain;
+      }
+      colors.set([r, gr, b], i * 3);
+    }
     g.setAttribute("color", new THREE.BufferAttribute(colors, 3));
     g.setAttribute("kind", new THREE.BufferAttribute(new Float32Array(count).fill(SURFACE[(mesh.material as THREE.Material).name] ?? 0), 1));
     // leaf cards carry their place in the leaf atlas
@@ -73,6 +102,7 @@ function flatten(root: THREE.Object3D) {
       g.setAttribute("uv", new THREE.BufferAttribute(data, 2));
     }
     if (src.index) g.setIndex(Array.from(src.index.array));
+    if (!src.attributes.normal) g.computeVertexNormals();
     return g;
   };
   const merged = new Map<THREE.Object3D, Partial<Record<Kind, THREE.BufferGeometry[]>>>();
@@ -107,7 +137,7 @@ function flatten(root: THREE.Object3D) {
 /** A private copy of a kit model (for unique, animated things: boat, soldiers, searchlights). */
 export function useModel(name: ModelName) {
   const { scene } = useGLTF(url(name));
-  return useMemo(() => flatten(scene).clone(true), [scene]);
+  return useMemo(() => flatten(scene, MUTED[name]).clone(true), [scene, name]);
 }
 
 export function Model({ name, ...props }: { name: ModelName } & React.ComponentProps<"group">) {
@@ -165,12 +195,12 @@ interface InstancedProps {
 export function Instanced({ name, placements, tints, only, live, spot, chunk, axis = "z" }: InstancedProps) {
   const { scene } = useGLTF(url(name));
   const parts = useMemo(() => {
-    const root = flatten(scene);
+    const root = flatten(scene, MUTED[name]);
     root.updateMatrixWorld(true);
     const out: THREE.Mesh[] = [];
     (only ? root.getObjectByName(only)! : root).traverse((o) => (o as THREE.Mesh).isMesh && out.push(o as THREE.Mesh));
     return out;
-  }, [scene, only]);
+  }, [scene, only, name]);
   const blocks = useMemo(() => {
     if (!chunk) return [{ placements, tints }];
     const map = new Map<number, { placements: THREE.Matrix4[]; tints?: THREE.Color[] }>();

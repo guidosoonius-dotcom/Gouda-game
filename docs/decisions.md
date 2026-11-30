@@ -337,6 +337,15 @@ Alleen de `.glb` van `/cdn`, niet de `.mjs`-programma's of HD-edities als bestan
 eenvoudige kleuren). Voor props en achtergrond waar de stijl past, niet voor mensen. Andere bronnen
 blijven uitgesloten. De MCP-server staat in `.mcp.json`; de sleutel staat op de omgeving, niet in de repo.
 
+## Hoe een Polyfork-model in het spel komt (77)
+Eén pad, zodat de regel uit besluit 76 te controleren blijft: `scripts/polyfork.cjs` haalt de `.glb` van `/cdn`,
+ruimt hem op (weld, dedup, prune, geen compressie) en zet hem in `public/models`; een dier gaat er met
+`--static` doorheen (skelet, animaties en normalen eruit, een derde van de driehoeken) omdat het op het
+dak toch klein blijft. Het model komt in `assets/polyfork.json`, in `Kit.tsx` (`NAMES`, en `MUTED` voor de
+kleur) en de plaatsing staat als gegevens in `rooftop/props.ts`, zodat een test kan nagaan dat alles op het
+goede dak staat en niet op de looproute. Kleuren worden gedempt in `Kit.tsx` en niet in het bestand: het
+model blijft zoals Polyfork het levert.
+
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
 - Blaeu-kaart: pin-posities zijn op het oog geplaatst. Georefereren met controlepunten in M8.

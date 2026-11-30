@@ -286,6 +286,15 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   blok margarine is bijgesneden. Nieuw: stapjes per klant ("1 · Bonnen, 2 · Margarine, 3 · Brood") en een tik
   op het brood geeft het ook weg (slepen blijft). De uitleg staat nu boven het speelveld in plaats van eronder.
 
+- **Over de daken: leven op het dak (eerste Polyfork-modellen).** Zes gratis modellen uit Polyfork
+  (`assets/polyfork.json`, binnengehaald met `node scripts/polyfork.cjs <id> <naam>`): windvanen op drie
+  schoorstenen, houten dakladders op de schuine daken, waslijn, tonnen en een dakluik op de platte daken en
+  één zwarte kat op een nok (`rooftop/props.ts`, getest in `tests/roof-props.test.ts`). Polyfork bewaart
+  kleur in vertexkleuren en is veel kleuriger dan onze daken: `canal/Kit.tsx` leest nu ook die kleuren en
+  dempt ze per model (`MUTED`: windvaan als smeedijzer, waslijn als linnen). De kat is uit zijn skelet gehaald
+  en vereenvoudigd (209 KB → 17 KB). Gemeten: de daken 109 draw calls en 124k driehoeken (was 85 en 110k;
+  grens 200 en 270k); 3D op de daken samen ongeveer 1,13 MB van 1,5 MB (was 0,77 MB).
+
 
 ## Half af
 - Nachtvaart is nog niet op een echte iPhone gespeeld (fps, duimbereik, moeilijkheid).
