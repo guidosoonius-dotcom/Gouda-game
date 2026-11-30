@@ -49,21 +49,25 @@ export function CounterScale({ need, piece, onCut }: { need: number; piece: numb
   };
 
   return (
-    <div className="flex flex-col items-center gap-2">
-      <div className="relative h-[176px] w-full">
-        <img src="/img/markt/scale.webp" alt="" className="absolute left-1/2 top-0 h-[176px] w-auto -translate-x-1/2" draggable={false} />
-        <motion.div
-          aria-hidden="true"
-          className="absolute left-1/2 top-[40px] h-[46px] w-[3px] -ml-px origin-bottom bg-[#2a2622]"
-          animate={{ rotate: (shown / DIAL) * 360 }}
-          transition={still ? { duration: 0 } : { type: "spring", stiffness: 70, damping: 7 }}
-        />
-      </div>
-      <div className="flex flex-col items-center" aria-live="polite">
-        <span className={`font-fell ${TS[28]} leading-none`}>{shown} gram</span>
-        <span className={`font-label ${TS[12]} tracking-[0.06em] text-bone`}>
-          nodig: {need} gram{piece > 0 && !busy ? " · nog wat bijsnijden" : ""}
-        </span>
+    <div className="flex flex-col items-center gap-1.5">
+      <div className="flex w-full items-center justify-center gap-5">
+        {/* the dial centre sits 0.566 down the painted scale; the needle runs from there to the 0 */}
+        <div className="relative h-[104px] w-[94px] flex-none">
+          <img src="/img/markt/scale.webp" alt="" className="absolute left-1/2 top-0 h-[104px] w-auto -translate-x-1/2" draggable={false} />
+          <motion.div
+            aria-hidden="true"
+            className="absolute left-1/2 top-[37px] -ml-px h-[22px] w-[2.5px] origin-bottom bg-[#2a2622]"
+            animate={{ rotate: (shown / DIAL) * 360 }}
+            transition={still ? { duration: 0 } : { type: "spring", stiffness: 70, damping: 7 }}
+          />
+        </div>
+        <div className="flex flex-col" aria-live="polite">
+          <span className={`font-fell ${TS[28]} leading-none text-parchment [text-shadow:0_1px_3px_rgba(0,0,0,.85)]`}>{shown} gram</span>
+          <span className={`font-label ${TS[13]} font-bold tracking-[0.04em] text-ochre [text-shadow:0_1px_3px_rgba(0,0,0,.85)]`}>
+            nodig: {need} gram{piece > 0 && !busy ? " · nog wat bijsnijden" : ""}
+          </span>
+          <span className={`font-label ${TS[12]} text-parchment [text-shadow:0_1px_3px_rgba(0,0,0,.85)]`}>Het hele blok: {TUNING.toonbank.blockGrams} gram</span>
+        </div>
       </div>
       <div
         ref={block}
@@ -74,7 +78,7 @@ export function CounterScale({ need, piece, onCut }: { need: number; piece: numb
         aria-valuemax={100}
         aria-valuenow={Math.round(knife * 100)}
         aria-valuetext={`${Math.round(((knife - BLOCK.from) / (BLOCK.to - BLOCK.from)) * 100)} procent van het blok`}
-        className="relative mt-2 h-[120px] w-full max-w-[340px] touch-none select-none"
+        className="relative h-[96px] w-full max-w-[320px] touch-none select-none overflow-hidden"
         onPointerDown={(e) => {
           if (busy) return;
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -93,21 +97,21 @@ export function CounterScale({ need, piece, onCut }: { need: number; piece: numb
           if (e.key === "Enter" || e.key === " ") cut();
         }}
       >
-        <img src="/img/markt/marg.webp" alt="" className="absolute inset-x-0 top-2 w-full" draggable={false} />
+        {/* the butter fills the middle of its picture: crop the empty paper above and below */}
+        <img src="/img/markt/marg.webp" alt="" className="absolute inset-x-0 -top-[26px] w-full" draggable={false} />
         {flying !== null && (
           <motion.img
             src="/img/markt/marg.webp"
             alt=""
-            className="absolute inset-x-0 top-2 w-full"
+            className="absolute inset-x-0 -top-[26px] w-full"
             style={{ clipPath: `inset(0 ${(1 - knife) * 100}% 0 0)` }}
             initial={{ y: 0, opacity: 1 }}
-            animate={still ? { opacity: 0 } : { y: -150, scale: 0.5, opacity: 0 }}
+            animate={still ? { opacity: 0 } : { y: -120, scale: 0.5, opacity: 0 }}
             transition={{ duration: still ? 0.2 : 0.5, ease: "easeIn" }}
           />
         )}
-        <div className="pointer-events-none absolute -top-1 bottom-0 w-0 border-l-2 border-dashed border-parchment" style={{ left: `${knife * 100}%` }} />
+        <div className="pointer-events-none absolute inset-y-0 w-0 border-l-2 border-dashed border-parchment" style={{ left: `${knife * 100}%` }} />
       </div>
-      <span className={`font-label ${TS[12]} text-bone`}>Het hele blok weegt {TUNING.toonbank.blockGrams} gram.</span>
     </div>
   );
 }

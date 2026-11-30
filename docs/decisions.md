@@ -323,6 +323,12 @@ en schilderachtig als het weeshuis en de Markt. Elk beeld krijgt een echte foto 
 gebouw en de straat (aangeleverd door de maker, zonder hem te tonen). Mag een foto niet worden getoond,
 dan blijft hij alleen referentie.
 
+## Een puzzel past op het scherm (75)
+Een spelscherm dat scrolt midden in een handeling (de toonbank: mes boven, blok onder de vouw) breekt de
+flow. Regel voor puzzels op de telefoon: de interactie moet zonder scrollen passen op 375×667; wat kan krimpen
+(de schilderscène) krimpt eerst, tekst die je maar één keer leest staat in de kop, het speelveld krijgt de
+rest. Meten kan met een script dat per stap `scrollHeight - clientHeight` leest.
+
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
 - Blaeu-kaart: pin-posities zijn op het oog geplaatst. Georefereren met controlepunten in M8.

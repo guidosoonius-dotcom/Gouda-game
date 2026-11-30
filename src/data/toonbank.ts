@@ -63,8 +63,8 @@ export const CUSTOMERS: Customer[] = [
 /** Lines at the counter, by customer index and step. */
 export const LINES = {
   coupons: "Lees het bord. Tik een bon aan om hem uit te knippen.",
-  margarine: "Sleep het mes over het blok en laat los om te snijden. Hoe verder naar rechts, hoe zwaarder.",
-  bread: "Sleep het brood over de toonbank in de tas.",
+  margarine: "Sleep het mes over het blok en laat los om te snijden. Verder naar rechts is zwaarder.",
+  bread: "Sleep het brood in de tas, of tik erop.",
   kok: {
     lead: "Haar bon is van vorige maand. Ze schuift hem toch over de toonbank.",
     quote: "‘Mijn jongste ligt al een week met koorts. Eén brood. Niemand hoeft het te weten.’",

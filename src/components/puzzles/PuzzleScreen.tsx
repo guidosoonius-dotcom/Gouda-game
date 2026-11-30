@@ -47,10 +47,12 @@ export function PuzzleScreen() {
         <div className="flex flex-col gap-0.5">
           <span className="label text-[length:calc(11px*var(--ts,1))] text-ochre">Zijspoor · {chapter.place}</span>
           <h1 className="m-0 font-fell text-[length:calc(24px*var(--ts,1))] font-normal leading-tight">{"title" in puzzle ? puzzle.title : task?.kind === "task" ? task.title : chapter.title}</h1>
+          {/* the counter needs every pixel of height: its note sits under the title instead of above the game */}
+          {puzzle.kind === "toonbank" && <p className="m-0 mt-0.5 font-news text-[length:calc(12px*var(--ts,1))] italic leading-snug text-bone">{puzzle.intro}</p>}
         </div>
       </header>
       <div key={stage} className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-[calc(24px+env(safe-area-inset-bottom))]">
-        <p className="m-0 font-news text-[length:calc(15.5px*var(--ts,1))] italic leading-snug text-bone">{puzzle.intro}</p>
+        {puzzle.kind !== "toonbank" && <p className="m-0 font-news text-[length:calc(15.5px*var(--ts,1))] italic leading-snug text-bone">{puzzle.intro}</p>}
         {puzzle.kind === "words" && <WordsPuzzle pairs={puzzle.pairs} image={puzzle.image} onSolved={solve} />}
         {puzzle.kind === "acrostic" && <AcrosticPuzzle puzzle={puzzle} onSolved={solve} />}
         {puzzle.kind === "stars" && <StarsPuzzle onSolved={solve} />}

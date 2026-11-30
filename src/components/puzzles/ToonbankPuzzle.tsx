@@ -12,7 +12,7 @@ import { useGameStore } from "@/store/useGameStore";
 import { CounterBread } from "./toonbank/CounterBread";
 import { CounterCard, CounterChoice } from "./toonbank/CounterCard";
 import { CounterScale } from "./toonbank/CounterScale";
-import { CounterEnd, CounterHud } from "./toonbank/CounterHud";
+import { CounterEnd, CounterHud, CounterSteps } from "./toonbank/CounterHud";
 import { TS } from "./toonbank/ts";
 
 const TICK = 0.25;
@@ -91,10 +91,13 @@ export function ToonbankPuzzle({ onSolved }: { onSolved: () => void }) {
 
   if (done) return <CounterEnd shop={shop} result={outcome(shop)} margarine={margarineForYou(shop)} />;
 
+  const hint = step === "coupons" ? LINES.coupons : step === "margarine" ? LINES.margarine : step === "bread" ? LINES.bread : "";
+
   return (
-    <div className="-mx-5 flex flex-col">
+    // fills the screen: the painted scene gives way first on a small phone, the counter never scrolls
+    <div className="-mx-5 flex min-h-0 flex-1 flex-col">
       <CounterHud shop={shop} />
-      <div className="relative mx-4 h-[200px] overflow-hidden bg-slate">
+      <div className="relative mx-4 min-h-[104px] max-h-[300px] flex-[1_1_200px] overflow-hidden bg-slate">
         <AnimatePresence initial={false}>
           <motion.img
             key={customer.scene}
@@ -121,13 +124,17 @@ export function ToonbankPuzzle({ onSolved }: { onSolved: () => void }) {
           </div>
         )}
       </div>
-      <div aria-hidden="true" className="mx-2 h-3.5 border-t-[3px] border-[#8a6342] bg-[#5a3d27] shadow-[0_6px_12px_rgba(0,0,0,.5)]" />
-      <div className="flex min-h-[380px] flex-col gap-3 px-4 pb-4 pt-4" style={{ background: "#4a3424 url(/img/markt/counter.webp) center/cover" }}>
+      <div aria-hidden="true" className="mx-2 h-3 flex-none border-t-[3px] border-[#8a6342] bg-[#5a3d27] shadow-[0_6px_12px_rgba(0,0,0,.5)]" />
+      <div className="flex flex-[1_0_auto] flex-col gap-2 px-4 pb-3 pt-2.5" style={{ background: "#4a3424 url(/img/markt/counter.webp) center/cover" }}>
+        <div className="flex flex-col gap-1.5">
+          <CounterSteps customer={customer} step={step} />
+          {hint && <p className={`m-0 font-news ${TS[15]} leading-snug text-parchment [text-shadow:0_1px_3px_rgba(0,0,0,.85)]`}>{hint}</p>}
+        </div>
         {step === "coupons" && <CounterCard customer={customer} cut={shop.cut} onCut={onCoupon} />}
         {step === "margarine" && <CounterScale need={customer.margarine} piece={shop.piece} onCut={onWeigh} />}
         {step === "bread" && <CounterBread given={shop.given} need={customer.loaves} left={shop.loaves} onGive={onBread} />}
         {step === "dilemma" && (
-          <div className="flex flex-col gap-3 bg-dusk/85 p-3">
+          <div className="flex flex-col gap-2.5 bg-dusk/85 p-3">
             <p className={`m-0 font-news ${TS[15]} leading-snug`}>{LINES.kok.lead}</p>
             <p className={`m-0 font-news ${TS[17]} italic leading-snug text-[#f0e6cf]`}>{LINES.kok.quote}</p>
             <p className={`m-0 font-label ${TS[13]} text-bone`}>
@@ -142,7 +149,7 @@ export function ToonbankPuzzle({ onSolved }: { onSolved: () => void }) {
           </div>
         )}
         {step === "rush" && (
-          <div className="flex flex-col gap-3 bg-dusk/85 p-3">
+          <div className="flex flex-col gap-2.5 bg-dusk/85 p-3">
             <p className={`m-0 font-news ${TS[17]} italic leading-snug text-[#f0e6cf]`}>{LINES.rush.quote}</p>
             <CounterChoice
               options={[
@@ -152,16 +159,13 @@ export function ToonbankPuzzle({ onSolved }: { onSolved: () => void }) {
             />
           </div>
         )}
-        <p className={`m-0 font-news ${TS[15]} leading-snug text-parchment [text-shadow:0_1px_3px_rgba(0,0,0,.85)]`}>
-          {step === "coupons" ? LINES.coupons : step === "margarine" ? LINES.margarine : step === "bread" ? LINES.bread : ""}
-        </p>
         <p
           aria-live="polite"
-          className={`m-0 min-h-5 font-news ${TS[14]} italic [text-shadow:0_1px_3px_rgba(0,0,0,.85)] ${note?.warn ? "text-[#f6c1b5]" : "text-[#e8d6b8]"}`}
+          className={`m-0 min-h-5 font-news ${TS[14]} italic leading-snug [text-shadow:0_1px_3px_rgba(0,0,0,.85)] ${note?.warn ? "text-[#f6c1b5]" : "text-[#e8d6b8]"}`}
         >
           {note?.text ?? ""}
+          {restless && <span className={`block font-label ${TS[12]} not-italic text-[#f6c1b5]`}>De rij begint te morren.</span>}
         </p>
-        {restless && <span className={`font-label ${TS[12]} text-[#f6c1b5]`}>De rij begint te morren.</span>}
       </div>
     </div>
   );

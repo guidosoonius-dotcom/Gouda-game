@@ -279,6 +279,13 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   maker. Beide zijn Higgsfield-beelden in de stijl van het weeshuis en de Markt (`scenes/vluchtspoor.webp`,
   `sporen/station.webp`), op de wandeling gemarkeerd als illustratie.
 
+- **Toonbank (witbrood) zonder scrollen.** De hele puzzel past nu op één scherm, van 390×844 tot een klein
+  toestel van 375×667 (gemeten bij elke stap met `tbm.cjs`-achtige meting: 0 px scrollen, behalve 19 px bij de
+  beslissing van mevrouw Kok op het kleinste toestel). De scène krimpt als het scherm kleiner is, de
+  uitleg staat als regeltje onder de titel, de weegschaal staat naast het gewicht in plaats van erboven en het
+  blok margarine is bijgesneden. Nieuw: stapjes per klant ("1 · Bonnen, 2 · Margarine, 3 · Brood") en een tik
+  op het brood geeft het ook weg (slepen blijft). De uitleg staat nu boven het speelveld in plaats van eronder.
+
 
 ## Half af
 - Nachtvaart is nog niet op een echte iPhone gespeeld (fps, duimbereik, moeilijkheid).
