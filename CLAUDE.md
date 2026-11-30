@@ -13,9 +13,15 @@ Read only the section you need; do not load whole documents by default.
 1. Player-facing text in Dutch. Code, identifiers, comments in English.
 2. Mobile-first: portrait, `100dvh`, `max-w-[430px]` centered, `touch-action: none` on canvases,
    touch targets >= 44px, safe-area insets respected.
-3. 3D assets come only from Blender scripts in this repo (`assets/blender/*.py`, run headless via
-   `bpy` or the `bpy` MCP server) and are exported to `public/models/*.glb`.
-   No third-party model downloads. Budget: <= 250 KB per GLB after `gltf-transform optimize`,
+3. 3D assets come from Blender scripts in this repo (`assets/blender/*.py`, run headless via
+   `bpy` or the `bpy` MCP server), exported to `public/models/*.glb`, or from Polyfork
+   (polyfork.dev, the `polyfork` MCP server in `.mcp.json`): its free low-poly models may be used in the
+   game under its licence (games and products, no attribution needed; the mesh files are also CC BY 4.0).
+   Take only the `.glb` from `/cdn/{id}.glb`, never the `.mjs` programs or the HD editions as files, and
+   list every model used in `assets/polyfork.json` (id, name, credit line, date). A Polyfork model goes
+   through `gltf-transform optimize` and obeys the same budgets and simple-material rule as our own; use it
+   for props and background where its flat low-poly look fits the scene, not for people. No other
+   third-party model downloads. Budget: <= 250 KB per GLB after `gltf-transform optimize`,
    <= 1.5 MB of 3D per minigame (the models that minigame loads; `npm run assets` checks the whole kit against 3 MB). Keep model materials simple (base color only): `canal/Kit.tsx` bakes them to vertex
    colours and adds brick, tile, wood and stone detail procedurally in the shader. Image
    textures are allowed only for generated backdrops, ground and the material detail maps of
