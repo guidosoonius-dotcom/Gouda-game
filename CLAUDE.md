@@ -18,7 +18,7 @@ Read only the section you need; do not load whole documents by default.
    (polyfork.dev, the `polyfork` MCP server in `.mcp.json`): its free low-poly models may be used in the
    game under its licence (games and products, no attribution needed; the mesh files are also CC BY 4.0).
    Take only the `.glb` from `/cdn/{id}.glb`, never the `.mjs` programs or the HD editions as files, and
-   list every model used in `assets/polyfork.json` (id, name, credit line, date). A Polyfork model goes
+   list every model used in `assets/polyfork.json` (id, name, file, credit line, date; `tests/polyfork.test.ts` checks it). A Polyfork model goes
    through `gltf-transform optimize` and obeys the same budgets and simple-material rule as our own; use it
    for props and background where its flat low-poly look fits the scene, not for people. No other
    third-party model downloads. Budget: <= 250 KB per GLB after `gltf-transform optimize`,

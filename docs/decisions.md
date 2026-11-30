@@ -333,7 +333,7 @@ rest. Meten kan met een script dat per stap `scrollHeight - clientHeight` leest.
 De maker verruimde regel 3: naast onze eigen Blender-modellen mag het spel de gratis lowpoly-modellen van
 Polyfork gebruiken (licentie: games en producten, zonder naamsvermelding; de meshbestanden zijn ook CC BY 4.0).
 Alleen de `.glb` van `/cdn`, niet de `.mjs`-programma's of HD-edities als bestand, en elk gebruikt model staat in
-`assets/polyfork.json` met de credit. Ze volgen dezelfde budgetten en materiaalregel (geoptimaliseerd,
+`assets/polyfork.json` met de credit (een test controleert dat elk GLB in `public/models` een Blender-script of een registerregel heeft). Ze volgen dezelfde budgetten en materiaalregel (geoptimaliseerd,
 eenvoudige kleuren). Voor props en achtergrond waar de stijl past, niet voor mensen. Andere bronnen
 blijven uitgesloten. De MCP-server staat in `.mcp.json`; de sleutel staat op de omgeving, niet in de repo.
 
