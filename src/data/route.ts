@@ -1,7 +1,8 @@
 /**
  * The city walk: every place of the game in one round through the centre, without the games.
  * From the station (where most visitors arrive) via the Turfmarkt and the Markt to the Sint-Jan,
- * the orphanage and the Oosthaven, ending at the Havensluis. Each stop shows the place's pictures,
+ * the orphanage and the Oosthaven, ending at the Havensluis. Places outside the old town (`edge`)
+ * are not on it. Each stop shows the place's pictures,
  * what really happened there, its newspaper and the traces (sporen) you can still see.
  */
 import type { ArchiveImage } from "./chapters";
@@ -19,6 +20,8 @@ export interface Leg {
   way: string;
   /** Things to notice on the way, from the fact register. */
   tips: FactId[];
+  /** Stories from "Gewoon leven" (`gewoon.ts`) that the way passes. */
+  gewoon?: string[];
 }
 
 export interface Stop {
@@ -38,9 +41,20 @@ export const ROUTE: Stop[] = [
     sporen: ["station"],
     photos: [shown(ARCHIVE.stationSeinhuis)].filter((p) => !!p),
     leg: {
-      metres: 790,
-      way: "Loop met het station in je rug naar links, over het Stationsplein, en volg de weg tot de brug over de singel. Ga rechtsaf de brug over: dit is de Kleiweg, de winkelstraat naar het centrum. Loop hem bijna helemaal af en ga vlak voor de Markt rechtsaf de Blauwstraat in. Die komt uit op de Turfmarkt; loop langs het water rechtdoor tot nummer 23.",
-      tips: ["tip.kleiwegspoort", "tip.turfmarkt"],
+      metres: 530,
+      way: "Loop met het station in je rug naar links, over het Stationsplein, en volg de weg tot de brug over de singel. Ga rechtsaf de brug over: dit is de Kleiweg, de winkelstraat naar het centrum. Loop door tot ongeveer halverwege de straat.",
+      tips: ["tip.kleiwegspoort"],
+      gewoon: ["ijs", "film"],
+    },
+  },
+  {
+    place: 16,
+    sporen: [],
+    leg: {
+      metres: 260,
+      way: "Loop de Kleiweg verder af en ga vlak voor de Markt rechtsaf de Blauwstraat in. Die komt uit op de Turfmarkt; loop langs het water rechtdoor tot nummer 23.",
+      tips: ["tip.turfmarkt"],
+      gewoon: ["nieuwehaven"],
     },
   },
   {

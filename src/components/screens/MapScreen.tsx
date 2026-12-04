@@ -17,6 +17,7 @@ import { BlaeuMap } from "@/components/map/BlaeuMap";
 import { ChapterCard, type CardAction } from "@/components/map/ChapterCard";
 import { SatchelSheet } from "@/components/map/SatchelSheet";
 import { SporenButton, SporenSheet } from "@/components/map/SporenSheet";
+import { GewoonButton, GewoonSheet } from "@/components/map/GewoonSheet";
 import { Arrow, Satchel } from "@/components/ui/icons";
 import { satchelItems } from "@/data/satchel";
 
@@ -72,6 +73,7 @@ export function MapScreen() {
   const [selectedId, setSelectedId] = useState(current);
   const [satchelOpen, setSatchelOpen] = useState(false);
   const [sporenOpen, setSporenOpen] = useState(false);
+  const [gewoonOpen, setGewoonOpen] = useState(false);
   const [measuring, setMeasuring] = useState(false);
   const selected = chapterById(selectedId);
   const location = mode === "location";
@@ -141,16 +143,21 @@ export function MapScreen() {
               <ModeTab mode="home" label="THUIS" />
             </div>
             {/* progress, and what the diamonds on the map are */}
-            <span className="label mt-2.5 flex items-center gap-1.5 text-[length:calc(11px*var(--ts,1))] tracking-[0.14em] text-bone">
-              {CHAPTERS.filter((c) => completed.includes(c.id)).length}/{CHAPTERS.length} avonden ·
-              <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-                <path d="M5 0.6 L9.4 5 L5 9.4 L0.6 5 Z" fill="none" stroke="#e2a93a" strokeWidth="1.4" />
-              </svg>
-              {SIDES.filter((s) => completed.includes(s.id)).length}/{SIDES.length} zijsporen
+            <span className="label mt-2.5 flex flex-wrap items-center gap-x-1.5 text-[length:calc(11px*var(--ts,1))] tracking-[0.14em] text-bone">
+              <span className="whitespace-nowrap">
+                {CHAPTERS.filter((c) => completed.includes(c.id)).length}/{CHAPTERS.length} avonden
+              </span>
+              <span className="flex items-center gap-1.5 whitespace-nowrap">
+                <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+                  <path d="M5 0.6 L9.4 5 L5 9.4 L0.6 5 Z" fill="none" stroke="#e2a93a" strokeWidth="1.4" />
+                </svg>
+                {SIDES.filter((s) => completed.includes(s.id)).length}/{SIDES.length} zijsporen
+              </span>
             </span>
             <span className="label mt-1 text-[length:calc(11px*var(--ts,1))] tracking-[0.14em] text-ochre">{played.percent}% uitgespeeld</span>
           </div>
           <div className="flex gap-2">
+            <GewoonButton onPress={press(() => setGewoonOpen(true))} />
             <SporenButton onPress={press(() => setSporenOpen(true))} />
             <button
               type="button"
@@ -196,6 +203,7 @@ export function MapScreen() {
 
       <AnimatePresence>{satchelOpen && <SatchelSheet onClose={() => setSatchelOpen(false)} />}</AnimatePresence>
       <AnimatePresence>{sporenOpen && <SporenSheet onClose={() => setSporenOpen(false)} />}</AnimatePresence>
+      <AnimatePresence>{gewoonOpen && <GewoonSheet onClose={() => setGewoonOpen(false)} />}</AnimatePresence>
       <AnimatePresence>{scene && <InterludeScreen key={scene.id} scene={scene} onDone={() => seeInterlude(scene.id)} />}</AnimatePresence>
     </div>
   );

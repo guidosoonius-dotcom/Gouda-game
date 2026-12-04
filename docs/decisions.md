@@ -369,6 +369,17 @@ de kerkzolder) is dat het verhaal, geen straf. Opnieuw spelen verbetert alleen d
 is jouw verhaal, zoals in het echt. Hulpmodus telt gewoon mee voor de sterren. De nieuwe keuze staat bij de
 uitkomsten, niet bij de dilemma's, omdat de bitvolgorde van de dilemma's in oude herstelcodes vastligt.
 
+## Gewoon leven, en grijs zonder oordeel (80)
+Tweede punt van de docent: de meeste Gouwenaars zaten niet in het verzet, waren geen slachtoffer en waren
+niet fout. Daarom een eigen laag naast Sporen, geen deel van de sporen: sporen zijn dingen die je nog kunt
+zien, deze verhalen vaak niet. Twee verhalen kregen een klein spel (een ruilketting, een zeilrace) omdat ze
+over gewone bezigheden gaan; de rest blijft een kaartje om te lezen. De spelletjes gaan over schaarste en
+wind, niet over de oorlog zelf, en hebben sterren voor vaardigheid. Grijze verhalen (het kamp voor verdachte
+collaborateurs) staan erbij, omdat ze ook bij gewoon leven horen, maar zonder oordeel: alleen feiten met een
+bron en een vraag aan de lezer. Een plek buiten de oude stad (de plassen) staat aan de rand van de kaart en
+niet op de wandeling. De herstelcode kreeg versie 7; omdat het versieveld 3 bits is, moet een volgende
+uitbreiding een ontsnapping krijgen in plaats van versie 8.
+
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
 - Blaeu-kaart: pin-posities zijn op het oog geplaatst. Georefereren met controlepunten in M8.

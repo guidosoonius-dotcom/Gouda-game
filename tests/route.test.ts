@@ -3,12 +3,14 @@ import { hasPaper, legMetres, ROUTE, routeMetres, stopFacts, stopPictures, strai
 import { PLACES } from "@/data/places";
 import { SPOREN } from "@/data/sporen";
 import { FACTS } from "@/data/sources";
+import { gewoonById } from "@/data/gewoon";
 
 describe("city walk", () => {
   it("passes every place exactly once", () => {
     const ids = ROUTE.map((s) => s.place);
     expect(new Set(ids).size).toBe(ids.length);
-    expect([...ids].sort((a, b) => a - b)).toEqual(PLACES.map((p) => p.id).sort((a, b) => a - b));
+    const inTown = PLACES.filter((p) => !p.edge);
+    expect([...ids].sort((a, b) => a - b)).toEqual(inTown.map((p) => p.id).sort((a, b) => a - b));
   });
 
   it("shows each spoor at its own place", () => {
@@ -41,6 +43,7 @@ describe("city walk", () => {
       expect(leg.metres).toBeLessThan(straightMetres(i)! * 2.2 + 50);
       expect(leg.way.length).toBeGreaterThan(40);
       for (const id of leg.tips) expect(FACTS[id], id).toBeDefined();
+      for (const id of leg.gewoon ?? []) expect(gewoonById(id), id).toBeDefined();
     }
     expect(ROUTE.at(-1)!.leg).toBeUndefined();
     expect(legMetres(ROUTE.length - 1)).toBeNull();

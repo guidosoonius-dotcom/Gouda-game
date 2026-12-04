@@ -2,7 +2,8 @@
  * Zijsporen: short side stories at places in the centre of Gouda, each with a small paper
  * puzzle instead of a 3D game. They sit beside the five evenings, set no choices and are never
  * required. Fiction (people, notes, coupons) is labelled as such; facts live in `sources.ts`.
- * Ids 11..15 (the recovery code stores them as bits, see `game/save.ts`).
+ * Ids 11..17 (the recovery code stores them as bits, see `game/save.ts`). 16 and 17 belong to
+ * "Gewoon leven" (`gewoon.ts`): everyday life, not resistance, victims or collaborators.
  */
 import { yearPos, type Chapter } from "./chapters";
 import { ARCHIVE, shown } from "./archive";
@@ -383,6 +384,118 @@ export const SIDES: Chapter[] = [
         body: "Dirk en jouw keuze zijn verzonnen. Het toegangskaartje en het vriendje niet: een Gouwenaar vertelde dat hij ze als kind meemaakte.",
       },
       reward: "Een toegangskaartje voor de Kindervoeding (een afschrift)",
+    },
+  },
+  {
+    id: 16,
+    title: "Zondag op het veld",
+    date: "NAJAAR 1942",
+    dateShort: "najaar 1942",
+    time: "zaterdagmiddag",
+    timeline: yearPos(1942, 10),
+    place: "De Kleiweg",
+    placeHint: "Halverwege de Kleiweg, de winkelstraat vanaf de singel",
+    coords: { lat: 52.0137, lng: 4.7098 },
+    map: { x: 31, y: 26 },
+    teaser: "Morgen speelt de club. Maar de veter van de bal is geknapt, en leer is er niet meer.",
+    status: "playable",
+    task: "puzzle",
+    side: { after: 2 },
+    pages: [
+      {
+        kind: "scene",
+        image: "/img/zijspoor/kleiweg.webp",
+        lines: [
+          "Najaar 1942. Er is oorlog, er gaat van alles op de bon, en morgen om twee uur speelt de club gewoon. Langs het hek staan elke week meer mensen.",
+          "Maar de bal is oud. Gisteren knapte de leren veter waarmee hij dichtgeregen wordt, en een nieuwe bal is nergens te krijgen.",
+        ],
+        quote: "‘Zonder veter geen bal, en zonder bal geen zondag.’",
+      },
+      {
+        kind: "task",
+        image: "/img/zijspoor/kleiweg.webp",
+        title: "Een veter voor de bal",
+        brief: "In je zak zitten drie knikkers. De zadelmaker op de Kleiweg kan een veter snijden, maar niet voor niets. Ruil je een weg door de straat.",
+        cta: "De Kleiweg op",
+      },
+    ],
+    puzzle: {
+      kind: "ruil",
+      title: "Een veter voor de bal",
+      intro: "De mensen en hun ruilwaar zijn verzonnen; dat leer schaars was en het voetbal doorging niet. Tik op iemand om te horen wat die wil.",
+      done: "Zondag om twee uur ligt de bal op de middenstip, strak dichtgeregen. Langs het hek staan de mensen drie rijen dik.",
+    },
+    mirror: {
+      edition: "Zijspoor",
+      dateline: "GOUDA · NAJAAR 1942",
+      story: () => ({
+        headline: "Bal gered met leren veter; wedstrijd gaat door",
+        body: "Met drie knikkers begon het, met een veter van de zadelmaker eindigde het. Zondag rolde de bal weer. Na afloop vroeg de keeper waar je die veter vandaan had. Je zei: ‘Van de Kleiweg.’",
+      }),
+      scan: { label: "FOTO · een voetbalwedstrijd in Gouda, jaren veertig", credit: "Bron volgt: Streekarchief Midden-Holland" },
+      notice: {
+        title: "Wat er niet meer was",
+        fact: "voetbal.leer",
+        body: "De zadelmaker, Henk en de ruil zijn verzonnen. Dat er geen leer meer was voor nieuwe schoenen en ballen niet.",
+      },
+      reward: "Een oude leren veter",
+    },
+  },
+  {
+    id: 17,
+    title: "Zeilweek 1942",
+    date: "ZOMER 1942",
+    dateShort: "zomer 1942",
+    time: "ochtend",
+    timeline: yearPos(1942, 7),
+    place: "De plassen",
+    placeHint: "Buiten de stad, op de plassen bij Reeuwijk",
+    // only roughly: where the 1942 races were sailed is still open (`zeil.plas`)
+    coords: { lat: 52.031, lng: 4.733 },
+    map: { x: 90, y: 17 },
+    edge: "PLASSEN ↗",
+    teaser: "Midden in de oorlog staat er een zeilweek op het programma. Jij mag mee in een kleine boot.",
+    status: "playable",
+    task: "puzzle",
+    side: { after: 1 },
+    pages: [
+      {
+        kind: "scene",
+        image: "/img/zijspoor/plas.webp",
+        lines: [
+          "Zomer 1942. Op de steiger hangt een programma: de Goudse Zeilweek. Boten met witte zeilen liggen te dobberen, alsof er niets aan de hand is.",
+          "De schipper van een kleine boot zoekt bemanning. ‘Jij hebt lichte handen. Kom maar.’",
+        ],
+        quote: "‘Recht tegen de wind in kan niemand. Dus ga je schuin, en dan weer andersom.’",
+      },
+      {
+        kind: "task",
+        image: "/img/zijspoor/roer.webp",
+        title: "Rond de boeien",
+        brief: "De wind komt van boven, van het noorden. Zeil om boei 1, dan om boei 2, en terug naar de start. Elke keer overstag kost vaart.",
+        cta: "Naar de start",
+      },
+    ],
+    puzzle: {
+      kind: "zeil",
+      title: "Rond de boeien",
+      intro: "De wedstrijd en jouw boot zijn verzonnen; de programma's van de zeilweek liggen echt in het archief. Tik op een vak naast de boot.",
+      done: "Bij de finish klinkt een toeter. Op de steiger zegt iemand dat het net is alsof er geen oorlog is. Niemand antwoordt.",
+    },
+    mirror: {
+      edition: "Zijspoor",
+      dateline: "REEUWIJK · ZOMER 1942",
+      story: () => ({
+        headline: "Kleine boot rondt beide boeien; zeilweek gaat door",
+        body: "Je zat met je voeten in het water en het zeil boven je hoofd. Bij boei 2 riep de schipper dat je goed had gekeken. ’s Avonds fietste je terug naar de stad, met verbrande handen.",
+      }),
+      scan: { label: "PROGRAMMA · Goudse Zeilweek 1942", credit: "Streekarchief Midden-Holland, Collectie varia (0200), inv.nr. 307 · nog in te zien" },
+      notice: {
+        title: "Wat bewaard bleef",
+        fact: "zeil.archief",
+        body: "De schipper en de wedstrijd zijn verzonnen. De programma's van de zeilweek niet. Maar niet elke bron noemt 1942: lees ze naast elkaar in de krant.",
+      },
+      reward: "Een programma van de zeilweek (een afschrift)",
     },
   },
 ];

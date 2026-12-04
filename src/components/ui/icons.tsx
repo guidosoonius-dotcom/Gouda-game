@@ -85,3 +85,13 @@ export function Eye({ color = "currentColor", size = 22 }: { color?: string; siz
     </svg>
   );
 }
+
+/** A small house: everyday life ("Gewoon leven"). */
+export function House({ color = "currentColor", size = 22 }: { color?: string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3.5 11.5 12 4l8.5 7.5M6 10v9.5h12V10" fill="none" stroke={color} strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M10 19.5v-5h4v5" fill="none" stroke={color} strokeWidth="1.4" />
+    </svg>
+  );
+}

@@ -57,8 +57,16 @@ describe("side stories (zijsporen)", () => {
       expect(s.map.x, s.title).toBeLessThan(100);
       expect(s.map.y, s.title).toBeGreaterThan(0);
       expect(s.map.y, s.title).toBeLessThan(100);
+      if (s.edge) continue;
       expect(Math.abs(s.coords.lat - 52.011), s.title).toBeLessThan(0.008);
       expect(Math.abs(s.coords.lng - 4.711), s.title).toBeLessThan(0.008);
+    }
+  });
+
+  it("puts a place outside the old town at the map's edge, labelled, within cycling distance", () => {
+    for (const s of PLACES.filter((p) => p.edge)) {
+      expect(s.map.x < 12 || s.map.x > 88 || s.map.y < 12 || s.map.y > 88, s.title).toBe(true);
+      expect(Math.abs(s.coords.lat - 52.011) + Math.abs(s.coords.lng - 4.711), s.title).toBeLessThan(0.08);
     }
   });
 

@@ -62,6 +62,10 @@ export const TUNING = {
     toonbankWrong: [0, 3],
     /** The counter: grams of margarine over the portions, at most, for three stars. */
     toonbankOver: 20,
+    /** Zondag op het veld: trades over the fewest possible, at most, for three and for two stars. */
+    ruilExtra: [0, 2],
+    /** Zeilweek: moves (a tack counts double) over the fastest course, at most, for three and for two stars. */
+    zeilExtra: [0, 3],
   },
   ui: {
     /** Text size steps (multiplier on every font size): normal, large, largest. */

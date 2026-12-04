@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { FACTS, type FactId } from "@/data/sources";
 import type { Article } from "@/data/newspapers";
 import { sfx } from "@/lib/sound";
+import { DisputeButton } from "@/components/ui/DisputeCard";
 
 /** A fact in the newspaper. Tap it for the source; an unverified one is underlined in pencil. */
 function PenFact({ id, onPick }: { id: FactId; onPick: (id: FactId) => void }) {
@@ -43,6 +44,7 @@ export function ArticleView({ article, lead = false, onPick }: { article: Articl
           </p>
         ),
       )}
+      {article.dispute && <DisputeButton id={article.dispute} light />}
     </article>
   );
 }

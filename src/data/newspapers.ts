@@ -4,6 +4,7 @@
  * or a turn that carries the reader to the next fact. Drawings are drawings (made for this game),
  * never presented as photographs.
  */
+import type { DisputeId } from "./disputes";
 import type { FactId } from "./sources";
 
 /** A fact, or `{ say }`: a line without a claim of its own (tested: no years, no numbers). */
@@ -15,6 +16,8 @@ export interface Article {
   deck?: string;
   drawing?: { src: string; alt: string };
   paras: Para[];
+  /** Where the sources disagree: a "Bronnen verschillen" card under the article. */
+  dispute?: DisputeId;
 }
 
 const draw = (name: string, alt: string) => ({ src: `/img/krant/${name}.webp`, alt });
@@ -113,6 +116,35 @@ export const PAPERS: Record<number, Article[]> = {
     {
       headline: "De fabriek daarna",
       paras: ["bonera.later"],
+    },
+  ],
+  16: [
+    {
+      headline: "Het voetbal ging door",
+      deck: "Wat doe je op zondag, in een bezet land?",
+      drawing: draw("voetbal", "Tekening: toeschouwers in jassen leunen op een houten hek langs een modderig veld, van achteren gezien"),
+      paras: ["voetbal.door", { say: "Maar alles wat van leer was, werd schaars." }, "voetbal.leer", "voetbal.stop"],
+    },
+    {
+      headline: "Wie mocht er nog meedoen?",
+      paras: ["voetbal.koninklijk"],
+    },
+    {
+      headline: "Voetbal op zaterdag",
+      paras: ["voetbal.jodanboys"],
+    },
+  ],
+  17: [
+    {
+      headline: "Een zeilweek in de oorlog",
+      deck: "Wat er in het archief bewaard is gebleven.",
+      drawing: draw("zeilweek", "Tekening: kleine houten zeilboten met witte zeilen op een plas met riet, een boei op de voorgrond"),
+      paras: ["zeil.archief", "zeil.vereniging", { say: "Maar was het die zomers op het water echt zo gewoon?" }, "zeil.elfhoeven"],
+      dispute: "zeilweek",
+    },
+    {
+      headline: "Waar werd gezeild?",
+      paras: ["zeil.plas"],
     },
   ],
   14: [

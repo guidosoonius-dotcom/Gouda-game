@@ -15,6 +15,8 @@ import { BureauPuzzle } from "./BureauPuzzle";
 import { RoomsPuzzle } from "./RoomsPuzzle";
 import { ToonbankPuzzle } from "./ToonbankPuzzle";
 import { KaartjePuzzle } from "./KaartjePuzzle";
+import { RuilPuzzle } from "./RuilPuzzle";
+import { ZeilPuzzle } from "./ZeilPuzzle";
 
 /**
  * The small paper puzzle of a side story. No clock, no score, no way to fail: a wrong try gets a
@@ -62,6 +64,8 @@ export function PuzzleScreen() {
         {puzzle.kind === "rooms" && <RoomsPuzzle onSolved={solve} />}
         {puzzle.kind === "toonbank" && <ToonbankPuzzle onSolved={solve} />}
         {puzzle.kind === "kaartje" && <KaartjePuzzle onSolved={solve} />}
+        {puzzle.kind === "ruil" && <RuilPuzzle onSolved={solve} />}
+        {puzzle.kind === "zeil" && <ZeilPuzzle onSolved={solve} />}
         {solved && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="mt-auto flex flex-col gap-3 pt-2">
             {puzzle.kind === "rooms" && puzzle.doneImage && <img src={puzzle.doneImage.src} alt={puzzle.doneImage.alt} className="-mx-5 h-[200px] max-w-none object-cover" style={{ width: "calc(100% + 2.5rem)" }} />}

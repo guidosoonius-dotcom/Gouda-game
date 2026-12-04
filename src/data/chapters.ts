@@ -17,7 +17,11 @@ export type Puzzle =
   /** Behind the counter at the Markt: coupons, margarine and bread for a queue (`game/toonbank.ts`). */
   | { kind: "toonbank"; title: string; intro: string; done: string }
   /** At the side door of the Kindervoeding: what do you do with your card? (`data/kaartje.ts`). */
-  | { kind: "kaartje"; title: string; intro: string; done: string };
+  | { kind: "kaartje"; title: string; intro: string; done: string }
+  /** A trading chain along the Kleiweg (side story 16, `game/ruil.ts`). */
+  | { kind: "ruil"; title: string; intro: string; done: string }
+  /** Sailing round two buoys against the wind (side story 17, `game/zeil.ts`). */
+  | { kind: "zeil"; title: string; intro: string; done: string };
 
 /** A real photograph with its rights: only images with a clear licence get in (see `data/archive.ts`). */
 export interface ArchiveImage {
@@ -98,6 +102,8 @@ export interface Chapter {
   map: { x: number; y: number };
   /** The railway station did not exist in 1649: shown as an edge marker. */
   offMap?: boolean;
+  /** Outside the old town: a side mark at the map's edge with this label, and no stop on the city walk. */
+  edge?: string;
   teaser: string;
   status: "playable" | "soon";
   task: TaskKind;

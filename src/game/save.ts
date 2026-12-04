@@ -6,14 +6,16 @@
  *   | version >= 4: the outcomes added after those (2 each)
  *   | version >= 5: side story 15 (1) and the outcome of its card (2)
  *   | version >= 6: the outcomes after that (2 each), boy or girl (2), and the best stars per game (2 each)
+ *   | version >= 7: side stories 16..17 (2) and their best stars (2 each)
+ * The version field is 3 bits wide: version 7 is the last that fits. A later layout needs an
+ * escape (for example version 0 followed by a wider version number).
  * Codes of older versions (written before the side stories, or before their outcomes) still decode.
  */
 import { CHOICES, OUTCOMES, type Flags } from "./choices";
 import { HERO_FLAG } from "./hero";
-import { starGameIds } from "./stars";
 
 const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // Crockford base32, no I L O U
-const VERSION = 6;
+const VERSION = 7;
 const ALL_OUTCOMES = Object.keys(OUTCOMES) as (keyof typeof OUTCOMES)[];
 /** The outcomes version 1 knew; the next two are stored after the side stories (version 3). */
 const OUTCOME_IDS = ALL_OUTCOMES.slice(0, 4);
@@ -24,8 +26,11 @@ const V4_OUTCOMES: typeof ALL_OUTCOMES = [];
 const V5_OUTCOMES = ALL_OUTCOMES.slice(6, 7);
 /** Version 6: the choice about Bert at home. Append only: later outcomes get their own version. */
 const V6_OUTCOMES = ALL_OUTCOMES.slice(7, 8);
-/** Games with stars, in bit order (version 6). Append only. */
-const STAR_IDS = [...starGameIds];
+/** Games with stars, in bit order (version 6). Frozen: games added later get their own version. */
+const STAR_IDS = [1, 2, 4, 5, 11, 12, 14];
+/** Version 7: Zondag op het veld and Zeilweek 1942, done or not, and their stars. Append only. */
+const V7_SIDE_IDS = [16, 17];
+const V7_STAR_IDS = [16, 17];
 const HEROES = ["jongen", "meisje"];
 /** Side stories, in bit order. Append only. */
 const SIDE_IDS = [11, 12, 13, 14];
@@ -37,7 +42,9 @@ const BITS_V3 = BITS_V2 + LATER_OUTCOMES.length * 2;
 const BITS_V4 = BITS_V3 + V4_OUTCOMES.length * 2;
 const BITS_V5 = BITS_V4 + V5_SIDE_IDS.length + V5_OUTCOMES.length * 2;
 const BITS_V6 = BITS_V5 + V6_OUTCOMES.length * 2 + 2 + STAR_IDS.length * 2;
-const CHARS_BY_VERSION: Record<number, number> = { 1: Math.ceil(BITS_V1 / 5), 2: Math.ceil(BITS_V2 / 5), 3: Math.ceil(BITS_V3 / 5), 4: Math.ceil(BITS_V4 / 5), 5: Math.ceil(BITS_V5 / 5), 6: Math.ceil(BITS_V6 / 5) };
+const BITS_V7 = BITS_V6 + V7_SIDE_IDS.length + V7_STAR_IDS.length * 2;
+const BITS = [BITS_V1, BITS_V2, BITS_V3, BITS_V4, BITS_V5, BITS_V6, BITS_V7];
+const CHARS_BY_VERSION: Record<number, number> = Object.fromEntries(BITS.map((b, i) => [i + 1, Math.ceil(b / 5)]));
 const CHARS = CHARS_BY_VERSION[VERSION];
 
 export interface Progress {
@@ -75,7 +82,10 @@ export function encodeSave({ completed, flags, stars = {} }: Progress): string {
   V5_OUTCOMES.forEach(outcome);
   V6_OUTCOMES.forEach(outcome);
   push(HEROES.indexOf(flags[HERO_FLAG] ?? "") + 1, 2);
-  for (const id of STAR_IDS) push(Math.max(0, Math.min(3, stars[id] ?? 0)), 2);
+  const star = (id: number) => push(Math.max(0, Math.min(3, stars[id] ?? 0)), 2);
+  STAR_IDS.forEach(star);
+  push(V7_SIDE_IDS.reduce((m, id, i) => (completed.includes(id) ? m | (1 << i) : m), 0), V7_SIDE_IDS.length);
+  V7_STAR_IDS.forEach(star);
   const digits: number[] = [];
   for (let i = 0; i < CHARS; i++) digits.push(Number((bits >> BigInt(i * 5)) & 31n));
   const body = digits.map((d) => ALPHABET[d]).join("");
@@ -141,6 +151,14 @@ export function decodeSave(code: string): Progress | null {
     if (hero > HEROES.length) return null;
     if (hero > 0) flags[HERO_FLAG] = HEROES[hero - 1];
     for (const id of STAR_IDS) {
+      const n = pull(2);
+      if (n > 0) stars[id] = n;
+    }
+  }
+  if (version >= 7) {
+    const sides = pull(V7_SIDE_IDS.length);
+    V7_SIDE_IDS.forEach((id, i) => sides & (1 << i) && completed.push(id));
+    for (const id of V7_STAR_IDS) {
       const n = pull(2);
       if (n > 0) stars[id] = n;
     }

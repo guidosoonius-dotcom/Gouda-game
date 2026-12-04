@@ -78,6 +78,13 @@ describe("recovery code", () => {
     expect(decodeSave("KG-XG0000R0-P")).toEqual({ completed: [1, 2, 15], flags: { "side15.kaartje": "gedeeld", "ch1.pass": "student" } });
   });
 
+  it("round-trips Zondag op het veld and Zeilweek 1942 with their stars, and still reads a code from before them (version 6)", () => {
+    const p: Progress = { completed: [1, 2, 16, 17], flags: { hero: "jongen" }, stars: { 2: 2, 16: 3, 17: 1 } };
+    expect(decodeSave(encodeSave(p))).toEqual(p);
+    // written by version 6, before the two side stories of everyday life
+    expect(decodeSave("KG-Y110028J306-5")).toEqual({ completed: [1, 2, 3, 12, 15], flags: { "ch1.pass": "glazen", "ch2.bert": "onderduik", hero: "meisje" }, stars: { 1: 3, 12: 2, 14: 1 } });
+  });
+
   it("is short enough to write down", () => {
     expect(encodeSave({ completed: [1, 2, 3, 4, 5, 6, 11, 12, 13, 14], flags: { "side12.bode": "weg" } }).length).toBeLessThanOrEqual(17);
   });

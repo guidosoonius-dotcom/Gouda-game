@@ -560,6 +560,131 @@ export const FACTS = {
     todo: "de precieze plek van de dropping bij Gouda",
     verified: false,
   },
+
+  // Gewoon leven: the everyday town beside resistance, victims and collaboration (`data/gewoon.ts`).
+  "gewoon.nieuwehaven": {
+    claim: "In 1940 begon Gouda met het dempen van de Nieuwehaven. Het stilstaande water was slecht voor de gezondheid, en de stad wilde ruimte voor het verkeer.",
+    source: "Die Goude, ‘Verdwenen grachten’; indebuurt Gouda, ‘Verdwenen grachten in Gouda’",
+    todo: "begin- en einddatum van de demping (gemeenteraadsbesluit, Streekarchief Midden-Holland)",
+    verified: false,
+  },
+  "gewoon.kaarsen.door": {
+    claim: "De Goudse kaarsenfabriek bleef in de oorlog werken, met een kleinere productie.",
+    source: "Gouda Kaarsen, ‘Geschiedenis’ (goudakaarsen.nl)",
+    todo: "tweede bron; wat er bij gebrek aan paraffine werd gemaakt",
+    verified: false,
+  },
+  "gewoon.kaarsen.beslag": {
+    claim: "Eind 1944 namen de Duitsers de fabriek in beslag. Tot november 1945 lag het werk stil.",
+    source: "Gouda Kaarsen, ‘Geschiedenis’ (goudakaarsen.nl)",
+    todo: "tweede bron; datum van de inbeslagname",
+    verified: false,
+  },
+  "gewoon.kamp": {
+    claim: "Na de bevrijding werd het terrein van de kaarsenfabriek een kamp voor ongeveer 2000 mensen die werden verdacht van collaboratie.",
+    source: "Die Goude, Tidinge 2025 nr. 2; Wikipedia, ‘Goudsche Machinale Kaarsenfabriek’",
+    todo: "aantal en periode controleren in het artikel in de Tidinge",
+    verified: false,
+  },
+  "gewoon.kamp.namen": {
+    claim: "De loodsen in het kamp kregen namen als ‘Kamp Westerbork’ en ‘Kamp Vught’.",
+    source: "Die Goude, Tidinge 2025 nr. 2; Wikipedia, ‘Goudsche Machinale Kaarsenfabriek’",
+    todo: "controleren in het artikel in de Tidinge",
+    verified: false,
+  },
+  "gewoon.film.zalen": {
+    claim: "Gouda had in de oorlog meer dan één bioscoop, onder meer Thalia aan de Kleiweg en De Réunie aan de Oosthaven.",
+    source: "Die Goude, ‘Gouda, stad van bioscopen’",
+    todo: "adressen en jaren van Thalia, De Réunie en de schouwburgbioscoop in Kunstmin",
+    verified: false,
+  },
+  "gewoon.film.reunie": {
+    claim: "De Réunie aan de Oosthaven ging in 1931 open.",
+    source: "Die Goude, ‘Gouda, stad van bioscopen’",
+    todo: "tweede bron",
+    verified: false,
+  },
+  "gewoon.film.journaal": {
+    claim: "Vóór de film kwam het journaal. Vanaf 1 januari 1941 heette het Tobis Nieuws: de Nederlandse makers moesten samenwerken met het Duitse filmbedrijf Tobis.",
+    source: "Beeld en Geluid, Open Beelden, ‘Nederland voedt zichzelf: De graanoogst begonnen’ (toelichting)",
+    todo: "tweede bron (Polygoon in de Tweede Wereldoorlog)",
+    verified: false,
+  },
+  "gewoon.film.joden": {
+    claim: "Vanaf september 1941 mochten Joden niet meer naar de bioscoop, ook niet in Gouda.",
+    source: "Historiek, over Soesja Citroen in Gouda; Joods Monument, verordeningen 1941",
+    todo: "datum van de maatregel in Gouda",
+    verified: false,
+  },
+  "gewoon.ijs.winters": {
+    claim: "De winters van 1940, 1941 en 1942 waren streng. Alle drie de jaren werd de Elfstedentocht gereden.",
+    source: "KNMI, ‘Strenge winters’; Wikipedia, ‘Elfstedentocht’ (30 januari 1940, 6 februari 1941, 22 januari 1942)",
+    verified: false,
+  },
+  "gewoon.ijs.kou": {
+    claim: "Op 27 januari 1942 was het in De Bilt 24,8 graden onder nul.",
+    source: "KNMI, ‘Strenge winters’",
+    verified: false,
+  },
+  "gewoon.ijs.finish": {
+    claim: "In 1942 heette de finish van de Elfstedentocht ‘eindcontrole’: de bezetter wilde geen wedstrijd met een winnaar.",
+    source: "Schaatsmuseum Hindeloopen; Wikipedia, ‘Elfstedentocht 1942’",
+    todo: "de reden in een tweede bron",
+    verified: false,
+  },
+  // Side story 16: Zondag op het veld
+  "voetbal.door": {
+    claim: "Het voetbal ging in de oorlog door. Clubs kregen er leden bij, en er kwam meer publiek dan ervoor.",
+    source: "KNVB, spreekbeurtpakket ‘Voetbal in de Tweede Wereldoorlog’",
+    todo: "tweede bron; cijfers",
+    verified: false,
+  },
+  "voetbal.stop": {
+    claim: "In het najaar van 1944 stopte de competitie.",
+    source: "KNVB, spreekbeurtpakket ‘Voetbal in de Tweede Wereldoorlog’; Wikipedia, ‘GSV (Gouda)’ (geen reguliere competitie in 1944/45)",
+    verified: false,
+  },
+  "voetbal.leer": {
+    claim: "Leer was schaars. Leren voetbalschoenen mochten niet meer worden gemaakt.",
+    source: "Verzetsmuseum, ‘Schaarste’",
+    todo: "jaar van de maatregel",
+    verified: false,
+  },
+  "voetbal.koninklijk": {
+    claim: "In 1941 moest de KNVB het woord ‘Koninklijke’ uit zijn naam halen, en mochten Joden geen lid meer zijn van een club.",
+    source: "Historie Betaald Voetbal, ‘ONA Gouda’; Joods Monument, verordeningen 1941",
+    todo: "tweede bron voor de naamswijziging",
+    verified: false,
+  },
+  "voetbal.jodanboys": {
+    claim: "De Goudse club Jodan Boys speelde op zaterdag. Vanaf het seizoen 1940-41 moest de club lid worden van de KNVB; ze ging spelen in de Rotterdamsche Voetbalbond, om haar zaterdag te houden.",
+    source: "Wikipedia, ‘CVV De Jodan Boys’",
+    todo: "tweede bron (clubgeschiedenis)",
+    verified: false,
+  },
+  // Side story 17: Zeilweek 1942
+  "zeil.archief": {
+    claim: "In het Streekarchief Midden-Holland liggen programma's van de Goudse Zeilweek van 1942, en een uitnodiging en inschrijfbiljet voor die van 1943.",
+    source: "Streekarchief Midden-Holland, Collectie varia (0200), inv.nr. 307",
+    todo: "het stuk zelf inzien",
+    verified: false,
+  },
+  "zeil.vereniging": {
+    claim: "De zeilweek werd georganiseerd door de Roei- en Zeilvereniging ‘Gouda’, opgericht op 4 februari 1911.",
+    source: "Streekarchief Midden-Holland, Collectie varia (0200), inv.nr. 307; R&Z Gouda, ‘Historie’",
+    verified: false,
+  },
+  "zeil.plas": {
+    claim: "De vereniging zeilt op de ’s-Gravenbroekse plas, bij Reeuwijk.",
+    source: "R&Z Gouda, ‘Historie’",
+    todo: "sinds wanneer; waar werd in 1942 gezeild?",
+    verified: false,
+  },
+  "zeil.elfhoeven": {
+    claim: "Zeilvereniging Elfhoeven schrijft dat het clubleven in 1940–1945 laag lag en dat er in 1944 boten werden gevorderd.",
+    source: "Zeilvereniging Elfhoeven, ‘Historie’",
+    verified: false,
+  },
 } as const satisfies Record<string, Fact>;
 
 export type FactId = keyof typeof FACTS;

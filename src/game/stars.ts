@@ -17,6 +17,8 @@ export const STAR_GAMES: Record<number, string> = {
   11: "Het huis vult zich",
   12: "Op het bureau",
   14: "Achter de toonbank",
+  16: "Een veter voor de bal",
+  17: "Rond de boeien",
 };
 export const starGameIds = Object.keys(STAR_GAMES).map(Number);
 
@@ -29,6 +31,8 @@ export const STAR_RULES: Record<number, [string, string, string]> = {
   11: ["Alle kamers ingericht", "Weinig verplaatst", "Bijna niets verplaatst"],
   12: ["De week door", "Niet overgeplaatst", "Niemand merkte iets"],
   14: ["De rij geholpen", "Bijna alle bonnen goed", "Alle bonnen goed, margarine precies"],
+  16: ["Een veter voor de bal", "Weinig omwegen", "Geen enkele ruil te veel"],
+  17: ["Binnen", "Weinig slagen verspild", "De snelste koers"],
 };
 
 const S = () => TUNING.stars;

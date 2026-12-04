@@ -324,6 +324,25 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   - *Uitgespeeld %* (`game/completion.ts`) op de kaart: avonden, zijsporen, bekeken sporen en sterren.
   - *Herstelcode versie 6*: met sterren, jongen/meisje en de keuze over Bert; 16 tekens; oude codes werken nog.
 
+- **Feedback leraar 2: gewone Gouwenaars.**
+  - *Gewoon leven* (`data/gewoon.ts`, `components/map/GewoonSheet.tsx`): een eigen knop (huisje) op de kaart
+    naast Sporen, met vijf korte verhalen: de Nieuwehaven gedempt (1940), naar de film (Thalia, De Réunie,
+    Tobis Nieuws, Joden geweerd), ijs op de singels (drie strenge winters), de kaarsenfabriek, en, grijs, met
+    een vraag in plaats van een oordeel: het interneringskamp op hetzelfde terrein na de bevrijding. Op de
+    wandeling staan ze bij "onderweg te zien" waar de route er langs komt (ijs en film op weg naar de Kleiweg,
+    de Nieuwehaven op weg naar de Turfmarkt).
+  - *Zijspoor 16 "Zondag op het veld"* (najaar 1942, de Kleiweg, nu stop 2 van 11 op de wandeling): de veter
+    van de clubbal is geknapt en leer is schaars. Ruil je een weg door de straat (`game/ruil.ts`, acht verzonnen
+    mensen, twee doodlopende ruilen); sterren voor het aantal ruilen tegen het minimum (5).
+  - *Zijspoor 17 "Zeilweek 1942"* (de plassen bij Reeuwijk, buiten de oude stad: aan de rand van de kaart, niet
+    op de wandeling): zeil rond twee boeien en terug, recht tegen de wind in kan niet, overstag kost een slag
+    (`game/zeil.ts`, Dijkstra voor de snelste koers, 16). Nieuw geschil: programma's van 1942 in het archief
+    tegen "eerste gezamenlijke zeilweek 1946" bij Elfhoeven.
+  - 22 nieuwe feiten (`gewoon.*`, `voetbal.*`, `zeil.*`), allemaal ongecontroleerd. Elf nieuwe beelden
+    (Higgsfield): `public/img/gewoon/`, `public/img/zijspoor/`, twee pentekeningen voor de krant.
+  - *Herstelcode versie 7*: de twee zijsporen en hun sterren; de sterrenlijst van versie 6 staat nu vast.
+    Versie 7 is de laatste die in het versieveld van 3 bits past (zie `game/save.ts`).
+
 
 ## Half af
 - Nachtvaart is nog niet op een echte iPhone gespeeld (fps, duimbereik, moeilijkheid).
@@ -348,7 +367,7 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   ("J. Blaeu, 1649") in "Over dit spel": herkomst van het kaartbestand en jaartal nog controleren.
 
 ## Controle
-- `npm run build` · `npm test` (100 tests) · `npm run test:e2e` (speelt hoofdstuk 1 door op 390×844,
+- `npm run build` · `npm test` (160 tests) · `npm run test:e2e` (speelt hoofdstuk 1 door op 390×844,
   speelt het dossier van hoofdstuk 4 tot in de vaart en zet screenshots in `test-results/`) · `npm run assets`.
 - Ontwikkelhulp (alleen in dev): `/?canal=1` opent de vaart direct, `&z=-60` start verderop;
   `/?roof=1` opent de daken, `&cover=8` start verderop; `/?bike=1` opent de fietstocht (`&bomb=1` laat direct een bom vallen, `&plane=1` toont een
@@ -359,6 +378,9 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   (na een build) test de locatiemodus met een nagebootste gps en controleert manifest en service worker.
 
 ## Volgende stap
+000. Gewoon leven: lees de Tidinge 2025 nr. 2 over het kamp op het kaarsenfabriekterrein, zoek een bron voor
+   schaatsen op de Goudse singels in 1940–1942, zie Collectie varia 0200 inv.nr. 307 (zeilweek) in, en vraag
+   waar in 1942 werd gezeild. Herinneringen van Gouwenaars (met toestemming) kunnen hier later bij.
 00. Bonera: loop de Lage Gouwe en zoek de gevel (de coördinaten zijn op tientallen meters gezet), check de
    looproute van de Synagoge en naar de Markt, en vraag het Streekarchief of Groene Hart Archieven om het
    archief van het Comité Kinderuitzending en -Voeding (0398) en een foto van de fabriek. Vraag toestemming

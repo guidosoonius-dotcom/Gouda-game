@@ -129,6 +129,11 @@ function SideMark({ chapter, done, active, onSelect, u: U }: { chapter: Chapter;
       ) : (
         <circle r={2.4 * U} fill={active ? "#14181d" : "#e2a93a"} />
       )}
+      {chapter.edge && (
+        <text x={14 * U} y={26 * U} textAnchor="end" fill="#8f989f" fontFamily="var(--font-label)" fontWeight="600" fontSize={9 * U} letterSpacing={1.2 * U}>
+          {chapter.edge}
+        </text>
+      )}
     </g>
   );
 }
