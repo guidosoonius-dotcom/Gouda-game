@@ -80,6 +80,9 @@ export const OUTCOMES = {
   "side14.brood": ["thuis", "kok", "leeg"],
   // Side story at the Lage Gouwe: whether you gave your friend your card for the Kindervoeding.
   "side15.kaartje": ["gedeeld", "gehouden"],
+  // At home after the second evening (data/family.ts): whether you asked Willem for a hiding place for Bert.
+  // Stored with the outcomes (the choices' bit layout in the recovery code is fixed). Append only.
+  "ch2.bert": ["onderduik", "duitsland"],
 } as const;
 export type OutcomeId = keyof typeof OUTCOMES;
 
@@ -227,6 +230,34 @@ export const ECHOES: readonly Echo[] = [
     slot: "epilogue",
     when: { flag: "side15.kaartje", is: "gehouden" },
     text: "Dirk staat achter in de menigte en kijkt over iedereen heen. Als jullie ogen elkaar vinden, kijkt hij weg, en dan toch weer naar jou.",
+  },
+  {
+    id: "bert-onderduik-note",
+    chapter: 4,
+    slot: "scene",
+    when: { flag: "ch2.bert", is: "onderduik" },
+    text: "Willem buigt zich naar je toe. ‘Je broer maakt het goed. Hij vraagt om een boek, en om nieuwe sokken.’",
+  },
+  {
+    id: "bert-duitsland-card",
+    chapter: 4,
+    slot: "scene",
+    when: { flag: "ch2.bert", is: "duitsland" },
+    text: "Al weken is er geen brief van Bert gekomen. Moeder zegt dat de post uit Duitsland gewoon langzaam is.",
+  },
+  {
+    id: "bert-onderduik-square",
+    chapter: EPILOGUE,
+    slot: "epilogue",
+    when: { flag: "ch2.bert", is: "onderduik" },
+    text: "En dan loopt Bert de Markt op, bleek, met een baard die nergens op lijkt. Twee jaar heeft hij op een zolder buiten de stad gezeten. Hij tilt je op alsof je nog twaalf bent.",
+  },
+  {
+    id: "bert-duitsland-card-home",
+    chapter: EPILOGUE,
+    slot: "epilogue",
+    when: { flag: "ch2.bert", is: "duitsland" },
+    text: "Bert is er niet. Twee weken later komt er een kaart van een opvangkamp bij de grens: hij leeft. In juni staat hij voor de deur, mager, met het koffertje van moeder.",
   },
   {
     id: "puin-groep-faces",

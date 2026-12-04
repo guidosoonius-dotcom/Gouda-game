@@ -357,6 +357,18 @@ mogelijk niet dezelfde mensen. De herstelcode kreeg versie 5 zodat het nieuwe zi
 erin passen; de lijsten van oudere versies staan nu vast (`LATER_OUTCOMES`, `V4_OUTCOMES`) en worden niet
 meer afgeleid van het einde van `OUTCOMES`.
 
+## Een gezin als rode draad, sterren zonder oordeel (79)
+Feedback van een geschiedenisdocent: het spel miste een doorlopend verhaal en een reden om het uit te
+spelen. De rode draad is een gewoon gezin (vader, broer, zusje, moeder), omdat de meeste Gouwenaars
+niet in het verzet zaten en ook geen slachtoffer of fout waren; de raamvertelling met een leerling in 2026
+past bij de klas en bij de wandeling. De scènes zijn fictie, gelabeld, en elk staat op één feit uit het
+register. De keuze over Bert heeft gevolgen, maar Bert sterft niet door een keuze: een spel mag een kind
+niet straffen voor een morele afweging. Sterren meten alleen vaardigheid (ongezien, op tijd, alle bonnen
+goed), nooit wat je kiest; waar een keuze het spel makkelijker of moeilijker maakt (Kees mee, de sleutel van
+de kerkzolder) is dat het verhaal, geen straf. Opnieuw spelen verbetert alleen de sterren: de eerste keer
+is jouw verhaal, zoals in het echt. Hulpmodus telt gewoon mee voor de sterren. De nieuwe keuze staat bij de
+uitkomsten, niet bij de dilemma's, omdat de bitvolgorde van de dilemma's in oude herstelcodes vastligt.
+
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
 - Blaeu-kaart: pin-posities zijn op het oog geplaatst. Georefereren met controlepunten in M8.

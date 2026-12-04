@@ -433,6 +433,25 @@ export const FACTS = {
     source: "R. Stenvert e.a., ‘Monumenten in Nederland. Zuid-Holland’ (2004), Gouda, via DBNL; Wikipedia, ‘Turfmarkt (Gouda)’",
     verified: false,
   },
+  // The family running through the story (data/family.ts): the history their fiction stands on.
+  "arbeitseinsatz.oproep": {
+    claim: "Vanaf 1942 moesten steeds meer jonge Nederlandse mannen in Duitsland gaan werken. In 1943 werden hele jaargangen tegelijk opgeroepen. Wie niet ging, moest onderduiken.",
+    source: "Verzetsmuseum Amsterdam, ‘Arbeitseinsatz’; Wikipedia, ‘Arbeitseinsatz’",
+    todo: "welke jaargangen wanneer werden opgeroepen; hoe de oproepen in Gouda werden bezorgd",
+    verified: false,
+  },
+  "arbeitseinsatz.gouda": {
+    claim: "Volgens de gedenkplaat aan het stadhuis (1948) moesten ruim 2.200 Gouwenaars voor de bezetter werken. Ongeveer zestig van hen kwamen niet terug.",
+    source: "Goudse slachtoffers van de oorlog (gouda4045.nl), ‘Oorlogsmonumenten in Gouda’ (tekst van de gedenkplaat)",
+    todo: "waar de getallen op de plaat op gebaseerd zijn",
+    verified: false,
+  },
+  spoorwegstaking: {
+    claim: "Op 17 september 1944 riep de Nederlandse regering in Londen via Radio Oranje het spoorwegpersoneel op om te staken, om de Duitsers te hinderen. De spoormannen die het werk neerlegden, moesten onderduiken. De staking duurde tot de bevrijding.",
+    source: "Verzetsmuseum Amsterdam, ‘De Hongerwinter’ en ‘Spoorwegstaking’; Wikipedia, ‘Spoorwegstaking (1944)’",
+    todo: "hoeveel spoormannen in Gouda staakten; wat er met de werkplaats bij het station gebeurde",
+    verified: false,
+  },
   // The Kindervoeding at Bonera, Lage Gouwe (side story 15) and the hunger winter in Gouda. Mostly from one local
   // memory (AD, with Johannes van der Kist): to be checked against the committee's archive.
   "bonera.fabriek": {

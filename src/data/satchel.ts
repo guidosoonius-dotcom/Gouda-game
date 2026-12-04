@@ -1,16 +1,19 @@
 import { ECHOES, type Flags } from "@/game/choices";
 import { CHAPTERS } from "./chapters";
 import { SIDES } from "./sides";
+import { LETTERS, lettersFor, type LetterId } from "./family";
 
 export interface SatchelItem {
   id: string;
-  kind: "krant" | "voorwerp" | "bron";
+  kind: "krant" | "voorwerp" | "bron" | "brief";
   title: string;
   note: string;
   /** Fiction is always labelled as such. */
   fiction: boolean;
   /** Chapter whose mirror can be re-read from this item. */
   mirrorOf?: number;
+  /** A family letter that opens on tap (`data/family.ts`). */
+  letter?: LetterId;
 }
 
 /** The satchel is derived from progress, so it never needs to be saved separately. */
@@ -70,6 +73,11 @@ export function satchelItems(completed: number[], flags: Flags): SatchelItem[] {
       note: "Streekarchief Midden-Holland, archief van de Ortskommandantur Gouda, inv.nr. 20. Op te vragen in de studiezaal.",
       fiction: false,
     });
+  }
+  // the family's letters, as the scenes at home hand them over
+  for (const id of lettersFor(completed)) {
+    const l = LETTERS[id];
+    items.push({ id: `brief-${id}`, kind: "brief", title: `Brief van ${l.from}`, note: `${l.date}${l.place ? `, ${l.place}` : ""}. ${l.note(flags)}`, fiction: true, letter: id });
   }
   const nextChapter = Math.max(0, ...completed.filter((c) => c <= 6)) + 1;
   for (const e of ECHOES) {

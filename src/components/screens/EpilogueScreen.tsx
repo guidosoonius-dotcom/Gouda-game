@@ -1,5 +1,7 @@
 "use client";
 
+import { HOME_IN_MAY } from "@/data/family";
+import { heroText } from "@/game/hero";
 import { useState } from "react";
 import { CHOICES, EPILOGUE, echoesFor } from "@/game/choices";
 import { useGameStore } from "@/store/useGameStore";
@@ -60,12 +62,21 @@ export function EpilogueScreen() {
           </p>
         </section>
 
+        <section className="flex flex-col gap-2.5">
+          <span className="label text-[length:calc(11px*var(--ts,1))] text-wax">Thuis aan de Gouwe</span>
+          {HOME_IN_MAY.map((t) => (
+            <p key={t} className="m-0 font-news text-[length:calc(16px*var(--ts,1))] italic leading-[1.45]">
+              {heroText(t, flags)}
+            </p>
+          ))}
+        </section>
+
         {present.length > 0 && (
           <section className="flex flex-col gap-2.5">
             <span className="label text-[length:calc(11px*var(--ts,1))] text-wax">Wie er staan</span>
             {present.map((e) => (
               <p key={e.id} className="m-0 font-news text-[length:calc(16px*var(--ts,1))] italic leading-[1.45]">
-                {e.text}
+                {heroText(e.text, flags)}
               </p>
             ))}
             <span className="self-start border border-wax px-1.5 font-stamp text-[length:calc(11px*var(--ts,1))] tracking-[0.14em] text-wax">FICTIE</span>

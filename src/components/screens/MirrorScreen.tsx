@@ -1,5 +1,6 @@
 "use client";
 
+import { heroText } from "@/game/hero";
 import { useEffect, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { chapterById } from "@/data/places";
@@ -14,6 +15,8 @@ import { SPOREN } from "@/data/sporen";
 import { SpoorTeaser } from "@/components/map/SpoorTeaser";
 import { SporenSheet } from "@/components/map/SporenSheet";
 import { ArticleView, SourceSheet } from "@/components/mirror/Article";
+import { StarRow } from "@/components/ui/StarRow";
+import { STAR_GAMES } from "@/game/stars";
 
 const TS = {
   11: "text-[length:calc(11px*var(--ts,1))]",
@@ -28,10 +31,11 @@ const TS = {
  * ones are underlined in pencil.
  */
 export function MirrorScreen() {
-  const { chapter: chapterId, flags, rereading, completeChapter, completed, walkReading } = useGameStore();
+  const { chapter: chapterId, flags, rereading, completeChapter, completed, walkReading, stars } = useGameStore();
   const chapter = chapterById(chapterId);
   const mirror = chapter.mirror!;
-  const story = mirror.story(flags);
+  const raw = mirror.story(flags);
+  const story = { headline: heroText(raw.headline, flags), body: heroText(raw.body, flags) };
   const [lead, ...side] = PAPERS[chapter.id] ?? [];
   // a placeholder for a missing scan is a note for us, not for players: only in dev and preview builds
   const showScan = !!mirror.scan.image || SHOW_UNVERIFIED;
@@ -126,7 +130,7 @@ export function MirrorScreen() {
           {!rereading && (
             // iOS can wipe a site's storage: the code (with this chapter in it) brings the game back
             <p className={`m-0 border border-dashed border-[#1c1c1a]/50 px-3 py-2 ${TS[13]} leading-snug text-[#3a3935]`}>
-              Je herstelcode: <span className={`${TS[15]} text-[#1c1c1a]`}>{encodeSave({ completed: [...completed, chapter.id], flags })}</span>
+              Je herstelcode: <span className={`${TS[15]} text-[#1c1c1a]`}>{encodeSave({ completed: [...completed, chapter.id], flags, stars })}</span>
               <br />
               Schrijf hem op. Daarmee haal je je voortgang terug, ook op een ander toestel.
             </p>
@@ -134,6 +138,7 @@ export function MirrorScreen() {
         </div>
 
         <div className="flex flex-none flex-col gap-3 px-[22px] pb-[calc(22px+env(safe-area-inset-bottom))] pt-1 [text-shadow:none]">
+          {!walkReading && STAR_GAMES[chapter.id] && <StarRow id={chapter.id} />}
           <div className={`flex items-center gap-3 border-t-[3px] border-double border-[#1c1c1a] pt-3 ${walkReading ? "hidden" : ""}`}>
             <Satchel color="#1c1c1a" size={30} />
             <span className="flex flex-1 flex-col gap-px">

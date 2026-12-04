@@ -6,6 +6,9 @@ import { applyChoice, applyOutcome, type ChoiceId, type Flags, type OutcomeId, O
 import { CHAPTERS } from "@/data/chapters";
 import { chapterById, dossierPages } from "@/data/places";
 import type { Progress } from "@/game/save";
+import { best, type Stars } from "@/game/stars";
+import { endReplay, startReplay } from "@/game/replay";
+import { HERO_FLAG, type Hero } from "@/game/hero";
 
 export type View = "title" | "map" | "dossier" | "task" | "mirror" | "epilogue" | "walk" | "walkstop";
 export type Mode = "location" | "home";
@@ -54,6 +57,13 @@ interface GameState {
   walkStop: number;
   walkSeen: number[];
   walkReading: boolean;
+  /** Best stars per game, by chapter or side-story id (`game/stars.ts`). */
+  stars: Record<number, number>;
+  /** While a finished chapter is played again: the story as it was, put back when the replay ends.
+   *  The first time decides your story; a replay only improves the stars. */
+  storyFlags: Flags | null;
+  /** Scenes at home (`data/family.ts`) already shown over the map. */
+  interludes: string[];
 
   start: (mode: Mode) => void;
   setMode: (mode: Mode) => void;
@@ -67,6 +77,11 @@ interface GameState {
   /** Record a choice made in the middle of a task, without leaving the task. */
   decide: (id: ChoiceId, option: "A" | "B") => void;
   finishTask: <K extends OutcomeId>(id: K, value: (typeof OUTCOMES)[K][number]) => void;
+  /** Boy or girl (`game/hero.ts`), kept as a flag so it travels with the story. */
+  setHero: (hero: Hero) => void;
+  seeInterlude: (id: string) => void;
+  /** Record the stars of the game that was just played; only a better result is kept. */
+  scoreGame: (id: number, stars: Stars) => void;
   completeChapter: () => void;
   finishEpilogue: (letter: string) => void;
   rereadMirror: (id: number) => void;
@@ -106,12 +121,15 @@ export const useGameStore = create<GameState>()(
       walkStop: 0,
       walkSeen: [],
       walkReading: false,
+      stars: {},
+      storyFlags: null,
+      interludes: [],
 
       start: (mode) => set({ mode, view: "map" }),
       setMode: (mode) => set({ mode }),
-      go: (view) => set({ view }),
-      openChapter: (id) => set({ chapter: id, page: 0, view: "dossier", rereading: false }),
-      openTask: (id) => set({ chapter: id, view: "task", rereading: false }),
+      go: (view) => set(view === "map" ? { view, ...endReplay(get()) } : { view }),
+      openChapter: (id) => set((s) => ({ chapter: id, page: 0, view: "dossier", rereading: false, ...startReplay(s, id) })),
+      openTask: (id) => set((s) => ({ chapter: id, view: "task", rereading: false, ...startReplay(s, id) })),
       nextPage: () => set((s) => ({ page: s.page + 1 })),
       advance: () => {
         const { chapter, page, mode } = get();
@@ -124,6 +142,10 @@ export const useGameStore = create<GameState>()(
       },
       decide: (id, option) => set((s) => ({ flags: applyChoice(s.flags, id, option) })),
       finishTask: (id, value) => set((s) => ({ flags: applyOutcome(s.flags, id, value) })),
+      setHero: (hero) =>
+        set((s) => ({ flags: { ...s.flags, [HERO_FLAG]: hero }, storyFlags: s.storyFlags && { ...s.storyFlags, [HERO_FLAG]: hero } })),
+      seeInterlude: (id) => set((s) => (s.interludes.includes(id) ? s : { interludes: [...s.interludes, id] })),
+      scoreGame: (id, stars) => set((s) => ({ stars: { ...s.stars, [id]: best(s.stars[id], stars) } })),
       completeChapter: () => {
         const { chapter, completed, rereading, walkReading } = get();
         if (walkReading) return set({ view: "walkstop", rereading: false, walkReading: false });
@@ -131,6 +153,7 @@ export const useGameStore = create<GameState>()(
         set({
           completed: completed.includes(chapter) ? completed : [...completed, chapter].sort((a, b) => a - b),
           view: "map",
+          ...endReplay(get()),
         });
       },
       finishEpilogue: (letter) =>
@@ -140,10 +163,10 @@ export const useGameStore = create<GameState>()(
         const { view, page } = get();
         if (view === "map" || view === "walk") return set({ view: "title" });
         if (view === "walkstop") return set({ view: "walk" });
-        if (view === "dossier") return set(page > 0 ? { page: page - 1 } : { view: "map" });
+        if (view === "dossier") return set(page > 0 ? { page: page - 1 } : { view: "map", ...endReplay(get()) });
         // leaving the newspaper counts as reading it, as the button at its foot does
         if (view === "mirror") return get().completeChapter();
-        if (view === "task" || view === "epilogue") return set({ view: "map" });
+        if (view === "task" || view === "epilogue") return set({ view: "map", ...endReplay(get()) });
       },
       toggleMute: () => set((s) => ({ muted: !s.muted })),
       setTextScale: (textScale) => set({ textScale }),
@@ -152,8 +175,8 @@ export const useGameStore = create<GameState>()(
       openStop: (index, place) => set((s) => ({ view: "walkstop", walkStop: index, walkSeen: s.walkSeen.includes(place) ? s.walkSeen : [...s.walkSeen, place] })),
       readPaper: (id) => set({ chapter: id, view: "mirror", rereading: true, walkReading: true }),
       markSeen: (id) => set((s) => (s.seen.includes(id) ? s : { seen: [...s.seen, id] })),
-      restore: (p) => set({ completed: p.completed, flags: p.flags, view: "map" }),
-      reset: () => set({ completed: [], flags: {}, seen: [], walkSeen: [], walkStop: 0, letter: "", chapter: 1, page: 0, view: "title", rereading: false }),
+      restore: (p) => set((s) => ({ completed: p.completed, flags: p.flags, stars: p.stars ?? s.stars, storyFlags: null, view: "map" })),
+      reset: () => set({ completed: [], flags: {}, stars: {}, storyFlags: null, interludes: [], seen: [], walkSeen: [], walkStop: 0, letter: "", chapter: 1, page: 0, view: "title", rereading: false }),
     }),
     {
       name: "koerier-aan-de-gouwe",
@@ -185,6 +208,9 @@ export const useGameStore = create<GameState>()(
         chapter: s.chapter,
         page: s.page,
         rereading: s.rereading,
+        stars: s.stars,
+        storyFlags: s.storyFlags,
+        interludes: s.interludes,
       }),
     },
   ),

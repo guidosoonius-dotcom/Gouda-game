@@ -8,6 +8,7 @@ import { TUNING } from "@/game/tuning";
 import { isFrozen } from "@/lib/pause";
 import { sfx } from "@/lib/sound";
 import { useStill } from "@/lib/still";
+import { toonbankStars } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
 import { CounterBread } from "./toonbank/CounterBread";
 import { CounterCard, CounterChoice } from "./toonbank/CounterCard";
@@ -24,6 +25,7 @@ const TICK = 0.25;
  */
 export function ToonbankPuzzle({ onSolved }: { onSolved: () => void }) {
   const finishTask = useGameStore((s) => s.finishTask);
+  const scoreGame = useGameStore((s) => s.scoreGame);
   const still = useStill();
   const [shop, setShop] = useState<Shop>(start);
   const waited = useRef(0);
@@ -52,6 +54,7 @@ export function ToonbankPuzzle({ onSolved }: { onSolved: () => void }) {
   useEffect(() => {
     if (!done) return;
     finishTask("side14.brood", outcome(shop));
+    scoreGame(14, toonbankStars(shop.wrong, shop.over));
     onSolved();
   }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
 

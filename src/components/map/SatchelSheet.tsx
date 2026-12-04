@@ -10,8 +10,10 @@ import { sfx } from "@/lib/sound";
 import { Arrow, Speaker } from "@/components/ui/icons";
 import { SettingsSheet } from "@/components/ui/SettingsSheet";
 import { AboutSheet } from "@/components/ui/AboutSheet";
+import { LetterSheet } from "@/components/thuis/LetterSheet";
+import type { LetterId } from "@/data/family";
 
-const KIND_LABEL: Record<SatchelItem["kind"], string> = { krant: "KRANT", voorwerp: "VOORWERP", bron: "BRON" };
+const KIND_LABEL: Record<SatchelItem["kind"], string> = { krant: "KRANT", voorwerp: "VOORWERP", bron: "BRON", brief: "BRIEF" };
 
 function Item({ item, onRead }: { item: SatchelItem; onRead?: () => void }) {
   const body = (
@@ -41,12 +43,14 @@ export function SatchelSheet({ onClose }: { onClose: () => void }) {
   const { completed, flags, muted, letter, toggleMute, rereadMirror, restore, reset } = useGameStore();
   const items = satchelItems(completed, flags);
   const made = CHOICES.filter((c) => flags[c.id]);
-  const code = encodeSave({ completed, flags });
+  const stars = useGameStore((s) => s.stars);
+  const code = encodeSave({ completed, flags, stars });
   const [entry, setEntry] = useState("");
   const [error, setError] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [about, setAbout] = useState(false);
   const [settings, setSettings] = useState(false);
+  const [letterOpen, setLetterOpen] = useState<LetterId | null>(null);
 
   const tryRestore = () => {
     const p = decodeSave(entry);
@@ -96,7 +100,7 @@ export function SatchelSheet({ onClose }: { onClose: () => void }) {
                 <Item
                   key={it.id}
                   item={it}
-                  onRead={it.mirrorOf ? () => (sfx.paper(), rereadMirror(it.mirrorOf!)) : undefined}
+                  onRead={it.mirrorOf ? () => (sfx.paper(), rereadMirror(it.mirrorOf!)) : it.letter ? () => (sfx.paper(), setLetterOpen(it.letter!)) : undefined}
                 />
               ))}
             </ul>
@@ -176,6 +180,7 @@ export function SatchelSheet({ onClose }: { onClose: () => void }) {
       </motion.section>
       <AnimatePresence>{about && <AboutSheet onClose={() => setAbout(false)} />}</AnimatePresence>
       <AnimatePresence>{settings && <SettingsSheet onClose={() => setSettings(false)} />}</AnimatePresence>
+      <AnimatePresence>{letterOpen && <LetterSheet id={letterOpen} onClose={() => setLetterOpen(null)} />}</AnimatePresence>
     </motion.div>
   );
 }

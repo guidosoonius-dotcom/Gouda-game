@@ -5,6 +5,8 @@ import { motion } from "motion/react";
 import { emptyPlacement, evaluate, place, remove, type Placement } from "@/game/rooms";
 import { ROOM_LEVELS } from "@/data/rooms";
 import { sfx } from "@/lib/sound";
+import { roomsStars } from "@/game/stars";
+import { useGameStore } from "@/store/useGameStore";
 import { MaxLetter } from "./MaxLetter";
 import { RoomBoard } from "./RoomBoard";
 
@@ -22,6 +24,9 @@ export function RoomsPuzzle({ onSolved }: { onSolved: () => void }) {
   const { rules, bad, solved } = useMemo(() => evaluate(level, p), [level, p]);
   const last = li === ROOM_LEVELS.length - 1;
   const root = useRef<HTMLDivElement>(null);
+  const scoreGame = useGameStore((s) => s.scoreGame);
+  // every placement over all rooms, for the stars (there are no hints to count)
+  const moves = useRef(0);
   // a new room starts at its picture, not wherever the last one was scrolled to
   useEffect(() => {
     root.current?.parentElement?.scrollTo({ top: 0 });
@@ -30,10 +35,14 @@ export function RoomsPuzzle({ onSolved }: { onSolved: () => void }) {
   useEffect(() => {
     if (!solved) return;
     sfx.chime();
-    if (last) onSolved();
+    if (last) {
+      scoreGame(11, roomsStars(moves.current, ROOM_LEVELS.reduce((n, l) => n + l.tokens.length, 0)));
+      onSolved();
+    }
   }, [solved]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const put = (next: Placement) => {
+    moves.current += 1;
     setHist((h) => [...h, p]);
     setP(next);
     setSel("");

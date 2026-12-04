@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { AnimatePresence, motion } from "motion/react";
 import { TUNING } from "@/game/tuning";
+import { roofStars } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
 import { ambience, sfx, unlockAudio } from "@/lib/sound";
 import { Arrow } from "@/components/ui/icons";
@@ -79,7 +80,7 @@ function Loop({ sim, input, onHud, onEvent }: {
 }
 
 export function RoofGame() {
-  const { go, finishTask, advance } = useGameStore();
+  const { go, finishTask, advance, scoreGame } = useGameStore();
   const kees = useGameStore((s) => s.flags["ch2.kees"] === "mee");
   // Willem's key to the church attic (chapter 1): you start two roofs further.
   const startCover = useGameStore((s) => (s.flags["ch1.pass"] === "glazen" ? 2 : 0));
@@ -127,10 +128,11 @@ export function RoofGame() {
       if (type === "done" && result) {
         setOutcome(result);
         finishTask("ch2.task", result);
+        scoreGame(2, roofStars(result));
         setPhase("done");
       }
     },
-    [finishTask],
+    [finishTask, scoreGame],
   );
 
   const x0 = ROOF.covers[startCover];

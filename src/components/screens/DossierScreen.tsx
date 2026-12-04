@@ -1,5 +1,6 @@
 "use client";
 
+import { heroText } from "@/game/hero";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { chapterById, dossierPages, isFinished } from "@/data/places";
@@ -111,7 +112,7 @@ export function DossierScreen() {
         >
           {page.kind === "scene" && (
             <>
-              <Slip lines={page.lines} quote={page.quote} echo={echo} onDone={markTyped} />
+              <Slip lines={page.lines.map((l) => heroText(l, flags))} quote={page.quote && heroText(page.quote, flags)} echo={echo && heroText(echo, flags)} onDone={markTyped} />
               <Continue label="Verder" onPress={advance} dim={!typed} />
             </>
           )}
@@ -161,7 +162,7 @@ export function DossierScreen() {
           )}
           {page.kind === "dilemma" && (
             <>
-              <Slip lines={page.lines} quote={page.quote} onDone={markTyped} />
+              <Slip lines={page.lines.map((l) => heroText(l, flags))} quote={heroText(page.quote, flags)} onDone={markTyped} />
               <Dilemma id={page.choice} ready={typed} />
             </>
           )}

@@ -1,5 +1,7 @@
 "use client";
 
+import { STAR_GAMES } from "@/game/stars";
+import { StarRow } from "@/components/ui/StarRow";
 import { motion } from "motion/react";
 import type { Chapter } from "@/data/chapters";
 import { formatMetres, type GeoState } from "@/lib/geo";
@@ -80,6 +82,11 @@ export function ChapterCard({
         <Field label={location ? "TIJD" : "DATUM"} value={location ? chapter.time : chapter.dateShort} />
         <Field label={distanceLabel} value={distance} accent={location} />
       </div>
+      {state === "done" && STAR_GAMES[chapter.id] && (
+        <div className="pl-[34px]">
+          <StarRow id={chapter.id} />
+        </div>
+      )}
       <button
         type="button"
         onClick={primary.onPress}

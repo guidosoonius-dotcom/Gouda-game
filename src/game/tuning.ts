@@ -49,6 +49,20 @@ export const TUNING = {
     packing: { rumbleInterval: 1.5 },
     toonbank: { unrestPerSecond: 0.6, tolerance: 1.5 },
   },
+  /**
+   * Stars per game (`game/stars.ts`): one for finishing, two and three for playing well. They measure
+   * skill only, never a choice the player made (giving bread away, taking Kees along).
+   */
+  stars: {
+    /** Glass packing: three stars when all crates are shut by yourself after at most this many shock waves. */
+    packingRumbles: 1,
+    /** Orphanage rooms: moves per child placed, at most, for three and for two stars. */
+    roomsMovesPerToken: [1.25, 2],
+    /** The counter: wrong coupons tried, at most, for three and for two stars. */
+    toonbankWrong: [0, 3],
+    /** The counter: grams of margarine over the portions, at most, for three stars. */
+    toonbankOver: 20,
+  },
   ui: {
     /** Text size steps (multiplier on every font size): normal, large, largest. */
     textScales: [1, 1.15, 1.3],

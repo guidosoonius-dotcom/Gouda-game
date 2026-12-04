@@ -9,6 +9,13 @@ import { AboutSheet } from "@/components/ui/AboutSheet";
 import { AnimatePresence } from "motion/react";
 import { useState } from "react";
 import { CHAPTERS } from "@/data/chapters";
+import { createContext, useContext } from "react";
+import { HERO_FLAG } from "@/game/hero";
+import { HeroSheet } from "@/components/ui/HeroSheet";
+
+/** The first time a game starts, the title screen asks boy or girl before the map opens. */
+const AskHero = createContext<(mode: Mode) => void>(() => {});
+const useAskHero = () => useContext(AskHero);
 
 function ModeButton({
   mode,
@@ -25,6 +32,8 @@ function ModeButton({
   onPress?: () => void;
 }) {
   const start = useGameStore((s) => s.start);
+  const hasHero = useGameStore((s) => !!s.flags[HERO_FLAG]);
+  const ask = useAskHero();
   return (
     <button
       type="button"
@@ -32,7 +41,7 @@ function ModeButton({
         unlockAudio();
         sfx.paper();
         if (onPress) onPress();
-        else if (mode) start(mode);
+        else if (mode) (hasHero ? start(mode) : ask(mode));
       }}
       className={`flex min-h-16 items-center justify-between px-[18px] text-left transition-transform active:translate-x-1 ${
         primary ? "bg-ochre text-slate" : "border border-parchment/45 bg-night/35 text-parchment"
@@ -62,8 +71,12 @@ export function TitleScreen() {
   const walked = useGameStore((s) => s.walkSeen.length > 0);
   const [about, setAbout] = useState(false);
   const [settings, setSettings] = useState(false);
+  const [asking, setAsking] = useState<Mode | null>(null);
+  const setHero = useGameStore((s) => s.setHero);
+  const start = useGameStore((s) => s.start);
 
   return (
+    <AskHero.Provider value={setAsking}>
     <div className="absolute inset-0 overflow-hidden bg-night text-parchment">
       <div
         className="anim-kenburns absolute -inset-5 bg-cover"
@@ -144,6 +157,19 @@ export function TitleScreen() {
       </div>
       <AnimatePresence>{about && <AboutSheet onClose={() => setAbout(false)} />}</AnimatePresence>
       <AnimatePresence>{settings && <SettingsSheet onClose={() => setSettings(false)} />}</AnimatePresence>
+      <AnimatePresence>
+        {asking && (
+          <HeroSheet
+            onClose={() => setAsking(null)}
+            onPick={(h) => {
+              setHero(h);
+              start(asking);
+              setAsking(null);
+            }}
+          />
+        )}
+      </AnimatePresence>
     </div>
+    </AskHero.Provider>
   );
 }

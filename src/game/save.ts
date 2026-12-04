@@ -5,12 +5,15 @@
  *   | version >= 2: side stories 11..14 (4) | version >= 3: outcomes added later (2 each)
  *   | version >= 4: the outcomes added after those (2 each)
  *   | version >= 5: side story 15 (1) and the outcome of its card (2)
+ *   | version >= 6: the outcomes after that (2 each), boy or girl (2), and the best stars per game (2 each)
  * Codes of older versions (written before the side stories, or before their outcomes) still decode.
  */
 import { CHOICES, OUTCOMES, type Flags } from "./choices";
+import { HERO_FLAG } from "./hero";
+import { starGameIds } from "./stars";
 
 const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // Crockford base32, no I L O U
-const VERSION = 5;
+const VERSION = 6;
 const ALL_OUTCOMES = Object.keys(OUTCOMES) as (keyof typeof OUTCOMES)[];
 /** The outcomes version 1 knew; the next two are stored after the side stories (version 3). */
 const OUTCOME_IDS = ALL_OUTCOMES.slice(0, 4);
@@ -19,6 +22,11 @@ const LATER_OUTCOMES = ALL_OUTCOMES.slice(4, 6);
 const V4_OUTCOMES: typeof ALL_OUTCOMES = [];
 /** Version 5: the outcome of the card at the Kindervoeding. Append only: later outcomes get their own version. */
 const V5_OUTCOMES = ALL_OUTCOMES.slice(6, 7);
+/** Version 6: the choice about Bert at home. Append only: later outcomes get their own version. */
+const V6_OUTCOMES = ALL_OUTCOMES.slice(7, 8);
+/** Games with stars, in bit order (version 6). Append only. */
+const STAR_IDS = [...starGameIds];
+const HEROES = ["jongen", "meisje"];
 /** Side stories, in bit order. Append only. */
 const SIDE_IDS = [11, 12, 13, 14];
 /** Side stories added in version 5 (the Kindervoeding at Bonera). Append only. */
@@ -28,19 +36,22 @@ const BITS_V2 = BITS_V1 + SIDE_IDS.length;
 const BITS_V3 = BITS_V2 + LATER_OUTCOMES.length * 2;
 const BITS_V4 = BITS_V3 + V4_OUTCOMES.length * 2;
 const BITS_V5 = BITS_V4 + V5_SIDE_IDS.length + V5_OUTCOMES.length * 2;
-const CHARS_BY_VERSION: Record<number, number> = { 1: Math.ceil(BITS_V1 / 5), 2: Math.ceil(BITS_V2 / 5), 3: Math.ceil(BITS_V3 / 5), 4: Math.ceil(BITS_V4 / 5), 5: Math.ceil(BITS_V5 / 5) };
+const BITS_V6 = BITS_V5 + V6_OUTCOMES.length * 2 + 2 + STAR_IDS.length * 2;
+const CHARS_BY_VERSION: Record<number, number> = { 1: Math.ceil(BITS_V1 / 5), 2: Math.ceil(BITS_V2 / 5), 3: Math.ceil(BITS_V3 / 5), 4: Math.ceil(BITS_V4 / 5), 5: Math.ceil(BITS_V5 / 5), 6: Math.ceil(BITS_V6 / 5) };
 const CHARS = CHARS_BY_VERSION[VERSION];
 
 export interface Progress {
   completed: number[];
   flags: Flags;
+  /** Best stars per game; codes from before version 6 bring none back. */
+  stars?: Record<number, number>;
 }
 
 function checksum(digits: number[]): number {
   return digits.reduce((acc, d, i) => (acc + d * (i + 3)) % 32, 7);
 }
 
-export function encodeSave({ completed, flags }: Progress): string {
+export function encodeSave({ completed, flags, stars = {} }: Progress): string {
   let bits = 0n;
   let shift = 0n;
   const push = (value: number, width: number) => {
@@ -62,6 +73,9 @@ export function encodeSave({ completed, flags }: Progress): string {
   V4_OUTCOMES.forEach(outcome);
   push(V5_SIDE_IDS.reduce((m, id, i) => (completed.includes(id) ? m | (1 << i) : m), 0), V5_SIDE_IDS.length);
   V5_OUTCOMES.forEach(outcome);
+  V6_OUTCOMES.forEach(outcome);
+  push(HEROES.indexOf(flags[HERO_FLAG] ?? "") + 1, 2);
+  for (const id of STAR_IDS) push(Math.max(0, Math.min(3, stars[id] ?? 0)), 2);
   const digits: number[] = [];
   for (let i = 0; i < CHARS; i++) digits.push(Number((bits >> BigInt(i * 5)) & 31n));
   const body = digits.map((d) => ALPHABET[d]).join("");
@@ -120,5 +134,16 @@ export function decodeSave(code: string): Progress | null {
     V5_SIDE_IDS.forEach((id, i) => sides & (1 << i) && completed.push(id));
     if (!V5_OUTCOMES.every(outcome)) return null;
   }
-  return { completed, flags };
+  const stars: Record<number, number> = {};
+  if (version >= 6) {
+    if (!V6_OUTCOMES.every(outcome)) return null;
+    const hero = pull(2);
+    if (hero > HEROES.length) return null;
+    if (hero > 0) flags[HERO_FLAG] = HEROES[hero - 1];
+    for (const id of STAR_IDS) {
+      const n = pull(2);
+      if (n > 0) stars[id] = n;
+    }
+  }
+  return Object.keys(stars).length ? { completed, flags, stars } : { completed, flags };
 }

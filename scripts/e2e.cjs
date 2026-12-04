@@ -75,6 +75,33 @@ async function packCrate(page, crateNo) {
     const expectText = async (text) => {
       await page.getByText(text, { exact: false }).first().waitFor({ timeout: 15000 });
     };
+    /** A scene at home: tap the typed slip to finish it, then the button underneath. */
+    const passScene = async (button, name) => {
+      await page.waitForTimeout(600);
+      await page.locator("p.font-type").first().click();
+      await page.waitForTimeout(900);
+      if (name) await shot(name);
+      await page.getByRole("button", { name: new RegExp(button, "i") }).last().click();
+      await page.waitForTimeout(700);
+    };
+    /** Every scene at home waiting over the map (after progress was set by hand), the Bert choice included. */
+    const passScenes = async (shotName) => {
+      for (let i = 0; i < 8; i++) {
+        const open = await page.getByText(/Thuis aan de Gouwe|Gouda, 2026/).first().isVisible().catch(() => false);
+        if (!open) return;
+        await page.waitForTimeout(500);
+        await page.locator("p.font-type").first().click();
+        await page.waitForTimeout(900);
+        const choice = page.getByRole("button", { name: /Zeg niets/i });
+        if (await choice.isVisible().catch(() => false)) {
+          if (shotName) await shot(shotName);
+          await choice.click();
+        } else {
+          await page.getByRole("button", { name: /^(Verder|Open de kaart|Sluit de tas)/i }).last().click();
+        }
+        await page.waitForTimeout(900);
+      }
+    };
 
     await page.goto(base);
     await expectText("aan de Gouwe");
@@ -82,6 +109,12 @@ async function packCrate(page, crateNo) {
     await shot("01-titel");
 
     await page.getByRole("button", { name: /Speel thuis/i }).click();
+    // the first time: boy or girl, then the pupil in 2026 opens the courier's bag
+    await expectText("Wie ben jij?");
+    await shot("01b-wie-ben-jij");
+    await page.getByRole("button", { name: /Een meisje/i }).click();
+    await expectText("Gouda, 2026");
+    await passScene("Open de kaart", "01c-proloog");
     await expectText("De Kisten van Sint-Jan");
     await page.waitForTimeout(2200);
     await shot("02-kaart");
@@ -118,6 +151,9 @@ async function packCrate(page, crateNo) {
     await page.waitForTimeout(2600);
     await shot("06-krant");
     await page.getByRole("button", { name: /Volgend adres/i }).click();
+    // at home, after the first evening
+    await expectText("Thuis aan de Gouwe · mei 1940");
+    await passScene("Verder", "06b-thuis");
 
     await expectText("Drukinkt in het Donker");
     await page.waitForTimeout(2200);
@@ -187,6 +223,8 @@ async function packCrate(page, crateNo) {
     });
     await page.goto(base);
     await page.getByRole("button", { name: /thuis/i }).click();
+    await page.waitForTimeout(1200);
+    await passScenes("09c-thuis-bert");
     await expectText("Vluchtspoor bij het Station");
     // during the map transition the old and new sheet can both be mounted for a moment
     await page.getByRole("button", { name: /Open het dossier/i }).last().click();
@@ -209,12 +247,17 @@ async function packCrate(page, crateNo) {
     });
     await page.goto(base);
     await page.getByRole("button", { name: /thuis/i }).click();
+    await page.waitForTimeout(1200);
+    await passScenes();
     await page.getByRole("button", { name: /naar de Markt/i }).click();
     await expectText("Het is licht");
     await expectText("Wie er staan");
     await page.getByLabel("Brief aan later").fill("Vergeet niet hoe gewoon de mensen waren.");
     await shot("11-epiloog");
     await page.getByRole("button", { name: /Sluit het dossier/i }).click();
+    // the pupil in 2026 closes the bag
+    await expectText("Gouda, 2026");
+    await passScene("Sluit de tas", "12-slot-2026");
     await expectText("HERLEES DE EPILOOG");
 
     if (errors.length) {

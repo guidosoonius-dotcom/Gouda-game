@@ -6,6 +6,7 @@ import { useStill } from "@/lib/still";
 import { decide, messenger, nextDay, START, toolsOn, type DeskState, type Result, type Tool, type Verdict } from "@/game/bureau";
 import { FRIDAY_FACT, ORDERS, OUTCOME_TEXT } from "@/data/bureau";
 import { TUNING } from "@/game/tuning";
+import { bureauStars } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
 import { sfx } from "@/lib/sound";
 import { FactText } from "@/components/ui/Fact";
@@ -24,6 +25,7 @@ const STAMP: Record<Verdict, { label: string; color: string }> = {
  */
 export function BureauPuzzle({ onSolved }: { onSolved: () => void }) {
   const finishTask = useGameStore((s) => s.finishTask);
+  const scoreGame = useGameStore((s) => s.scoreGame);
   const still = useStill();
   const [desk, setDesk] = useState<DeskState>(START);
   const [line, setLine] = useState(-1);
@@ -37,6 +39,7 @@ export function BureauPuzzle({ onSolved }: { onSolved: () => void }) {
   useEffect(() => {
     if (!friday) return;
     finishTask("side12.bode", outcome);
+    scoreGame(12, bureauStars(outcome));
     onSolved();
   }, [friday]); // eslint-disable-line react-hooks/exhaustive-deps
 

@@ -307,6 +307,23 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   looproutes van en naar de Markt. Herstelcode nu versie 5 (oude codes blijven werken, getest met een echte
   versie-4-code). Beelden: een winterse gevel naar de AD-foto en een pentekening van de hal (Higgsfield).
 
+- **Feedback leraar 1: doorlopende verhaallijn en sterren.**
+  - *Gezin en raamvertelling* (`data/family.ts`, `components/thuis/*`): een leerling in 2026 krijgt de
+    koerierstas voor een werkstuk (proloog en slot); na de krant van elk hoofdstuk een scène thuis aan de
+    Gouwe: vader bij de spoorwerkplaats, Bert die wordt opgeroepen (keuze: Willem om een onderduikadres
+    vragen of niet, `ch2.bert`), de lege stoel, vader op zolder na de spoorwegstaking, Rie met de vuilnisauto
+    naar het oosten. Brieven van Bert (uit Duitsland met censuurbalken, of zonder afzender), vader en Rie in de
+    koerierstas. Elke scène staat op één feit uit het register (drie nieuwe: Arbeitseinsatz, 2.200 Gouwenaars,
+    spoorwegstaking). In de epiloog "Thuis aan de Gouwe", en Bert komt terug, hoe hangt af van je keuze;
+    nooit dood door een keuze (test). Zes nieuwe beelden in `public/img/thuis/`.
+  - *Jongen of meisje* (`game/hero.ts`): gekozen bij de start, te wijzigen bij Instellingen. Tekst schrijft
+    `{jongen|meisje}`; opgeslagen als vlag `hero`.
+  - *Sterren* (`game/stars.ts`): een ster voor klaar, twee en drie voor goed spel, per minigame en puzzel
+    (niet bij H3, de synagoge en Bonera). Ze meten alleen vaardigheid, nooit een keuze. Beste poging telt;
+    opnieuw spelen verandert je verhaal niet (`game/replay.ts`). Zichtbaar in de krant en op de kaart.
+  - *Uitgespeeld %* (`game/completion.ts`) op de kaart: avonden, zijsporen, bekeken sporen en sterren.
+  - *Herstelcode versie 6*: met sterren, jongen/meisje en de keuze over Bert; 16 tekens; oude codes werken nog.
+
 
 ## Half af
 - Nachtvaart is nog niet op een echte iPhone gespeeld (fps, duimbereik, moeilijkheid).

@@ -69,8 +69,17 @@ describe("recovery code", () => {
     expect(decodeSave("KG-W000485-4")).toEqual({ completed: [1, 2, 14], flags: { "side14.brood": "kok", "ch2.task": "gezien", "side12.bode": "lijstje" } });
   });
 
+  it("round-trips the stars, boy or girl and the choice about Bert, and still reads a code from before them (version 5)", () => {
+    const p: Progress = { completed: [1, 2, 3], flags: { "ch2.bert": "onderduik", hero: "meisje", "ch2.task": "ongezien" }, stars: { 1: 2, 2: 3, 14: 1 } };
+    expect(decodeSave(encodeSave(p))).toEqual(p);
+    const q: Progress = { completed: [1, 2], flags: { "ch2.bert": "duitsland", hero: "jongen" } };
+    expect(decodeSave(encodeSave(q))).toEqual(q);
+    // written by version 5, before stars and the family
+    expect(decodeSave("KG-XG0000R0-P")).toEqual({ completed: [1, 2, 15], flags: { "side15.kaartje": "gedeeld", "ch1.pass": "student" } });
+  });
+
   it("is short enough to write down", () => {
-    expect(encodeSave({ completed: [1, 2, 3, 4, 5, 6, 11, 12, 13, 14], flags: { "side12.bode": "weg" } }).length).toBeLessThanOrEqual(13);
+    expect(encodeSave({ completed: [1, 2, 3, 4, 5, 6, 11, 12, 13, 14], flags: { "side12.bode": "weg" } }).length).toBeLessThanOrEqual(17);
   });
 
   it("accepts sloppy typing: lower case, spaces, O for 0, I/L for 1", () => {

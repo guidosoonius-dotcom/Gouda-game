@@ -1,8 +1,10 @@
 "use client";
 
+import { heroText } from "@/game/hero";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { TUNING } from "@/game/tuning";
+import { packingStars } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
 import { sfx } from "@/lib/sound";
 import { Arrow, Back } from "@/components/ui/icons";
@@ -15,7 +17,7 @@ const MAX = TUNING.packing.rumblesBeforeHelp;
 
 function willemSays(phase: string, rumbles: number, moves: number, helped: boolean, levelIndex: number): string {
   if (phase === "done") return helped ? "‘Geeft niks. Het glas is heel, daar gaat het om.’" : "‘Netjes. Daar kan geen strohalm meer bij.’";
-  if (phase === "helping") return "‘Laat mij maar, jongen. De vloer trilt te hard.’";
+  if (phase === "helping") return "‘Laat mij maar, {jongen|meisje}. De vloer trilt te hard.’";
   if (phase === "lid") return "‘Die is dicht.’";
   if (rumbles === 2) return "‘Weer een. Het komt dichterbij, lijkt het.’";
   if (rumbles === 1) return "‘Dat was Rotterdam. Doorwerken.’";
@@ -25,7 +27,8 @@ function willemSays(phase: string, rumbles: number, moves: number, helped: boole
 }
 
 export function PackingGame() {
-  const { finishTask, advance, go } = useGameStore();
+  const { finishTask, advance, go, scoreGame } = useGameStore();
+  const flags = useGameStore((s) => s.flags);
   const stage = useRef<HTMLDivElement>(null);
   const crate = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 390, h: 844 });
@@ -57,6 +60,7 @@ export function PackingGame() {
   const finish = () => {
     sfx.paper();
     finishTask("ch1.task", g.helped ? "willem" : "alleen");
+    scoreGame(1, packingStars(g.helped, g.rumbles));
     advance();
   };
 
@@ -144,7 +148,7 @@ export function PackingGame() {
                 transition={{ duration: 0.25 }}
                 className="m-0 font-news text-[length:calc(16px*var(--ts,1))] italic leading-[1.35]"
               >
-                {willemSays(g.phase, g.rumbles, g.moves, g.helped, g.levelIndex)}
+                {heroText(willemSays(g.phase, g.rumbles, g.moves, g.helped, g.levelIndex), flags)}
               </motion.p>
             </AnimatePresence>
           </div>

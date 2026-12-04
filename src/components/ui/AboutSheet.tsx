@@ -7,7 +7,7 @@ const BLOCKS: { title: string; lines: string[] }[] = [
   {
     title: "Wat echt is en wat verzonnen",
     lines: [
-      "De koerier, Kees, Marie, Jaap en de mensen die je tegenkomt zijn verzonnen. De plaatsen en gebeurtenissen waar ze doorheen lopen zijn echt, maar nog niet allemaal nagetrokken door een historicus. Wat nog niet gecontroleerd is, laat dit spel weg.",
+      "De koerier, het gezin aan de Gouwe (vader, moeder, Bert en Rie), de leerling in 2026, Kees, Marie, Jaap en de mensen die je tegenkomt zijn verzonnen. De plaatsen en gebeurtenissen waar ze doorheen lopen zijn echt, maar nog niet allemaal nagetrokken door een historicus. Wat nog niet gecontroleerd is, laat dit spel weg.",
       "Waar later een echte foto uit het archief komt, staat nu een leeg kader. Er staan geen nagemaakte archieffoto’s in.",
     ],
   },

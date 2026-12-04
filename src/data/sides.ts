@@ -115,7 +115,7 @@ export const SIDES: Chapter[] = [
           "Juni 1940. In het stadhuis wordt gefluisterd: de burgemeester heeft nee gezegd tegen de bezetter. Iedereen wacht af wat er nu gebeurt.",
           "De bode trekt je aan je mouw, het portaal in. Hij heeft een bekendmaking die vandaag nog op de deur moet.",
         ],
-        quote: "‘Lees hem goed, jongen. Niet alleen wat er staat.’",
+        quote: "‘Lees hem goed, {jongen|meisje}. Niet alleen wat er staat.’",
       },
       {
         kind: "then-now",
@@ -369,11 +369,11 @@ export const SIDES: Chapter[] = [
       story: (flags) =>
         flags["side15.kaartje"] === "gehouden"
           ? {
-              headline: "Jongen eet de kwark op; vriend wacht buiten",
+              headline: "{Jongen|Meisje} eet de kwark op; vriend wacht buiten",
               body: "Je at je bord leeg, langzaam, tot de bodem. Dirk stond nog op de stoep toen je naar buiten kwam. Onderweg naar huis moest je even blijven staan. Hij wachtte, en zei niets.",
             }
           : {
-              headline: "Jongen geeft kaartje weg; vriend eet, hij niet",
+              headline: "{Jongen|Meisje} geeft kaartje weg; vriend eet, {hij|zij} niet",
               body: "Je gaf Dirk je kaartje en wachtte op de stoep. Hij at, en gaf het op straat weer terug. Jij hebt niets gegeten en liep met hem mee naar huis. Thuis zei je dat je geen trek had.",
             },
       scan: { label: "FOTO · de Bonerafabriek aan de Lage Gouwe, rond 1945", credit: "Bron volgt: Streekarchief Midden-Holland" },

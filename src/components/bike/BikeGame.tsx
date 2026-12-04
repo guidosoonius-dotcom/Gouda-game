@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { AnimatePresence, motion } from "motion/react";
 import { TUNING } from "@/game/tuning";
 import { echoesFor } from "@/game/choices";
+import { bikeStars } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
 import { ambience, sfx, unlockAudio } from "@/lib/sound";
 import { Arrow } from "@/components/ui/icons";
@@ -77,7 +78,7 @@ function Loop({ sim, input, shake, onHud, onEvent }: {
 }
 
 export function BikeGame() {
-  const { go, finishTask, advance, decide } = useGameStore();
+  const { go, finishTask, advance, decide, scoreGame } = useGameStore();
   const flags = useGameStore((s) => s.flags);
   const kees = flags["ch2.kees"] === "mee";
   const cast = echoesFor(5, flags, "cast")[0]?.text;
@@ -135,10 +136,11 @@ export function BikeGame() {
       if (type === "done" && result) {
         setOutcome(result);
         finishTask("ch5.task", result);
+        scoreGame(5, bikeStars(result));
         setPhase("done");
       }
     },
-    [finishTask],
+    [finishTask, scoreGame],
   );
 
   const pick = (key: "A" | "B") => {

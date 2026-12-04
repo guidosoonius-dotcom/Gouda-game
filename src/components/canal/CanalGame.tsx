@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { AnimatePresence, motion } from "motion/react";
 import { TUNING } from "@/game/tuning";
+import { canalStars } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
 import { ambience, sfx, unlockAudio } from "@/lib/sound";
 import { Arrow } from "@/components/ui/icons";
@@ -108,7 +109,7 @@ function Loop({ sim, fx, input, onHud, onEvent }: {
 }
 
 export function CanalGame() {
-  const { go, finishTask, advance } = useGameStore();
+  const { go, finishTask, advance, scoreGame } = useGameStore();
   const crew = useGameStore((s) => (s.flags["ch4.broer"] === "mee" ? 3 : 2));
   const sim = useRef<Sim>(createSim(crew));
   // A dim lamp behind a few blackout curtains.
@@ -164,10 +165,11 @@ export function CanalGame() {
       if (type === "done" && result) {
         setOutcome(result);
         finishTask("ch4.task", result);
+        scoreGame(4, canalStars(result));
         setPhase("done");
       }
     },
-    [finishTask],
+    [finishTask, scoreGame],
   );
 
   // Memoised so the HUD (10 updates a second) never re-renders the 3D scene.

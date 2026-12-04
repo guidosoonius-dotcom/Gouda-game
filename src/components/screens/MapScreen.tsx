@@ -1,5 +1,9 @@
 "use client";
 
+import { completion } from "@/game/completion";
+import { pendingInterlude } from "@/data/family";
+import { InterludeScreen } from "@/components/thuis/InterludeScreen";
+import { STAR_GAMES } from "@/game/stars";
 import { SIDES } from "@/data/sides";
 import { useState } from "react";
 import { AnimatePresence } from "motion/react";
@@ -56,6 +60,13 @@ function Timeline({ at, year }: { at: number; year: string }) {
 
 export function MapScreen() {
   const { mode, completed, flags, openChapter, rereadMirror, go } = useGameStore();
+  const stars = useGameStore((s) => s.stars);
+  const seenScenes = useGameStore((s) => s.interludes);
+  const seenSporen = useGameStore((s) => s.seen);
+  const played = completion(completed, seenSporen, stars);
+  const seeInterlude = useGameStore((s) => s.seeInterlude);
+  // a scene at home after a chapter's newspaper (or the pupil in 2026), once, over the map
+  const scene = pendingInterlude(completed, seenScenes);
   const allDone = CHAPTERS.every((c) => completed.includes(c.id));
   const current = currentChapterId(completed);
   const [selectedId, setSelectedId] = useState(current);
@@ -79,7 +90,9 @@ export function MapScreen() {
   let secondary: CardAction | undefined;
   if (done) {
     primary = { label: "Herlees de krant", onPress: press(() => rereadMirror(selected.id)) };
-    secondary = { label: "Speel dit hoofdstuk opnieuw", onPress: press(() => openChapter(selected.id)) };
+    // a replay never changes your story, only the stars (`game/replay.ts`)
+    const more = STAR_GAMES[selected.id] && (stars[selected.id] ?? 0) < 3;
+    secondary = { label: more ? "Speel opnieuw voor sterren" : "Speel dit hoofdstuk opnieuw", onPress: press(() => openChapter(selected.id)) };
   } else if (selected.status === "playable") {
     // Location mode unlocks within `near` metres of the address. Without a fix (no gps, no consent,
     // or it has not measured yet) "Ik ben er" always works; with one that is clearly too far it
@@ -135,6 +148,7 @@ export function MapScreen() {
               </svg>
               {SIDES.filter((s) => completed.includes(s.id)).length}/{SIDES.length} zijsporen
             </span>
+            <span className="label mt-1 text-[length:calc(11px*var(--ts,1))] tracking-[0.14em] text-ochre">{played.percent}% uitgespeeld</span>
           </div>
           <div className="flex gap-2">
             <SporenButton onPress={press(() => setSporenOpen(true))} />
@@ -182,6 +196,7 @@ export function MapScreen() {
 
       <AnimatePresence>{satchelOpen && <SatchelSheet onClose={() => setSatchelOpen(false)} />}</AnimatePresence>
       <AnimatePresence>{sporenOpen && <SporenSheet onClose={() => setSporenOpen(false)} />}</AnimatePresence>
+      <AnimatePresence>{scene && <InterludeScreen key={scene.id} scene={scene} onDone={() => seeInterlude(scene.id)} />}</AnimatePresence>
     </div>
   );
 }

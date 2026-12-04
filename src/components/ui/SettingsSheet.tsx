@@ -1,5 +1,6 @@
 "use client";
 
+import { heroOf } from "@/game/hero";
 import { motion } from "motion/react";
 import { useGameStore, type Settings } from "@/store/useGameStore";
 import { TextSize } from "./TextSize";
@@ -30,6 +31,8 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const muted = useGameStore((s) => s.muted);
   const toggleMute = useGameStore((s) => s.toggleMute);
   const flip = (key: keyof Settings) => (v: boolean) => set(key, v);
+  const hero = useGameStore((s) => heroOf(s.flags));
+  const setHero = useGameStore((s) => s.setHero);
 
   return (
     <motion.div
@@ -58,6 +61,24 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         </header>
         <div className="flex flex-col gap-5 overflow-y-auto px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-4">
           <section className="flex flex-col gap-2">
+            <span className={`label ${t(11)} text-bone`}>Jij</span>
+            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Jij bent">
+              {(["jongen", "meisje"] as const).map((h) => (
+                <button
+                  key={h}
+                  type="button"
+                  role="radio"
+                  aria-checked={hero === h}
+                  onClick={() => setHero(h)}
+                  className={`h-11 font-label ${t(13)} font-bold tracking-[0.12em] ${hero === h ? "bg-ochre text-slate" : "border border-rule text-parchment"}`}
+                >
+                  {h === "jongen" ? "EEN JONGEN" : "EEN MEISJE"}
+                </button>
+              ))}
+            </div>
+            <span className={`font-news ${t(13.5)} text-ash`}>Een paar krantenkoppen en de brieven van je broer passen zich aan.</span>
+          </section>
+          <section className="flex flex-col gap-2 border-t border-rule pt-4">
             <span className={`label ${t(11)} text-bone`}>Lezen</span>
             <TextSize />
             <span className={`font-news ${t(13.5)} text-ash`}>Knijpen om te zoomen werkt ook, behalve in de 3D-scènes.</span>
