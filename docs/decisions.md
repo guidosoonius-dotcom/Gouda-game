@@ -380,6 +380,15 @@ bron en een vraag aan de lezer. Een plek buiten de oude stad (de plassen) staat 
 niet op de wandeling. De herstelcode kreeg versie 7; omdat het versieveld 3 bits is, moet een volgende
 uitbreiding een ontsnapping krijgen in plaats van versie 8.
 
+## Klikbare bronnen, met een tussenstap (81)
+Derde punt van de docent: bronnen moeten klikbaar zijn. De links staan er nu al, ook bij ongecontroleerde
+feiten: die blijven gestippeld, en zelf kunnen nalezen helpt juist bij het controleren. Een link opent in een
+nieuw tabblad zodat de voortgang en de wandeling blijven staan, met eerst een korte melding met de site: een
+12-jarige verlaat het spel niet ongemerkt. Een feit noemt zijn bronnen in woorden (`source`, zoals een
+voetnoot) en daarnaast als verwijzingen naar één register (`refs.ts`), zodat dezelfde bron één adres heeft en
+de bronnenlijst in "Over dit spel" vanzelf compleet is. Boeken en archiefstukken die niet online staan linken
+naar de catalogus en zeggen dat ook; geen link verzinnen waar geen adres bekend is.
+
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
 - Blaeu-kaart: pin-posities zijn op het oog geplaatst. Georefereren met controlepunten in M8.

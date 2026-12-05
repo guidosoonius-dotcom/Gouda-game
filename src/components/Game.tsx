@@ -21,6 +21,8 @@ import { WalkScreen } from "./walk/WalkScreen";
 import { WalkStopScreen } from "./walk/WalkStopScreen";
 import { useServiceWorker } from "./ui/PwaSetup";
 import { useWalkWatcher } from "@/lib/walk";
+import { SourceSheet } from "./mirror/Article";
+import { useSourceSheet } from "@/store/useSourceSheet";
 
 // The WebGL minigame is only loaded (and its canvas only mounted) when it is played.
 const CanalGame = dynamic(() => import("./canal/CanalGame").then((m) => m.CanalGame), {
@@ -181,8 +183,21 @@ export function Game() {
             </AnimatePresence>
           )}
           {location && (view === "dossier" || view === "task") && <WalkGuard />}
+          <FactSourceHost view={view} />
         </div>
       </main>
     </MotionConfig>
+  );
+}
+
+/** The source window for facts in running text (`FactText`); closes when the screen changes. */
+function FactSourceHost({ view }: { view: View }) {
+  const id = useSourceSheet((s) => s.id);
+  const close = useSourceSheet((s) => s.close);
+  useEffect(() => close(), [view, close]);
+  return (
+    <div className="contents [&>div]:z-50">
+      <SourceSheet id={id} onClose={close} />
+    </div>
   );
 }

@@ -343,6 +343,21 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   - *Herstelcode versie 7*: de twee zijsporen en hun sterren; de sterrenlijst van versie 6 staat nu vast.
     Versie 7 is de laatste die in het versieveld van 3 bits past (zie `game/save.ts`).
 
+- **Feedback leraar 3: klikbare bronnen.**
+  - *Bronnenregister* (`data/refs.ts`): 98 bronnen (archieven, boeken en artikelen, websites), elk feit
+    wijst er met `refs` naar; alleen adressen die bij het uitzoeken echt gevonden zijn. Een boek of
+    archiefstuk dat niet online staat linkt naar de catalogus (WorldCat of het Streekarchief); zonder
+    catalogus staat alleen de volledige verwijzing ("niet online"). De zeven feiten met "nog te bepalen"
+    hebben geen link.
+  - *Bronvenster bij elk feit*: onder "Waar het vandaan komt" staat "Zelf nalezen" met de links. Een tik
+    toont eerst "Je verlaat het spel even" met de site, daarna opent de bron in een nieuw tabblad. Ook
+    feiten in lopende tekst (Gewoon leven, Sporen, epiloog, getuigen, bureau) openen nu dat venster
+    (`store/useSourceSheet.ts`, één venster in `Game.tsx`); ongecontroleerd blijft gestippeld met [?].
+  - *Bronnenlijst* in "Over dit spel" (`ui/SourceList.tsx`), gegroepeerd per soort.
+  - Bronteksten verbeterd: ‘Stearine Kaarsenfabriek (Gouda)’ (de oude titel bestond niet), KNMI ‘Koudegolf’
+    en ‘Elfstedentochten en het weer’ (geen pagina ‘Strenge winters’), roeienzeil.nl, Anne Frank Stichting
+    voor de verordeningen van 1941, en de niet-bestaande Wikipedia-pagina over de spoorwegstaking eruit.
+
 
 ## Half af
 - Nachtvaart is nog niet op een echte iPhone gespeeld (fps, duimbereik, moeilijkheid).
@@ -367,7 +382,7 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   ("J. Blaeu, 1649") in "Over dit spel": herkomst van het kaartbestand en jaartal nog controleren.
 
 ## Controle
-- `npm run build` · `npm test` (160 tests) · `npm run test:e2e` (speelt hoofdstuk 1 door op 390×844,
+- `npm run build` · `npm test` (164 tests) · `npm run test:e2e` (speelt hoofdstuk 1 door op 390×844,
   speelt het dossier van hoofdstuk 4 tot in de vaart en zet screenshots in `test-results/`) · `npm run assets`.
 - Ontwikkelhulp (alleen in dev): `/?canal=1` opent de vaart direct, `&z=-60` start verderop;
   `/?roof=1` opent de daken, `&cover=8` start verderop; `/?bike=1` opent de fietstocht (`&bomb=1` laat direct een bom vallen, `&plane=1` toont een
@@ -378,6 +393,10 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   (na een build) test de locatiemodus met een nagebootste gps en controleert manifest en service worker.
 
 ## Volgende stap
+0000. Bronnen: open elke link uit `data/refs.ts` één keer in een gewone browser (vanuit de ontwikkelomgeving
+   konden de meeste sites niet direct worden geladen; ze zijn via zoekresultaten gevonden). Zoek een adres
+   voor het AD-artikel over Bonera, het Denslagen-artikel over de glazen op DBNL en het Verzetsmuseum
+   Zuid-Holland, en kijk of de toegangen 198, 307 en 0398 een eigen catalogusadres hebben.
 000. Gewoon leven: lees de Tidinge 2025 nr. 2 over het kamp op het kaarsenfabriekterrein, zoek een bron voor
    schaatsen op de Goudse singels in 1940–1942, zie Collectie varia 0200 inv.nr. 307 (zeilweek) in, en vraag
    waar in 1942 werd gezeild. Herinneringen van Gouwenaars (met toestemming) kunnen hier later bij.

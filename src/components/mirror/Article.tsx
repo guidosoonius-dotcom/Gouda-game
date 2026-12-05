@@ -5,6 +5,7 @@ import { FACTS, type FactId } from "@/data/sources";
 import type { Article } from "@/data/newspapers";
 import { sfx } from "@/lib/sound";
 import { DisputeButton } from "@/components/ui/DisputeCard";
+import { RefLinks } from "@/components/ui/RefLinks";
 
 /** A fact in the newspaper. Tap it for the source; an unverified one is underlined in pencil. */
 function PenFact({ id, onPick }: { id: FactId; onPick: (id: FactId) => void }) {
@@ -49,7 +50,7 @@ export function ArticleView({ article, lead = false, onPick }: { article: Articl
   );
 }
 
-/** Where a fact comes from, and what is still being checked. */
+/** Where a fact comes from, links to read it yourself, and what is still being checked. */
 export function SourceSheet({ id, onClose }: { id: FactId | null; onClose: () => void }) {
   const fact = id ? FACTS[id] : null;
   return (
@@ -78,6 +79,12 @@ export function SourceSheet({ id, onClose }: { id: FactId | null; onClose: () =>
               <span className="label text-[length:calc(11px*var(--ts,1))] tracking-[0.12em] text-[#55534d]">Waar het vandaan komt</span>
               <span className="font-news text-[length:calc(14.5px*var(--ts,1))] leading-snug">{fact.source}</span>
             </div>
+            {"refs" in fact && fact.refs && (
+              <div className="flex flex-col gap-1.5">
+                <span className="label text-[length:calc(11px*var(--ts,1))] tracking-[0.12em] text-[#55534d]">Zelf nalezen</span>
+                <RefLinks key={id} ids={fact.refs} tone="paper" />
+              </div>
+            )}
             {!fact.verified && "todo" in fact && fact.todo && (
               <div className="flex flex-col gap-1">
                 <span className="label text-[length:calc(11px*var(--ts,1))] tracking-[0.12em] text-[#55534d]">Wat nog wordt uitgezocht</span>

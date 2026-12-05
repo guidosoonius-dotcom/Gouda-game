@@ -1,10 +1,16 @@
+"use client";
+
+import type { KeyboardEvent, MouseEvent } from "react";
 import { FACTS, type Fact, type FactId } from "@/data/sources";
+import { sfx } from "@/lib/sound";
+import { useSourceSheet } from "@/store/useSourceSheet";
 
 /**
  * Renders factual claims from the sources register (CLAUDE.md #7).
  * Verified: plain text. Unverified: shown in every build, but visibly marked (dotted line and a
- * question mark) with what is still being checked in its title, so a player never takes it for a
- * checked fact.
+ * question mark), so a player never takes it for a checked fact. Every fact is one tap away from its
+ * source window (`useSourceSheet`, mounted in `Game.tsx`): a span with role button, so a long claim
+ * still wraps like the text around it.
  */
 /** Legend for the dotted markers; only rendered while one of the facts is unverified. */
 export function FactLegend({ ids, dark = false }: { ids: FactId[]; dark?: boolean }) {
@@ -18,11 +24,23 @@ export function FactLegend({ ids, dark = false }: { ids: FactId[]; dark?: boolea
 
 export function FactText({ id, dark = false }: { id: FactId; dark?: boolean }) {
   const fact: Fact = FACTS[id];
-  if (fact.verified) return <>{fact.claim}</>;
+  const open = useSourceSheet((s) => s.open);
+  const show = (e: MouseEvent | KeyboardEvent) => {
+    e.stopPropagation();
+    sfx.paper();
+    open(id);
+  };
   return (
-    <span className={dark ? "tbc-dark" : "tbc"} title={`Nog te controleren: ${fact.todo ?? fact.source}`}>
+    <span
+      role="button"
+      tabIndex={0}
+      aria-label={`${fact.claim} Tik voor de bron.`}
+      onClick={show}
+      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), show(e))}
+      className={`cursor-pointer ${fact.verified ? "" : dark ? "tbc-dark" : "tbc"}`}
+    >
       {fact.claim}
-      <sup className="ml-0.5 font-label text-[length:calc(11px*var(--ts,1))] font-bold">[?]</sup>
+      {!fact.verified && <sup className="ml-0.5 font-label text-[length:calc(11px*var(--ts,1))] font-bold">[?]</sup>}
     </span>
   );
 }
