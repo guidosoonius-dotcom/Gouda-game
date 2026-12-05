@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { SPOREN, sporenByPlace } from "@/data/sporen";
-import { Arrow, Eye } from "@/components/ui/icons";
+import { Arrow, Mark } from "@/components/ui/icons";
+import { MapButton } from "./MapButton";
 import { sfx } from "@/lib/sound";
 import { useGameStore } from "@/store/useGameStore";
 import { SpoorDetail } from "./SpoorDetail";
@@ -30,7 +31,10 @@ export function SporenSheet({ onClose, initial = null }: { onClose: () => void; 
         <header className="flex items-end justify-between border-b border-rule px-5 pb-3 pt-5">
           <div className="flex flex-col gap-1">
             <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">Wat je nog kunt zien</span>
-            <h2 className="m-0 font-fell text-[length:calc(30px*var(--ts,1))] font-normal leading-none">Sporen</h2>
+            <h2 className="m-0 flex items-center gap-2.5 font-fell text-[length:calc(30px*var(--ts,1))] font-normal leading-none">
+              <Mark kind="sporen" size={28} />
+              Sporen
+            </h2>
           </div>
           <button type="button" onClick={onClose} className="label h-11 px-1 text-[length:calc(11px*var(--ts,1))] text-ochre">
             Sluit
@@ -77,20 +81,22 @@ export function SporenSheet({ onClose, initial = null }: { onClose: () => void; 
   );
 }
 
-/** The map button: an eye with the number of traces seen. */
+/** The map button: the eye in its ring, with the number of traces seen. */
 export function SporenButton({ onPress }: { onPress: () => void }) {
   const seen = useGameStore((s) => s.seen.length);
   return (
-    <button
-      type="button"
-      aria-label={`Sporen, ${seen} van ${SPOREN.length} gezien`}
-      onClick={onPress}
-      className="relative flex h-[46px] w-[46px] items-center justify-center border border-[#3a434b] bg-night/70"
+    <MapButton
+      label={`Sporen, ${seen} van ${SPOREN.length} gezien`}
+      word="SPOREN"
+      color="#e2a93a"
+      onPress={onPress}
+      badge={
+        <span className="absolute -right-1.5 -top-1.5 h-[18px] min-w-[18px] bg-ochre px-1 text-center font-label text-[length:calc(11px*var(--ts,1))] font-bold leading-[calc(18px*var(--ts,1))] text-slate">
+          {seen}/{SPOREN.length}
+        </span>
+      }
     >
-      <Eye color="#ede6d6" />
-      <span className="absolute -right-1.5 -top-1.5 h-[18px] min-w-[18px] bg-ochre px-0.5 text-center font-label text-[length:calc(11px*var(--ts,1))] font-bold leading-[calc(18px*var(--ts,1))] text-slate">
-        {seen}/{SPOREN.length}
-      </span>
-    </button>
+      <Mark kind="sporen" />
+    </MapButton>
   );
 }

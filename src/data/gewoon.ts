@@ -15,6 +15,8 @@ export interface Gewoon {
   when: string;
   where: string;
   coords: { lat: number; lng: number };
+  /** Where its mark sits on the Blaeu map, in % of the map (`map/BlaeuMap.tsx`), set by hand like the places. */
+  map: { x: number; y: number };
   image: { src: string; alt: string };
   /** A line before the facts that claims nothing. */
   intro: string;
@@ -38,6 +40,7 @@ export const GEWOON: Gewoon[] = [
     when: "1940",
     where: "De Nieuwehaven, naast de Turfmarkt",
     coords: { lat: 52.013, lng: 4.7068 },
+    map: { x: 22, y: 32 },
     image: img("nieuwehaven", "Een smalle gracht wordt met zand gedempt; mannen met schoppen en kruiwagens, van achteren gezien"),
     intro: "Terwijl het land bezet raakt, gaat het werk van de stad gewoon verder: met schoppen en zand.",
     facts: ["gewoon.nieuwehaven"],
@@ -50,6 +53,7 @@ export const GEWOON: Gewoon[] = [
     when: "1940–1944",
     where: "Thalia aan de Kleiweg, De Réunie aan de Oosthaven",
     coords: { lat: 52.0098, lng: 4.7128 },
+    map: { x: 76, y: 55.5 },
     image: img("film", "Mensen in winterjassen staan in de rij voor een kleine bioscoop, van achteren gezien"),
     intro: "Op zaterdagavond in de rij voor de bioscoop. Maar wat kreeg je te zien, en wie mocht er niet meer naar binnen?",
     facts: ["gewoon.film.zalen", "gewoon.film.reunie", "gewoon.film.journaal", "gewoon.film.joden"],
@@ -61,6 +65,7 @@ export const GEWOON: Gewoon[] = [
     when: "winters 1940–1942",
     where: "De Kattensingel, bij de brug naar de Kleiweg",
     coords: { lat: 52.0149, lng: 4.7086 },
+    map: { x: 23.3, y: 10 },
     image: img("ijs", "Schaatsers op een bevroren singel langs oude huizen, van achteren gezien, in een lage winterzon"),
     intro: "Drie winters achter elkaar vroor het hard. Wie schaatsen had, ging het ijs op.",
     facts: ["gewoon.ijs.winters", "gewoon.ijs.kou", "gewoon.ijs.finish"],
@@ -73,6 +78,7 @@ export const GEWOON: Gewoon[] = [
     when: "1940–1945",
     where: "De kaarsenfabriek, bij de Schielands Hoge Zeedijk",
     coords: { lat: 52.005, lng: 4.7094 },
+    map: { x: 74, y: 94 },
     image: img("kaarsen", "Een stille fabriekshal met rekken vol witte kaarsen aan hun lont, achterin een paar werkers van achteren"),
     intro: "Gouda maakte kaarsen, ook toen er van alles op de bon ging. Tot de fabriek werd ingenomen.",
     facts: ["gewoon.kaarsen.door", "gewoon.kaarsen.beslag"],
@@ -84,6 +90,7 @@ export const GEWOON: Gewoon[] = [
     when: "1945",
     where: "Het terrein van de kaarsenfabriek",
     coords: { lat: 52.005, lng: 4.7094 },
+    map: { x: 74, y: 94 },
     image: img("kamp", "Een leeg fabrieksterrein met lage loodsen achter een draadhek en een gesloten poort"),
     intro: "Na de bevrijding kreeg het terrein van de kaarsenfabriek een andere bestemming.",
     facts: ["gewoon.kamp", "gewoon.kamp.namen"],

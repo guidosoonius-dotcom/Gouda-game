@@ -18,8 +18,11 @@ import { ChapterCard, type CardAction } from "@/components/map/ChapterCard";
 import { SatchelSheet } from "@/components/map/SatchelSheet";
 import { SporenButton, SporenSheet } from "@/components/map/SporenSheet";
 import { GewoonButton, GewoonSheet } from "@/components/map/GewoonSheet";
-import { Arrow, Satchel } from "@/components/ui/icons";
+import { Arrow, Gear, Satchel, type MarkKind } from "@/components/ui/icons";
 import { satchelItems } from "@/data/satchel";
+import { MapButton } from "@/components/map/MapButton";
+import { InSatchel } from "@/components/map/InSatchel";
+import { MenuSheet } from "@/components/ui/MenuSheet";
 
 function ModeTab({ mode, label }: { mode: Mode; label: string }) {
   const active = useGameStore((s) => s.mode === mode);
@@ -72,13 +75,23 @@ export function MapScreen() {
   const current = currentChapterId(completed);
   const [selectedId, setSelectedId] = useState(current);
   const [satchelOpen, setSatchelOpen] = useState(false);
-  const [sporenOpen, setSporenOpen] = useState(false);
-  const [gewoonOpen, setGewoonOpen] = useState(false);
+  const [sporenOpen, setSporenOpen] = useState<string | null | false>(false);
+  const [gewoonOpen, setGewoonOpen] = useState<string | null | false>(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const satchelShown = useGameStore((s) => s.satchelShown);
+  const satchelSeen = useGameStore((s) => s.satchelSeen);
+  const showInSatchel = useGameStore((s) => s.showInSatchel);
   const [measuring, setMeasuring] = useState(false);
   const selected = chapterById(selectedId);
   const location = mode === "location";
   const geo = useDistance(selected.coords, location && measuring);
   const items = satchelItems(completed, flags);
+  const unseen = items.some((i) => !satchelSeen.includes(i.id));
+  // what went into the satchel since the last visit, once the scene at home is over
+  const added = items.filter((i) => !satchelShown.includes(i.id));
+  const sheetOpen = satchelOpen || sporenOpen !== false || gewoonOpen !== false || menuOpen;
+  const reveal = !scene && !sheetOpen && added.length > 0;
+  const openMark = (kind: MarkKind, id: string) => (sfx.paper(), (kind === "sporen" ? setSporenOpen : setGewoonOpen)(id || null));
   const done = completed.includes(selected.id);
   const state = done ? "done" : selected.status === "playable" ? "open" : "sealed";
 
@@ -127,6 +140,8 @@ export function MapScreen() {
             sfx.paper();
             setSelectedId(id);
           }}
+          seen={seenSporen}
+          onMark={openMark}
         />
         <div
           className="pointer-events-none absolute inset-0"
@@ -156,24 +171,23 @@ export function MapScreen() {
             </span>
             <span className="label mt-1 text-[length:calc(11px*var(--ts,1))] tracking-[0.14em] text-ochre">{played.percent}% uitgespeeld</span>
           </div>
-          <div className="flex gap-2">
-            <GewoonButton onPress={press(() => setGewoonOpen(true))} />
-            <SporenButton onPress={press(() => setSporenOpen(true))} />
-            <button
-              type="button"
-              aria-label={`Koerierstas, ${items.length} stukken`}
-              onClick={press(() => setSatchelOpen(true))}
-              className="relative flex h-[46px] w-[46px] items-center justify-center border border-[#3a434b] bg-night/70"
-            >
-              <Satchel color="#ede6d6" />
-              {items.length > 0 && (
-                <span className="absolute -right-1.5 -top-1.5 h-[18px] min-w-[18px] bg-wax text-center font-label text-[length:calc(11px*var(--ts,1))] font-bold leading-[calc(18px*var(--ts,1))] text-[#f3d6c4]">
-                  {items.length}
-                </span>
-              )}
-            </button>
-          </div>
+          <button type="button" aria-label="Menu" onClick={press(() => setMenuOpen(true))} className="flex h-11 w-[60px] flex-none items-center justify-center border border-[#3a434b] bg-night/70">
+            <Gear color="#ede6d6" />
+          </button>
         </header>
+        <div className="absolute right-5 top-[calc(max(46px,env(safe-area-inset-top))+56px)] flex flex-col gap-2">
+          <MapButton
+            label={`Koerierstas, ${items.length} stukken${unseen ? ", er zit iets nieuws in" : ""}`}
+            word="TAS"
+            accent={unseen}
+            onPress={press(() => setSatchelOpen(true))}
+            badge={unseen && <span className="absolute -right-1.5 -top-1.5 h-3.5 w-3.5 rounded-full border-2 border-night bg-wax" />}
+          >
+            <Satchel color="#ede6d6" size={24} />
+          </MapButton>
+          <SporenButton onPress={press(() => setSporenOpen(null))} />
+          <GewoonButton onPress={press(() => setGewoonOpen(null))} />
+        </div>
 
         <Timeline at={selected.timeline} year={selected.date} />
       </div>
@@ -202,8 +216,18 @@ export function MapScreen() {
       </AnimatePresence>
 
       <AnimatePresence>{satchelOpen && <SatchelSheet onClose={() => setSatchelOpen(false)} />}</AnimatePresence>
-      <AnimatePresence>{sporenOpen && <SporenSheet onClose={() => setSporenOpen(false)} />}</AnimatePresence>
-      <AnimatePresence>{gewoonOpen && <GewoonSheet onClose={() => setGewoonOpen(false)} />}</AnimatePresence>
+      <AnimatePresence>{sporenOpen !== false && <SporenSheet initial={sporenOpen} onClose={() => setSporenOpen(false)} />}</AnimatePresence>
+      <AnimatePresence>{gewoonOpen !== false && <GewoonSheet initial={gewoonOpen} onClose={() => setGewoonOpen(false)} />}</AnimatePresence>
+      <AnimatePresence>{menuOpen && <MenuSheet onClose={() => setMenuOpen(false)} />}</AnimatePresence>
+      <AnimatePresence>
+        {reveal && (
+          <InSatchel
+            items={added}
+            onOpen={() => (showInSatchel(added.map((i) => i.id)), setSatchelOpen(true))}
+            onDone={() => showInSatchel(added.map((i) => i.id))}
+          />
+        )}
+      </AnimatePresence>
       <AnimatePresence>{scene && <InterludeScreen key={scene.id} scene={scene} onDone={() => seeInterlude(scene.id)} />}</AnimatePresence>
     </div>
   );

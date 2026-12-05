@@ -12,8 +12,9 @@ import { CHAPTERS } from "@/data/chapters";
 import { createContext, useContext } from "react";
 import { HERO_FLAG } from "@/game/hero";
 import { HeroSheet } from "@/components/ui/HeroSheet";
+import { IntroSheet } from "@/components/ui/IntroSheet";
 
-/** The first time a game starts, the title screen asks boy or girl before the map opens. */
+/** The first time a game starts, the title screen asks boy or girl, then explains, before the map opens. */
 const AskHero = createContext<(mode: Mode) => void>(() => {});
 const useAskHero = () => useContext(AskHero);
 
@@ -31,8 +32,6 @@ function ModeButton({
   /** Instead of starting a game mode (the city walk). */
   onPress?: () => void;
 }) {
-  const start = useGameStore((s) => s.start);
-  const hasHero = useGameStore((s) => !!s.flags[HERO_FLAG]);
   const ask = useAskHero();
   return (
     <button
@@ -41,7 +40,7 @@ function ModeButton({
         unlockAudio();
         sfx.paper();
         if (onPress) onPress();
-        else if (mode) (hasHero ? start(mode) : ask(mode));
+        else if (mode) ask(mode);
       }}
       className={`flex min-h-16 items-center justify-between px-[18px] text-left transition-transform active:translate-x-1 ${
         primary ? "bg-ochre text-slate" : "border border-parchment/45 bg-night/35 text-parchment"
@@ -74,10 +73,17 @@ export function TitleScreen() {
   const [asking, setAsking] = useState<Mode | null>(null);
   const setHero = useGameStore((s) => s.setHero);
   const start = useGameStore((s) => s.start);
+  const hasHero = useGameStore((s) => !!s.flags[HERO_FLAG]);
+  const intro = useGameStore((s) => s.intro);
+  const seeIntro = useGameStore((s) => s.seeIntro);
+  const [explain, setExplain] = useState<Mode | null>(null);
+  const [reread, setReread] = useState(false);
+  // boy or girl first, then "Zo werkt het" once, then the map (and the prologue over it)
+  const begin = (m: Mode) => (!hasHero ? setAsking(m) : !intro ? setExplain(m) : start(m));
 
   return (
-    <AskHero.Provider value={setAsking}>
-    <div className="absolute inset-0 overflow-hidden bg-night text-parchment">
+    <AskHero.Provider value={begin}>
+    <div className="absolute inset-0 overflow-clip bg-night text-parchment">
       <div
         className="anim-kenburns absolute -inset-5 bg-cover"
         style={{ backgroundImage: "url(/img/scenes/daken.webp)", backgroundPosition: "50% 20%" }}
@@ -149,6 +155,9 @@ export function TitleScreen() {
             <button type="button" onClick={() => setSettings(true)} className="py-3 tracking-[0.15em] underline decoration-dotted underline-offset-4">
               INSTELLINGEN
             </button>
+            <button type="button" onClick={() => setReread(true)} className="py-3 tracking-[0.15em] underline decoration-dotted underline-offset-4">
+              ZO WERKT HET
+            </button>
             <button type="button" onClick={() => setAbout(true)} className="py-3 tracking-[0.15em] underline decoration-dotted underline-offset-4">
               OVER DIT SPEL
             </button>
@@ -157,13 +166,27 @@ export function TitleScreen() {
       </div>
       <AnimatePresence>{about && <AboutSheet onClose={() => setAbout(false)} />}</AnimatePresence>
       <AnimatePresence>{settings && <SettingsSheet onClose={() => setSettings(false)} />}</AnimatePresence>
+      <AnimatePresence>{reread && <IntroSheet onDone={() => setReread(false)} />}</AnimatePresence>
+      <AnimatePresence>
+        {explain && (
+          <IntroSheet
+            first
+            onDone={() => {
+              seeIntro();
+              start(explain);
+              setExplain(null);
+            }}
+          />
+        )}
+      </AnimatePresence>
       <AnimatePresence>
         {asking && (
           <HeroSheet
             onClose={() => setAsking(null)}
             onPick={(h) => {
               setHero(h);
-              start(asking);
+              if (intro) start(asking);
+              else setExplain(asking);
               setAsking(null);
             }}
           />

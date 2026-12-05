@@ -1,0 +1,38 @@
+"use client";
+
+import type { ReactNode } from "react";
+
+/** A labelled button on the map (tas, sporen, gewoon leven): the sign above, a word under it. */
+export function MapButton({
+  label,
+  word,
+  color = "#ede6d6",
+  accent = false,
+  badge,
+  onPress,
+  children,
+}: {
+  label: string;
+  word: string;
+  color?: string;
+  /** Something new inside: an ochre border. */
+  accent?: boolean;
+  badge?: ReactNode;
+  onPress: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onPress}
+      className={`relative flex min-h-[58px] w-[60px] flex-col items-center justify-center gap-[3px] border bg-night/80 px-0.5 py-1.5 ${accent ? "border-ochre" : "border-[#3a434b]"}`}
+    >
+      {children}
+      <span className="font-label text-[length:calc(11px*var(--ts,1))] font-bold leading-none tracking-[0.1em]" style={{ color }}>
+        {word}
+      </span>
+      {badge}
+    </button>
+  );
+}

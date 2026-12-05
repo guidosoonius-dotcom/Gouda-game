@@ -85,10 +85,19 @@ async function packCrate(page, crateNo) {
       await page.waitForTimeout(700);
     };
     /** Every scene at home waiting over the map (after progress was set by hand), the Bert choice included. */
+    /** "In je tas gestopt" over the map: go on without opening the satchel. */
+    const passReveal = async () => {
+      await page.waitForTimeout(500);
+      const reveal = page.getByRole("dialog", { name: "In je tas gestopt" });
+      if (await reveal.isVisible().catch(() => false)) {
+        await reveal.getByRole("button", { name: /Verder/i }).click();
+        await page.waitForTimeout(500);
+      }
+    };
     const passScenes = async (shotName) => {
       for (let i = 0; i < 8; i++) {
         const open = await page.getByText(/Thuis aan de Gouwe|Gouda, 2026/).first().isVisible().catch(() => false);
-        if (!open) return;
+        if (!open) return passReveal();
         await page.waitForTimeout(500);
         await page.locator("p.font-type").first().click();
         await page.waitForTimeout(900);
@@ -113,6 +122,11 @@ async function packCrate(page, crateNo) {
     await expectText("Wie ben jij?");
     await shot("01b-wie-ben-jij");
     await page.getByRole("button", { name: /Een meisje/i }).click();
+    // once, before the prologue: how the game works
+    await expectText("Zo werkt het");
+    await page.waitForTimeout(600);
+    await shot("01b2-zo-werkt-het");
+    await page.getByRole("button", { name: /Open de tas/i }).click();
     await expectText("Gouda, 2026");
     await passScene("Open de kaart", "01c-proloog");
     await expectText("De Kisten van Sint-Jan");
@@ -155,13 +169,23 @@ async function packCrate(page, crateNo) {
     await expectText("Thuis aan de Gouwe · mei 1940");
     await passScene("Verder", "06b-thuis");
 
+    // what went into the satchel, then the satchel itself, then the menu behind the gear
+    await expectText("In je tas gestopt");
+    await page.waitForTimeout(900);
+    await shot("06c-in-je-tas");
+    await page.getByRole("button", { name: /Bekijk in de tas/i }).click();
+    await expectText("Tik op een stuk");
+    await page.waitForTimeout(800);
+    await shot("08-koerierstas");
+    await page.getByRole("button", { name: /Sluit/i }).click();
+    await page.waitForTimeout(500);
     await expectText("Drukinkt in het Donker");
-    await page.waitForTimeout(2200);
+    await page.waitForTimeout(1800);
     await shot("07-kaart-na-hoofdstuk-1");
-    await page.getByRole("button", { name: /Koerierstas/i }).click();
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
     await expectText("Herstelcode");
     await page.waitForTimeout(600);
-    await shot("08-koerierstas");
+    await shot("08b-menu");
 
     // Chapter 2: dossier, the dilemma about Kees, then the rooftop run mounts and takes input.
     await page.getByRole("button", { name: /Sluit/i }).click();

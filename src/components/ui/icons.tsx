@@ -95,3 +95,41 @@ export function House({ color = "currentColor", size = 22 }: { color?: string; s
     </svg>
   );
 }
+
+/** The glyph paths shared by the buttons, the sheet headers and the marks on the map (24-unit grid). */
+export const EYE_PATHS = ["M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z", "M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"];
+export const HOUSE_PATHS = ["M3.5 11.5 12 4l8.5 7.5M6 10v9.5h12V10", "M10 19.5v-5h4v5"];
+/** Sporen are ochre, gewoon leven is bone: the same pair on the map, the buttons and the lists. */
+export const MARK = {
+  sporen: { paths: EYE_PATHS, color: "#e2a93a" },
+  gewoon: { paths: HOUSE_PATHS, color: "#c9bfa8" },
+} as const;
+export type MarkKind = keyof typeof MARK;
+
+/** A glyph in a ring: the sign of the sporen (an eye) or gewoon leven (a house). `filled`: seen. */
+export function Mark({ kind, size = 26, filled = false }: { kind: MarkKind; size?: number; filled?: boolean }) {
+  const m = MARK[kind];
+  return (
+    <svg width={size} height={size} viewBox="0 0 26 26" aria-hidden="true">
+      <circle cx="13" cy="13" r="11.5" fill={filled ? m.color : "none"} stroke={m.color} strokeWidth="1.3" />
+      <g transform="translate(5 5) scale(0.6667)" fill="none" stroke={filled ? "#14181d" : m.color} strokeWidth="2" strokeLinejoin="round">
+        {m.paths.map((d) => (
+          <path key={d} d={d} />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+/** The menu (settings, sound, the restore code, about the game). */
+export function Gear({ color = "currentColor", size = 22 }: { color?: string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <g fill="none" stroke={color} strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round">
+        <circle cx="12" cy="12" r="3" />
+        <circle cx="12" cy="12" r="6.6" />
+        <path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" />
+      </g>
+    </svg>
+  );
+}

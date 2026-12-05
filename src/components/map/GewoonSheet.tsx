@@ -5,7 +5,8 @@ import { motion } from "motion/react";
 import { GEWOON, type Gewoon } from "@/data/gewoon";
 import { FactBlock, FactLegend } from "@/components/ui/Fact";
 import { DisputeButton } from "@/components/ui/DisputeCard";
-import { Arrow, House } from "@/components/ui/icons";
+import { Arrow, Mark } from "@/components/ui/icons";
+import { MapButton } from "./MapButton";
 import { sfx } from "@/lib/sound";
 
 /**
@@ -32,7 +33,10 @@ export function GewoonSheet({ onClose, initial = null }: { onClose: () => void; 
         <header className="flex items-end justify-between border-b border-rule px-5 pb-3 pt-5">
           <div className="flex flex-col gap-1">
             <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">Niet iedereen was held, slachtoffer of fout</span>
-            <h2 className="m-0 font-fell text-[length:calc(30px*var(--ts,1))] font-normal leading-none">Gewoon leven</h2>
+            <h2 className="m-0 flex items-center gap-2.5 font-fell text-[length:calc(30px*var(--ts,1))] font-normal leading-none">
+              <Mark kind="gewoon" size={28} />
+              Gewoon leven
+            </h2>
           </div>
           <button type="button" onClick={onClose} className="label h-11 px-1 text-[length:calc(11px*var(--ts,1))] text-ochre">
             Sluit
@@ -110,11 +114,11 @@ function GewoonDetail({ story, onBack }: { story: Gewoon; onBack: () => void }) 
   );
 }
 
-/** The map button, next to the traces. */
+/** The map button, next to the traces: the house in its ring. */
 export function GewoonButton({ onPress }: { onPress: () => void }) {
   return (
-    <button type="button" aria-label={`Gewoon leven, ${GEWOON.length} verhalen`} onClick={onPress} className="relative flex h-[46px] w-[46px] items-center justify-center border border-[#3a434b] bg-night/70">
-      <House color="#ede6d6" />
-    </button>
+    <MapButton label={`Gewoon leven, ${GEWOON.length} verhalen`} word="GEWOON" color="#c9bfa8" onPress={onPress}>
+      <Mark kind="gewoon" />
+    </MapButton>
   );
 }

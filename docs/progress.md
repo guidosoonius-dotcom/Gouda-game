@@ -366,6 +366,15 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   (`mirror/ArchiveFilm.tsx`, `public/video/stad-rook-kleur.mp4`, 344 KB). Ontbreekt het origineel, dan
   staat de tekening er weer.
 
+- **Uitleg, menu en de koerierstas** (beslissing 83). "Zo werkt het" één keer na jongen/meisje, vóór de
+  proloog, en terug te lezen in het menu en op het beginscherm (`ui/IntroSheet.tsx`, ontwerp op het
+  Design-canvas). Tandwielmenu met instellingen, geluid, over dit spel en de herstelcode (`ui/MenuSheet.tsx`).
+  Knoppen TAS / SPOREN / GEWOON met woord (`map/MapButton.tsx`); sporen en gewoon leven met één teken op
+  kaart, knop en lijst (`Mark` in `ui/icons.tsx`, `map/MapMarks.tsx`, `map` in `sporen.ts`/`gewoon.ts`).
+  Tas: open op een tafel met tekeningen per voorwerp (`map/SatchelTable.tsx`, `public/img/tas/*.webp`),
+  "In je tas gestopt" na een avond (`map/InSatchel.tsx`), rood stipje tot gezien. Hoge beeldkwaliteit
+  standaard aan (save versie 3).
+
 
 ## Half af
 - Nachtvaart is nog niet op een echte iPhone gespeeld (fps, duimbereik, moeilijkheid).
@@ -401,6 +410,9 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   (na een build) test de locatiemodus met een nagebootste gps en controleert manifest en service worker.
 
 ## Volgende stap
+000000. Kaart en tas: kijk op een telefoon of de tekens van sporen en gewoon leven op de goede plek op de
+   Blaeu-kaart staan (met de hand gezet, `map` in `sporen.ts`/`gewoon.ts`) en of "In je tas gestopt" na elke
+   avond niet te vaak komt. Speeltest: vinden 12-jarigen het tandwielmenu en lezen ze "Zo werkt het"?
 00000. Rook boven Gouda: vul archief, inventarisnummer en datum van de foto in (`data/archive.ts`,
    `stadRook`); hoort hij echt bij 6 november 1944 en het spoor? Anders verhuist hij naar het juiste artikel.
 0000. Bronnen: open elke link uit `data/refs.ts` één keer in een gewone browser (vanuit de ontwikkelomgeving

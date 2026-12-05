@@ -9,6 +9,7 @@ import type { Progress } from "@/game/save";
 import { best, type Stars } from "@/game/stars";
 import { endReplay, startReplay } from "@/game/replay";
 import { HERO_FLAG, type Hero } from "@/game/hero";
+import { satchelItems } from "@/data/satchel";
 
 export type View = "title" | "map" | "dossier" | "task" | "mirror" | "epilogue" | "walk" | "walkstop";
 export type Mode = "location" | "home";
@@ -19,13 +20,8 @@ export interface Settings {
   ambience: boolean;
   hifi: boolean;
 }
-/** High picture quality starts on for phones and computers with room to spare (6+ cores, 4+ GB). */
-function roomy() {
-  if (typeof navigator === "undefined") return false;
-  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
-  return (navigator.hardwareConcurrency ?? 4) >= 6 && memory >= 4;
-}
-export const DEFAULT_SETTINGS: Settings = { assist: false, oneButton: false, still: false, ambience: true, hifi: roomy() };
+/** High picture quality starts on everywhere; a player whose phone stutters turns it off (`SettingsSheet`). */
+export const DEFAULT_SETTINGS: Settings = { assist: false, oneButton: false, still: false, ambience: true, hifi: true };
 
 /** Where a reload brings the player back: a minigame restarts from its dossier page. */
 const RESUME: Record<View, View> = { title: "title", map: "map", dossier: "dossier", task: "dossier", mirror: "mirror", epilogue: "epilogue", walk: "walk", walkstop: "walkstop" };
@@ -64,6 +60,12 @@ interface GameState {
   storyFlags: Flags | null;
   /** Scenes at home (`data/family.ts`) already shown over the map. */
   interludes: string[];
+  /** "Zo werkt het" was shown once (after the boy or girl choice). Stays on this device. */
+  intro: boolean;
+  /** Satchel items announced with "In je tas gestopt", and items looked at in the open satchel (the
+   *  button keeps a dot until then). Ids from `data/satchel.ts`; derived items, so only ids are kept. */
+  satchelShown: string[];
+  satchelSeen: string[];
 
   start: (mode: Mode) => void;
   setMode: (mode: Mode) => void;
@@ -80,6 +82,9 @@ interface GameState {
   /** Boy or girl (`game/hero.ts`), kept as a flag so it travels with the story. */
   setHero: (hero: Hero) => void;
   seeInterlude: (id: string) => void;
+  seeIntro: () => void;
+  showInSatchel: (ids: string[]) => void;
+  seeInSatchel: (ids: string[]) => void;
   /** Record the stars of the game that was just played; only a better result is kept. */
   scoreGame: (id: number, stars: Stars) => void;
   completeChapter: () => void;
@@ -124,6 +129,9 @@ export const useGameStore = create<GameState>()(
       stars: {},
       storyFlags: null,
       interludes: [],
+      intro: false,
+      satchelShown: [],
+      satchelSeen: [],
 
       start: (mode) => set({ mode, view: "map" }),
       setMode: (mode) => set({ mode }),
@@ -145,6 +153,9 @@ export const useGameStore = create<GameState>()(
       setHero: (hero) =>
         set((s) => ({ flags: { ...s.flags, [HERO_FLAG]: hero }, storyFlags: s.storyFlags && { ...s.storyFlags, [HERO_FLAG]: hero } })),
       seeInterlude: (id) => set((s) => (s.interludes.includes(id) ? s : { interludes: [...s.interludes, id] })),
+      seeIntro: () => set({ intro: true }),
+      showInSatchel: (ids) => set((s) => ({ satchelShown: [...new Set([...s.satchelShown, ...ids])] })),
+      seeInSatchel: (ids) => set((s) => ({ satchelShown: [...new Set([...s.satchelShown, ...ids])], satchelSeen: [...new Set([...s.satchelSeen, ...ids])] })),
       scoreGame: (id, stars) => set((s) => ({ stars: { ...s.stars, [id]: best(s.stars[id], stars) } })),
       completeChapter: () => {
         const { chapter, completed, rereading, walkReading } = get();
@@ -176,16 +187,21 @@ export const useGameStore = create<GameState>()(
       readPaper: (id) => set({ chapter: id, view: "mirror", rereading: true, walkReading: true }),
       markSeen: (id) => set((s) => (s.seen.includes(id) ? s : { seen: [...s.seen, id] })),
       restore: (p) => set((s) => ({ completed: p.completed, flags: p.flags, stars: p.stars ?? s.stars, storyFlags: null, view: "map" })),
-      reset: () => set({ completed: [], flags: {}, stars: {}, storyFlags: null, interludes: [], seen: [], walkSeen: [], walkStop: 0, letter: "", chapter: 1, page: 0, view: "title", rereading: false }),
+      reset: () => set({ completed: [], flags: {}, stars: {}, storyFlags: null, interludes: [], satchelShown: [], satchelSeen: [], seen: [], walkSeen: [], walkStop: 0, letter: "", chapter: 1, page: 0, view: "title", rereading: false }),
     }),
     {
       name: "koerier-aan-de-gouwe",
       // 2: settings, and where the player was (iOS discards tabs in the background)
-      version: 2,
+      // 3: high picture quality on for everyone; what is already in the satchel counts as seen
+      version: 3,
       migrate: (old, version) => {
-        const s = (old ?? {}) as Partial<GameState>;
+        let s = (old ?? {}) as Partial<GameState>;
         // version 1 had no settings and no saved position: start those fresh
-        if (version < 2) return { ...s, settings: DEFAULT_SETTINGS, textScale: s.textScale ?? 1 } as GameState;
+        if (version < 2) s = { ...s, settings: DEFAULT_SETTINGS, textScale: s.textScale ?? 1 };
+        if (version < 3) {
+          const had = satchelItems(s.completed ?? [], s.flags ?? {}).map((i) => i.id);
+          s = { ...s, settings: { ...DEFAULT_SETTINGS, ...s.settings, hifi: true }, satchelShown: had, satchelSeen: had };
+        }
         return s as GameState;
       },
       merge: (persisted, current) => {
@@ -211,6 +227,9 @@ export const useGameStore = create<GameState>()(
         stars: s.stars,
         storyFlags: s.storyFlags,
         interludes: s.interludes,
+        intro: s.intro,
+        satchelShown: s.satchelShown,
+        satchelSeen: s.satchelSeen,
       }),
     },
   ),

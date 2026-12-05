@@ -16,6 +16,8 @@ export interface Spoor {
   title: string;
   where: string;
   coords: { lat: number; lng: number };
+  /** Where its mark sits on the Blaeu map, in % of the map (`map/BlaeuMap.tsx`), set by hand like the places. */
+  map: { x: number; y: number };
   image: { src: string; alt: string };
   /** What to look for on location. */
   look: string;
@@ -41,6 +43,7 @@ export const SPOREN: Spoor[] = [
     title: "Het Bevrijdingsglas",
     where: "Glas 28a",
     coords: SINT_JAN,
+    map: { x: 64.6, y: 43.2 },
     image: { src: "/img/scenes/kisten.webp", alt: "De kisten met glas in de Sint-Janskerk" },
     look: "Zoek in de kerk glas 28a. Boven het donkere wolken met ruiters, onder een kleurige stoet.",
     intro: "In Hoofdstuk 1 pak je de glazen van de Sint-Jan in kisten. Dit is wat de kerk er nu van laat zien.",
@@ -54,6 +57,7 @@ export const SPOREN: Spoor[] = [
     title: "De nacht in de kerk",
     where: "Het middenschip",
     coords: SINT_JAN,
+    map: { x: 64.6, y: 43.2 },
     image: { src: "/img/sporen/kerk.webp", alt: "Het schip van de kerk bij nacht: mannen liggen op stro, een paar kaarsen branden" },
     look: "Ga in het middenschip staan en kijk naar de vloer. Zoek daarna op het Bevrijdingsglas de zijpanelen: een ervan toont een razzia.",
     intro: "In Hoofdstuk 1 pak je hier de glazen in. Vijf jaar later is de kerk het decor van een andere nacht.",
@@ -71,6 +75,7 @@ export const SPOREN: Spoor[] = [
     title: "Waar het begon en eindigde",
     where: "De Zalm, Markt 34",
     coords: { lat: 52.01222, lng: 4.71111 },
+    map: { x: 59.4, y: 30.8 },
     image: { src: "/img/sporen/markt-1945.webp", alt: "De Markt in mei 1945: de Waag en ernaast de witte gevel van hotel De Zalm, mensen van achteren" },
     look: "Zoek de gevelsteen met ‘Niet te hooch niet te laech van passe’, en kijk dan naar de Waag ernaast.",
     intro: "In Hoofdstuk 2 zie je De Zalm vanaf de daken, naast de Waag. Dit is wat er in het hotel gebeurde.",
@@ -85,6 +90,7 @@ export const SPOREN: Spoor[] = [
     title: "De inslagen in het staal",
     where: "Station Gouda, perron 3 en 5",
     coords: { lat: 52.0175, lng: 4.70556 },
+    map: { x: 17.3, y: 24.5 },
     image: { src: "/img/sporen/station.webp", alt: "Illustratie: het perron van het station van Gouda na het bombardement, met opengescheurde overkapping en rails vol kalkstof. Geen foto." },
     look: "Kijk omhoog naar de stalen balken van de overkapping bij perron 3 en 5.",
     intro: "Je kent dit station van het Vluchtspoor in Hoofdstuk 5. Dit is wat je er nu van kunt zien.",
@@ -98,6 +104,7 @@ export const SPOREN: Spoor[] = [
     title: "De klok en de letters",
     where: "Lage Gouwe, bij de oude Bonerafabriek",
     coords: BONERA,
+    map: { x: 43.7, y: 58.7 },
     image: { src: "/img/scenes/bonera.webp", alt: "Illustratie: de fabrieksgevel aan de Lage Gouwe in de winter, met een rij kinderen bij een zijdeur. Geen foto." },
     look: "Kijk omhoog naar de klok en naar de keramieken letters boven de ramen, en zoek het opschrift ‘Chocolade- en Suikerwerkfabriek’. Loop daarna om de hoek naar de Nieuwe Haven.",
     intro: "Je kent deze gevel van het zijspoor ‘Twee borden kwark’. Dit is wat je er nu van kunt zien.",

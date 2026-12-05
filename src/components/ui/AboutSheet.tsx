@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import { sfx } from "@/lib/sound";
 import { SourceList } from "./SourceList";
 
-/** Who made what, and what is real and what is not. Reached from the satchel and the title screen. */
+/** Who made what, and what is real and what is not. Reached from the menu on the map and the title screen. */
 const BLOCKS: { title: string; lines: string[] }[] = [
   {
     title: "Wat echt is en wat verzonnen",
@@ -24,6 +24,7 @@ const BLOCKS: { title: string; lines: string[] }[] = [
     title: "Beelden en 3D",
     lines: [
       "De luchten, de achtergronden en het wegdek zijn met AI gemaakt (Higgsfield) en zijn geen foto’s. De huizen, boten en rekwisieten zijn in Blender gebouwd; de personages zijn uit getekende ontwerpbladen opgebouwd en geanimeerd, naar niemand echts.",
+      "De tekeningen van de voorwerpen in de koerierstas zijn met AI gemaakt (Higgsfield). Ze laten zien wat voor ding het is, niet het echte voorwerp.",
       "De Waag en De Zalm op de achtergrond van Over de daken zijn getekend naar foto’s van nu, niet naar hoe ze er in 1942 uitzagen.",
     ],
   },

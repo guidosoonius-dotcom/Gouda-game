@@ -4,6 +4,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { CHAPTERS, type Chapter } from "@/data/chapters";
 import { openSides } from "@/data/places";
 import { MAX_ZOOM, MIN_ZOOM, useMapView } from "./useMapView";
+import { MapMarks } from "./MapMarks";
+import type { MarkKind } from "@/components/ui/icons";
 
 /** Map image is 1100 x 1216; the SVG overlay uses the same units. */
 const MW = 1100;
@@ -157,11 +159,16 @@ export function BlaeuMap({
   current,
   completed,
   onSelect,
+  seen,
+  onMark,
 }: {
   selected: Chapter;
   current: number;
   completed: number[];
   onSelect: (id: number) => void;
+  /** Sporen seen, and what a tap on a spoor or gewoon-leven mark opens. */
+  seen: string[];
+  onMark: (kind: MarkKind, id: string) => void;
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState({ w: 390, h: 560 });
@@ -271,6 +278,7 @@ export function BlaeuMap({
               )}
             </>
           )}
+          <MapMarks mw={MW} mh={MH} u={U} seen={seen} onOpen={onMark} />
           {CHAPTERS.map((c) => (
             <Seal
               key={c.id}

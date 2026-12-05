@@ -56,3 +56,19 @@ describe("saved progress", () => {
     expect(saved).toMatchObject({ view: "dossier", chapter: 4, page: 2 });
   });
 });
+
+describe("version 3 of the save", () => {
+  const persist = useGameStore.persist.getOptions();
+  it("turns high picture quality on and counts what is already in the satchel as seen", () => {
+    const old = { completed: [1, 2], flags: {}, settings: { ...DEFAULT_SETTINGS, hifi: false, assist: true } };
+    const m = persist.migrate!(old, 2) as { settings: typeof DEFAULT_SETTINGS; satchelSeen: string[]; satchelShown: string[] };
+    expect(m.settings.hifi).toBe(true);
+    expect(m.settings.assist).toBe(true);
+    expect(m.satchelSeen).toContain("krant-1");
+    expect(m.satchelShown).toEqual(m.satchelSeen);
+  });
+  it("starts new players on high picture quality, without the intro seen", () => {
+    expect(DEFAULT_SETTINGS.hifi).toBe(true);
+    expect(useGameStore.getInitialState().intro).toBe(false);
+  });
+});

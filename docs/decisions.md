@@ -400,6 +400,23 @@ alle licht en donker van het origineel: de AI levert alleen de kleur, die over d
 wordt gelegd, zodat er geen detail wordt verzonnen of weggepoetst. Bij de beweging (rook, de mensen op
 straat) verzint de AI wel iets; dat is een keuze van de maker en staat in het bijschrift.
 
+## Uitleg vooraf, een menu, en een tas die iets laat zien (83)
+De kaart had drie knoppen zonder woorden en een tas die vooral een lijst was, met de instellingen en de
+herstelcode eronder. Nu: één tandwiel voor het menu (zo werkt het, instellingen, geluid, over dit spel, de
+herstelcode, opnieuw beginnen) en drie knoppen met een woord eronder: TAS, SPOREN, GEWOON. Sporen (een oog,
+oker) en gewoon leven (een huisje, beige) hebben elk één teken in een ring, en datzelfde teken staat op de
+kaart, op de knop en boven de lijst. Hun plek op de Blaeu-kaart is met de hand gezet, net als de adressen:
+een rechtlijnige omrekening van gps naar de kaart van 1649 zat er tot 6% naast. Een spoor dat je hebt gezien
+kleurt in. De uitleg komt één keer, na de keuze jongen of meisje en vóór de proloog (die over de tas gaat,
+dus de knop heet "Open de tas"); spelers met een bestaande voortgang zien hem één keer bij "Ga verder", en
+hij staat in het menu en op het beginscherm. De tas is de tas uit de proloog: open op een tafel, met de
+nieuwste stukken ernaast als tekeningen, en elk stuk als kaart om te bekijken. Na een avond (en de scène
+thuis) meldt "In je tas gestopt" wat erbij kwam, en de knop houdt een rood stipje tot je de tas opent. De
+tekeningen (15 soorten voorwerpen) komen uit één Higgsfield-vel in de stijl van de krant-tekeningen; ze tonen
+wat voor ding het is, niet het echte voorwerp, en dat staat erbij. Het kruis op het gedenkblad is weggehaald:
+dat blad hoort bij een joods gezin. Hoge beeldkwaliteit staat nu standaard aan, ook in bestaande saves
+(versie 3); wie het hapert, zet het uit in de instellingen.
+
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
 - Blaeu-kaart: pin-posities zijn op het oog geplaatst. Georefereren met controlepunten in M8.
