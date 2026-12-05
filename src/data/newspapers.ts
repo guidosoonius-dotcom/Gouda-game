@@ -4,17 +4,33 @@
  * or a turn that carries the reader to the next fact. Drawings are drawings (made for this game),
  * never presented as photographs.
  */
+import { ARCHIVE, shown } from "./archive";
+import type { ArchiveImage } from "./chapters";
 import type { DisputeId } from "./disputes";
 import type { FactId } from "./sources";
 
 /** A fact, or `{ say }`: a line without a claim of its own (tested: no years, no numbers). */
 export type Para = FactId | { say: string };
 
+/**
+ * A real photograph, coloured in and briefly moved with AI. Shown labelled as such, with the
+ * original one tap away (`ArchiveFilm`); never instead of the original.
+ */
+export interface ArchiveFilm {
+  original: ArchiveImage;
+  /** The coloured still: first frame of the video, and the picture with "minder beweging". */
+  poster: string;
+  video: string;
+  alt: string;
+}
+
 export interface Article {
   headline: string;
   /** One line under the headline; claims nothing. */
   deck?: string;
   drawing?: { src: string; alt: string };
+  /** Instead of a drawing: an archive photograph coloured in and moved with AI. */
+  film?: ArchiveFilm;
   paras: Para[];
   /** Where the sources disagree: a "Bronnen verschillen" card under the article. */
   dispute?: DisputeId;
@@ -69,7 +85,17 @@ export const PAPERS: Record<number, Article[]> = {
     {
       headline: "Bommen op het spoor",
       deck: "Wat moest er geraakt worden, en wat werd er geraakt?",
-      drawing: draw("station", "Tekening: een kapotte perronoverkapping na een bombardement, puin op de rails"),
+      // the coloured film only while the original is there to show next to it; otherwise the drawing
+      ...(shown(ARCHIVE.stadRook)
+        ? {
+            film: {
+              original: ARCHIVE.stadRook,
+              poster: "/img/krant/stad-rook-kleur.webp",
+              video: "/video/stad-rook-kleur.mp4",
+              alt: "Ingekleurde foto die een paar seconden beweegt: boven de daken van een lange Goudse straat drijft een dikke rookwolk, op straat lopen een paar mensen.",
+            },
+          }
+        : { drawing: draw("station", "Tekening: een kapotte perronoverkapping na een bombardement, puin op de rails") }),
       paras: ["spoor.station.doel", "raid.6nov", "station.raid", { say: "En wat is er nu nog van te zien?" }, "spoor.station.inslagen"],
     },
     {

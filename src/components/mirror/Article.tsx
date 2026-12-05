@@ -6,6 +6,7 @@ import type { Article } from "@/data/newspapers";
 import { sfx } from "@/lib/sound";
 import { DisputeButton } from "@/components/ui/DisputeCard";
 import { RefLinks } from "@/components/ui/RefLinks";
+import { ArchiveFilm } from "./ArchiveFilm";
 
 /** A fact in the newspaper. Tap it for the source; an unverified one is underlined in pencil. */
 function PenFact({ id, onPick }: { id: FactId; onPick: (id: FactId) => void }) {
@@ -34,6 +35,7 @@ export function ArticleView({ article, lead = false, onPick }: { article: Articl
           <figcaption className="text-[length:calc(11.5px*var(--ts,1))] text-[#3a3935]">TEKENING · zo kan het eruit hebben gezien. Geen foto.</figcaption>
         </figure>
       )}
+      {article.film && <ArchiveFilm film={article.film} />}
       {article.paras.map((p, i) =>
         typeof p === "string" ? (
           <div key={p} className={size}>

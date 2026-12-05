@@ -389,6 +389,17 @@ voetnoot) en daarnaast als verwijzingen naar één register (`refs.ts`), zodat d
 de bronnenlijst in "Over dit spel" vanzelf compleet is. Boeken en archiefstukken die niet online staan linken
 naar de catalogus en zeggen dat ook; geen link verzinnen waar geen adres bekend is.
 
+## Een echte foto, ingekleurd en bewogen, met het origineel ernaast (82)
+De maker leverde een oorlogsfoto van Gouda (rook boven de daken) met geregelde rechten en vroeg om een
+subtiel ingekleurde, kort bewegende versie voor de krant. Regel 7 verbiedt nagemaakte archieffoto's; dit is
+geen nagemaakte foto maar een bewerking van een echte, en dat moet je zien. Daarom: op het beeld zelf staat
+"AI-inkleuring en beweging", het bijschrift zegt dat kleuren en beweging verzonnen zijn, en met één tik zie je
+de echte foto. Het filmpje speelt één keer en blijft dan op het laatste beeld staan (een lus van rook en
+lopende mensen zou terugspringen), met "minder beweging" staat er een stilstaand beeld. De inkleuring houdt
+alle licht en donker van het origineel: de AI levert alleen de kleur, die over de originele grijswaarden
+wordt gelegd, zodat er geen detail wordt verzonnen of weggepoetst. Bij de beweging (rook, de mensen op
+straat) verzint de AI wel iets; dat is een keuze van de maker en staat in het bijschrift.
+
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
 - Blaeu-kaart: pin-posities zijn op het oog geplaatst. Georefereren met controlepunten in M8.

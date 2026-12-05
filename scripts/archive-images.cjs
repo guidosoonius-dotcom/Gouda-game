@@ -23,7 +23,7 @@ const FILES = {
 };
 
 // Committed as webp, not downloaded (a postcard the maker supplied): kept in the list as they are.
-const LOCAL = ["oosthaven-prentbriefkaart", "station-seinhuis"];
+const LOCAL = ["oosthaven-prentbriefkaart", "station-seinhuis", "stad-rook"];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

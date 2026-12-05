@@ -32,7 +32,7 @@ describe("archive photographs", () => {
         expect(img.credit, name).toMatch(/(maker|uitgever) onbekend/);
       } else if (img.source.startsWith("Aangeleverd door de maker")) {
         expect(img.licence, name).toBe("Nog na te gaan");
-        expect(img.credit, name).toMatch(/(herkomst|rechten) worden? nagegaan/);
+        expect(img.credit, name).toMatch(/(herkomst|rechten) (wordt|worden) nagegaan/);
       } else if (img.source.startsWith("Streekarchief Midden-Holland")) {
         // a rights-free archive photograph: the credit names the archive and the inventory number
         expect(img.licence, name).toBe("Publiek domein");
@@ -46,7 +46,7 @@ describe("archive photographs", () => {
   });
 
   it("every photograph is wired to a slot, and a listed file exists", () => {
-    const data = ["chapters.ts", "sides.ts", "route.ts"].map((f) => fs.readFileSync(path.join(__dirname, "..", "src", "data", f), "utf8")).join("\n");
+    const data = ["chapters.ts", "sides.ts", "route.ts", "newspapers.ts"].map((f) => fs.readFileSync(path.join(__dirname, "..", "src", "data", f), "utf8")).join("\n");
     for (const key of Object.keys(ARCHIVE)) expect(data, key).toContain(`shown(ARCHIVE.${key})`);
     for (const f of present as string[]) expect(fs.existsSync(path.join(DIR, f)), `${f} is listed but missing`).toBe(true);
     const used = PLACES.flatMap(slots).flatMap((s) => (s.image ? [s.image.file] : []));

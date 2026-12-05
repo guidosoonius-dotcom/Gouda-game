@@ -358,6 +358,14 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
     en ‘Elfstedentochten en het weer’ (geen pagina ‘Strenge winters’), roeienzeil.nl, Anne Frank Stichting
     voor de verordeningen van 1941, en de niet-bestaande Wikipedia-pagina over de spoorwegstaking eruit.
 
+- **Rook boven Gouda, ingekleurd.** Een oorlogsfoto die de maker aanleverde (rechten geregeld) staat in de
+  krant van hoofdstuk 5 bij "Bommen op het spoor", in plaats van de tekening. Subtiel ingekleurd (Higgsfield
+  GPT Image, daarna alleen de kleur over de originele grijswaarden gelegd: geen detail verzonnen) en vijf
+  seconden bewogen (Seedance 2.0 fast: rook en de mensen op straat). Op het beeld staat
+  "AI-inkleuring en beweging", één tik toont de echte foto; met minder beweging een stilstaand beeld
+  (`mirror/ArchiveFilm.tsx`, `public/video/stad-rook-kleur.mp4`, 344 KB). Ontbreekt het origineel, dan
+  staat de tekening er weer.
+
 
 ## Half af
 - Nachtvaart is nog niet op een echte iPhone gespeeld (fps, duimbereik, moeilijkheid).
@@ -393,6 +401,8 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   (na een build) test de locatiemodus met een nagebootste gps en controleert manifest en service worker.
 
 ## Volgende stap
+00000. Rook boven Gouda: vul archief, inventarisnummer en datum van de foto in (`data/archive.ts`,
+   `stadRook`); hoort hij echt bij 6 november 1944 en het spoor? Anders verhuist hij naar het juiste artikel.
 0000. Bronnen: open elke link uit `data/refs.ts` één keer in een gewone browser (vanuit de ontwikkelomgeving
    konden de meeste sites niet direct worden geladen; ze zijn via zoekresultaten gevonden). Zoek een adres
    voor het AD-artikel over Bonera, het Denslagen-artikel over de glazen op DBNL en het Verzetsmuseum

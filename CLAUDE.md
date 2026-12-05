@@ -48,7 +48,9 @@ Read only the section you need; do not load whole documents by default.
 7. History: never present fiction as fact. Every factual claim and real name lives in
    `src/data/sources.ts` with a source and a `verified: boolean`. Unverified facts are shown in
    every build, visibly marked (dotted line and ?) with their source one tap away. No generated "archive photos": use `ArchivePlaceholder`
-   until a licensed scan exists.
+   until a licensed scan exists. Exception: a real photo whose rights are arranged may also be shown
+   coloured in and briefly moved with AI (`mirror/ArchiveFilm.tsx`), labelled as such on the picture,
+   with the original one tap away and a still under "minder beweging" (`public/video/*.mp4`, <= 1.5 MB).
 8. Chapter 3 (Oosthaven 31) has no score, timer, failure state or modifiers.
 9. No game over: failing a minigame changes the story outcome, it never blocks progress.
 10. Accessibility: `prefers-reduced-motion`, no flashing above 3 Hz, contrast 4.5:1,

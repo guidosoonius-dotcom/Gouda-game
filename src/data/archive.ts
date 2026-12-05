@@ -66,6 +66,15 @@ export const ARCHIVE = {
     licence: "Publiek domein",
     source: "Streekarchief Midden-Holland, Fotocollectie Midden-Holland, inventarisnummer 0440.68543 (rechtenvrij; aangeleverd door de maker van dit spel). Ook in NIOD Beeldbank WO2, beeldnummer 73356: ‘Bombardement d.d. 6 november 1944 op het station van Gouda. Beschadigd seinhuis’",
   },
+  // Supplied by the maker for the newspaper of chapter 5, rights arranged by the maker. Shown as the
+  // original next to an AI-coloured, briefly moving version (`newspapers.ts`, `ArchiveFilm`).
+  stadRook: {
+    file: "stad-rook.webp",
+    alt: "Zwart-witfoto vanaf een hoog raam: een lange straat met oude gevels in Gouda, links een torentje, rechts een hoge kerktoren; boven de daken een dikke zwarte rookwolk, op straat een paar mensen en een fietser.",
+    credit: "Foto aangeleverd door de maker van dit spel; herkomst wordt nagegaan",
+    licence: "Nog na te gaan",
+    source: "Aangeleverd door de maker van dit spel (december 2026); archief en inventarisnummer nog in te vullen",
+  },
 } as const satisfies Record<string, ArchiveImage>;
 
 /**

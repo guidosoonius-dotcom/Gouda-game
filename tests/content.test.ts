@@ -25,6 +25,12 @@ describe("history rules", () => {
           expect(a.drawing.alt.startsWith("Tekening"), a.headline).toBe(true);
           expect(existsSync(`public${a.drawing.src}`), a.drawing.src).toBe(true);
         }
+        if (a.film) {
+          // an AI-coloured photo never stands in for the original: both files must be there
+          expect(a.drawing, a.headline).toBeUndefined();
+          for (const f of [a.film.poster, a.film.video, `/img/archive/${a.film.original.file}`]) expect(existsSync(`public${f}`), f).toBe(true);
+          expect(a.film.alt.startsWith("Ingekleurde foto"), a.headline).toBe(true);
+        }
       }
     }
   });
