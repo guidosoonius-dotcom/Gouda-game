@@ -25,6 +25,11 @@ let enabled = true;
 let token = 0;
 let timer = 0;
 let lastIntensity = -1;
+/** Context time at which the last track has faded out: a new piece starts only after it. */
+let quietAt = 0;
+/** Two different pieces never sound together: the old one fades out, a breath, then the new one. */
+const OUT = 0.9;
+const GAP = 0.25;
 /** Where each track was left, so going back to the map picks it up again. */
 const resume = new Map<TrackId, { at: number; when: number }>();
 
@@ -114,7 +119,7 @@ async function apply() {
     return;
   }
   const mine = ++token;
-  if (deck) fadeOut(deck, 2.2), (deck = null);
+  if (deck) fadeOut(deck, OUT), (quietAt = g.c.currentTime + OUT), (deck = null);
   if (!cue) return;
   const buffer = await load(trackSrc(cue.track));
   if (!buffer || mine !== token || wanted !== cue) return;
@@ -130,7 +135,8 @@ async function apply() {
   const left = resume.get(cue.track);
   // pick up where the track was left within the last five minutes, else from the top
   const from = loop && left && Date.now() - left.when < 300_000 && left.at < loop.end - 4 ? left.at : 0;
-  const d: Deck = { id: cue.track, buffer, level, filter, voice: voice({ buffer, filter }, from, c.currentTime + 0.05, from > 0 ? 2 : 1.2) };
+  const at = Math.max(c.currentTime + 0.05, quietAt + GAP);
+  const d: Deck = { id: cue.track, buffer, level, filter, voice: voice({ buffer, filter }, from, at, from > 0 ? 1.5 : 1) };
   const root = TRACKS[cue.track].root;
   if (cue.layered && root) d.tension = new Tension(c, level, root);
   deck = d;
@@ -180,6 +186,8 @@ export const music = {
     if (!g || !enabled) return;
     if (kind === "keuze") return duckMusic(0.55, 2), choiceSting(g.c, g.sting);
     if (kind === "tas") return duckMusic(0.7, 1.2), satchelSting(g.c, g.sting);
+    // the next piece waits until the closing chord has rung out
+    quietAt = Math.max(quietAt, g.c.currentTime + 4.2);
     const b = await load("/audio/klaar.m4a");
     if (!b) return;
     duckMusic(0.25, 4.5);

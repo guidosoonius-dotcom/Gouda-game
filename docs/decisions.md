@@ -437,6 +437,10 @@ opengaat; daarboven komt een trillende lage cluster in de toonsoort van het stuk
 versnelt. Belangrijke geluiden (fluit, sirene, klok, inslag) drukken de muziek even weg. Een keuze, iets in
 de tas en een afgesloten hoofdstuk hebben elk een korte toon; die van het hoofdstuk is de slotcadens van het
 epiloog. Muziek heeft een eigen schakelaar naast geluid en achtergrondgeluid.
+Twee verschillende stukken klinken nooit tegelijk: een crossfade tussen twee nummers (en de Sint-Jan staat
+in Es, niet in d) klonk als muziek door elkaar. Nu zakt het oude stuk in 0,9 s weg, volgt een ademhaling
+van 0,25 s en komt het nieuwe op; na de slottoon van een hoofdstuk wacht het kaartthema tot het akkoord
+is uitgeklonken. De lus-crossfades binnen één nummer zijn 1,5 s (de ritmische stukken 0,5 s).
 
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.

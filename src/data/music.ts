@@ -13,19 +13,20 @@ export interface Track {
   suno: string;
   /** What it is, for the credits. */
   title: string;
-  /** Plays from 0; at `end` it crossfades back to `start` over `xf` seconds. No loop: plays once. */
+  /** Plays from 0; at `end` it crossfades back to `start` over `xf` seconds (short: two passages
+   *  that are not quite alike must not blur). No loop: plays once. */
   loop?: { start: number; end: number; xf: number };
   /** Tonic of the tension layer in the minigames (Hz, low octave). */
   root?: number;
 }
 
 export const TRACKS: Record<TrackId, Track> = {
-  kaart: { suno: "efec0849-6c5e-4e73-88a0-fe48348073c6", title: "Titel en kaart: het thema, rustig", loop: { start: 3.81, end: 118.4, xf: 2.5 } },
-  proloog: { suno: "7e15b343-eb03-4233-bd43-91a8c7001de6", title: "Proloog, Gouda 2026", loop: { start: 3.81, end: 73.7, xf: 2.5 } },
-  sintjan: { suno: "db035cfb-76b7-43e5-a4a9-9e6d33806558", title: "Avond 1, de Sint-Jan: koraal", loop: { start: 44.49, end: 129.68, xf: 2.5 } },
+  kaart: { suno: "efec0849-6c5e-4e73-88a0-fe48348073c6", title: "Titel en kaart: het thema, rustig", loop: { start: 3.81, end: 118.4, xf: 1.5 } },
+  proloog: { suno: "7e15b343-eb03-4233-bd43-91a8c7001de6", title: "Proloog, Gouda 2026", loop: { start: 3.81, end: 73.7, xf: 1.5 } },
+  sintjan: { suno: "db035cfb-76b7-43e5-a4a9-9e6d33806558", title: "Avond 1, de Sint-Jan: koraal", loop: { start: 44.49, end: 129.68, xf: 1.5 } },
   daken: { suno: "657e583b-bca2-4fdb-b336-499bc242b971", title: "Avond 2, over de daken", loop: { start: 8.877, end: 106.268, xf: 0.5 }, root: 73.42 },
-  oosthaven: { suno: "d71d6a34-64c6-47b8-a06f-450b13bb5369", title: "Avond 3, Oosthaven 31: piano", loop: { start: 5.2, end: 125.6, xf: 2.5 } },
-  nachtvaart: { suno: "14724554-c235-46e6-86fe-ffcf95551c4b", title: "Avond 4, nachtvaart: barcarolle", loop: { start: 22.76, end: 131.24, xf: 2.5 }, root: 65.41 },
+  oosthaven: { suno: "d71d6a34-64c6-47b8-a06f-450b13bb5369", title: "Avond 3, Oosthaven 31: piano", loop: { start: 5.2, end: 125.6, xf: 1.5 } },
+  nachtvaart: { suno: "14724554-c235-46e6-86fe-ffcf95551c4b", title: "Avond 4, nachtvaart: barcarolle", loop: { start: 22.76, end: 131.24, xf: 1.5 }, root: 65.41 },
   vluchtspoor: { suno: "31ce78a3-832c-4498-aa95-59bf7881a63a", title: "Avond 5, vluchtspoor", loop: { start: 4.362, end: 132.527, xf: 0.5 }, root: 73.42 },
   epiloog: { suno: "7f1179fa-dfb3-4cb5-b415-b2c79c875a83", title: "Epiloog, mei 1945" },
 };
