@@ -25,6 +25,7 @@ const BLOCKS: { title: string; lines: string[] }[] = [
     lines: [
       "De luchten, de achtergronden en het wegdek zijn met AI gemaakt (Higgsfield) en zijn geen foto’s. De huizen, boten en rekwisieten zijn in Blender gebouwd; de personages zijn uit getekende ontwerpbladen opgebouwd en geanimeerd, naar niemand echts.",
       "De tekeningen van de voorwerpen in de koerierstas zijn met AI gemaakt (Higgsfield). Ze laten zien wat voor ding het is, niet het echte voorwerp.",
+      "De muziek is met AI gemaakt (Suno): één thema in varianten per plek en tijd. Het zijn geen opnamen uit de oorlog. De spanning in de minigames en de korte tonen bij een keuze of de tas worden in je telefoon gemaakt.",
       "De Waag en De Zalm op de achtergrond van Over de daken zijn getekend naar foto’s van nu, niet naar hoe ze er in 1942 uitzagen.",
     ],
   },

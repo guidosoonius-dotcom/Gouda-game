@@ -374,6 +374,11 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   Tas: open op een tafel met tekeningen per voorwerp (`map/SatchelTable.tsx`, `public/img/tas/*.webp`),
   "In je tas gestopt" na een avond (`map/InSatchel.tsx`), rood stipje tot gezien. Hoge beeldkwaliteit
   standaard aan (save versie 3).
+- Muziek (Suno, één thema in varianten): per scherm en plek (`data/music.ts`), sample-precieze lussen en
+  crossfades (`lib/music.ts`, lusgrenzen uit `assets/music/loops.py`), spanningslaag en hartslag in de drie
+  minigames die het gevaar volgen (`lib/musicSynth.ts`, `*Danger` in de sims), ducking onder fluit,
+  sirene en klok, tonen bij een keuze, de tas en een afgesloten hoofdstuk, eigen schakelaar "Muziek".
+  Bestanden: `assets/music/build.sh` maakt `public/audio/*.m4a` van de Suno-downloads (niet in de repo).
 
 
 ## Half af
@@ -399,7 +404,7 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   ("J. Blaeu, 1649") in "Over dit spel": herkomst van het kaartbestand en jaartal nog controleren.
 
 ## Controle
-- `npm run build` · `npm test` (164 tests) · `npm run test:e2e` (speelt hoofdstuk 1 door op 390×844,
+- `npm run build` · `npm test` (177 tests) · `npm run test:e2e` (speelt hoofdstuk 1 door op 390×844,
   speelt het dossier van hoofdstuk 4 tot in de vaart en zet screenshots in `test-results/`) · `npm run assets`.
 - Ontwikkelhulp (alleen in dev): `/?canal=1` opent de vaart direct, `&z=-60` start verderop;
   `/?roof=1` opent de daken, `&cover=8` start verderop; `/?bike=1` opent de fietstocht (`&bomb=1` laat direct een bom vallen, `&plane=1` toont een
@@ -410,6 +415,9 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   (na een build) test de locatiemodus met een nagebootste gps en controleert manifest en service worker.
 
 ## Volgende stap
+0000000. Muziek: luister op een telefoon of de lussen naadloos zijn (vooral de daken en het vluchtspoor),
+   of de muziek onder het lezen zacht genoeg is (`LEVEL` in `data/music.ts`) en of de spanning in de
+   minigames op het goede moment komt (`TUNING.music`). Ik kon de muziek zelf niet horen.
 000000. Kaart en tas: kijk op een telefoon of de tekens van sporen en gewoon leven op de goede plek op de
    Blaeu-kaart staan (met de hand gezet, `map` in `sporen.ts`/`gewoon.ts`) en of "In je tas gestopt" na elke
    avond niet te vaak komt. Speeltest: vinden 12-jarigen het tandwielmenu en lezen ze "Zo werkt het"?

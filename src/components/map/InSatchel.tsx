@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { lookSrc, type SatchelItem } from "@/data/satchel";
 import { useGameStore } from "@/store/useGameStore";
 import { sfx } from "@/lib/sound";
+import { music } from "@/lib/music";
 
 /**
  * "In je tas gestopt": after an evening (and its scene at home), what went into the satchel, over
@@ -13,6 +15,7 @@ export function InSatchel({ items, onOpen, onDone }: { items: SatchelItem[]; onO
   const still = useGameStore((s) => s.settings.still) || !!useReducedMotion();
   const first = items[items.length - 1];
   const more = items.length - 1;
+  useEffect(() => void music.sting("tas"), []);
   return (
     <motion.div className="absolute inset-0 z-30 flex items-center bg-black/55 px-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onDone}>
       <motion.section

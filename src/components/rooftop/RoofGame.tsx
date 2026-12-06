@@ -19,7 +19,8 @@ import { GameCanvas, type Grade } from "@/components/canal/GameCanvas";
 import { useWindowGlow } from "@/components/canal/Kit";
 import { RoofLife } from "./RoofLife";
 import { HOUSES, ridgeAt } from "./layout";
-import { ROOF, alleyAfter, createRoof, dashIsSafe, stepRoof, type RoofOutcome, type RoofSim } from "./sim";
+import { ROOF, alleyAfter, createRoof, dashIsSafe, roofDanger, stepRoof, type RoofOutcome, type RoofSim } from "./sim";
+import { intensity } from "@/lib/music";
 import { isFrozen } from "@/lib/pause";
 
 interface Input {
@@ -65,6 +66,7 @@ function Loop({ sim, input, onHud, onEvent }: {
       else if (e.type === "respawn") onEvent("respawn");
       else if (e.type === "done") ((e.outcome === "telaat" ? sfx.bell : sfx.chime)(), onEvent("done", e.outcome));
     }
+    intensity(roofDanger(s));
     since.current += dt;
     // the jump bar must move smoothly: refresh the HUD every frame while it shows
     if (since.current > 0.1 || s.leap === "open") {

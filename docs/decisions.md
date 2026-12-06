@@ -417,6 +417,27 @@ wat voor ding het is, niet het echte voorwerp, en dat staat erbij. Het kruis op 
 dat blad hoort bij een joods gezin. Hoge beeldkwaliteit staat nu standaard aan, ook in bestaande saves
 (versie 3); wie het hapert, zet het uit in de instellingen.
 
+## Muziek: één thema, een variant per plek, spanning die meegaat (84)
+De muziek is met Suno gemaakt rond één thema ("D1": D-mineur, piano en strijkers), in varianten die de
+maker per plek koos: rustig voor titel en kaart, hedendaags en intiem voor de proloog in 2026, een koraal
+met orgel en klokken voor de Sint-Jan, jagende strijkers voor de daken, ingetogen piano voor Oosthaven 31,
+een wiegend bootlied voor de nachtvaart, cello en orkest voor het vluchtspoor en een zachte wals voor mei
+1945. Zijsporen nemen de variant van hun plek of tijd (Synagoge: de piano van de Oosthaven; Stadhuis 1940:
+de Sint-Jan; gewoon leven: het kaartthema). Een eerder voorstel voor de Oosthaven, een eigen nigun in de
+gebedsmodus Ahava Rabbah (`assets/music/nigun.py`), is bewaard maar niet gekozen; "Jeruzalem van goud" kon
+niet (1967, beschermd, en past niet in 1942).
+De nummers worden als buffer gedecodeerd en sample-precies herhaald: `assets/music/loops.py` zoekt twee
+plekken die op elkaar lijken (harmonie en klank, en de aanslagen voor de maat), en voor de twee ritmische
+stukken komen de lusgrenzen uit Suno's maatanalyse, op de eerste tel van dezelfde frase. Mono AAC 64 kbps,
+afgesneden na het luspunt: 7,7 MB voor acht nummers, en alleen het nummer van het scherm wordt geladen.
+De lagen in de minigames zijn niet uit stems gemaakt (dat kostte 150 tegoed en extra downloads) maar zo:
+rustig klinkt de muziek ver weg (laagdoorlaatfilter op 1,4 kHz), en hoe dichter het gevaar (zoeklicht,
+lawaai bij de wacht, een bom die valt; `roofDanger`, `canalDanger`, `bikeDanger`) hoe verder het filter
+opengaat; daarboven komt een trillende lage cluster in de toonsoort van het stuk en een hartslag die
+versnelt. Belangrijke geluiden (fluit, sirene, klok, inslag) drukken de muziek even weg. Een keuze, iets in
+de tas en een afgesloten hoofdstuk hebben elk een korte toon; die van het hoofdstuk is de slotcadens van het
+epiloog. Muziek heeft een eigen schakelaar naast geluid en achtergrondgeluid.
+
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
 - Blaeu-kaart: pin-posities zijn op het oog geplaatst. Georefereren met controlepunten in M8.

@@ -96,6 +96,18 @@ export function inLight(x: number, t: number, kees: boolean): boolean {
   });
 }
 
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+
+/** How near the danger is, 0..1, for the music: a beam coming closer, standing in it, caught. */
+export function roofDanger(s: RoofSim): number {
+  if (s.status === "caught") return 1;
+  if (s.status !== "play") return 0;
+  const gap = Math.min(...ROOF.beams.map((b, i) => Math.abs(beamX(i, s.t) - s.x) - b.r));
+  const near = clamp01(1 - gap / TUNING.music.roofNear) * 0.6;
+  const seen = s.exposure > 0 ? 0.7 + 0.3 * clamp01(s.exposure / T.exposureLimit) : 0;
+  return Math.max(near, s.lit ? 0.7 : 0, seen);
+}
+
 export const speedOf = (s: RoofSim) => (s.kees ? T.keesSpeed : T.runSpeed);
 
 /** Would a straight dash to the next chimney, started now, stay unseen? Kees whispers this. */

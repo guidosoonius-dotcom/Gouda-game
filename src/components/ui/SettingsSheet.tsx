@@ -86,6 +86,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           <section className="flex flex-col gap-1 border-t border-rule pt-4">
             <span className={`label ${t(11)} text-bone`}>Geluid</span>
             <Switch label="Geluid" note="Alle geluid van het spel." on={!muted} onChange={toggleMute} />
+            <Switch label="Muziek" note="Muziek per plek, gespannener als het gevaarlijk wordt." on={settings.music} onChange={flip("music")} />
             <Switch label="Achtergrondgeluid" note="Water, wind en verre geluiden. Effecten blijven aan." on={settings.ambience} onChange={flip("ambience")} />
           </section>
           <section className="flex flex-col gap-1 border-t border-rule pt-4">

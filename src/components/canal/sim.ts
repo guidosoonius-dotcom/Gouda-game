@@ -124,6 +124,27 @@ export function createSim(crew: 2 | 3 = 2): Sim {
   };
 }
 
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+
+/**
+ * How near the danger is, 0..1, for the music: inside a guard's stretch, the beam or the band
+ * of light coming closer, noise near the limit, an alerted guard, lit, caught.
+ */
+export function canalDanger(s: Sim): number {
+  if (s.status === "caught") return 1;
+  if (s.status !== "play") return 0;
+  const inA = s.z < COURSE.beam.alertFrom && s.z > COURSE.beam.alertTo;
+  const inB = s.z < COURSE.band.alertFrom && s.z > COURSE.band.alertTo;
+  if (!inA && !inB) return 0;
+  const near = TUNING.music.canalNear;
+  const beam = inA ? clamp01(1 - (Math.hypot(s.beam.x - s.x, s.beam.z - s.z) - COURSE.beam.radius) / near) : 0;
+  const band = inB ? clamp01(1 - (Math.abs(s.bandZ - s.z) - COURSE.band.half) / near) : 0;
+  const noise = clamp01(s.noise / T.noiseAlert) * 0.5;
+  const alerted = s.t < s.alertUntil ? 0.85 : 0;
+  const lit = s.lit && !s.hidden ? 0.75 + 0.25 * clamp01(s.exposure / T.exposureLimit) : 0;
+  return Math.max(0.2, beam * 0.6, band * 0.6, noise, alerted, lit);
+}
+
 const damp = (rate: number, dt: number) => Math.exp(-rate * dt);
 const approach = (from: number, to: number, rate: number, dt: number) => to + (from - to) * damp(rate, dt);
 

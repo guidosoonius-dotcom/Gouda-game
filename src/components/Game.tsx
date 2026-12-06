@@ -21,6 +21,7 @@ import { WalkScreen } from "./walk/WalkScreen";
 import { WalkStopScreen } from "./walk/WalkStopScreen";
 import { useServiceWorker } from "./ui/PwaSetup";
 import { useWalkWatcher } from "@/lib/walk";
+import { useMusicDirector } from "@/lib/useMusic";
 import { SourceSheet } from "./mirror/Article";
 import { useSourceSheet } from "@/store/useSourceSheet";
 
@@ -130,6 +131,7 @@ export function Game() {
   const settings = useGameStore((s) => s.settings);
   useBackButton(view);
   usePreloadTask(view);
+  useMusicDirector();
   const [mounted, setMounted] = useState(false);
   // Location mode: no games while walking. The watcher runs only in a chapter, never on the map.
   useWalkWatcher(location && (view === "dossier" || view === "task"));

@@ -7,7 +7,8 @@ Read only the section you need; do not load whole documents by default.
 ## Stack
 - Next.js (App Router, TypeScript), Tailwind, Framer Motion, Zustand (persist).
 - 3D: three + @react-three/fiber + @react-three/drei, loaded with `dynamic(..., { ssr: false })`.
-- Audio: Web Audio API; short compressed files (m4a/mp3) are allowed for ambience and voice.
+- Audio: Web Audio API; short compressed files (m4a/mp3) are allowed for ambience and voice. Music: Suno
+  tracks in `public/audio/*.m4a` (mono AAC, <= 1.2 MB each, `assets/music/build.sh`), played by `lib/music.ts`.
 
 ## Hard rules
 1. Player-facing text in Dutch. Code, identifiers, comments in English.

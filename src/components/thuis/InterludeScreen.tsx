@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from "motion/react";
 import type { Interlude } from "@/data/family";
 import { heroText } from "@/game/hero";
 import { sfx } from "@/lib/sound";
+import { useMusicCue } from "@/lib/useMusic";
+import { LEVEL } from "@/data/music";
 import { useGameStore } from "@/store/useGameStore";
 import { Arrow } from "@/components/ui/icons";
 import { Grain } from "@/components/ui/Grain";
@@ -23,6 +25,8 @@ export function InterludeScreen({ scene, onDone }: { scene: Interlude; onDone: (
   const [reading, setReading] = useState(false);
   const [read, setRead] = useState(!scene.letter);
   const frame = scene.after === 0 || scene.after === 6;
+  // the frame story in 2026 has its own, contemporary variant of the theme
+  useMusicCue(frame ? "proloog" : null, LEVEL.scene);
 
   const choose = (value: "onderduik" | "duitsland") => {
     sfx.stamp();

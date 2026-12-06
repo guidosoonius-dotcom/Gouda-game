@@ -18,7 +18,8 @@ import { Sky } from "./Sky";
 import { PauseLayer } from "@/components/ui/PauseLayer";
 import { GameCanvas, type Grade } from "./GameCanvas";
 import { useWindowGlow } from "./Kit";
-import { COURSE, createSim, step, type Outcome, type Side, type Sim } from "./sim";
+import { COURSE, canalDanger, createSim, step, type Outcome, type Side, type Sim } from "./sim";
+import { intensity } from "@/lib/music";
 import { isFrozen } from "@/lib/pause";
 
 interface Input {
@@ -67,6 +68,7 @@ function Loop({ sim, fx, input, onHud, onEvent }: {
     const now = performance.now();
     const { L, R } = input.current.held;
     const holdBoth = !!input.current.still || (L > 0 && R > 0 && now - Math.max(L, R) > 220);
+    intensity(canalDanger(s));
     for (const e of step(s, { strokes: input.current.strokes.splice(0), holdBoth }, dt)) {
       if (e.type === "stroke") {
         sfx.oar(e.masked ? 0.15 : 0.7);

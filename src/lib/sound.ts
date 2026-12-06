@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * Procedural sound effects on the Web Audio API: no audio files, no dependencies.
+ * Procedural sound effects on the Web Audio API: no audio files, no dependencies. The music
+ * (`lib/music.ts`, from files) shares this context and has its own bus.
  * Every cue also has a visual counterpart elsewhere (CLAUDE.md #10).
  */
 let ctx: AudioContext | null = null;
@@ -10,6 +11,11 @@ let master: GainNode | null = null;
 let beds: GainNode | null = null;
 let bedsOn = true;
 let muted = false;
+/** The music on its own bus (switchable in the settings), through a ducker that dips it under important sounds. */
+let musicBus: GainNode | null = null;
+let ducker: GainNode | null = null;
+let musicOn = true;
+let duckUntil = 0;
 
 function ac(): AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -23,8 +29,37 @@ function ac(): AudioContext | null {
     beds = ctx.createGain();
     beds.gain.value = bedsOn ? 1 : 0;
     beds.connect(master);
+    musicBus = ctx.createGain();
+    musicBus.gain.value = musicOn ? 1 : 0;
+    musicBus.connect(master);
+    ducker = ctx.createGain();
+    ducker.connect(musicBus);
   }
   return ctx;
+}
+
+/**
+ * Where the music engine (`lib/music.ts`) plugs in: the shared context, `out` for the music (it
+ * ducks) and `sting` for the short stings (they don't).
+ */
+export function musicGraph(): { c: AudioContext; out: GainNode; sting: GainNode } | null {
+  const c = ac();
+  return c && ducker && musicBus ? { c, out: ducker, sting: musicBus } : null;
+}
+
+export function setMusicBus(on: boolean) {
+  musicOn = on;
+  if (musicBus && ctx) musicBus.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.3);
+}
+
+/** Dip the music to `depth` for `hold` seconds, so an important sound (whistle, siren, bell) is heard. */
+export function duckMusic(depth: number, hold: number) {
+  if (!ctx || !ducker) return;
+  const now = ctx.currentTime;
+  duckUntil = Math.max(duckUntil, now + hold);
+  ducker.gain.cancelScheduledValues(now);
+  ducker.gain.setTargetAtTime(depth, now, 0.06);
+  ducker.gain.setTargetAtTime(1, duckUntil, 0.6);
 }
 
 /** Call from a user gesture (iOS only starts audio after a tap). */
@@ -135,11 +170,13 @@ export const sfx = {
   },
   /** Distant shock wave. */
   rumble() {
+    duckMusic(0.45, 2.4);
     noise({ dur: 2.6, freq: 70, q: 0.4, gain: 0.9, type: "lowpass", attack: 0.5 });
     tone({ freq: 38, to: 26, dur: 2.2, gain: 0.5, attack: 0.4 });
   },
   /** Church bell of the Sint-Jan. */
   bell() {
+    duckMusic(0.5, 2.6);
     const partials = [1, 2.0, 2.4, 3.0, 4.2, 5.4];
     partials.forEach((p, i) =>
       tone({ freq: 196 * p, dur: 3.2 - i * 0.4, gain: 0.16 / (i + 1), attack: 0.004 }),
@@ -159,10 +196,12 @@ export const sfx = {
   },
   /** A bomb coming down: the falling whistle that gives you time to get away. */
   fall() {
+    duckMusic(0.6, 2.4);
     tone({ freq: 1700, to: 320, dur: 2.5, gain: 0.07, type: "triangle", attack: 0.3 });
   },
   /** An aircraft passing overhead: a low drone that swells and fades. */
   drone() {
+    duckMusic(0.65, 4.5);
     const c = ac();
     if (!c || !master) return;
     const t = c.currentTime;
@@ -187,6 +226,7 @@ export const sfx = {
   },
   /** Air-raid siren: a slow wail, two rises. */
   siren() {
+    duckMusic(0.55, 11);
     const c = ac();
     if (!c || !master) return;
     const t = c.currentTime;
@@ -231,6 +271,7 @@ export const sfx = {
     tone({ freq: 400, to: 310, dur: 0.1, gain: 0.03, type: "sawtooth", attack: 0.01 }, 0.18);
   },
   whistle() {
+    duckMusic(0.35, 1.6);
     tone({ freq: 2300, to: 2500, dur: 0.5, gain: 0.12, type: "square", attack: 0.02 });
     tone({ freq: 2380, dur: 0.5, gain: 0.08, type: "sine", attack: 0.02 });
   },

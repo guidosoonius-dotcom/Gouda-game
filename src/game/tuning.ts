@@ -132,6 +132,16 @@ export const TUNING = {
     bombWarn: 2.6,
     bombRadius: 4.6,
   },
+  /** How the music hears danger in the minigames (`*Danger` in each sim, `lib/music.ts`). */
+  music: {
+    /** A searchlight this close (m) starts to make the music tense. */
+    roofNear: 6,
+    canalNear: 9,
+    /** A bomb this far beyond its blast radius (m) is still felt. */
+    bombNear: 10,
+    /** The raid itself: the music never sounds fully calm while you cycle. */
+    raidFloor: 0.4,
+  },
   /** Location mode (walking through Gouda). */
   location: {
     /** Unlock a chapter this close to its address (m); a manual "Ik ben er" is always there as well. */

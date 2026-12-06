@@ -60,6 +60,21 @@ export interface BikeSim {
   outcome: BikeOutcome | null;
 }
 
+/** How near the danger is, 0..1, for the music: the raid itself, and a bomb about to fall close by. */
+export function bikeDanger(s: BikeSim): number {
+  if (s.status === "dilemma") return 0.3;
+  if (s.status !== "play") return 0;
+  const M = TUNING.music;
+  let bomb = 0;
+  for (const b of s.bombs) {
+    const close = Math.max(0, Math.min(1, 1 - (Math.hypot(b.x - s.x, b.z - s.z) - T.bombRadius) / M.bombNear));
+    const soon = Math.max(0, Math.min(1, 1 - (b.at - s.t) / T.bombWarn));
+    bomb = Math.max(bomb, close * (0.5 + 0.5 * soon));
+  }
+  const late = s.timeLeft < 20 ? 0.15 : 0;
+  return Math.min(1, Math.max(M.raidFloor + late, bomb));
+}
+
 export function createBike(): BikeSim {
   return {
     status: "ready", t: 0, x: 0, z: 0, v: 0, timeLeft: T.time,

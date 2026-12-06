@@ -16,7 +16,8 @@ import { Dilemma } from "@/components/dossier/Dilemma";
 import { BikeActors } from "./BikeActors";
 import { BikeHud, BIKE_HUD_START, type BikeHudState } from "./BikeHud";
 import { BikeWorld } from "./BikeWorld";
-import { STREET, createBike, peopleSafe, resolveDilemma, stepBike, type BikeOutcome, type BikeSim } from "./sim";
+import { STREET, bikeDanger, createBike, peopleSafe, resolveDilemma, stepBike, type BikeOutcome, type BikeSim } from "./sim";
+import { intensity } from "@/lib/music";
 import { isFrozen } from "@/lib/pause";
 
 interface Input {
@@ -49,6 +50,7 @@ function Loop({ sim, input, shake, onHud, onEvent }: {
     const dt = isFrozen() ? 0 : Math.min(delta, 0.05);
     const bell = input.current.bell;
     input.current.bell = false;
+    intensity(bikeDanger(s));
     for (const e of stepBike(s, { left: input.current.L, right: input.current.R, bell }, dt)) {
       if (e.type === "bell") sfx.ring();
       else if (e.type === "join") sfx.chime();
