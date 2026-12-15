@@ -205,3 +205,60 @@ Burgemeester Jamesplein, voor het Huis van de Stad, naast het station.
   1945, drukkers Mulder, Verzijl, Nijkamp) is een goudmijn voor G1–G4 en G9.
 - Vragen: de Goudse fiets- en radio-inlevering; bomenkap in de hongerwinter; de kaasmarkt 1940–1945; waar het
   Stadserf lag; de twee gesneuvelde wielrijders.
+
+---
+
+## Echte beelden (Wikimedia Commons, december 2026)
+
+De beeldbank van het Streekarchief (samh.nl) en de NIOD Beeldbank WO2 staan achter een botbeveiliging
+(Anubis); die omzeilen we niet. Wel staat er Streekarchiefmateriaal op Commons, met licentie. Licenties en
+beschrijvingen hieronder komen van de Commons-pagina's; de beelden zelf zijn nog niet bekeken (Commons
+remde de downloads af). Voor gebruik: `npm run archive` haalt ze rustig op en schaalt ze.
+CC BY-SA vraagt naamsvermelding (de maker) en dezelfde licentie voor bewerkingen.
+
+### Uit het Streekarchief zelf (via Commons)
+| Bestand | Wat | Licentie | Voor |
+|---|---|---|---|
+| Spaar deze boom.jpg | Oproep om het groen in Gouda te sparen, maart 1945 | PD | G9 |
+| Verbod om vaste brandstoffen af te leveren, te gebruiken of te vervoeren, september 1944.jpg | Beschikking hoofd brandstoffenvoorziening Gouda | PD | G9 |
+| Bekendmakingen van de gemeentelijke lichtfabriek te Gouda betreffende gasloze uren….jpg | Gasloze uren, minder stroom, 1944 | PD | G9, G4 |
+| Centrale Keukens Massavoeding Gouda.jpg | Extra maaltijd, december 1944 | PD | G9 |
+| Bekendmaking van het Rijksbureau voor de Voedselvoorziening… (Centrale Keukens Massavoeding Gouda)….jpg | Lager rantsoen, 1944 | PD | G9 |
+| Weekcouponkaarten.jpg | Week 26 maart – 1 april 1945, drukker T. van Tilburg | PD | G3 |
+| Distributiedienst Gouda.jpg | Geldige bonnen 18–24 maart 1945, drukker Joh. Mulder | PD | G3 |
+| Winterhulp Eenpansmaaltijd.jpg | Eenpansmaaltijd in zaal Kunstmin, dec. 1943 – mrt. 1944 | PD | G7 |
+| Afwerpen van voedselpakketten door geallieerde vliegtuigen.jpg | Bekendmaking burgemeester, 1 mei 1945 | PD | Manna / bevrijding |
+| Bekendmaking van het Interkerkelijk Bureau… levensmiddelen.jpg | ‘Een ei en ½ kg bloem’, 5 juli 1945 | PD | Na de bevrijding |
+| Verdere afbraak in Gouda?.jpg | Burgemeester: stop met vernielingen, mei 1945 | PD | Na de bevrijding (grijs) |
+| Uitreiking van geldkaarten en de omwisseling van bankbiljetten.jpg | Distributiedienst, sept. 1945 | PD | Na de bevrijding |
+| Affiche Nederlandse Volks-Beweging.jpg | SAMH 0037.557, 1945 | CC BY-SA 4.0 (archief: PD) | — |
+| Arrestatie van J.C. Balvert, 8 mei 1945.jpg | SAMH 0440.79866 | CC0 | S6 (Toon Pille) |
+| Het opbrengen van de gearresteerde SD-er J. C. Balvert.jpg | SAMH 0440.20308, foto J. Feit Zoet | CC0 | S6 |
+| Het opbrengen van de gearresteerde SD-er Han Balvert.jpg | SAMH 0440.20307, foto H.W.J. Nederhoff, raadhuis Reeuwijk | CC0 | S6 |
+| Oranjekerk Gouda, ca. 1940.jpg | Prentbriefkaart, SAMH 0440.57462 | PD | — |
+
+### Monumenten nu (voor de sporen)
+| Bestand | Maker | Licentie | Voor |
+|---|---|---|---|
+| Gouda kunstwerk joods poortje.jpg | Wikifrits | CC BY-SA 4.0 | S1 |
+| Joods poortje Gouda.jpg | Gouwenaar | PD | S1 |
+| Kunstwerk "Weerzien" van Edwin Vreeken.jpg | Agaath | CC BY-SA 4.0 | S1 |
+| Stolpersteine Oosthaven 31 (Gouda).jpg | Christian Michelides | CC BY-SA 4.0 | S3 |
+| Stolpersteine in Gouda. Oosthaven 31 (08).jpg | Agaath | CC BY-SA 4.0 | S3 (met het lege keitje voor Sibilla Content-Tas) |
+| Metaheerhuis Gouda (01).jpg | Vera de Kok | CC BY 3.0 | S3 |
+| Gebouw de Haven Oosthaven Gouda.jpg | Gouwenaar | PD | S3 |
+| Oorlogsmonument Sint-Joris en de draak (Gouda) 01.jpg | Agaath, 2024 | CC BY-SA 4.0 | S4 |
+| Namenlijst Goudse slachtoffers van de Tweede Wereldoorlog.jpg | Agaath, 2024 | CC BY-SA 4.0 | S4 |
+| Herdenkingsmonument. "Wielrijdersbank" in Gouda.jpg | Agaath | CC BY-SA 3.0 nl | S5 |
+| Wielrijdersbank.jpg | Gouwenaar | PD | S5 |
+| Monument voor Toon Pille (Gouda, 2026).jpg | Agaath, mei 2026 (op de nieuwe sokkel) | CC BY-SA 4.0 | S6 |
+| Gouda monument voor Toon Pille.jpg | Wikifrits | CC0 | S6 |
+| Toon Pille.jpg | portret, sept. 1942 | PD (volgens Commons; herkomst nagaan) | S6 |
+| Plaquette Station Gouda door ir HGJ Schelling en Winkelman.jpg | Gouwenaar | PD | station |
+| Ambachtsschool Gouda, tegeltableau, De bezetting.jpg | Agaath | CC BY-SA 3.0 | S5 (wielrijders in de school 1939–40, tegels van Goedewaagen) |
+| De pijproker Station Gouda door Willem van Norden.jpg | Gouwenaar | PD | G6 |
+| Box Gouda candles, 1940s.JPG | KingaNBM, Bevrijdingsmuseum | CC BY-SA 4.0 | gewoon ‘kaarsen’ (echt object i.p.v. illustratie) |
+
+### Niet gevonden op Commons
+Kaasmarkt 1940–45, fietsvordering, radio-inlevering, ijs op de singels, bioscoop: dat blijft voor de
+beeldbank van het Streekarchief (zelf zoeken, of via de mail).
