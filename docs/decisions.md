@@ -442,6 +442,19 @@ in Es, niet in d) klonk als muziek door elkaar. Nu zakt het oude stuk in 0,9 s w
 van 0,25 s en komt het nieuwe op; na de slottoon van een hoofdstuk wacht het kaartthema tot het akkoord
 is uitgeklonken. De lus-crossfades binnen één nummer zijn 1,5 s (de ritmische stukken 0,5 s).
 
+## Sporen en gewoon leven, uitbreiding (december 2026)
+Elke wandelstop heeft nu minstens één spoor. Het spoor bij Oosthaven 31 is stil: hoofdstuk 3 heeft geen
+score, dus dit spoor heeft geen stempel, geen geluid en telt niet mee in de teller of in "uitgespeeld";
+de speler kan alleen aangeven dat die heeft stilgestaan. Gelezen verhalen in Gewoon leven tellen wel
+mee, net als sporen: ze staan in dezelfde `seen` (sleutel `gewoon:<id>`), zodat er geen nieuwe
+save-versie nodig was. Twee verhalen (fiets, radio) hebben geen beeld: liever niets dan een gegenereerd
+"archiefbeeld". De foto's komen van Wikimedia Commons, niet uit de beeldbank van het Streekarchief: die
+staat achter een botbeveiliging die we niet omzeilen. Commons weigert scriptdownloads vanaf de
+cloudserver; die weigering omzeilen we evenmin, dus `npm run archive` draait op een eigen computer. Wie
+er waarschijnlijk op Toon Pille schoot, staat er bewust niet in: een naam met ‘waarschijnlijk’ is te
+zwaar zonder primaire bron. Spertijd (G4) en de volkstuinen (G5) zijn niet gebouwd: te weinig Goudse
+bron, en de Korte Akkeren liggen buiten de kaart.
+
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
 - Blaeu-kaart: pin-posities zijn op het oog geplaatst. Georefereren met controlepunten in M8.

@@ -46,8 +46,11 @@ describe("archive photographs", () => {
   });
 
   it("every photograph is wired to a slot, and a listed file exists", () => {
-    const data = ["chapters.ts", "sides.ts", "route.ts", "newspapers.ts"].map((f) => fs.readFileSync(path.join(__dirname, "..", "src", "data", f), "utf8")).join("\n");
-    for (const key of Object.keys(ARCHIVE)) expect(data, key).toContain(`shown(ARCHIVE.${key})`);
+    const read = (f: string) => fs.readFileSync(path.join(__dirname, "..", "src", "data", f), "utf8");
+    const data = ["chapters.ts", "sides.ts", "route.ts", "newspapers.ts"].map(read).join("\n");
+    // the traces and stories hold the record and show it through `pictureOf` once the file exists
+    const stories = ["sporen.ts", "gewoon.ts"].map(read).join("\n");
+    for (const key of Object.keys(ARCHIVE)) expect(data.includes(`shown(ARCHIVE.${key})`) || stories.includes(`photo: ARCHIVE.${key},`), key).toBe(true);
     for (const f of present as string[]) expect(fs.existsSync(path.join(DIR, f)), `${f} is listed but missing`).toBe(true);
     const used = PLACES.flatMap(slots).flatMap((s) => (s.image ? [s.image.file] : []));
     expect(new Set(used).size).toBe(used.length);

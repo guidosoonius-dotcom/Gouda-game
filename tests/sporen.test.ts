@@ -13,8 +13,10 @@ describe("sporen (things to look at on location)", () => {
       expect(s.look.length, s.id).toBeGreaterThan(10);
       expect(s.facts.length, s.id).toBeGreaterThan(0);
       for (const f of s.facts) expect(FACTS[f], `${s.id}: ${f}`).toBeDefined();
-      expect(existsSync(`public${s.image.src}`), s.image.src).toBe(true);
-      expect(s.image.alt, s.id).toBeTruthy();
+      // an illustration that exists, or a real photograph on record (its file comes from `npm run archive`)
+      expect(!!s.image || !!s.photo, `${s.id} has no picture`).toBe(true);
+      if (s.image) expect(existsSync(`public${s.image.src}`), s.image.src).toBe(true);
+      if (s.image) expect(s.image.alt, s.id).toBeTruthy();
     }
   });
 
@@ -40,6 +42,13 @@ describe("sporen (things to look at on location)", () => {
       expect(new Set(d.voices.map((v) => v.who)).size, id).toBe(d.voices.length);
       for (const f of d.settled) expect(FACTS[f], `${id}: ${f}`).toBeDefined();
     }
+  });
+
+  it("keep Oosthaven 31 quiet: no count, no stamp, and only there (chapter 3)", async () => {
+    const { COUNTED } = await import("@/data/sporen");
+    const quiet = SPOREN.filter((s) => s.quiet);
+    expect(quiet.map((s) => s.chapter)).toEqual([3]);
+    expect(COUNTED.length).toBe(SPOREN.length - quiet.length);
   });
 
   it("a teaser under a newspaper makes no claims of its own", () => {

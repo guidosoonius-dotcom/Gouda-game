@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "motion/react";
-import { SPOREN, sporenByPlace } from "@/data/sporen";
+import { COUNTED, SPOREN, sporenByPlace } from "@/data/sporen";
 import { Arrow, Mark } from "@/components/ui/icons";
 import { MapButton } from "./MapButton";
 import { sfx } from "@/lib/sound";
@@ -58,8 +58,8 @@ export function SporenSheet({ onClose, initial = null }: { onClose: () => void; 
                           <span className="flex flex-1 flex-col gap-1">
                             <span className="flex flex-wrap items-center gap-2 font-label text-[length:calc(11px*var(--ts,1))] font-bold tracking-[0.16em] text-wax">
                               <span>
-                                HOOFDSTUK {s.chapter}
-                                {seen.includes(s.id) ? " · GEZIEN" : ""}
+                                {s.chapter > 10 ? "ZIJSPOOR" : `HOOFDSTUK ${s.chapter}`}
+                                {seen.includes(s.id) ? (s.quiet ? " · STILGESTAAN" : " · GEZIEN") : ""}
                               </span>
                               {s.dispute && <span className="border border-wax-dark px-1 tracking-[0.1em] text-wax-dark">BRONNEN VERSCHILLEN</span>}
                             </span>
@@ -83,16 +83,16 @@ export function SporenSheet({ onClose, initial = null }: { onClose: () => void; 
 
 /** The map button: the eye in its ring, with the number of traces seen. */
 export function SporenButton({ onPress }: { onPress: () => void }) {
-  const seen = useGameStore((s) => s.seen.length);
+  const seen = useGameStore((s) => COUNTED.filter((c) => s.seen.includes(c.id)).length);
   return (
     <MapButton
-      label={`Sporen, ${seen} van ${SPOREN.length} gezien`}
+      label={`Sporen, ${seen} van ${COUNTED.length} gezien`}
       word="SPOREN"
       color="#e2a93a"
       onPress={onPress}
       badge={
         <span className="absolute -right-1.5 -top-1.5 h-[18px] min-w-[18px] bg-ochre px-1 text-center font-label text-[length:calc(11px*var(--ts,1))] font-bold leading-[calc(18px*var(--ts,1))] text-slate">
-          {seen}/{SPOREN.length}
+          {seen}/{COUNTED.length}
         </span>
       }
     >

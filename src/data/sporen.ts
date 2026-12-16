@@ -4,6 +4,8 @@
  * clock, no way to fail (like chapter 3). Where sources disagree, the trace points to a dispute
  * (`disputes.ts`) instead of choosing.
  */
+import type { ArchiveImage } from "./chapters";
+import { ARCHIVE } from "./archive";
 import type { DisputeId } from "./disputes";
 import type { FactId } from "./sources";
 
@@ -18,7 +20,12 @@ export interface Spoor {
   coords: { lat: number; lng: number };
   /** Where its mark sits on the Blaeu map, in % of the map (`map/BlaeuMap.tsx`), set by hand like the places. */
   map: { x: number; y: number };
-  image: { src: string; alt: string };
+  /** An illustration, shown when there is no real photograph (`photo`) or its file is missing. */
+  image?: { src: string; alt: string };
+  /** A real photograph (`archive.ts`), shown with its credit once `npm run archive` has made the file. */
+  photo?: ArchiveImage;
+  /** A place of remembrance (chapter 3): "ik heb stilgestaan" instead of a stamp, and outside the count. */
+  quiet?: boolean;
   /** What to look for on location. */
   look: string;
   /** Short text before the facts: a link to the evening, no claims of its own. */
@@ -34,6 +41,8 @@ export interface Spoor {
 const SINT_JAN = { lat: 52.01083, lng: 4.71139 };
 /** Where the Bonera facade stands on the Lage Gouwe, to within some tens of metres: check on location (Lage Gouwe 218-224?). */
 const BONERA = { lat: 52.0099, lng: 4.7075 };
+/** In front of Oosthaven 31, where the stones lie. */
+const OOSTHAVEN_31 = { lat: 52.009053, lng: 4.712419 };
 
 export const SPOREN: Spoor[] = [
   {
@@ -113,9 +122,100 @@ export const SPOREN: Spoor[] = [
     dispute: "hongerwinter",
     teaser: { label: "Kijk om je heen", text: "Waar de snoepfabriek stond, is nog iets terug te vinden. Tik om te zien wat." },
   },
+  {
+    id: "poortje",
+    chapter: 11,
+    place: "Het Weeshuis",
+    title: "Het Joodse poortje",
+    where: "Raoul Wallenbergplantsoen, aan de Jeruzalemstraat",
+    coords: { lat: 52.01083, lng: 4.71306 },
+    map: { x: 76.5, y: 43.5 },
+    photo: ARCHIVE.joodsPoortje,
+    look: "Zoek de twee rijen jaartallen boven de deur. Waarom staan er twee? Kijk daarna naar het reliëf op de gevel ernaast.",
+    intro: "Om de hoek van het Weeshuis staat een poortje dat hier niet altijd stond. Het is verhuisd, en het is een monument geworden.",
+    facts: ["spoor.poortje.begraafplaats", "spoor.poortje.monument", "spoor.poortje.weerzien"],
+    sources: "Bronnen: Gouds Metaheerhuis, Gouda 40-45, HMDB",
+  },
+  {
+    id: "turfmarkt",
+    chapter: 13,
+    place: "De Turfmarkt",
+    title: "De fietsen op het Stadserf",
+    where: "Turfmarkt, bij de oude synagoge",
+    coords: { lat: 52.0119, lng: 4.7083 },
+    map: { x: 41.5, y: 38 },
+    photo: ARCHIVE.synagoge,
+    look: "Sta bij de deur met de plaquette en kijk langs het water de Turfmarkt af. Ergens in deze straat werden de fietsen ingeleverd.",
+    intro: "Je kent de oude synagoge van het zijspoor op de Turfmarkt. In dezelfde straat gebeurde nog iets.",
+    facts: ["spoor.turfmarkt.fietsen", "spoor.turfmarkt.borden", "synagoge.war", "synagoge.plaque"],
+    sources: "Bronnen: Gouds Metaheerhuis, Canon van Gouda, Joods Cultureel Kwartier",
+  },
+  {
+    id: "oosthaven31",
+    chapter: 3,
+    place: "De Oosthaven",
+    title: "Stenen in de stoep",
+    where: "Oosthaven 31, nu gebouw De Haven",
+    coords: OOSTHAVEN_31,
+    map: { x: 75, y: 58.5 },
+    photo: ARCHIVE.stolpersteineOosthaven,
+    quiet: true,
+    look: "Kijk naar de stenen in de stoep voor het huis. Lees een paar namen. Je hoeft niets te tellen.",
+    intro: "In Hoofdstuk 3 loop je met Johanna naar dit huis. Dit is wat er nu ligt.",
+    facts: ["spoor.oosthaven.huis", "spoor.oosthaven.avond", "spoor.oosthaven.bewoners", "spoor.oosthaven.stenen"],
+    sources: "Bronnen: Joods Monument, Gouds Metaheerhuis, ZoGouds",
+    dispute: "oosthaven",
+  },
+  {
+    id: "sintjoris",
+    chapter: 12,
+    place: "De Markt",
+    title: "Sint-Joris en de draak",
+    where: "De westgevel van het stadhuis, op de Markt",
+    coords: { lat: 52.01167, lng: 4.7102 },
+    map: { x: 50.5, y: 37 },
+    photo: ARCHIVE.sintJoris,
+    look: "Ga aan de westkant van het stadhuis staan. Zoek in de tekst onder de draak hoeveel Joodse ingezetenen er werden genoemd, en kijk dan naar de namen ernaast. Waarom wist men het toen nog niet?",
+    intro: "Je kent het stadhuis van het zijspoor op de Markt. Aan de achterkant staat een ridder die een draak doodt.",
+    facts: ["spoor.sintjoris.beeld", "spoor.sintjoris.ontwerp", "spoor.sintjoris.tekst", "spoor.sintjoris.namen"],
+    sources: "Bronnen: Nationaal Comité 4 en 5 mei, Van Berkel Beelden, Gouda 40-45",
+    dispute: "namen",
+  },
+  {
+    id: "wielrijdersbank",
+    chapter: 4,
+    place: "De Havensluis",
+    title: "Een bank voor de stad",
+    where: "Houtmansplantsoen, bij molen ’t Slot",
+    coords: { lat: 52.00722, lng: 4.71667 },
+    map: { x: 86.5, y: 77 },
+    photo: ARCHIVE.wielrijdersbank,
+    look: "Zoek de gemetselde bank in het plantsoen bij de molen. Lees de rugleuning en de zijkanten. Wie bedankt hier wie?",
+    intro: "Een paar minuten lopen van de sluis van Hoofdstuk 4 staat een bank, met een bedankje van soldaten op de fiets.",
+    facts: ["spoor.bank.tekst", "spoor.bank.wielrijders", "spoor.bank.gift"],
+    sources: "Bronnen: indebuurt Gouda, Die Goude, Wikimedia Commons",
+    dispute: "bank",
+  },
+  {
+    id: "toonpille",
+    chapter: 5,
+    place: "Stationsplein",
+    title: "Hij zweeg",
+    where: "Burgemeester Jamesplein, bij het Huis van de Stad",
+    coords: { lat: 52.0166, lng: 4.7075 },
+    map: { x: 10, y: 24 },
+    photo: ARCHIVE.toonPille,
+    look: "Zoek de steen bij het Huis van de Stad en lees de tekst. Kijk dan om je heen: hoe zag deze plek eruit, zonder de gebouwen van nu?",
+    intro: "Je kent het station van het Vluchtspoor in Hoofdstuk 5. Vlakbij staat een steen voor iemand die niet ontkwam.",
+    facts: ["spoor.pille.wie", "spoor.pille.dood", "spoor.pille.steen"],
+    sources: "Bronnen: Wikipedia, ZoGouds",
+  },
 ];
 
 export const spoorById = (id: string) => SPOREN.find((s) => s.id === id);
+
+/** The traces that count (the quiet one at Oosthaven 31 does not: chapter 3 has no score). */
+export const COUNTED = SPOREN.filter((s) => !s.quiet);
 
 /** The list, grouped by place in the order the traces appear. */
 export function sporenByPlace(): { place: string; items: Spoor[] }[] {

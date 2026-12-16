@@ -20,6 +20,16 @@ const FILES = {
   "sint-jan-glazen": "Uitneming_glazen_-_Gouda_-_20326661_-_RCE.jpg",
   "synagoge-turfmarkt": "Turfmarkt_Gouda_met_voormalige_synagoge.jpg",
   "synagoge-plaquette": "Plaquette_door_Ralph_Prins_op_de_deur_voormalige_synagoge_Gouda.jpg",
+  // sporen and Gewoon leven (December 2026)
+  "joods-poortje": "Joods_poortje_Gouda.jpg",
+  "stolpersteine-oosthaven": "Stolpersteine_Oosthaven_31_(Gouda).jpg",
+  "sint-joris": "Oorlogsmonument_Sint-Joris_en_de_draak_(Gouda)_01.jpg",
+  "wielrijdersbank": "Wielrijdersbank.jpg",
+  "toon-pille": "Monument_voor_Toon_Pille_(Gouda,_2026).jpg",
+  "affiche-bonnen": "Distributiedienst_Gouda.jpg",
+  "pijproker": "De_pijproker_Station_Gouda_door_Willem_van_Norden.jpg",
+  "affiche-eenpan": "Winterhulp_Eenpansmaaltijd.jpg",
+  "affiche-boom": "Spaar_deze_boom.jpg",
 };
 
 // Committed as webp, not downloaded (a postcard the maker supplied): kept in the list as they are.
@@ -30,7 +40,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function download(name, file) {
   const dest = path.join(ORIGINALS, `${name}.jpg`);
   if (fs.existsSync(dest)) return true;
-  const url = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}`;
+  const url = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=1280`;
   for (let attempt = 1; attempt <= 4; attempt++) {
     let res;
     try {
@@ -70,7 +80,7 @@ async function convert(name) {
   const missing = [];
   for (const [name, file] of Object.entries(FILES)) {
     if (!(await download(name, file))) missing.push(name);
-    await sleep(3000);
+    await sleep(6000);
   }
   for (const name of Object.keys(FILES)) if (fs.existsSync(path.join(ORIGINALS, `${name}.jpg`))) await convert(name);
   // the game shows a photograph only when its file is listed here (src/data/archive.ts, `shown`)

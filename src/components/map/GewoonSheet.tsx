@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { motion } from "motion/react";
-import { GEWOON, type Gewoon } from "@/data/gewoon";
+import { GEWOON, readKey, type Gewoon } from "@/data/gewoon";
+import { pictureOf } from "@/data/archive";
+import { useGameStore } from "@/store/useGameStore";
+import { StoryPicture } from "./StoryPicture";
 import { FactBlock, FactLegend } from "@/components/ui/Fact";
 import { DisputeButton } from "@/components/ui/DisputeCard";
 import { Arrow, Mark } from "@/components/ui/icons";
@@ -10,11 +13,13 @@ import { MapButton } from "./MapButton";
 import { sfx } from "@/lib/sound";
 
 /**
- * Gewoon leven: small stories of ordinary Gouwenaars. Nothing to tick off and nothing to win: read
- * them at home, or where they happened. `initial` opens one straight away (from the walk).
+ * Gewoon leven: small stories of ordinary Gouwenaars. Nothing to win: read them at home, or where
+ * they happened, and mark them read if you like (it counts toward "uitgespeeld", like the traces).
+ * `initial` opens one straight away (from the walk).
  */
 export function GewoonSheet({ onClose, initial = null }: { onClose: () => void; initial?: string | null }) {
   const [open, setOpen] = useState<string | null>(initial);
+  const seen = useGameStore((s) => s.seen);
   const story = GEWOON.find((g) => g.id === open);
 
   return (
@@ -56,7 +61,10 @@ export function GewoonSheet({ onClose, initial = null }: { onClose: () => void; 
                     <button type="button" onClick={() => (sfx.paper(), setOpen(g.id))} className="flex min-h-[64px] w-full items-center gap-3 bg-parchment px-3.5 py-2.5 text-left text-ink">
                       <span className="flex flex-1 flex-col gap-1">
                         <span className="flex flex-wrap items-center gap-2 font-label text-[length:calc(11px*var(--ts,1))] font-bold tracking-[0.16em] text-wax">
-                          <span>{g.when.toUpperCase()}</span>
+                          <span>
+                            {g.when.toUpperCase()}
+                            {seen.includes(readKey(g.id)) ? " · GELEZEN" : ""}
+                          </span>
                           {g.grey && <span className="border border-wax-dark px-1 tracking-[0.1em] text-wax-dark">MET EEN VRAAG</span>}
                         </span>
                         <span className="font-news text-[length:calc(16px*var(--ts,1))] font-semibold leading-tight">{g.title}</span>
@@ -79,12 +87,14 @@ export function GewoonSheet({ onClose, initial = null }: { onClose: () => void; 
 }
 
 function GewoonDetail({ story, onBack }: { story: Gewoon; onBack: () => void }) {
+  const { seen, markSeen } = useGameStore();
+  const read = seen.includes(readKey(story.id));
   return (
     <div className="flex flex-col gap-4">
       <button type="button" onClick={onBack} className="label -mb-1 h-11 self-start text-[length:calc(11px*var(--ts,1))] text-ochre">
         ← Alle verhalen
       </button>
-      <img src={story.image.src} alt={story.image.alt} className="-mx-5 h-[170px] max-w-none object-cover" style={{ width: "calc(100% + 2.5rem)" }} />
+      <StoryPicture picture={pictureOf(story)} />
       <div className="flex flex-col gap-1">
         <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">
           {story.when} · {story.where}
@@ -110,6 +120,15 @@ function GewoonDetail({ story, onBack }: { story: Gewoon; onBack: () => void }) 
         </div>
       )}
       {story.dispute && <DisputeButton id={story.dispute} />}
+      <button
+        type="button"
+        aria-pressed={read}
+        onClick={() => (sfx.paper(), markSeen(readKey(story.id)))}
+        className={`flex h-[54px] items-center justify-between px-[18px] font-label text-[length:calc(14px*var(--ts,1))] font-bold tracking-[0.17em] ${read ? "border border-bone text-bone" : "bg-bone text-slate"}`}
+      >
+        {read ? "GELEZEN" : "IK HEB HET GELEZEN"}
+        <Arrow color={read ? "#c9bfa8" : "#14181d"} />
+      </button>
     </div>
   );
 }

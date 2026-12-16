@@ -38,13 +38,13 @@ export interface Stop {
 export const ROUTE: Stop[] = [
   {
     place: 5,
-    sporen: ["station"],
+    sporen: ["station", "toonpille"],
     photos: [shown(ARCHIVE.stationSeinhuis)].filter((p) => !!p),
     leg: {
       metres: 530,
       way: "Loop met het station in je rug naar links, over het Stationsplein, en volg de weg tot de brug over de singel. Ga rechtsaf de brug over: dit is de Kleiweg, de winkelstraat naar het centrum. Loop door tot ongeveer halverwege de straat.",
       tips: ["tip.kleiwegspoort"],
-      gewoon: ["ijs", "film"],
+      gewoon: ["pijpen", "ijs", "film"],
     },
   },
   {
@@ -54,12 +54,12 @@ export const ROUTE: Stop[] = [
       metres: 260,
       way: "Loop de Kleiweg verder af en ga vlak voor de Markt rechtsaf de Blauwstraat in. Die komt uit op de Turfmarkt; loop langs het water rechtdoor tot nummer 23.",
       tips: ["tip.turfmarkt"],
-      gewoon: ["nieuwehaven"],
+      gewoon: ["nieuwehaven", "fiets"],
     },
   },
   {
     place: 13,
-    sporen: [],
+    sporen: ["turfmarkt"],
     leg: {
       metres: 340,
       way: "Loop langs de Turfmarkt en ga na een paar tientallen meters linksaf het steegje in (Geertje den Bultsteeg). Ga meteen rechtsaf (Arie Kerssensteegje) en daarna weer linksaf, de Looierspoort door. Aan het eind ga je rechtsaf de Lange Groenendaal in. Na ruim honderd meter ga je linksaf: dit is de Lage Gouwe. Je herkent de oude fabriek aan de klok en de keramieken letters.",
@@ -82,6 +82,7 @@ export const ROUTE: Stop[] = [
       metres: 80,
       way: "Loop langs de noordkant van de Markt naar de Waag, het vierkante gebouw tegenover de achterkant van het stadhuis. Via het straatje Achter de Waag kom je aan de achterkant.",
       tips: ["tip.waag"],
+      gewoon: ["kaas"],
     },
   },
   {
@@ -95,11 +96,12 @@ export const ROUTE: Stop[] = [
   },
   {
     place: 12,
-    sporen: [],
+    sporen: ["sintjoris"],
     leg: {
       metres: 140,
       way: "Steek de Markt over naar de zuidkant, waar je de kerk achter de huizen ziet. Neem het smalle steegje naar de kerk, de Kerksteeg. Aan het eind ga je linksaf, langs de kerk: dit is Achter de Kerk.",
       tips: ["tip.langste"],
+      gewoon: ["radio"],
     },
   },
   {
@@ -113,7 +115,7 @@ export const ROUTE: Stop[] = [
   },
   {
     place: 11,
-    sporen: [],
+    sporen: ["poortje"],
     leg: {
       metres: 270,
       way: "Loop terug over het plein en de Patersteeg in, naar het water. Steek over via de Molenwerfbrug en loop rechtdoor tot je bij de haven komt. Ga linksaf de Oosthaven op. Nummer 31 ligt zo'n honderd meter verder: kijk naar de stenen in de stoep.",
@@ -122,14 +124,15 @@ export const ROUTE: Stop[] = [
   },
   {
     place: 3,
-    sporen: [],
+    sporen: ["oosthaven31"],
     leg: {
       metres: 120,
       way: "Loop verder over de Oosthaven en steek bij de eerste brug, de Nood-Godsbrug, het water over. Ga linksaf de Westhaven op. Aan het eind, bij het Tolhuis, liggen de sluisdeuren.",
       tips: ["tip.noodgods", "tip.tolhuis"],
+      gewoon: ["boom"],
     },
   },
-  { place: 4, sporen: [] },
+  { place: 4, sporen: ["wielrijdersbank"] },
 ];
 
 /** Straight-line metres between stop `i` and the next one. */

@@ -4,6 +4,7 @@
  * and `source` points at a checkable reference.
  */
 import type { RefId } from "./refs";
+import { SPOREN_FACTS } from "./facts-sporen";
 
 export interface Fact {
   /** Player-facing Dutch sentence. */
@@ -793,6 +794,8 @@ export const FACTS = {
     refs: ["elfhoeven"],
     verified: false,
   },
+  // Sporen and Gewoon leven, December 2026
+  ...SPOREN_FACTS,
 } as const satisfies Record<string, Fact>;
 
 export type FactId = keyof typeof FACTS;

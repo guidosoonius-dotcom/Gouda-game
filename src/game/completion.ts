@@ -1,10 +1,12 @@
 /**
  * How far the game is played ("uitgespeeld"): every evening and the epilogue, every side story, every trace
- * seen on location and every star count as one part each. Stars help the number but never block anything.
+ * seen on location (not the quiet one at Oosthaven 31), every Gewoon leven story read and every star count
+ * as one part each. Stars help the number but never block anything.
  */
 import { CHAPTERS } from "@/data/chapters";
 import { SIDES } from "@/data/sides";
-import { SPOREN } from "@/data/sporen";
+import { COUNTED } from "@/data/sporen";
+import { GEWOON, readKey } from "@/data/gewoon";
 import { EPILOGUE } from "./choices";
 import { starGameIds } from "./stars";
 
@@ -19,7 +21,8 @@ export function completion(completed: number[], seen: string[], stars: Record<nu
   const parts = [
     [evenings.filter((id) => completed.includes(id)).length, evenings.length],
     [SIDES.filter((s) => completed.includes(s.id)).length, SIDES.length],
-    [SPOREN.filter((s) => seen.includes(s.id)).length, SPOREN.length],
+    [COUNTED.filter((s) => seen.includes(s.id)).length, COUNTED.length],
+    [GEWOON.filter((g) => seen.includes(readKey(g.id))).length, GEWOON.length],
     [starGameIds.reduce((n, id) => n + Math.min(3, stars[id] ?? 0), 0), starGameIds.length * 3],
   ];
   const done = parts.reduce((n, [d]) => n + d, 0);

@@ -65,12 +65,16 @@ describe("replaying a finished chapter", () => {
 
 describe("how far the game is played", async () => {
   const { completion } = await import("@/game/completion");
-  it("starts at nothing and reaches a hundred with every evening, side story, trace and star", async () => {
-    const { SPOREN } = await import("@/data/sporen");
+  it("starts at nothing and reaches a hundred with every evening, side story, trace, story read and star", async () => {
+    const { COUNTED } = await import("@/data/sporen");
+    const { GEWOON, readKey } = await import("@/data/gewoon");
     const { SIDES } = await import("@/data/sides");
     expect(completion([], [], {}).percent).toBe(0);
-    const all = completion([1, 2, 3, 4, 5, 6, ...SIDES.map((s) => s.id)], SPOREN.map((s) => s.id), Object.fromEntries(Object.keys(STAR_GAMES).map((k) => [k, 3])));
+    const seen = [...COUNTED.map((s) => s.id), ...GEWOON.map((g) => readKey(g.id))];
+    const all = completion([1, 2, 3, 4, 5, 6, ...SIDES.map((s) => s.id)], seen, Object.fromEntries(Object.keys(STAR_GAMES).map((k) => [k, 3])));
     expect(all.percent).toBe(100);
+    // the quiet trace at Oosthaven 31 adds nothing: chapter 3 has no score
+    expect(completion([], ["oosthaven31"], {}).done).toBe(0);
     // finishing all evenings with one star each is not yet everything
     expect(completion([1, 2, 3, 4, 5, 6], [], { 1: 1, 2: 1, 4: 1, 5: 1 }).percent).toBeLessThan(50);
   });

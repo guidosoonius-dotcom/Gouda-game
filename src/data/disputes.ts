@@ -48,6 +48,35 @@ export const DISPUTES = {
     ],
     settled: ["hongerwinter.rantsoen", "hongerwinter.comite"],
   },
+  oosthaven: {
+    question: "Hoeveel mensen werden er uit Oosthaven 31 weggehaald?",
+    intro: "Twee bronnen tellen anders. Misschien telt de een ook het personeel mee. Dat wordt nog nagevraagd.",
+    voices: [
+      { year: "2013", who: "Stichting Gouds Metaheerhuis, ‘Stolpersteine route 10’", says: "Voor het huis liggen zesenvijftig stenen: voor veertien mannen en tweeënveertig vrouwen." },
+      { year: "recent", who: "Stolpersteine Guide, ‘Oosthaven 31’", says: "Bij dit adres worden vierenzestig mensen genoemd." },
+    ],
+    settled: ["spoor.oosthaven.avond", "spoor.oosthaven.huis"],
+  },
+  namen: {
+    question: "Hoeveel namen hangen er naast Sint-Joris?",
+    intro: "In 1948 wist men nog niet wie er allemaal waren omgekomen. Ook nu tellen bronnen net anders.",
+    voices: [
+      { year: "1948", who: "De tekst in het monument", says: "Het noemt ‘honderd zeven en dertig Joodsche ingezetenen’." },
+      { year: "recent", who: "Gouda 40-45, werkgroep Goudse oorlogsslachtoffers", says: "Het onderzoek kwam op 389 Joodse en 134 niet-Joodse slachtoffers: samen 523." },
+      { year: "recent", who: "TracesOfWar", says: "Op de tableaus staan 521 namen." },
+    ],
+    settled: ["spoor.sintjoris.beeld", "spoor.sintjoris.tekst"],
+  },
+  bank: {
+    question: "Wanneer kwam de Wielrijdersbank er?",
+    intro: "De tekst op de bank noemt juli 1940. Maar wanneer stond hij er echt? De bronnen zeggen het anders.",
+    voices: [
+      { year: "recent", who: "Wikimedia Commons, beschrijving bij de foto", says: "Aangeboden op 17 mei 1941." },
+      { year: "recent", who: "indebuurt Gouda (E. Kooistra)", says: "Geschonken in 1941." },
+      { year: "recent", who: "Die Goude, ‘Kroniek van Gouda’", says: "Geplaatst in 1947." },
+    ],
+    settled: ["spoor.bank.tekst", "spoor.bank.gift"],
+  },
 } as const satisfies Record<string, Dispute>;
 
 export type DisputeId = keyof typeof DISPUTES;

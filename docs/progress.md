@@ -379,9 +379,25 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   minigames die het gevaar volgen (`lib/musicSynth.ts`, `*Danger` in de sims), ducking onder fluit,
   sirene en klok, tonen bij een keuze, de tas en een afgesloten hoofdstuk, eigen schakelaar "Muziek".
   Bestanden: `assets/music/build.sh` maakt `public/audio/*.m4a` van de Suno-downloads (niet in de repo).
+- Sporen en gewoon leven uitgebreid (onderzoek in `docs/research/sporen-gewoon.md`). Zes sporen erbij,
+  één per wandelstop die er nog geen had: het Joodse poortje (Weeshuis), de fietsen op het Stadserf
+  (Turfmarkt), Stenen in de stoep (Oosthaven 31, stil: "IK HEB STILGESTAAN", geen stempel, telt niet mee),
+  Sint-Joris en de draak (stadhuis), de Wielrijdersbank (Havensluis) en de steen voor Toon Pille
+  (station). Zes verhalen in Gewoon leven erbij: de fiets, de radio, kaas op de bon, pijpen (grijs),
+  de Winterhulp (grijs) en ‘Spaar deze boom’. Gelezen verhalen zijn af te vinken (in `seen` als
+  `gewoon:<id>`) en tellen mee voor "uitgespeeld". Drie nieuwe "Bronnen verschillen" (`oosthaven`,
+  `namen`, `bank`). Feiten in `src/data/facts-sporen.ts`, ingevoegd in `FACTS`.
+  Echte foto's en affiches via Wikimedia Commons (negen, met maker en licentie in `data/archive.ts`),
+  getoond met naamsvermelding (`map/StoryPicture.tsx`, `pictureOf`); zonder bestand geen beeld.
 
 
 ## Half af
+- De negen nieuwe foto's (sporen en gewoon leven) staan klaar in `npm run archive` maar zijn nog niet
+  gedownload: Commons weigerde downloads vanaf de cloudserver (HTTP 429, robotbeleid). Draai
+  `npm run archive` op je eigen computer, bekijk elke foto, controleer de `alt` in `data/archive.ts`
+  en commit de webp-bestanden met `archive-files.json`. Tot dan tonen die sporen en verhalen geen beeld.
+- Open punten uit het onderzoek: waar het Stadserf lag, waar zaal Kunstmin precies stond, 56 of 64
+  bewoners, 521 of 523 namen, 1941 of 1947 voor de Wielrijdersbank, en een Goudse bron voor bomenkap.
 - Nachtvaart is nog niet op een echte iPhone gespeeld (fps, duimbereik, moeilijkheid).
 - De tekst van hoofdstuk 3 is een voorstel: laat die lezen door iemand van het Joods Monument
   of het Streekarchief voordat hij openbaar wordt.
@@ -404,7 +420,7 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   ("J. Blaeu, 1649") in "Over dit spel": herkomst van het kaartbestand en jaartal nog controleren.
 
 ## Controle
-- `npm run build` · `npm test` (177 tests) · `npm run test:e2e` (speelt hoofdstuk 1 door op 390×844,
+- `npm run build` · `npm test` (178 tests) · `npm run test:e2e` (speelt hoofdstuk 1 door op 390×844,
   speelt het dossier van hoofdstuk 4 tot in de vaart en zet screenshots in `test-results/`) · `npm run assets`.
 - Ontwikkelhulp (alleen in dev): `/?canal=1` opent de vaart direct, `&z=-60` start verderop;
   `/?roof=1` opent de daken, `&cover=8` start verderop; `/?bike=1` opent de fietstocht (`&bomb=1` laat direct een bom vallen, `&plane=1` toont een

@@ -78,7 +78,7 @@ describe("Gewoon leven", async () => {
   it("tells every story with facts from the register and a picture that exists", () => {
     expect(new Set(GEWOON.map((g) => g.id)).size).toBe(GEWOON.length);
     for (const g of GEWOON) {
-      expect(existsSync(`public${g.image.src}`), g.image.src).toBe(true);
+      if (g.image) expect(existsSync(`public${g.image.src}`), g.image.src).toBe(true);
       expect(g.facts.length, g.id).toBeGreaterThan(0);
       for (const id of g.facts) expect(FACTS[id], id).toBeDefined();
       // the intro and the question claim nothing of their own

@@ -75,7 +75,86 @@ export const ARCHIVE = {
     licence: "Nog na te gaan",
     source: "Aangeleverd door de maker van dit spel (december 2026); archief en inventarisnummer nog in te vullen",
   },
+  // Sporen and Gewoon leven (December 2026). Licences and descriptions from the Commons pages; the
+  // descriptions (`alt`) follow those pages and must be checked against the photo after the first
+  // download (see assets/archive/README.md).
+  joodsPoortje: {
+    file: "joods-poortje.webp",
+    alt: "Het Joodse poortje in het Raoul Wallenbergplantsoen in Gouda: de oude ingang van de Joodse begraafplaats, nu een monument.",
+    credit: "Foto: Gouwenaar, Wikimedia Commons (publiek domein)",
+    licence: "Publiek domein",
+    source: `${COMMONS}Joods_poortje_Gouda.jpg`,
+  },
+  stolpersteineOosthaven: {
+    file: "stolpersteine-oosthaven.webp",
+    alt: "Rijen messing Stolpersteine in de stoep voor Oosthaven 31 in Gouda, elk met een naam.",
+    credit: "Foto: Christian Michelides, Wikimedia Commons, CC BY-SA 4.0",
+    licence: "CC BY-SA 4.0",
+    source: `${COMMONS}Stolpersteine_Oosthaven_31_(Gouda).jpg`,
+  },
+  sintJoris: {
+    file: "sint-joris.webp",
+    alt: "Het oorlogsmonument Sint-Joris en de draak tegen de westgevel van het stadhuis van Gouda.",
+    credit: "Foto: Agaath, 2024, Wikimedia Commons, CC BY-SA 4.0. Beeld: Oswald Wenckebach",
+    licence: "CC BY-SA 4.0",
+    source: `${COMMONS}Oorlogsmonument_Sint-Joris_en_de_draak_(Gouda)_01.jpg`,
+  },
+  wielrijdersbank: {
+    file: "wielrijdersbank.webp",
+    alt: "De gemetselde Wielrijdersbank in het Houtmansplantsoen in Gouda, met een tekst in de rugleuning.",
+    credit: "Foto: Gouwenaar, Wikimedia Commons (publiek domein)",
+    licence: "Publiek domein",
+    source: `${COMMONS}Wielrijdersbank.jpg`,
+  },
+  toonPille: {
+    file: "toon-pille.webp",
+    alt: "De gedenksteen voor Toon Pille op zijn nieuwe stenen sokkel bij het Burgemeester Jamesplein in Gouda.",
+    credit: "Foto: Agaath, 2026, Wikimedia Commons, CC BY-SA 4.0",
+    licence: "CC BY-SA 4.0",
+    source: `${COMMONS}Monument_voor_Toon_Pille_(Gouda,_2026).jpg`,
+  },
+  afficheBonnen: {
+    file: "affiche-bonnen.webp",
+    alt: "Een bekendmaking van de Distributiedienst Gouda uit maart 1945: welke bonnen die week geldig zijn.",
+    credit: "Affiche, drukker Joh. Mulder, Streekarchief Midden-Holland (inv.nr. 0037.374), via Wikimedia Commons (publiek domein)",
+    licence: "Publiek domein",
+    source: `${COMMONS}Distributiedienst_Gouda.jpg`,
+  },
+  pijproker: {
+    file: "pijproker.webp",
+    alt: "Het beeld van een pijproker bij het station van Gouda, door Willem van Norden.",
+    credit: "Foto: Gouwenaar, Wikimedia Commons (publiek domein). Beeld: Willem van Norden",
+    licence: "Publiek domein",
+    source: `${COMMONS}De_pijproker_Station_Gouda_door_Willem_van_Norden.jpg`,
+  },
+  afficheEenpan: {
+    file: "affiche-eenpan.webp",
+    alt: "Een bekendmaking van de Winterhulp uit december 1943: een eenpansmaaltijd tegen betaling in zaal Kunstmin in Gouda.",
+    credit: "Affiche, Streekarchief Midden-Holland (inv.nr. 0037.127), via Wikimedia Commons (publiek domein)",
+    licence: "Publiek domein",
+    source: `${COMMONS}Winterhulp_Eenpansmaaltijd.jpg`,
+  },
+  afficheBoom: {
+    file: "affiche-boom.webp",
+    alt: "Een affiche uit maart 1945 op witte ondergrond met de woorden ‘Spaar deze boom’: een oproep om het groen in Gouda te sparen.",
+    credit: "Affiche, Streekarchief Midden-Holland (inv.nr. 0037.28), via Wikimedia Commons (publiek domein)",
+    licence: "Publiek domein",
+    source: `${COMMONS}Spaar_deze_boom.jpg`,
+  },
 } as const satisfies Record<string, ArchiveImage>;
+
+/** What a story shows: its real photograph once the file exists, else its illustration, else nothing. */
+export interface Picture {
+  src: string;
+  alt: string;
+  credit?: string;
+}
+
+export function pictureOf(item: { image?: { src: string; alt: string }; photo?: ArchiveImage }): Picture | undefined {
+  const photo = item.photo && shown(item.photo);
+  if (photo) return { src: `/img/archive/${photo.file}`, alt: photo.alt, credit: photo.credit };
+  return item.image;
+}
 
 /**
  * The photograph if its file exists (written to `archive-files.json` by `npm run archive`), else
