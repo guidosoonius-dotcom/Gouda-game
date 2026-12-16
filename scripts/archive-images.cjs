@@ -5,6 +5,7 @@
 // The list below must match src/data/archive.ts (file names) and its sources.
 const fs = require("node:fs");
 const path = require("node:path");
+const crypto = require("node:crypto");
 const sharp = require("sharp");
 
 const ORIGINALS = path.join(__dirname, "..", "assets", "archive");
@@ -12,7 +13,7 @@ const OUT = path.join(__dirname, "..", "public", "img", "archive");
 const MAX_BYTES = 245 * 1024;
 const WIDTH = 960;
 // Wikimedia asks automated clients for a descriptive User-Agent, and limits the rate.
-const UA = "KoerierAanDeGouwe/0.1 (educational non-commercial game; reuses Commons files with attribution)";
+const UA = "KoerierAanDeGouwe/0.1 (https://github.com/guidosoonius-dotcom/gouda-game; educational non-commercial game, reuses Commons files with attribution)";
 
 const FILES = {
   "stadhuis-trap": "De_trap_van_het_raadhuis_of_stadhuis_op_de_Markt_te_Gouda,_Nederland_september_1940,_SFA004001294.jpg",
@@ -40,7 +41,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function download(name, file) {
   const dest = path.join(ORIGINALS, `${name}.jpg`);
   if (fs.existsSync(dest)) return true;
-  const url = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=1280`;
+  // the file's own address on upload.wikimedia.org (where Special:FilePath redirects to): one request, not two
+  const hash = crypto.createHash("md5").update(file).digest("hex");
+  const url = `https://upload.wikimedia.org/wikipedia/commons/${hash[0]}/${hash.slice(0, 2)}/${encodeURIComponent(file)}`;
   for (let attempt = 1; attempt <= 4; attempt++) {
     let res;
     try {
@@ -80,7 +83,7 @@ async function convert(name) {
   const missing = [];
   for (const [name, file] of Object.entries(FILES)) {
     if (!(await download(name, file))) missing.push(name);
-    await sleep(6000);
+    await sleep(10000);
   }
   for (const name of Object.keys(FILES)) if (fs.existsSync(path.join(ORIGINALS, `${name}.jpg`))) await convert(name);
   // the game shows a photograph only when its file is listed here (src/data/archive.ts, `shown`)
