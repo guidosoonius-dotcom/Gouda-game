@@ -9,12 +9,21 @@ import { ARCHIVE } from "./archive";
 import type { DisputeId } from "./disputes";
 import type { FactId } from "./sources";
 
+/** The list groups traces by what they show, so it stays short (`map/SporenList.tsx`). */
+export type SpoorTheme = "gebeurd" | "joods" | "herdenken";
+
+/** In list order. The lines claim nothing. */
+export const THEMES: { id: SpoorTheme; title: string; line: string }[] = [
+  { id: "gebeurd", title: "Waar het gebeurde", line: "Plekken waar je nog ziet wat er in de oorlog gebeurde." },
+  { id: "joods", title: "Joods Gouda", line: "Een poortje, een straat en een huis." },
+  { id: "herdenken", title: "Om te onthouden", line: "Een raam, een beeld, een bank en een steen." },
+];
+
 export interface Spoor {
   id: string;
+  theme: SpoorTheme;
   /** The chapter this trace belongs to (its evening, or the place it continues). */
   chapter: number;
-  /** Group heading in the list: the place, in capitals. */
-  place: string;
   title: string;
   where: string;
   coords: { lat: number; lng: number };
@@ -47,8 +56,8 @@ const OOSTHAVEN_31 = { lat: 52.009053, lng: 4.712419 };
 export const SPOREN: Spoor[] = [
   {
     id: "glas",
+    theme: "herdenken",
     chapter: 1,
-    place: "Sint-Janskerk",
     title: "Het Bevrijdingsglas",
     where: "Glas 28a",
     coords: SINT_JAN,
@@ -61,8 +70,8 @@ export const SPOREN: Spoor[] = [
   },
   {
     id: "kerk",
+    theme: "gebeurd",
     chapter: 1,
-    place: "Sint-Janskerk",
     title: "De nacht in de kerk",
     where: "Het middenschip",
     coords: SINT_JAN,
@@ -79,8 +88,8 @@ export const SPOREN: Spoor[] = [
   },
   {
     id: "zalm",
+    theme: "gebeurd",
     chapter: 2,
-    place: "De Markt",
     title: "Waar het begon en eindigde",
     where: "De Zalm, Markt 34",
     coords: { lat: 52.01222, lng: 4.71111 },
@@ -94,8 +103,8 @@ export const SPOREN: Spoor[] = [
   },
   {
     id: "station",
+    theme: "gebeurd",
     chapter: 5,
-    place: "Stationsplein",
     title: "De inslagen in het staal",
     where: "Station Gouda, perron 3 en 5",
     coords: { lat: 52.0175, lng: 4.70556 },
@@ -108,8 +117,8 @@ export const SPOREN: Spoor[] = [
   },
   {
     id: "bonera",
+    theme: "gebeurd",
     chapter: 15,
-    place: "Lage Gouwe",
     title: "De klok en de letters",
     where: "Lage Gouwe, bij de oude Bonerafabriek",
     coords: BONERA,
@@ -124,8 +133,8 @@ export const SPOREN: Spoor[] = [
   },
   {
     id: "poortje",
+    theme: "joods",
     chapter: 11,
-    place: "Het Weeshuis",
     title: "Het Joodse poortje",
     where: "Raoul Wallenbergplantsoen, aan de Jeruzalemstraat",
     coords: { lat: 52.01083, lng: 4.71306 },
@@ -138,8 +147,8 @@ export const SPOREN: Spoor[] = [
   },
   {
     id: "turfmarkt",
+    theme: "joods",
     chapter: 13,
-    place: "De Turfmarkt",
     title: "De fietsen op het Stadserf",
     where: "Turfmarkt, bij de oude synagoge",
     coords: { lat: 52.0119, lng: 4.7083 },
@@ -152,8 +161,8 @@ export const SPOREN: Spoor[] = [
   },
   {
     id: "oosthaven31",
+    theme: "joods",
     chapter: 3,
-    place: "De Oosthaven",
     title: "Stenen in de stoep",
     where: "Oosthaven 31, nu gebouw De Haven",
     coords: OOSTHAVEN_31,
@@ -168,8 +177,8 @@ export const SPOREN: Spoor[] = [
   },
   {
     id: "sintjoris",
+    theme: "herdenken",
     chapter: 12,
-    place: "De Markt",
     title: "Sint-Joris en de draak",
     where: "De westgevel van het stadhuis, op de Markt",
     coords: { lat: 52.01167, lng: 4.7102 },
@@ -183,8 +192,8 @@ export const SPOREN: Spoor[] = [
   },
   {
     id: "wielrijdersbank",
+    theme: "herdenken",
     chapter: 4,
-    place: "De Havensluis",
     title: "Een bank voor de stad",
     where: "Houtmansplantsoen, bij molen ’t Slot",
     coords: { lat: 52.00722, lng: 4.71667 },
@@ -198,8 +207,8 @@ export const SPOREN: Spoor[] = [
   },
   {
     id: "toonpille",
+    theme: "herdenken",
     chapter: 5,
-    place: "Stationsplein",
     title: "Hij zweeg",
     where: "Burgemeester Jamesplein, bij het Huis van de Stad",
     coords: { lat: 52.0166, lng: 4.7075 },
@@ -217,13 +226,7 @@ export const spoorById = (id: string) => SPOREN.find((s) => s.id === id);
 /** The traces that count (the quiet one at Oosthaven 31 does not: chapter 3 has no score). */
 export const COUNTED = SPOREN.filter((s) => !s.quiet);
 
-/** The list, grouped by place in the order the traces appear. */
-export function sporenByPlace(): { place: string; items: Spoor[] }[] {
-  const groups: { place: string; items: Spoor[] }[] = [];
-  for (const s of SPOREN) {
-    const g = groups.find((x) => x.place === s.place);
-    if (g) g.items.push(s);
-    else groups.push({ place: s.place, items: [s] });
-  }
-  return groups;
+/** The list, grouped by theme in the order of `THEMES`. */
+export function sporenByTheme(): { theme: (typeof THEMES)[number]; items: Spoor[] }[] {
+  return THEMES.map((theme) => ({ theme, items: SPOREN.filter((s) => s.theme === theme.id) }));
 }

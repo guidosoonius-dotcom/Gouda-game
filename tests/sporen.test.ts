@@ -32,10 +32,14 @@ describe("sporen (things to look at on location)", () => {
     for (const s of SPOREN) expect(/\d{3,}/.test(s.intro + s.look), s.id).toBe(false);
   });
 
-  it("group by place, and a dispute names at least two sources and what is settled", async () => {
+  it("group by theme, and a dispute names at least two sources and what is settled", async () => {
     const { DISPUTES } = await import("@/data/disputes");
-    const { sporenByPlace } = await import("@/data/sporen");
-    expect(sporenByPlace().reduce((n, g) => n + g.items.length, 0)).toBe(SPOREN.length);
+    const { sporenByTheme } = await import("@/data/sporen");
+    const groups = sporenByTheme();
+    expect(groups.reduce((n, g) => n + g.items.length, 0)).toBe(SPOREN.length);
+    // short groups: no theme empty, none longer than half the list
+    for (const g of groups) expect(g.items.length, g.theme.id).toBeGreaterThan(0);
+    for (const g of groups) expect(g.items.length, g.theme.id).toBeLessThanOrEqual(Math.ceil(SPOREN.length / 2));
     for (const s of SPOREN) if (s.dispute) expect(DISPUTES[s.dispute], s.id).toBeDefined();
     for (const [id, d] of Object.entries(DISPUTES)) {
       expect(d.voices.length, id).toBeGreaterThanOrEqual(2);

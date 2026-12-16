@@ -389,6 +389,8 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   `namen`, `bank`). Feiten in `src/data/facts-sporen.ts`, ingevoegd in `FACTS`.
   Echte foto's en affiches via Wikimedia Commons (negen, met maker en licentie in `data/archive.ts`),
   getoond met naamsvermelding (`map/StoryPicture.tsx`, `pictureOf`); zonder bestand geen beeld.
+  De sporenlijst staat in drie uitklapbare categorieën (`THEMES` in `sporen.ts`, `map/SporenList.tsx`):
+  Waar het gebeurde, Joods Gouda, Om te onthouden; elk met hoeveel je er al hebt gezien.
 
 
 ## Half af
