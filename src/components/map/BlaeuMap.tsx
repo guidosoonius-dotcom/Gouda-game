@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { CHAPTERS, type Chapter } from "@/data/chapters";
+import { CHAPTERS, chapterNumber, type Chapter } from "@/data/chapters";
 import { openSides } from "@/data/places";
 import { MAX_ZOOM, MIN_ZOOM, useMapView } from "./useMapView";
 import { MapMarks } from "./MapMarks";
@@ -23,7 +23,7 @@ function arc(a: { x: number; y: number }, b: { x: number; y: number }, bend = 0.
 /** `u` is overlay units per CSS pixel on screen, so seals keep their size whatever the zoom. */
 function Seal({ chapter, state, onSelect, u: U }: { chapter: Chapter; state: "done" | "active" | "sealed"; onSelect: () => void; u: number }) {
   const p = px(chapter.map);
-  const label = `Hoofdstuk ${chapter.id}: ${chapter.title}`;
+  const label = `Hoofdstuk ${chapterNumber(chapter.id)}: ${chapter.title}`;
   return (
     <g
       transform={`translate(${p.x} ${p.y})`}
@@ -49,7 +49,7 @@ function Seal({ chapter, state, onSelect, u: U }: { chapter: Chapter; state: "do
             />
             <circle r={13.5 * U} fill="none" stroke="#6e1b1c" strokeWidth={1.4 * U} opacity=".8" />
             <text y={6.5 * U} textAnchor="middle" fill="#f3d6c4" fontFamily="var(--font-fell)" fontSize={19 * U}>
-              {chapter.id}
+              {chapterNumber(chapter.id)}
             </text>
           </g>
         </>
@@ -72,7 +72,7 @@ function Seal({ chapter, state, onSelect, u: U }: { chapter: Chapter; state: "do
         <>
           <circle r={12 * U} fill="rgba(10,13,17,.78)" stroke="#8f989f" strokeWidth={1.2 * U} />
           <text y={4.5 * U} textAnchor="middle" fill="#b8bec2" fontFamily="var(--font-fell)" fontSize={14 * U}>
-            {chapter.id}
+            {chapterNumber(chapter.id)}
           </text>
         </>
       )}
@@ -194,7 +194,7 @@ export function BlaeuMap({
   }, [wheel]);
 
   const U = MW / (stage.w * view.zoom);
-  const prev = CHAPTERS.find((c) => c.id === selected.id - 1);
+  const prev = CHAPTERS[CHAPTERS.findIndex((c) => c.id === selected.id) - 1];
   const from = px(prev ? prev.map : START);
   const to = px(focus);
   // The lantern circle is 250 screen pixels wide whatever the zoom.
@@ -302,7 +302,7 @@ export function BlaeuMap({
           −
         </Button>
         {away && (
-          <Button label={`Terug naar hoofdstuk ${selected.id}`} onClick={recenter}>
+          <Button label={`Terug naar hoofdstuk ${chapterNumber(selected.id)}`} onClick={recenter}>
             <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
               <circle cx="11" cy="11" r="5.5" />
               <path d="M11 1.5v4M11 16.5v4M1.5 11h4M16.5 11h4" />

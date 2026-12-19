@@ -48,6 +48,7 @@ export const TUNING = {
     bike: { time: 1.25, bombEvery: 1.35, bombWarn: 1.4, bellRange: 1.25 },
     packing: { rumbleInterval: 1.5 },
     toonbank: { unrestPerSecond: 0.6, tolerance: 1.5 },
+    ride: { shake: 0.6, holeKick: 0.7, rein: 1.5 },
   },
   /**
    * Stars per game (`game/stars.ts`): one for finishing, two and three for playing well. They measure
@@ -66,6 +67,8 @@ export const TUNING = {
     ruilExtra: [0, 2],
     /** Zeilweek: moves (a tack counts double) over the fastest course, at most, for three and for two stars. */
     zeilExtra: [0, 3],
+    /** De rit: sacks fallen off the cart, at most, for three and for two stars (given away never counts). */
+    rideFallen: [0, 2],
   },
   ui: {
     /** Text size steps (multiplier on every font size): normal, large, largest. */
@@ -132,8 +135,52 @@ export const TUNING = {
     bombWarn: 2.6,
     bombRadius: 4.6,
   },
+  /** De rit (chapter 6): horse and cart from Boskoop to the mill, by day (`components/ride/sim.ts`). */
+  ride: {
+    /** Sacks on the waybill (and on the cart at the start). */
+    sacks: 40,
+    /** The horse: walking pace and trot (m/s), how fast it picks up below and above walking pace,
+     *  and how fast it slows down with the reins in (all 1/s, as `1 - exp(-k·dt)`). */
+    walk: 1.5,
+    trot: 3.4,
+    walkUp: 0.9,
+    trotUp: 0.32,
+    rein: 0.85,
+    /** Below this (m/s) the cart counts as standing still at the guard post. */
+    stopSpeed: 0.25,
+    /** Sideways steering speed (m/s) at walking pace and above; half the cart's width (m). */
+    steer: 1.7,
+    cartHalfWidth: 0.95,
+    /** Speeds (m/s) above which each surface works the load loose. */
+    sandSafe: 3.0,
+    cobbleSafe: 1.9,
+    bridgeSafe: 1.6,
+    /** Lean per second per m/s over the safe speed; outward lean per second per m/s while steering. */
+    shake: 0.42,
+    turnLean: 0.05,
+    /** How fast the load settles back (1/s), at a standstill; less the faster you go. */
+    settle: 0.9,
+    /** Knocks: a wheel in a pothole, a bridge ramp (per m/s above walking pace), the barrier (per m/s),
+     *  and the wheel scraping the verge (per second per m/s). */
+    holeKick: 0.42,
+    rampKick: 0.45,
+    barrierKick: 0.5,
+    vergeKick: 0.25,
+    /** Where the load is left after a sack has fallen, and from what lean the ropes creak (every so many s). */
+    afterFall: 0.45,
+    creakAt: 0.6,
+    creakEvery: 1.1,
+    /** Someone at the roadside steps up when the horse is this close (m). */
+    askAhead: 4,
+    /** The soldier keeps keepBase + keepPerMissing per sack missing; from heldFrom missing he writes it up as suspect. */
+    keepBase: 1,
+    keepPerMissing: 2,
+    heldFrom: 4,
+  },
   /** How the music hears danger in the minigames (`*Danger` in each sim, `lib/music.ts`). */
   music: {
+    /** The guard post this far ahead (m) starts to make the ride tense. */
+    postNear: 40,
     /** A searchlight this close (m) starts to make the music tense. */
     roofNear: 6,
     canalNear: 9,

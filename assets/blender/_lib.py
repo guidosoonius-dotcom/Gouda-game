@@ -60,6 +60,8 @@ MATERIALS = {
     "Stucco": ("#b9b2a2", False),
     "Relief": ("#dcd6c8", False),
     "ArmsRed": ("#a3262a", False),
+    "Jute": ("#a08a64", False),
+    "JuteDark": ("#7a6648", False),
 }
 
 

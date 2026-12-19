@@ -40,6 +40,7 @@ export const PLACE_TRACK: Record<number, TrackId> = {
   3: "oosthaven",
   4: "nachtvaart",
   5: "vluchtspoor",
+  7: "nachtvaart", // the ride along the Gouwe: the barcarolle, calm until the guard post
   11: "kaart", // het Weeshuis, 1939: before the war, the theme at rest
   12: "sintjan", // het Stadhuis, juni 1940
   13: "oosthaven", // de Synagoge, 1943
@@ -50,7 +51,7 @@ export const PLACE_TRACK: Record<number, TrackId> = {
 };
 
 /** The minigames where the music follows the danger (calm, then tense). */
-export const LAYERED_TASKS: TaskKind[] = ["rooftop", "canal", "bicycle"];
+export const LAYERED_TASKS: TaskKind[] = ["rooftop", "canal", "bicycle", "ride"];
 
 export interface Cue {
   track: TrackId;

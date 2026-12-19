@@ -71,7 +71,7 @@ export function IntroSheet({ first = false, onDone }: { first?: boolean; onDone:
               </>
             }
           >
-            <P>De rode zegels zijn de vijf avonden. Tik er een aan, lees het dossier en speel. De ruitjes zijn zijsporen: kortere verhalen, wanneer je wilt.</P>
+            <P>De rode zegels zijn de hoofdstukken: vijf avonden en een rit bij daglicht. Tik er een aan, lees het dossier en speel. De ruitjes zijn zijsporen: kortere verhalen, wanneer je wilt.</P>
           </Step>
           <Step title="SPOREN" color="text-ochre" sign={<Mark kind="sporen" size={34} />}>
             <P>Wat je nu nog in de stad kunt zien: een gevel, een glas, een plaquette. Op de kaart staan ze met dit oog. Heb je het gezien, dan kleurt het in.</P>

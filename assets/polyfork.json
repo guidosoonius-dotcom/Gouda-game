@@ -48,6 +48,22 @@
       "credit": "Polyfork (polyfork.dev), Black Cat; free for use in games, mesh files CC BY 4.0",
       "page": "https://polyfork.dev/asset/arched-black-cat-407cf6",
       "date": "2026-11-30"
+    },
+    {
+      "id": "draft-horse-519160",
+      "name": "Draft Horse (paard)",
+      "file": "paard.glb",
+      "credit": "Polyfork (polyfork.dev), Draft Horse; free for use in games, mesh files CC BY 4.0",
+      "page": "https://polyfork.dev/asset/draft-horse-519160",
+      "date": "2026-12-19"
+    },
+    {
+      "id": "four-wheel-wagon-adb946",
+      "name": "Four-Wheel Wagon (wagen)",
+      "file": "wagen.glb",
+      "credit": "Polyfork (polyfork.dev), Four-Wheel Wagon; free for use in games, mesh files CC BY 4.0",
+      "page": "https://polyfork.dev/asset/four-wheel-wagon-adb946",
+      "date": "2026-12-19"
     }
   ]
 }

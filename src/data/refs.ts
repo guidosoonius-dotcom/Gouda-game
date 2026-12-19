@@ -56,6 +56,7 @@ export const REFS = {
   "w.sintjan": wiki("Sint-Janskerk_(Gouda)", "Sint-Janskerk (Gouda)"),
   "w.glazen": wiki("Gebrandschilderde_glazen_in_de_Grote_of_Sint-Janskerk_in_Gouda", "Gebrandschilderde glazen in de Grote of Sint-Janskerk in Gouda"),
   "w.avondklok": wiki("Avondklok", "Avondklok"),
+  "w.molens": wiki("Molens_in_Gouda", "Molens in Gouda"),
   "w.synagoge": wiki("Synagoge_(Gouda)", "Synagoge (Gouda)"),
   "w.wittebrood": wiki("Zweeds_wittebrood", "Zweeds wittebrood"),
   "w.zalm": wiki("De_Zalm_(Gouda)", "De Zalm (Gouda)"),

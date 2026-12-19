@@ -33,7 +33,12 @@ export function Night({
   fillColor = "#7f97c4",
   fillIntensity = 0.7,
   skyEnv = true,
+  ambient = ["#5d7399", 0.7],
+  hemi = ["#6f8cb8", "#0a0e14", 1.5],
 }: {
+  /** Soft light from all around: colour and strength; and the sky and ground colours of the hemisphere light. */
+  ambient?: [string, number];
+  hemi?: [string, string, number];
   /** Colour and strength of the shadow-casting key light, and of the fill from the other side. */
   keyColor?: string;
   keyIntensity?: number;
@@ -98,8 +103,8 @@ export function Night({
 
   return (
     <>
-      <ambientLight color="#5d7399" intensity={0.7} />
-      <hemisphereLight args={["#6f8cb8", "#0a0e14", 1.5]} />
+      <ambientLight color={ambient[0]} intensity={ambient[1]} />
+      <hemisphereLight args={hemi} />
       {subject && <pointLight ref={rim} color="#a9c0e8" intensity={9} distance={7} decay={1.6} />}
       <primitive object={target} />
       <directionalLight

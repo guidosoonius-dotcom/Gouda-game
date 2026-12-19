@@ -83,6 +83,9 @@ export const OUTCOMES = {
   // At home after the second evening (data/family.ts): whether you asked Willem for a hiding place for Bert.
   // Stored with the outcomes (the choices' bit layout in the recovery code is fixed). Append only.
   "ch2.bert": ["onderduik", "duitsland"],
+  // Chapter 6 (id 7), De rit: the count at the bridge, and how many sacks you gave away on the road.
+  "ch6.task": ["klopt", "opgeschreven", "ingehouden"],
+  "ch6.gegeven": ["geen", "een", "twee"],
 } as const;
 export type OutcomeId = keyof typeof OUTCOMES;
 
@@ -90,14 +93,55 @@ export type EchoSlot = "scene" | "satchel" | "cast" | "route" | "epilogue";
 
 export interface Echo {
   id: string;
-  /** Chapter in which the echo surfaces (6 = epilogue). */
+  /** Chapter in which the echo surfaces (6 = epilogue; the Natura ride, shown as chapter 6, has id 7). */
   chapter: number;
   slot: EchoSlot;
   when: { flag: string; is: string };
   text: string;
 }
 
+/** The Natura ride: id 7, played after chapter 5 and before the epilogue. */
+export const RIDE = 7;
+
+/** Where an evening comes in the order of play: the ride (id 7) between 5 and the epilogue (id 6). */
+export const playOrder = (chapter: number) => (chapter === RIDE ? 5.5 : chapter === EPILOGUE ? 7 : chapter);
+
 export const ECHOES: readonly Echo[] = [
+  {
+    id: "broer-mee-ride",
+    chapter: RIDE,
+    slot: "cast",
+    when: { flag: "ch4.broer", is: "mee" },
+    text: "Jaap, de broer van Marie, loopt naast het paard mee tot aan de Gouwe. Hij kent de weg.",
+  },
+  {
+    id: "puin-zoeken-ride",
+    chapter: RIDE,
+    slot: "cast",
+    when: { flag: "ch5.puin", is: "zoeken" },
+    text: "De man van het ingestorte huis herkent je op de bok. Hij tikt tegen zijn pet en zegt niets.",
+  },
+  {
+    id: "gegeven-square",
+    chapter: EPILOGUE,
+    slot: "epilogue",
+    when: { flag: "ch6.gegeven", is: "twee" },
+    text: "Een meisje trekt aan de mouw van haar vader en wijst naar jou. Ze weet nog wie de zak gaf.",
+  },
+  {
+    id: "gegeven-een-square",
+    chapter: EPILOGUE,
+    slot: "epilogue",
+    when: { flag: "ch6.gegeven", is: "een" },
+    text: "Iemand in de menigte knikt naar je, alsof jullie elkaar ergens van kennen. Van een weg langs de Gouwe, misschien.",
+  },
+  {
+    id: "rit-ingehouden-square",
+    chapter: EPILOGUE,
+    slot: "epilogue",
+    when: { flag: "ch6.task", is: "ingehouden" },
+    text: "Aan de Gouwe hangt een vlag uit het raam van de werkplaats. Over die ene rit naar de molen praat niemand meer.",
+  },
   {
     id: "pass-student-note",
     chapter: 4,

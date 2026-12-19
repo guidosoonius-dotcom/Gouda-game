@@ -160,7 +160,7 @@ export function MapScreen() {
             {/* progress, and what the diamonds on the map are */}
             <span className="label mt-2.5 flex flex-wrap items-center gap-x-1.5 text-[length:calc(11px*var(--ts,1))] tracking-[0.14em] text-bone">
               <span className="whitespace-nowrap">
-                {CHAPTERS.filter((c) => completed.includes(c.id)).length}/{CHAPTERS.length} avonden
+                {CHAPTERS.filter((c) => completed.includes(c.id)).length}/{CHAPTERS.length} hoofdstukken
               </span>
               <span className="flex items-center gap-1.5 whitespace-nowrap">
                 <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">

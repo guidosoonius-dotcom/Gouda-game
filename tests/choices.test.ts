@@ -4,6 +4,8 @@ import {
   CHOICES,
   ECHOES,
   EPILOGUE,
+  RIDE,
+  playOrder,
   OUTCOMES,
   applyChoice,
   applyOutcome,
@@ -27,9 +29,10 @@ describe("choice system", () => {
     for (const e of ECHOES) {
       // "ch4.x" is set in chapter 4; "side12.x" in a side story, which opens after the chapter it follows
       const side = e.when.flag.match(/^side(\d+)\./);
-      const setIn = side ? SIDES.find((s) => s.id === Number(side[1]))!.side!.after : Number(e.when.flag.slice(2, 3));
-      expect(e.chapter, e.id).toBeGreaterThan(setIn);
-      expect(e.chapter, e.id).toBeLessThanOrEqual(EPILOGUE);
+      // "ch6.x" is set in the Natura ride (id RIDE), which comes after chapter 5 and before the epilogue
+      const setIn = side ? SIDES.find((s) => s.id === Number(side[1]))!.side!.after : e.when.flag.startsWith("ch6.") ? RIDE : Number(e.when.flag.slice(2, 3));
+      expect(playOrder(e.chapter), e.id).toBeGreaterThan(playOrder(setIn));
+      expect(playOrder(e.chapter), e.id).toBeLessThanOrEqual(playOrder(EPILOGUE));
     }
   });
 
@@ -94,7 +97,8 @@ describe("choice system", () => {
   it("a playable chapter is complete: a scene, one dilemma, a task and a newspaper", () => {
     for (const ch of CHAPTERS.filter((c) => c.status === "playable" && c.task !== "witness")) {
       expect(ch.pages[0]?.kind, ch.title).toBe("scene");
-      expect(ch.pages.filter((p) => p.kind === "dilemma").length + (ch.taskChoice ? 1 : 0), ch.title).toBe(1);
+      // the ride's dilemma is played on the road (people ask for a sack), stored as the outcome ch6.gegeven
+      expect(ch.pages.filter((p) => p.kind === "dilemma").length + (ch.taskChoice || ch.task === "ride" ? 1 : 0), ch.title).toBe(1);
       expect(ch.pages.filter((p) => p.kind === "task").length, ch.title).toBe(1);
       expect(ch.mirror, ch.title).toBeDefined();
     }

@@ -14,6 +14,7 @@ export const STAR_GAMES: Record<number, string> = {
   2: "Over de daken",
   4: "Nachtvaart",
   5: "Vluchtspoor",
+  7: "De rit",
   11: "Het huis vult zich",
   12: "Op het bureau",
   14: "Achter de toonbank",
@@ -28,6 +29,7 @@ export const STAR_RULES: Record<number, [string, string, string]> = {
   2: ["Aan de overkant", "Op tijd, voor de spertijd", "Helemaal ongezien"],
   4: ["Aangekomen", "Zonder omweg", "Helemaal ongezien"],
   5: ["In de kelder", "Een deel van de straat mee", "Iedereen op tijd binnen"],
+  7: ["Bij de molen", "Hoogstens twee zakken gevallen", "Geen zak gevallen"],
   11: ["Alle kamers ingericht", "Weinig verplaatst", "Bijna niets verplaatst"],
   12: ["De week door", "Niet overgeplaatst", "Niemand merkte iets"],
   14: ["De rij geholpen", "Bijna alle bonnen goed", "Alle bonnen goed, margarine precies"],
@@ -41,7 +43,12 @@ export const packingStars = (helped: boolean, rumbles: number): Stars => (helped
 export const roofStars = (o: "ongezien" | "gezien" | "telaat"): Stars => (o === "ongezien" ? 3 : o === "gezien" ? 2 : 1);
 export const canalStars = (o: "stil" | "gezien" | "omweg"): Stars => (o === "stil" ? 3 : o === "gezien" ? 2 : 1);
 export const bikeStars = (o: "allen" | "enkelen" | "telaat"): Stars => (o === "allen" ? 3 : o === "enkelen" ? 2 : 1);
-export const bureauStars = (o: "stil" | "lijstje" | "weg"): Stars => (o === "stil" ? 3 : o === "lijstje" ? 2 : 1);
+/** Only the sacks that fell off count: the ones you gave away never do. */
+export function rideStars(fallen: number): Stars {
+  const [three, two] = S().rideFallen;
+  return fallen <= three ? 3 : fallen <= two ? 2 : 1;
+}
+export const bureauStars =(o: "stil" | "lijstje" | "weg"): Stars => (o === "stil" ? 3 : o === "lijstje" ? 2 : 1);
 
 /** `moves`: placements over all rooms; `tokens`: children placed in all rooms. */
 export function roomsStars(moves: number, tokens: number): Stars {

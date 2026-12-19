@@ -14,9 +14,9 @@ const NAMES = [
   "kade", "riet", "schouw", "ophaalbrug", "sluisdeur", "soldaat", "zoeklicht", "lantaarn", "boom", "fiets",
   "meerpaal", "wachtpost", "vracht", "gevel_trap", "gevel_klok", "gevel_tuit",
   "dakhuis", "schoorsteen", "koerier", "sintjan", "uitkijk", "man", "vrouw", "puin", "ruine", "schuilkelder",
-  "gevel_trap_schade", "gevel_klok_schade", "gevel_tuit_schade", "vliegtuig", "handkar", "eend", "duif", "moves", "dakhuis_steil", "dakhuis_plat", "waag", "zalm",
+  "gevel_trap_schade", "gevel_klok_schade", "gevel_tuit_schade", "vliegtuig", "handkar", "eend", "duif", "moves", "dakhuis_steil", "dakhuis_plat", "waag", "zalm", "zak", "molen",
   // from Polyfork (assets/polyfork.json), imported with scripts/polyfork.cjs
-  "windvaan", "dakladder", "waslijn", "ton", "dakluik", "kat",
+  "windvaan", "dakladder", "waslijn", "ton", "dakluik", "kat", "wagen", "paard",
 ] as const;
 export type ModelName = (typeof NAMES)[number];
 
@@ -31,6 +31,8 @@ const MUTED: Partial<Record<ModelName, { sat: number; gain: number }>> = {
   ton: { sat: 0.6, gain: 0.65 },
   dakluik: { sat: 0.4, gain: 0.38 },
   kat: { sat: 0.5, gain: 1 },
+  wagen: { sat: 0.7, gain: 0.8 },
+  paard: { sat: 0.8, gain: 0.85 },
 };
 export const url = (name: ModelName) => `/models/${name}.glb`;
 /** Fetch the models of one minigame before its scene mounts. */

@@ -103,6 +103,17 @@ export const PAPERS: Record<number, Article[]> = {
       paras: ["spoor.kerk.razzia", "spoor.kerk.nacht", "spoor.kerk.ochtend"],
     },
   ],
+  7: [
+    {
+      headline: "Eten zonder bon",
+      deck: "Hoe geef je eten aan mensen die officieel niet bestaan?",
+      paras: ["natura.lo", "natura.gouwe30", { say: "Maar waar haal je dat eten vandaan, en hoe kom je ermee langs de controles?" }, "natura.boskoop", "natura.papieren", "natura.molen", "natura.uitdelen"],
+    },
+    {
+      headline: "De molen aan de Vest",
+      paras: ["natura.korenbloem"],
+    },
+  ],
   11: [
     {
       headline: "Veertig jongens en een weeshuis",

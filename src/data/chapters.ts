@@ -2,7 +2,7 @@ import type { ChoiceId, Flags } from "@/game/choices";
 import type { FactId } from "./sources";
 import { ARCHIVE, shown } from "./archive";
 
-export type TaskKind = "packing" | "canal" | "rooftop" | "bicycle" | "witness" | "puzzle";
+export type TaskKind = "packing" | "canal" | "rooftop" | "bicycle" | "ride" | "witness" | "puzzle";
 
 /** The small paper puzzles of the side stories (zijsporen). All their contents are fiction. */
 export type Puzzle =
@@ -104,6 +104,8 @@ export interface Chapter {
   offMap?: boolean;
   /** Outside the old town: a side mark at the map's edge with this label, and no stop on the city walk. */
   edge?: string;
+  /** Not a stop on the city walk yet: the exact address still has to be checked (why, in words). */
+  offWalk?: string;
   teaser: string;
   status: "playable" | "soon";
   task: TaskKind;
@@ -513,7 +515,91 @@ export const CHAPTERS: Chapter[] = [
       reward: "De vijfde editie van De Koerier",
     },
   },
+  {
+    // Id 7, shown as chapter 6: id 6 is the epilogue in saves and recovery codes (see `chapterNumber`).
+    id: 7,
+    title: "De Winkel van Simon en De Wit",
+    date: "FEBRUARI 1945",
+    dateShort: "feb. 1945",
+    time: "12:20 uur",
+    timeline: yearPos(1945, 2.3),
+    place: "De Gouwe",
+    placeHint: "Gouwe, bij nummer 30",
+    coords: { lat: 52.0133, lng: 4.7097 },
+    map: { x: 43, y: 21.5 },
+    offWalk: "Hoge of Lage Gouwe 30: eerst het adres nagaan, dan een stop op de wandeling",
+    teaser: "Veertig zakken graan, een vrachtbrief met een stempel, en een soldaat bij de brug die telt.",
+    status: "playable",
+    task: "ride",
+    pages: [
+      {
+        kind: "scene",
+        image: "/img/scenes/rit.webp",
+        lines: [
+          "Aan de Gouwe zegt niemand ‘Natura’. Ze zeggen: de winkel van Simon en De Wit. Wie er komt, krijgt eten zonder bon.",
+          "Vandaag haal jij de vracht op. Op de bok, naast het paard van de voerman, met een vrachtbrief op schoot.",
+        ],
+        quote: "‘Je hoeft je niet te verstoppen. Je moet alleen doen alsof het heel gewoon is.’",
+      },
+      {
+        kind: "then-now",
+        image: "/img/scenes/rit.webp",
+        intro: "Hier stond het huis met de werkplaats waar Natura het eten uitdeelde.",
+        then: {
+          label: "FOTO · LO-leden voor de winkel van Bennis, Gouwe 30",
+          credit: "Collectie W. Gerritsen-Prevoo, in: M.J. van Dam, Gouda in de Tweede Wereldoorlog [rechten nog na te gaan]",
+        },
+        now: { label: "NU · de gevel van Gouwe 30", credit: "Eigen foto ter plekke [nog te maken]" },
+        anchor: "[ter plekke: Hoge of Lage Gouwe 30 nagaan, dan de voorgevel]",
+      },
+      {
+        kind: "task",
+        image: "/img/scenes/rit.webp",
+        title: "Breng de zakken naar de molen",
+        brief:
+          "Van Boskoop langs de Gouwe de stad in, met paard en wagen. Rustig over de keien, om de kuilen heen. Bij de brug telt een soldaat de lading na. Op de vrachtbrief staan veertig zakken.",
+        cta: "Op de bok",
+      },
+    ],
+    mirror: {
+      edition: "No. 6",
+      dateline: "GOUDA · FEBRUARI 1945",
+      story: (flags) => {
+        const run = flags["ch6.task"];
+        const gave = flags["ch6.gegeven"];
+        const given = gave === "twee" ? "twee zakken" : gave === "een" ? "één zak" : "";
+        return {
+          headline:
+            run === "klopt"
+              ? "Graanwagen haalt de molen; de telling klopt"
+              : run === "opgeschreven"
+                ? "Graanwagen haalt de molen; koerier opgeschreven bij de brug"
+                : "Wachtpost houdt een deel van de graanwagen achter",
+          body:
+            (given ? `Langs de weg bleven ${given} achter, bij mensen die erom vroegen. ` : "Langs de weg vroegen mensen om eten. Je reed door. ") +
+            (run === "klopt"
+              ? "Bij de brug telde de soldaat en gaf de brief terug. Het brood op de adressen was die week niet dunner."
+              : run === "opgeschreven"
+                ? "Bij de brug klopte de telling niet. De soldaat schreef je op en hield zakken achter. Op de adressen in de stad was het brood die week dunner."
+                : "Bij de brug miste er te veel. Een groot deel van de lading bleef bij de wachtpost. Volgende week rijdt iemand anders."),
+        };
+      },
+      scan: {
+        label: "FOTO · LO-leden voor de winkel van Bennis, Gouwe 30",
+        credit: "Collectie W. Gerritsen-Prevoo, in: M.J. van Dam, Gouda in de Tweede Wereldoorlog (rechten nog na te gaan)",
+      },
+      notice: {
+        title: "Natura",
+        fact: "natura.gouwe30",
+        body: "De rit, de controle, de mensen langs de weg en jouw rol zijn verzonnen. De mensen van Natura waren echt; hun namen komen uit één boek en worden nog gecontroleerd.",
+      },
+      reward: "De zesde editie van De Koerier",
+    },
+  },
 ];
 
 /** Main chapters only; use `chapterById` from `@/data/places` for side stories too. */
 export const mainChapterById = (id: number) => CHAPTERS.find((c) => c.id === id)!;
+
+/** The number a player sees: the place in the order of the evenings (the Natura chapter has id 7 but is the sixth). */
+export const chapterNumber = (id: number) => CHAPTERS.findIndex((c) => c.id === id) + 1;

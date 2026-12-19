@@ -85,8 +85,19 @@ describe("recovery code", () => {
     expect(decodeSave("KG-Y110028J306-5")).toEqual({ completed: [1, 2, 3, 12, 15], flags: { "ch1.pass": "glazen", "ch2.bert": "onderduik", hero: "meisje" }, stars: { 1: 3, 12: 2, 14: 1 } });
   });
 
+  it("round-trips the ride to the mill (chapter 6, id 7), and still reads a code from before it (version 7)", () => {
+    for (const task of OUTCOMES["ch6.task"]) {
+      for (const given of OUTCOMES["ch6.gegeven"]) {
+        const p: Progress = { completed: [1, 5, 6, 7], flags: { "ch6.task": task, "ch6.gegeven": given }, stars: { 7: 2 } };
+        expect(decodeSave(encodeSave(p))).toEqual(p);
+      }
+    }
+    // written by version 7, the last with a 3-bit version and no escape
+    expect(decodeSave("KG-Z010000030G4-J")).toEqual({ completed: [1, 2, 16], flags: { "ch1.pass": "glazen" }, stars: { 1: 3, 16: 2 } });
+  });
+
   it("is short enough to write down", () => {
-    expect(encodeSave({ completed: [1, 2, 3, 4, 5, 6, 11, 12, 13, 14], flags: { "side12.bode": "weg" } }).length).toBeLessThanOrEqual(17);
+    expect(encodeSave({ completed: [1, 2, 3, 4, 5, 6, 11, 12, 13, 14], flags: { "side12.bode": "weg" } }).length).toBeLessThanOrEqual(20);
   });
 
   it("accepts sloppy typing: lower case, spaces, O for 0, I/L for 1", () => {

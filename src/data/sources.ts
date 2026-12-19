@@ -5,6 +5,7 @@
  */
 import type { RefId } from "./refs";
 import { SPOREN_FACTS } from "./facts-sporen";
+import { NATURA_FACTS } from "./facts-natura";
 
 export interface Fact {
   /** Player-facing Dutch sentence. */
@@ -796,6 +797,7 @@ export const FACTS = {
   },
   // Sporen and Gewoon leven, December 2026
   ...SPOREN_FACTS,
+  ...NATURA_FACTS,
 } as const satisfies Record<string, Fact>;
 
 export type FactId = keyof typeof FACTS;

@@ -41,11 +41,17 @@ const BikeGame = dynamic(() => import("./bike/BikeGame").then((m) => m.BikeGame)
   loading: () => <Loading />,
 });
 
+const RideGame = dynamic(() => import("./ride/RideGame").then((m) => m.RideGame), {
+  ssr: false,
+  loading: () => <Loading />,
+});
+
 /** While the dossier of a 3D chapter is open, fetch its minigame and the detail maps ahead. */
 const AHEAD: Record<string, () => Promise<unknown>> = {
   canal: () => import("./canal/CanalGame"),
   rooftop: () => import("./rooftop/RoofGame"),
   bicycle: () => import("./bike/BikeGame"),
+  ride: () => import("./ride/RideGame"),
 };
 function usePreloadTask(view: string) {
   const chapter = useGameStore((s) => s.chapter);
@@ -75,6 +81,7 @@ function Task() {
   if (kind === "canal") return <CanalGame />;
   if (kind === "rooftop") return <RoofGame />;
   if (kind === "bicycle") return <BikeGame />;
+  if (kind === "ride") return <RideGame />;
   if (kind === "witness") return <WitnessScreen />;
   if (kind === "puzzle") return <PuzzleScreen />;
   return <Loading />;

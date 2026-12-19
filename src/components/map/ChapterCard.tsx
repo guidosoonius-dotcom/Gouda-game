@@ -3,7 +3,7 @@
 import { STAR_GAMES } from "@/game/stars";
 import { StarRow } from "@/components/ui/StarRow";
 import { motion } from "motion/react";
-import type { Chapter } from "@/data/chapters";
+import { CHAPTERS, chapterNumber, type Chapter } from "@/data/chapters";
 import { formatMetres, type GeoState } from "@/lib/geo";
 import { Arrow } from "@/components/ui/icons";
 
@@ -71,7 +71,7 @@ export function ChapterCard({
     >
       <div className="absolute bottom-0 left-10 top-0 w-px bg-[rgba(176,58,46,.35)]" />
       <div className="flex items-center justify-between pl-[34px]">
-        <span className="label text-[length:calc(11px*var(--ts,1))] text-[#5c5a52]">{side ? "Zijspoor" : `Kaart 0${chapter.id} / 05`}</span>
+        <span className="label text-[length:calc(11px*var(--ts,1))] text-[#5c5a52]">{side ? "Zijspoor" : `Kaart 0${chapterNumber(chapter.id)} / 0${CHAPTERS.length}`}</span>
         <span className="rotate-3 whitespace-nowrap border-[1.5px] border-wax px-1.5 py-px font-stamp text-[length:calc(12px*var(--ts,1))] tracking-[0.16em] text-wax opacity-85">
           {stamp}
         </span>
