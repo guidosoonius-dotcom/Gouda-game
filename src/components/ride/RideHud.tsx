@@ -50,12 +50,12 @@ export function RideHud({ hud, onSteer, onHold }: { hud: RideHudState; onSteer: 
   return (
     <div className="pointer-events-none absolute inset-0 font-label text-parchment" style={{ textShadow: "0 1px 2px rgba(10,13,17,.85)" }}>
       <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-night/75 to-transparent" />
-      <div className="absolute left-4 top-[max(46px,env(safe-area-inset-top))] flex gap-2" style={{ textShadow: "none" }} role="status" aria-label={`Op de wagen ${hud.onCart} zakken, op de vrachtbrief ${hud.paper}`}>
+      <div className="absolute inset-x-4 top-[max(30px,env(safe-area-inset-top))] flex justify-between" style={{ textShadow: "none" }} role="status" aria-label={`Op de wagen ${hud.onCart} zakken, op de vrachtbrief ${hud.paper}`}>
         {count("Op de wagen", hud.onCart, off)}
         {count("Vrachtbrief", hud.paper)}
       </div>
 
-      <div className="absolute inset-x-4 top-[calc(max(46px,env(safe-area-inset-top))+70px)] flex flex-col gap-1">
+      <div className="absolute inset-x-4 top-[calc(max(30px,env(safe-area-inset-top))+70px)] flex flex-col gap-1">
         <span className="label text-[length:calc(11px*var(--ts,1))] text-parchment">Lading {hud.creak ? "· het touw kraakt" : ""}</span>
         <div className="relative h-2.5 bg-night/40" role="meter" aria-label="Hoe scheef de lading ligt" aria-valuemin={-100} aria-valuemax={100} aria-valuenow={Math.round(lean * 100)}>
           <span className="absolute left-1/2 top-[-3px] h-4 w-0.5 bg-parchment" />

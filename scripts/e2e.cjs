@@ -264,7 +264,7 @@ async function packCrate(page, crateNo) {
     await shot("10-vluchtspoor");
     await page.evaluate(() => {
       const raw = JSON.parse(localStorage.getItem("koerier-aan-de-gouwe"));
-      raw.state.completed = [1, 2, 3, 4, 5];
+      raw.state.completed = [1, 2, 3, 4, 5, 7];
       raw.state.flags["ch5.puin"] = "zoeken";
       raw.state.view = "title";
       localStorage.setItem("koerier-aan-de-gouwe", JSON.stringify(raw));

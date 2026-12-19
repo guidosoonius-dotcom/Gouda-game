@@ -146,12 +146,13 @@ export function Game() {
 
   useEffect(() => {
     setMounted(true);
-    // Dev aid: /?canal=1 and /?roof=1 open a minigame directly (ignored in production builds).
+    // Dev aid: /?canal=1, /?roof=1, /?bike=1 and /?ride=1 open a minigame directly (ignored in production builds).
     if (process.env.NODE_ENV !== "production") {
       const q = new URLSearchParams(window.location.search);
       if (q.has("canal")) useGameStore.getState().openTask(4);
       if (q.has("roof")) useGameStore.getState().openTask(2);
       if (q.has("bike")) useGameStore.getState().openTask(5);
+      if (q.has("ride")) useGameStore.getState().openTask(7);
     }
   }, []);
   useEffect(() => setMuted(muted), [muted]);

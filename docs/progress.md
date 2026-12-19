@@ -4,6 +4,13 @@ Laatste update: sessie 3 (alle vijf hoofdstukken en de epiloog speelbaar). Start
 Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
 
 ## Af
+- **Hoofdstuk 6, De rit (december 2026):** paard en wagen met 40 zakken graan van Boskoop naar de molen,
+  overdag, isometrische camera (`src/components/ride/*`, pure `sim.ts` met bot-tests). Sturen met een
+  sleepstrook, inhouden met een knop; keien, kuilen en de brug laten de lading schuiven. Twee vragen
+  langs de weg (geef je een zak?), een telling bij de wachtpost, drie aflopen (klopt, opgeschreven,
+  ingehouden), krant No. 6 en epiloog-echo's. Intern id 7, getoond als 6. Herstelcode versie 8.
+  Gemeten: 58 draw calls, 107k driehoeken. Nog te doen: feiten over Natura verifiëren, het adres
+  vaststellen en dan de wandelstop toevoegen.
 - **M0 Fundament:** Next.js 16 (App Router, TS), Tailwind v4-tokens, zelf-gehoste fonts, Zustand-store
   met persist, view-router, procedureel geluid (`src/lib/sound.ts`).
 - **M1 Hoofdstuk 1 speelbaar:** titel → Blaeu-kaart (lantaarn, lakzegels, tijdlijn, archiefkaart) →

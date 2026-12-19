@@ -10,7 +10,7 @@ import { useFigure } from "@/components/canal/Figure";
 import { sit } from "@/components/canal/poses";
 import { prefersStill } from "@/lib/still";
 import { TUNING } from "@/game/tuning";
-import type { RideSim } from "./sim";
+import { ROAD, type RideSim } from "./sim";
 
 /** Where the horse stands in front of the wagon, in the wagon's own frame (its front is +Z). */
 const HORSE_Z = 2.0;
@@ -135,11 +135,15 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
     // camera: high three-quarter view from behind and to the right, a little ahead of the cart
     const ease = 1 - Math.exp(-2.6 * dt);
     const sway = prefersStill() ? 0 : Math.sin(performance.now() / 900) * 0.04;
-    camera.position.x += (s.x * 0.5 + 6.5 - camera.position.x) * ease;
-    camera.position.y = 12.5 + sway;
-    camera.position.z += (s.z + 12 - camera.position.z) * ease;
-    look.current.x += (s.x * 0.6 - look.current.x) * ease;
-    look.current.z += (s.z - 5 - look.current.z) * ease;
+    // near the guard post, frame a little to the right so the soldier and the barrier's post are in view
+    // ...and at the end turn toward the mill on the left
+    const mill = Math.max(0, 1 - Math.abs(s.z - ROAD.millZ) / 30);
+    const post = Math.max(0, 1 - Math.abs(s.z - ROAD.barrierZ) / 30) * 2.6 - mill * 2.5;
+    camera.position.x += (s.x * 0.5 + 4.5 + post - camera.position.x) * ease;
+    camera.position.y = 15 + mill * 7 + sway;
+    camera.position.z += (s.z + 15 + mill * 3 - camera.position.z) * ease;
+    look.current.x += (s.x * 0.6 + post - look.current.x) * ease;
+    look.current.z += (s.z - 2.5 - mill * 3 - look.current.z) * ease;
     camera.lookAt(look.current);
   });
 

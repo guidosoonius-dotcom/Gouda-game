@@ -26,7 +26,7 @@ interface Input {
   keys: { L: boolean; R: boolean };
 }
 
-const CAMERA = { fov: 42, near: 0.5, far: 460, position: [6.5, 12.5, 12] as [number, number, number] };
+const CAMERA = { fov: 42, near: 0.5, far: 460, position: [4.5, 15, 15] as [number, number, number] };
 /** A cold, slightly faded February day. */
 const GRADE: Grade = { contrast: 1.04, saturate: 0.82, split: 0.4 };
 const SUN: [number, number, number] = [-14, 16, -22];
@@ -124,7 +124,7 @@ export function RideGame() {
     sim.current.status = "play";
     // Dev aid: /?z=-150 starts further down the road (ignored in production builds).
     const z = process.env.NODE_ENV !== "production" ? Number(new URLSearchParams(window.location.search).get("z")) : 0;
-    if (z < 0) (sim.current.z = z), (sim.current.asked = ROAD.askers.map((a) => a.z > z));
+    if (z < 0) (sim.current.z = z), (sim.current.asked = ROAD.askers.map((a) => a.z > z)), (sim.current.checked = z < ROAD.barrierZ);
     counting.current = 0;
     input.current = { steer: 0, hold: false, keys: { L: false, R: false } };
     setHud(RIDE_HUD_START);

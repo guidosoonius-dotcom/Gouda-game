@@ -455,6 +455,24 @@ er waarschijnlijk op Toon Pille schoot, staat er bewust niet in: een naam met �
 zwaar zonder primaire bron. Spertijd (G4) en de volkstuinen (G5) zijn niet gebouwd: te weinig Goudse
 bron, en de Korte Akkeren liggen buiten de kaart.
 
+## Hoofdstuk 6, De rit (december 2026)
+Een nieuw hoofdstuk naar het verhaal van Natura (Gouwe 30) uit Van Dam, *Gouda in de oorlog*, p. 131–132:
+met paard en wagen graan van Boskoop naar een molen in de stad, door een controle bij een brug. Het
+hoofdstuk heeft intern id 7 en wordt als hoofdstuk 6 getoond (`chapterNumber`): id 6 is al jaren de
+epiloog in de herstelcode, de familiescènes en "uitgespeeld", en dat hernummeren zou oude codes breken.
+`playOrder` zet de rit tussen 5 en de epiloog. Overdag en isometrisch, zonder tijdsdruk: de spanning zit
+in hoe hard je rijdt en of de telling klopt, niet in een klok. Te hard rijden kost zakken; wie zakken
+weggeeft aan mensen langs de weg, komt met een vrachtbrief die niet klopt bij de soldaat. Nooit een game
+over: ook een wagen die wordt ingehouden komt bij de molen aan.
+Alle feiten over Natura staan als onbevestigd in `facts-natura.ts`. Echte personen uit het boek
+krijgen geen 3D-figuur en geen dialoog; de mensen in de scène zijn verzonnen en zo gemarkeerd. Het adres
+(Hoge of Lage Gouwe 30) is niet zeker, dus de wandelstop wacht (`offWalk`). Welke molen het was en of die
+in 1945 nog draaide weten we niet: daarom een molenromp zonder wieken en geen naam.
+Paard en wagen komen van Polyfork; het paard had 1,4 MB aan animaties, `scripts/polyfork.cjs --clips=Walk`
+houdt alleen de loopcyclus (134 KB). De luchtachtergrond en de dossierplaat zijn met Higgsfield gemaakt,
+als sfeerbeeld, niet als archieffoto. De herstelcode kreeg versie 8: het versieveld van 3 bits was vol,
+dus versie 8 schrijft 0 en daarna een versie van 5 bits; codes van versie 1 tot en met 7 werken nog.
+
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
 - Blaeu-kaart: pin-posities zijn op het oog geplaatst. Georefereren met controlepunten in M8.
