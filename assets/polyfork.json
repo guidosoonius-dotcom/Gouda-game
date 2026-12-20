@@ -64,6 +64,66 @@
       "credit": "Polyfork (polyfork.dev), Four-Wheel Wagon; free for use in games, mesh files CC BY 4.0",
       "page": "https://polyfork.dev/asset/four-wheel-wagon-adb946",
       "date": "2026-12-19"
+    },
+    {
+      "id": "checkpoint-barrier-pole-59c197",
+      "name": "Checkpoint Barrier Pole (slagboom)",
+      "file": "slagboom.glb",
+      "credit": "Polyfork (polyfork.dev), Checkpoint Barrier Pole; free for use in games, mesh files CC BY 4.0",
+      "page": "https://polyfork.dev/asset/checkpoint-barrier-pole-59c197",
+      "date": "2026-12-20",
+      "changes": "boom 4.8 m (remix), repainted red and white"
+    },
+    {
+      "id": "sentry-box-fc915e",
+      "name": "Sentry Box (schilderhuis)",
+      "file": "schilderhuis.glb",
+      "credit": "Polyfork (polyfork.dev), Sentry Box; free for use in games, mesh files CC BY 4.0",
+      "page": "https://polyfork.dev/asset/sentry-box-fc915e",
+      "date": "2026-12-20",
+      "changes": "repainted black, white and red"
+    },
+    {
+      "id": "motorcycle-and-sidecar-7d39b8",
+      "name": "Motorcycle And Sidecar (zijspan)",
+      "file": "zijspan.glb",
+      "credit": "Polyfork (polyfork.dev), Motorcycle And Sidecar; free for use in games, mesh files CC BY 4.0",
+      "page": "https://polyfork.dev/asset/motorcycle-and-sidecar-7d39b8",
+      "date": "2026-12-20",
+      "changes": "repainted field grey"
+    },
+    {
+      "id": "blackout-lamp-post-3af3ca",
+      "name": "Blackout Lamp Post (verduisterlamp)",
+      "file": "verduisterlamp.glb",
+      "credit": "Polyfork (polyfork.dev), Blackout Lamp Post; free for use in games, mesh files CC BY 4.0",
+      "page": "https://polyfork.dev/asset/blackout-lamp-post-3af3ca",
+      "date": "2026-12-20",
+      "changes": "slot glows (Lamp), lens dimmed"
+    },
+    {
+      "id": "public-notice-board-d21c89",
+      "name": "Public Notice Board (aanplakbord)",
+      "file": "aanplakbord.glb",
+      "credit": "Polyfork (polyfork.dev), Public Notice Board; free for use in games, mesh files CC BY 4.0",
+      "page": "https://polyfork.dev/asset/public-notice-board-d21c89",
+      "date": "2026-12-20"
+    },
+    {
+      "id": "sandbag-wall-section-7075ee",
+      "name": "Sandbag Wall Section (zandzakken)",
+      "file": "zandzakken.glb",
+      "credit": "Polyfork (polyfork.dev), Sandbag Wall Section; free for use in games, mesh files CC BY 4.0",
+      "page": "https://polyfork.dev/asset/sandbag-wall-section-7075ee",
+      "date": "2026-12-20"
+    },
+    {
+      "id": "barbed-wire-fence-section-a01906",
+      "name": "Barbed Wire Fence Section (prikkeldraad)",
+      "file": "prikkeldraad.glb",
+      "credit": "Polyfork (polyfork.dev), Barbed Wire Fence Section; free for use in games, mesh files CC BY 4.0",
+      "page": "https://polyfork.dev/asset/barbed-wire-fence-section-a01906",
+      "date": "2026-12-20"
     }
   ]
 }

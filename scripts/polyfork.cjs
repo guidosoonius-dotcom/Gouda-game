@@ -6,6 +6,13 @@
 // animations and the normals (an animal is kept in its rest pose; the game recomputes smooth normals) and simplifies it to about a third of the triangles (it stays small on screen).
 // `--clips=Walk` keeps the skeleton and only the named clips (the ones inside the GLB, never the .mjs),
 // strips the normals, simplifies to about half and resamples the clips (the draft horse of chapter 6).
+// `--variant={"boomLength":4.8}` takes the GLB of a geometry remix (`/cdn/<id>-remix.glb`) instead of the default.
+// `--paint=#5e6b48>#5d6159,...` repaints a colour zone: the vertices whose COLOR_0 is exactly that albedo
+// (the zones listed in the asset's -params.json). `--lamp=#e4dcc6` moves the faces of a zone into a
+// primitive with the material "Lamp", so the kit draws it emissive (the blackout lamp's slot).
+// `--quantize` stores positions, normals and colours as small integers (KHR_mesh_quantization, read by three
+// without a decoder): about half the size, for the flat-shaded props whose normals keep every face apart.
+// `--join` merges all parts into one mesh per material (for props that never move: one draw call each).
 // Then add the model to `assets/polyfork.json`; `tests/polyfork.test.ts` checks that.
 const { spawnSync } = require("node:child_process");
 const { createRequire } = require("node:module");
@@ -14,7 +21,9 @@ const os = require("node:os");
 const path = require("node:path");
 
 const ROOT = path.join(__dirname, "..");
-const [id, name, flag] = process.argv.slice(2);
+const [id, name, ...flags] = process.argv.slice(2);
+const opt = (key) => flags.find((f) => f.startsWith(`--${key}=`))?.slice(key.length + 3);
+const flag = flags.find((f) => f === "--static" || f.startsWith("--clips="));
 if (!id || !name || !/^[a-z0-9_]+$/.test(name)) {
   console.error("usage: node scripts/polyfork.cjs <polyfork-id> <our-name> [--static]");
   process.exit(1);
@@ -24,11 +33,63 @@ const run = (cmd, args) => {
   if (r.status !== 0) throw new Error(`${cmd} ${args.join(" ")}\n${r.stdout}${r.stderr}`);
 };
 
+/** sRGB hex to the linear floats glTF keeps in COLOR_0. */
+const linear = (hex) => [1, 3, 5].map((i) => {
+  const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+});
+const near = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 0.004;
+
+async function paint(input, output, paints, lamps) {
+  const root = spawnSync("npm", ["root", "-g"], { encoding: "utf8" }).stdout.trim();
+  const req = createRequire(path.join(root, "@gltf-transform", "cli", "package.json"));
+  const { NodeIO } = req("@gltf-transform/core");
+  const io = new NodeIO();
+  const doc = await io.read(input);
+  const swaps = (paints || "").split(",").filter(Boolean).map((p) => p.split(">").map(linear));
+  const lit = (lamps || "").split(",").filter(Boolean).map(linear);
+  const lampMat = lit.length ? doc.createMaterial("Lamp") : null;
+  let painted = 0;
+  for (const mesh of doc.getRoot().listMeshes()) {
+    for (const prim of [...mesh.listPrimitives()]) {
+      const color = prim.getAttribute("COLOR_0");
+      if (!color) continue;
+      const v = [0, 0, 0];
+      const isLamp = new Uint8Array(color.getCount());
+      for (let i = 0; i < color.getCount(); i++) {
+        color.getElement(i, v);
+        isLamp[i] = lit.some((l) => near(v, l)) ? 1 : 0;
+        const swap = swaps.find(([from]) => near(v, from));
+        if (swap) (color.setElement(i, swap[1]), painted++);
+      }
+      const index = prim.getIndices();
+      if (!lampMat || !index) continue;
+      const keep = [], glow = [];
+      for (let t = 0; t < index.getCount(); t += 3) {
+        const tri = [index.getScalar(t), index.getScalar(t + 1), index.getScalar(t + 2)];
+        (tri.every((k) => isLamp[k]) ? glow : keep).push(...tri);
+      }
+      if (!glow.length) continue;
+      const Arr = index.getArray().constructor;
+      index.setArray(new Arr(keep));
+      const lampPrim = prim.clone().setMaterial(lampMat);
+      lampPrim.setIndices(doc.createAccessor().setType("SCALAR").setArray(new Arr(glow)).setBuffer(index.getBuffer()));
+      mesh.addPrimitive(lampPrim);
+    }
+  }
+  console.log(`painted ${painted} vertices${lampMat ? ", lamp zone split off" : ""}`);
+  await io.write(output, doc);
+  return output;
+}
+
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "polyfork-"));
   const raw = path.join(tmp, "raw.glb");
-  run("curl", ["-sSf", "-m", "60", "-o", raw, `https://polyfork.dev/cdn/${id}.glb`]);
+  const variant = opt("variant");
+  const src = variant ? `https://polyfork.dev/cdn/${id}-remix.glb?p=${encodeURIComponent(variant)}` : `https://polyfork.dev/cdn/${id}.glb`;
+  run("curl", ["-sSf", "-m", "120", "-o", raw, src]);
   let current = raw;
+  if (opt("paint") || opt("lamp")) current = await paint(raw, path.join(tmp, "painted.glb"), opt("paint"), opt("lamp"));
   const clips = flag && flag.startsWith("--clips=") ? flag.slice(8).split(",") : null;
   if (clips) {
     const root = spawnSync("npm", ["root", "-g"], { encoding: "utf8" }).stdout.trim();
@@ -70,9 +131,24 @@ const run = (cmd, args) => {
     current = slim;
   }
   const out = path.join(ROOT, "public", "models", `${name}.glb`);
+  if (flags.includes("--join")) {
+    // clips (the notice board's fluttering bills) pin their nodes apart: a still prop does not need them
+    const root = spawnSync("npm", ["root", "-g"], { encoding: "utf8" }).stdout.trim();
+    const { NodeIO } = createRequire(path.join(root, "@gltf-transform", "cli", "package.json"))("@gltf-transform/core");
+    const io = new NodeIO();
+    const doc = await io.read(current);
+    doc.getRoot().listAnimations().forEach((anim) => anim.dispose());
+    const still = path.join(tmp, "still.glb");
+    await io.write(still, doc);
+    const flat = path.join(tmp, "flat.glb");
+    run("gltf-transform", ["flatten", still, flat]);
+    current = path.join(tmp, "joined.glb");
+    run("gltf-transform", ["join", flat, current]);
+  }
   const a = path.join(tmp, "a.glb");
   run("gltf-transform", ["dedup", current, a]);
   run("gltf-transform", ["prune", a, out]);
+  if (flags.includes("--quantize")) run("gltf-transform", ["quantize", out, out, "--quantize-position", "12", "--quantize-normal", "8", "--quantize-color", "8"]);
   const kb = Math.round(fs.statSync(out).size / 1024);
   console.log(`${id} -> public/models/${name}.glb  ${kb} KB${kb > 250 ? "  OVER the 250 KB budget!" : ""}`);
   fs.rmSync(tmp, { recursive: true, force: true });

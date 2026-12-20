@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
-import { Instanced, Model, place, preload, type ModelName } from "@/components/canal/Kit";
+import { Instanced, Model, place, preload, useModel, type ModelName } from "@/components/canal/Kit";
 import { rng } from "@/components/canal/layout";
 import { ROAD } from "./sim";
 import { Ground, usePlanks } from "./RideGround";
 
 const GABLES: ModelName[] = ["gevel_trap", "gevel_klok", "gevel_tuit"];
-preload([...GABLES, "boom", "riet", "dakhuis", "wachtpost", "molen", "zak", "wagen", "paard", "handkar", "lantaarn", "koerier", "man", "vrouw", "soldaat", "moves"]);
+preload([...GABLES, "boom", "riet", "dakhuis", "wachtpost", "molen", "zak", "wagen", "paard", "handkar", "lantaarn", "koerier", "man", "vrouw", "soldaat", "moves", "slagboom", "schilderhuis", "zandzakken", "prikkeldraad", "zijspan", "aanplakbord"]);
 
 const HW = ROAD.halfWidth;
 const CHUNK = 48;
@@ -79,19 +79,30 @@ function Bridge({ barrier }: { barrier: React.RefObject<THREE.Group | null> }) {
         </group>
       ))}
       <Model name="wachtpost" position={[HW + 2.4, 0, ROAD.barrierZ - 4.2]} rotation-y={Math.PI / 2} />
-      {/* the barrier: a striped pole on a post at the right side of the road, lifted after the count */}
-      <mesh position={[HW + 0.5, 0.55, ROAD.barrierZ - 3.6]} castShadow>
-        <boxGeometry args={[0.3, 1.1, 0.3]} />
-        <meshStandardMaterial color="#3f3a33" />
-      </mesh>
-      <group ref={barrier} position={[HW + 0.5, 1.05, ROAD.barrierZ - 3.6]}>
-        {Array.from({ length: 6 }, (_, i) => (
-          <mesh key={i} position={[-0.55 - i * 1.1, 0, 0]} castShadow>
-            <boxGeometry args={[1.1, 0.12, 0.12]} />
-            <meshStandardMaterial color={i % 2 ? "#e8e2d2" : "#9e2a2b"} roughness={0.8} />
-          </mesh>
-        ))}
-      </group>
+      <Checkpoint barrier={barrier} />
+    </>
+  );
+}
+
+/**
+ * The check at the edge of town: the barrier (its boom is the `barrier` group the soldier lifts), a
+ * sentry box with sandbags and wire on the other side of the road, a parked sidecar and a notice board.
+ */
+function Checkpoint({ barrier }: { barrier: React.RefObject<THREE.Group | null> }) {
+  const pole = useModel("slagboom");
+  useLayoutEffect(() => {
+    barrier.current = pole.getObjectByName("boom") as THREE.Group;
+    return () => void (barrier.current = null);
+  }, [pole, barrier]);
+  const z = ROAD.barrierZ;
+  return (
+    <>
+      <primitive object={pole} position={[HW + 0.6, 0, z - 3.6]} rotation-y={Math.PI} />
+      <Model name="schilderhuis" position={[-(HW + 0.9), 0, z - 2.2]} rotation-y={Math.PI / 2} />
+      <Model name="zandzakken" position={[-(HW + 2.2), 0, z - 0.6]} rotation-y={0.15} />
+      <Model name="prikkeldraad" position={[-(HW + 3.6), 0, z - 3.8]} />
+      <Model name="zijspan" position={[HW + 1.8, 0, z + 7]} rotation-y={0.3} />
+      <Model name="aanplakbord" position={[HW + 1.0, 0, z + 2.5]} rotation-y={-Math.PI / 2 + 0.6} />
     </>
   );
 }

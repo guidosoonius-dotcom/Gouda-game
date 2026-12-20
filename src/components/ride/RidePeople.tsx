@@ -99,7 +99,7 @@ function Soldier({ sim, counting, barrier }: { sim: React.RefObject<RideSim>; co
     fig.clip("walk", st.current.phase, moving ? 1 : 0);
     fig.blend(moving ? 0 : 1, stand);
     st.current.lift += ((s.checked ? 1 : 0) - st.current.lift) * (1 - Math.exp(-1.6 * dt));
-    if (barrier.current) barrier.current.rotation.z = -st.current.lift * 1.35;
+    if (barrier.current) barrier.current.rotation.z = st.current.lift * 1.35;
   });
   return <primitive object={fig.root} />;
 }

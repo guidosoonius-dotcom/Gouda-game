@@ -4,6 +4,11 @@ Laatste update: sessie 3 (alle vijf hoofdstukken en de epiloog speelbaar). Start
 Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
 
 ## Af
+- **Polyfork WO2-props (20 december 2026):** slagboom (draait open), schilderhuisje, zandzakken,
+  prikkeldraad, zijspan en aanplakbord bij de wachtpost in De rit; verduisterde lantaarns, aanplakborden,
+  zandzakken bij de schuilkelder en een zijspan in Vluchtspoor; zandzakken, prikkeldraad, schilderhuisje
+  en aanplakbord bij de brug in Nachtvaart. Overgeschilderd naar veldgrijs (aanname, zie decisions.md).
+  Geluid in De rit voor kuilen, stoten en het kraken van het touw (`lib/rideSound.ts`).
 - **Hoofdstuk 6, De rit (december 2026):** paard en wagen met 40 zakken graan van Boskoop naar de molen,
   overdag, isometrische camera (`src/components/ride/*`, pure `sim.ts` met bot-tests). Sturen met een
   sleepstrook, inhouden met een knop; keien, kuilen en de brug laten de lading schuiven. Twee vragen

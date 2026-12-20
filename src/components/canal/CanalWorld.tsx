@@ -124,7 +124,7 @@ function Water() {
 const HOUSES: ModelName[] = ["gevel_trap", "gevel_klok", "gevel_tuit"];
 /** Metres per culled block of the long rows along the canal. */
 const CHUNK = 50;
-preload([...HOUSES, "kade", "riet", "schouw", "ophaalbrug", "sluisdeur", "soldaat", "zoeklicht", "lantaarn", "boom", "fiets", "meerpaal", "wachtpost", "vracht", "eend", "koerier", "man", "moves"]);
+preload([...HOUSES, "kade", "riet", "schouw", "ophaalbrug", "sluisdeur", "soldaat", "zoeklicht", "lantaarn", "boom", "fiets", "meerpaal", "wachtpost", "vracht", "eend", "koerier", "man", "moves", "zandzakken", "prikkeldraad", "schilderhuis", "aanplakbord"]);
 
 /** Three gable types, stretched and tinted per house so the street never repeats. */
 function Houses() {
@@ -207,6 +207,11 @@ export function CanalWorld() {
       <Props />
       <Model name="ophaalbrug" position={[0, 0, COURSE.bridgeZ]} />
       <Model name="wachtpost" position={[-(HW + 2.1), QUAY, COURSE.bridgeZ + 4.6]} rotation-y={Math.PI} />
+      {/* the guarded bridge: sandbags and wire by the post, a sentry box across the water */}
+      <Model name="zandzakken" position={[-(HW + 0.6), QUAY, COURSE.bridgeZ + 4.8]} rotation-y={Math.PI / 2} />
+      <Model name="prikkeldraad" position={[-(HW + 1.5), QUAY, COURSE.bridgeZ - 4.5]} rotation-y={Math.PI / 2} />
+      <Model name="schilderhuis" position={[HW + 1.1, QUAY, COURSE.bridgeZ + 3.4]} rotation-y={-Math.PI / 2} />
+      <Model name="aanplakbord" position={[HW + 2.55, QUAY, -31]} rotation-y={-Math.PI / 2} />
       <Model name="sluisdeur" position={[0, 0, COURSE.lockZ]} />
     </group>
   );

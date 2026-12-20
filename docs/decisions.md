@@ -492,6 +492,22 @@ zakken, sterker naarmate je harder rijdt. Hellingen en de boom geven een houten 
 haperende zaagtand door een smal filter, hoger en dubbel als de lading verder helt. Elk geluid heeft al
 een beeld: de bak veert, de balk ‘lading’ kleurt rood en de tekst zegt dat het touw kraakt.
 
+## Polyfork WO2-props (20 december 2026)
+Uit de WO2-set van Polyfork (60 delen) passen er zeven bij een bezette Hollandse stad; de rest is front
+(tanks, loopgraven, Atlantikwall-versperringen), geallieerd (jeep, Nissen-hut, Bailey-brug) of een persoon.
+Gebruikt: slagboom, schilderhuisje, motor met zijspan, verduisterde lantaarn, aanplakbord, zandzakken,
+prikkeldraad. De slagboom is een remix met een boom van 4,8 m (het maximum; de weg is 6,2 m breed) en
+draait echt open aan zijn eigen scharnier. `scripts/polyfork.cjs` kreeg vier opties: `--variant`,
+`--paint` (een kleurvlak overschilderen, op zijn exacte albedo), `--lamp` (een kleurvlak naar het
+lampmateriaal: de lichtspleet van de lantaarn) en `--join` + `--quantize` (één mesh, kleine getallen):
+zonder die twee kostten de props in Vluchtspoor 39 draw calls, nu 9.
+Kleuren: de set is geallieerd olijfgroen; wij schilderen veldgrijs. Het schilderhuisje krijgt zwart-wit
+met rode randen en de slagboom rood-wit. Dat is een aanname van de makers over de Duitse
+wachtposten, niet nagezocht. Het is geen bewering in de tekst, dus het staat niet in `sources.ts`; wie
+een foto van een wachtpost in Gouda vindt, kan de kleuren in één regel aanpassen.
+Gemeten: Vluchtspoor 191 draw calls (was 182), Nachtvaart 184–187, De rit 56. 3D per spel: De rit
+1428 KB (budget 1,5 MB), totaal 2746 KB (budget 3 MB).
+
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
 - Blaeu-kaart: pin-posities zijn op het oog geplaatst. Georefereren met controlepunten in M8.

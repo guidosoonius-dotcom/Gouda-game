@@ -14,7 +14,7 @@ import { BikeSky } from "./BikeSky";
 import { STREET, type BikeSim } from "./sim";
 
 const GABLES: ModelName[] = ["gevel_trap", "gevel_klok", "gevel_tuit", "gevel_trap_schade", "gevel_klok_schade", "gevel_tuit_schade"];
-preload([...GABLES, "puin", "ruine", "schuilkelder", "man", "vrouw", "fiets", "koerier", "lantaarn", "vliegtuig", "handkar", "vracht", "moves"]);
+preload([...GABLES, "puin", "ruine", "schuilkelder", "man", "vrouw", "fiets", "koerier", "verduisterlamp", "vliegtuig", "handkar", "vracht", "moves", "aanplakbord", "zandzakken", "zijspan"]);
 /** Blocks of this many metres down the street are culled on their own (camera and shadow maps). */
 const CHUNK = 48;
 export const HW = STREET.halfWidth;
@@ -55,6 +55,9 @@ function Street() {
       bikes: [lean(1, -6, 0), lean(-1, -25, 0), lean(1, -52, 0), lean(-1, -91, 0), lean(1, -119, 0)],
       carts: [place(-(HW - 1.2), 0.14, -17, { yaw: 0.25 }), place(HW - 1.1, 0.14, -66, { yaw: Math.PI - 0.3 })],
       crates: [place(HW - 0.9, 0.14, -29, { yaw: 0.6 }), place(-(HW - 0.9), 0.14, -86, { yaw: 2.2 }), place(HW - 0.9, 0.14, -133, { yaw: 1.1 })],
+      // notices on the house fronts, and sandbags either side of the shelter door
+      boards: [place(-(HW + 0.05), 0.14, -44, { yaw: Math.PI / 2 }), place(HW + 0.05, 0.14, -104, { yaw: -Math.PI / 2 })],
+      sandbags: [place(HW - 0.25, 0.14, STREET.shelterZ + 2.2, { yaw: Math.PI / 2 }), place(HW - 0.25, 0.14, STREET.shelterZ - 4.2, { yaw: Math.PI / 2 })],
     };
   }, []);
   return (
@@ -79,7 +82,10 @@ function Street() {
         <Instanced key={name} name={name} placements={p.rows[i]} chunk={CHUNK} />
       ))}
       <Instanced name="puin" placements={p.rubble} chunk={CHUNK} />
-      <Instanced name="lantaarn" placements={p.lamps} chunk={CHUNK} />
+      <Instanced name="verduisterlamp" placements={p.lamps} chunk={CHUNK} />
+      <Instanced name="aanplakbord" placements={p.boards} chunk={CHUNK} />
+      <Instanced name="zandzakken" placements={p.sandbags} />
+      <Model name="zijspan" position={[-(HW - 0.65), 0.14, -61]} rotation-y={0.08} />
       <Instanced name="fiets" placements={p.bikes} chunk={CHUNK} />
       <Instanced name="handkar" placements={p.carts} chunk={CHUNK} />
       <Instanced name="vracht" placements={p.crates} chunk={CHUNK} />
