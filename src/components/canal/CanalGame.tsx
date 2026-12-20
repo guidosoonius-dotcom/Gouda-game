@@ -50,7 +50,7 @@ function clock(t: number) {
 }
 
 const CAMERA = { fov: 64, near: 0.5, far: 130, position: [0, 11.5, 13] as [number, number, number] };
-const GRADE: Grade = { contrast: 1.07, saturate: 1.1 };
+const GRADE: Grade = { contrast: 1.07, saturate: 1.1, lift: [0.012, 0.016, 0.026] };
 const MOON: [number, number, number] = [-14, 26, 12];
 
 /** Runs the simulation inside the render loop and reports to the DOM at 10 Hz. */
@@ -198,7 +198,7 @@ export function CanalGame() {
         {scene}
       </GameCanvas>
 
-      <Cinema />
+      <Cinema grain={0.1} />
       <PauseLayer active={phase === "play" || phase === "caught"} title="Nachtvaart bij het Verlaat" onRestart={start} />
       {phase !== "intro" && phase !== "done" && (
         <CanalHud hud={hud} onDown={down} onUp={up} onStill={oneButton ? (on) => void (input.current.still = on) : undefined} />

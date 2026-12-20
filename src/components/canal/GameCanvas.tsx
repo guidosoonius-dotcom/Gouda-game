@@ -15,6 +15,9 @@ export interface Grade {
   contrast: number;
   saturate: number;
   split?: number;
+  /** Film toe: how far black is lifted (display space, per channel), so shadows read as dense film
+   *  rather than empty pixels, with a tint of their own (cool at night, warm by day). */
+  lift?: [number, number, number];
 }
 
 const BASE = THREE.ShaderChunk.tonemapping_pars_fragment;
@@ -26,7 +29,7 @@ const f = (v: number) => v.toFixed(3);
  * pixel and no extra pass. (As a CSS `filter` on the canvas it made the browser composite the whole
  * screen through an offscreen surface every frame.) Works in display space, like the CSS filter did.
  */
-function applyGrade({ contrast, saturate, split = 0 }: Grade) {
+function applyGrade({ contrast, saturate, split = 0, lift = [0, 0, 0] }: Grade) {
   THREE.ShaderChunk.tonemapping_pars_fragment = BASE.replace(
     HOOK,
     `vec3 CustomToneMapping( vec3 color ) {
@@ -36,7 +39,9 @@ function applyGrade({ contrast, saturate, split = 0 }: Grade) {
       c = mix( vec3( l ), c, ${f(saturate)} );
       c = ( c - 0.5 ) * ${f(contrast)} + 0.5;
       c += ${f(split)} * mix( vec3( -0.03, 0.0, 0.06 ), vec3( 0.07, 0.025, -0.05 ), smoothstep( 0.08, 0.6, l ) );
-      return pow( clamp( c, 0.0, 1.0 ), vec3( 2.2 ) );
+      vec3 toe = vec3( ${lift.map(f).join(", ")} );
+      c = toe + clamp( c, 0.0, 1.0 ) * ( 1.0 - toe );
+      return pow( c, vec3( 2.2 ) );
     }`,
   );
 }

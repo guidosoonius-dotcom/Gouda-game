@@ -5,7 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { TUNING } from "@/game/tuning";
 import { useGameStore } from "@/store/useGameStore";
-import { Grain } from "@/components/ui/Grain";
+import { FilmGrain } from "@/components/ui/Grain";
 
 const SKY_FRAGMENT = `
   varying vec3 vDir;
@@ -136,9 +136,9 @@ export function Night({
  * composite the whole screen through an extra offscreen pass every frame. The colour grade and the
  * split toning live in the tone mapping instead (see `GameCanvas`).
  */
-export function Cinema({ warm = false }: { warm?: boolean }) {
+export function Cinema({ warm = false, vignette = 0.62, shade = "4,6,10", grain = 0.16 }: { warm?: boolean; vignette?: number; shade?: string; grain?: number }) {
   return (
-    <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       {warm && (
         <>
           {/* the fire behind the yard: a warm glow high in the picture, a cold fall-off below */}
@@ -146,8 +146,9 @@ export function Cinema({ warm = false }: { warm?: boolean }) {
           <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(255,130,50,.07) 0%, rgba(255,120,40,0) 38%, rgba(20,40,110,0) 62%, rgba(20,40,110,.22) 100%)" }} />
         </>
       )}
-      <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse 85% 70% at 50% 46%, rgba(4,6,10,0) 52%, rgba(4,6,10,.62) 100%)" }} />
-      <Grain id="cinema-grain" opacity={0.06} blend={false} />
+      {/* a lens darkens towards the corners: an ellipse that eases off, not a ring */}
+      <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse 88% 72% at 50% 46%, rgba(${shade},0) 45%, rgba(${shade},${vignette * 0.35}) 75%, rgba(${shade},${vignette}) 100%)` }} />
+      <FilmGrain opacity={grain} />
     </div>
   );
 }

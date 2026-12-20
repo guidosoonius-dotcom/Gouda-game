@@ -508,6 +508,23 @@ een foto van een wachtpost in Gouda vindt, kan de kleuren in één regel aanpass
 Gemeten: Vluchtspoor 191 draw calls (was 182), Nachtvaart 184–187, De rit 56. 3D per spel: De rit
 1428 KB (budget 1,5 MB), totaal 2746 KB (budget 3 MB).
 
+## Filmlook, tweede ronde (20 december 2026)
+Korrel en vignet bestonden al (`Cinema`), maar de korrel was egaal grijze ruis met gewone
+transparantie: dat legt een grauwe waas over het beeld. Nu is het een tegel van lichte en donkere
+korrels rond nul (`FilmGrain`, één keer gemaakt op een canvas), die textuur geeft zonder het beeld
+lichter te maken. Het vignet loopt zachter af en is per scène in te stellen: overdag in De rit lichter
+en warmbruin, 's nachts zoals het was. De kleurcorrectie kreeg een ‘toe’ (`lift`): zwart wordt nooit
+helemaal zwart, koel 's nachts, warm overdag, bijna niet in de brandende straat (daar werd de rook
+melkig). Alles zonder extra renderpass; de draw calls bleven gelijk.
+Bewust niet gedaan:
+- bloom, scherptediepte, bewegingsonscherpte en chromatische aberratie: elk een extra pass over het hele beeld,
+  te zwaar voor telefoons (regel 4);
+- krassen, stof, flikkering en sepia: dan lijkt de 3D-wereld op een echt archieffilmpje, en dat is
+  precies wat het spel nooit mag suggereren (regel 7). Flikkering botst bovendien met de 3 Hz-regel;
+- zwarte balken (letterbox): kosten op een staand scherm te veel beeld en zitten de knoppen in de weg;
+- camera die trilt of ‘weeft’: misselijkmakend en strijdig met ‘minder beweging’.
+Onder ‘minder beweging’ staat de korrel stil.
+
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
 - Blaeu-kaart: pin-posities zijn op het oog geplaatst. Georefereren met controlepunten in M8.

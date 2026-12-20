@@ -41,7 +41,7 @@ function jumpProgress(s: RoofSim) {
   return Math.max(0, Math.min(1, 1 - (al.takeoff - s.x) / TUNING.rooftop.jumpWindow));
 }
 
-const GRADE: Grade = { contrast: 1.07, saturate: 1.1 };
+const GRADE: Grade = { contrast: 1.07, saturate: 1.1, lift: [0.012, 0.016, 0.026] };
 const MOON: [number, number, number] = [-9, 24, -15];
 
 function Loop({ sim, input, onHud, onEvent }: {
@@ -163,7 +163,7 @@ export function RoofGame() {
         {scene}
       </GameCanvas>
 
-      <Cinema />
+      <Cinema grain={0.1} />
       <PauseLayer active={phase === "play" || phase === "caught"} title="Over de daken" onRestart={start} at="right-4 top-[calc(max(30px,env(safe-area-inset-top))+78px)]" />
       {(phase === "play" || phase === "caught") && <RoofHud hud={hud} onDown={down} onUp={up} />}
 

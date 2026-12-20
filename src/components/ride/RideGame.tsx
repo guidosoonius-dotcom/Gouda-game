@@ -29,7 +29,7 @@ interface Input {
 
 const CAMERA = { fov: 42, near: 0.5, far: 460, position: [4.5, 15, 15] as [number, number, number] };
 /** A cold, slightly faded February day. */
-const GRADE: Grade = { contrast: 1.07, saturate: 0.88, split: 0.45 };
+const GRADE: Grade = { contrast: 1.07, saturate: 0.88, split: 0.45, lift: [0.034, 0.029, 0.023] };
 /** A low winter sun at twenty past twelve: south (ahead, the road runs south to Gouda), a little west, about 25° up. */
 const SUN: [number, number, number] = [9, 13, -26];
 /** Seconds the soldier takes to count the load. */
@@ -192,7 +192,7 @@ export function RideGame() {
       <GameCanvas camera={CAMERA} grade={GRADE}>
         {scene}
       </GameCanvas>
-      <Cinema />
+      <Cinema vignette={0.42} shade="30,24,18" grain={0.13} />
       {/* the HUD first: its drag area fills the screen, and the pause button must stay on top of it */}
       {phase === "play" && <RideHud hud={hud} oneButton={oneButton} onSteer={steer} onHold={hold} />}
       <PauseLayer active={phase === "play"} title="De rit naar de molen" onRestart={start} />

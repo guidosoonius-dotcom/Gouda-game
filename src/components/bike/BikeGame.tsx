@@ -34,7 +34,7 @@ const ENDINGS: Record<BikeOutcome, { title: string; body: string }> = {
 
 const CAMERA = { fov: 54, near: 0.5, far: 420, position: [0, 5.8, 11.4] as [number, number, number] };
 /** Split toning (warm highlights, cold shadows) used to be two blended CSS layers over the canvas. */
-const GRADE: Grade = { contrast: 1.08, saturate: 1.05, split: 1 };
+const GRADE: Grade = { contrast: 1.08, saturate: 1.05, split: 1, lift: [0.01, 0.006, 0.006] };
 const MOON: [number, number, number] = [-5, 11, -30];
 
 function Loop({ sim, input, shake, onHud, onEvent }: {
@@ -182,7 +182,7 @@ export function BikeGame() {
       <GameCanvas camera={CAMERA} grade={GRADE}>
         {scene}
       </GameCanvas>
-      <Cinema warm />
+      <Cinema warm grain={0.12} />
       <PauseLayer active={phase === "play"} title="Vluchtspoor bij het Station" onRestart={start} />
       <div className="pointer-events-none absolute inset-0 transition-opacity duration-300" style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(255,230,190,.95), rgba(255,160,70,.6) 60%, rgba(255,120,40,.3))", opacity: flash ? 0.85 : 0, transitionDuration: flash ? "40ms" : "500ms" }} />
       {phase === "play" && (
