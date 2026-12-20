@@ -5,9 +5,9 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { Instanced, Model, place, preload, type ModelName } from "@/components/canal/Kit";
-import { useWetStreet } from "@/components/canal/WetStreet";
 import { rng } from "@/components/canal/layout";
 import { ROAD } from "./sim";
+import { Ground, usePlanks } from "./RideGround";
 
 const GABLES: ModelName[] = ["gevel_trap", "gevel_klok", "gevel_tuit"];
 preload([...GABLES, "boom", "riet", "dakhuis", "wachtpost", "molen", "zak", "wagen", "paard", "handkar", "lantaarn", "koerier", "man", "vrouw", "soldaat", "moves"]);
@@ -17,8 +17,6 @@ const CHUNK = 48;
 /** The Gouwe runs along the left of the road until the bridge; the town starts after it. */
 const BRIDGE = ROAD.stretches.find((s) => s.kind === "brug")!;
 const TOWN = BRIDGE.to - 10;
-const LEN = 340;
-const MID = -LEN / 2 + 30;
 
 /**
  * The sky of a grey February noon: a generated painting of a polder under low cloud, hung far behind
@@ -56,65 +54,15 @@ function RideSky() {
   );
 }
 
-/** Polder, the road (sand, with cobbled stretches), the Gouwe beside it and a ditch under the bridge. */
-function Land() {
-  const cobbles = ROAD.stretches.filter((s) => s.kind === "keien");
-  const wet = useWetStreet(1, HW * 2, "#b9b0a4");
-  const mats = useMemo(
-    () =>
-      cobbles.map((s) => {
-        const m = wet.clone();
-        const len = s.from - s.to;
-        m.map = wet.map!.clone();
-        m.map.repeat.set((HW * 2) / 4.4, len / 4);
-        m.map.needsUpdate = true;
-        return m;
-      }),
-    [wet, cobbles],
-  );
-  return (
-    <>
-      <mesh rotation-x={-Math.PI / 2} position={[0, -0.02, MID]} receiveShadow>
-        <planeGeometry args={[260, LEN + 120]} />
-        <meshStandardMaterial color="#6d6b52" roughness={1} />
-      </mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.005, MID]} receiveShadow>
-        <planeGeometry args={[HW * 2 + 0.4, LEN]} />
-        <meshStandardMaterial color="#8b7b5f" roughness={1} />
-      </mesh>
-      {cobbles.map((s, i) => (
-        <mesh key={i} rotation-x={-Math.PI / 2} position={[0, 0.012, (s.from + s.to) / 2]} receiveShadow material={mats[i]}>
-          <planeGeometry args={[HW * 2 + 0.4, Math.min(s.from - s.to, LEN)]} />
-        </mesh>
-      ))}
-      {/* the Gouwe, wide and still, and the ditch the bridge crosses */}
-      <mesh rotation-x={-Math.PI / 2} position={[-HW - 13, -0.25, (30 + BRIDGE.from) / 2]}>
-        <planeGeometry args={[22, BRIDGE.from - 30 + 60]} />
-        <meshStandardMaterial color="#5a676b" roughness={0.12} metalness={0.1} envMapIntensity={1.2} />
-      </mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[-40, -0.3, (BRIDGE.from + BRIDGE.to) / 2]}>
-        <planeGeometry args={[160, BRIDGE.from - BRIDGE.to - 3]} />
-        <meshStandardMaterial color="#5a676b" roughness={0.12} metalness={0.1} envMapIntensity={1.2} />
-      </mesh>
-      {ROAD.holes.map((h, i) => (
-        <mesh key={i} rotation-x={-Math.PI / 2} position={[h.x, 0.02, h.z]} scale={[1, 0.7, 1]}>
-          <circleGeometry args={[h.r, 14]} />
-          <meshStandardMaterial color="#3e3a30" roughness={0.25} />
-        </mesh>
-      ))}
-    </>
-  );
-}
-
 /** The plank bridge over the ditch, with rails, and the guard post and barrier just past it. */
 function Bridge({ barrier }: { barrier: React.RefObject<THREE.Group | null> }) {
   const len = BRIDGE.from - BRIDGE.to;
   const zc = (BRIDGE.from + BRIDGE.to) / 2;
+  const deck = usePlanks(HW * 2 + 0.4, len);
   return (
     <>
-      <mesh position={[0, 0.06, zc]} receiveShadow castShadow>
+      <mesh position={[0, 0.06, zc]} receiveShadow castShadow material={deck}>
         <boxGeometry args={[HW * 2 + 0.4, 0.12, len]} />
-        <meshStandardMaterial color="#6a5440" roughness={0.9} />
       </mesh>
       {[-1, 1].map((side) => (
         <group key={side}>
@@ -193,7 +141,7 @@ export function RideWorld({ barrier }: { barrier: React.RefObject<THREE.Group | 
   return (
     <group>
       <RideSky />
-      <Land />
+      <Ground />
       <Bridge barrier={barrier} />
       <Scenery />
     </group>

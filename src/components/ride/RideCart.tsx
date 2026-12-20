@@ -10,7 +10,8 @@ import { useFigure } from "@/components/canal/Figure";
 import { sit } from "@/components/canal/poses";
 import { prefersStill } from "@/lib/still";
 import { TUNING } from "@/game/tuning";
-import { ROAD, type RideSim } from "./sim";
+import { ROAD, surfaceAt, type RideSim } from "./sim";
+import { Breath } from "./RideFx";
 
 /** Where the horse stands in front of the wagon, in the wagon's own frame (its front is +Z). */
 const HORSE_Z = 2.0;
@@ -68,6 +69,10 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
   const onCart = useRef<THREE.InstancedMesh>(null);
   const fallen = useRef<THREE.InstancedMesh>(null);
   const look = useRef(new THREE.Vector3());
+  const body = useRef<THREE.Group>(null);
+  // the wagon bed on its springs: rattle from the surface, a jolt (height and roll) from holes and ramps
+  const ride = useRef({ dist: 0, y: 0, vy: 0, roll: 0, vroll: 0, hits: 0 });
+  const tmp = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), e: new THREE.Euler(), one: new THREE.Vector3(1, 1, 1), at: new THREE.Vector3() }), []);
   const lean = useRef(0);
   const turned = useRef(0);
   const sack = useMemo(() => {
@@ -92,20 +97,36 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
     turned.current += (s.v * dt) / WHEEL_R;
     for (const w of wheels) w.rotation.x = turned.current;
 
+    // springs: a new hole or ramp hit kicks the bed down and sideways; the surface makes it rattle
+    const r = ride.current;
+    const L = TUNING.ride.look;
+    const hits = s.hit.filter(Boolean).length + s.rampHit.filter(Boolean).length;
+    if (hits > r.hits) (r.vy -= L.jolt * (0.4 + s.v / TUNING.ride.trot)), (r.vroll += (r.hits % 2 ? 1 : -1) * L.jolt * 0.5);
+    r.hits = hits;
+    for (const [k, c] of [["y", "vy"], ["roll", "vroll"]] as const) {
+      r[c] += (-L.spring * r[k] - L.springDamp * r[c]) * dt;
+      r[k] += r[c] * dt;
+    }
+    r.dist += s.v * dt;
+    const ground = surfaceAt(s.z);
+    const amp = (ground === "keien" ? L.rattleKeien : ground === "brug" ? L.rattleBrug : L.rattleZand) * Math.min(1, s.v / TUNING.ride.walk) * (prefersStill() ? 0.3 : 1);
+    const rattle = amp * (Math.sin(r.dist * 7.3) * 0.6 + Math.sin(r.dist * 13.1 + 1.7) * 0.4);
+    const bedY = r.y + rattle;
+    const bedRoll = r.roll + rattle * 0.6;
+    if (body.current) (body.current.position.y = bedY), (body.current.rotation.z = bedRoll), (body.current.rotation.x = rattle * 0.25);
+
     // the load leans with the sim's tilt (a little exaggerated so it reads from above)
     lean.current += (s.tilt - lean.current) * (1 - Math.exp(-10 * dt));
     if (load.current) {
       load.current.rotation.z = -lean.current * 0.32;
       load.current.position.x = -lean.current * 0.18;
     }
-    const m = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
-    const one = new THREE.Vector3(1, 1, 1);
+    const { m, q, e, one } = tmp;
     if (onCart.current) {
       const n = Math.min(SLOTS.length, Math.round((s.onCart / TUNING.ride.sacks) * SLOTS.length));
       onCart.current.count = n;
       for (let i = 0; i < n; i++) {
-        q.setFromEuler(new THREE.Euler(0, ((i * 7) % 5) * 0.04 - 0.08, 0));
+        q.setFromEuler(e.set(0, ((i * 7) % 5) * 0.04 - 0.08, 0));
         onCart.current.setMatrixAt(i, m.compose(SLOTS[i], q, one));
       }
       onCart.current.instanceMatrix.needsUpdate = true;
@@ -114,8 +135,8 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
       const list = s.fallen.slice(-FALLEN_MAX);
       fallen.current.count = list.length;
       list.forEach((f, i) => {
-        q.setFromEuler(new THREE.Euler(0, i * 1.7, 0.2));
-        fallen.current!.setMatrixAt(i, m.compose(new THREE.Vector3(f.x, 0, f.z), q, one));
+        q.setFromEuler(e.set(0, i * 1.7, 0.2));
+        fallen.current!.setMatrixAt(i, m.compose(tmp.at.set(f.x, 0, f.z), q, one));
       });
       fallen.current.instanceMatrix.needsUpdate = true;
     }
@@ -123,13 +144,16 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
     // the courier on the box, reins in both hands toward the horse
     g.updateMatrixWorld(true);
     fig.begin();
-    g.localToWorld(seat.hip.set(0, 1.55, 0.25));
-    g.localToWorld(seat.feet[0].set(0.2, 1.0, 0.75));
-    g.localToWorld(seat.feet[1].set(-0.2, 1.0, 0.75));
-    sit(fig, seat.hip, seat.feet, 0.35);
+    // the courier rides the bed: the hips take its rattle and roll, the feet stay on the footboard
+    g.localToWorld(seat.hip.set(-bedRoll * 0.6, 1.55 + bedY, 0.25));
+    g.localToWorld(seat.feet[0].set(0.2, 1.0 + bedY * 0.5, 0.75));
+    g.localToWorld(seat.feet[1].set(-0.2, 1.0 + bedY * 0.5, 0.75));
+    sit(fig, seat.hip, seat.feet, 0.35 + rattle * 1.5 + (s.v / TUNING.ride.trot) * 0.08);
     for (const side of ["Left", "Right"] as const) {
       const out = side === "Left" ? 1 : -1;
-      fig.reach("Arm", side, g.localToWorld(seat.hand.set(out * 0.18, 1.6, 0.75)), fig.dir(out, -1, 0, seat.pole));
+      // the reins pull the hands forward a little more when the horse trots, back when reining in
+      const pull = 0.75 + (s.v / TUNING.ride.trot) * 0.12 + rattle * 0.8;
+      fig.reach("Arm", side, g.localToWorld(seat.hand.set(out * 0.18, 1.6 + bedY, pull)), fig.dir(out, -1, 0, seat.pole));
     }
 
     // camera: high three-quarter view from behind and to the right, a little ahead of the cart
@@ -150,14 +174,17 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
   return (
     <>
       <group ref={group}>
-        <primitive object={wagon} />
-        <Horse sim={sim} />
-        <group ref={load}>
-          <instancedMesh ref={onCart} args={[sack.geometry, sack.material, SLOTS.length]} castShadow frustumCulled={false} />
+        <group ref={body}>
+          <primitive object={wagon} />
+          <group ref={load}>
+            <instancedMesh ref={onCart} args={[sack.geometry, sack.material, SLOTS.length]} castShadow frustumCulled={false} />
+          </group>
         </group>
+        <Horse sim={sim} />
         <primitive object={fig.root} />
       </group>
       <instancedMesh ref={fallen} args={[sack.geometry, sack.material, FALLEN_MAX]} castShadow frustumCulled={false} />
+      <Breath sim={sim} cart={group} />
     </>
   );
 }

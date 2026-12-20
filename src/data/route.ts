@@ -70,8 +70,17 @@ export const ROUTE: Stop[] = [
     place: 15,
     sporen: ["bonera"],
     leg: {
-      metres: 420,
-      way: "Loop terug naar de Lange Groenendaal en ga rechtsaf. Volg die straat, ruim tweehonderd meter, tot hij uitkomt op de Markt. Ga linksaf het plein op: daar staan het stadhuis en de Waag.",
+      metres: 170,
+      way: "Volg de Lage Gouwe verder, ruim honderdvijftig meter, tot nummer 30: een smal huis met een gepleisterde tuitgevel.",
+      tips: [],
+    },
+  },
+  {
+    place: 7,
+    sporen: [],
+    leg: {
+      metres: 260,
+      way: "Loop de Lage Gouwe nog een klein stuk verder en ga linksaf de Wijdstraat in. Die komt uit op de Markt: daar staan het stadhuis en de Waag.",
       tips: ["tip.stadhuis.veen"],
     },
   },

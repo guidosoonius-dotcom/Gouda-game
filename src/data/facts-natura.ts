@@ -20,7 +20,14 @@ export const NATURA_FACTS = {
     claim: "Natura werkte vanuit het huis en de werkplaats van Cor Bennis aan de Gouwe 30, met Theo Gerritsen. In de stad heette het ‘de winkel van Simon en De Wit’, naar hun schuilnamen.",
     source: BOOK,
     refs: ["boek.vandam"],
-    todo: "Hoge of Lage Gouwe 30; wat voor winkel Bennis had; de schuilnamen in een tweede bron",
+    todo: "wat voor winkel Bennis had; de schuilnamen in een tweede bron (het adres: zie natura.adres)",
+    verified: false,
+  },
+  "natura.adres": {
+    claim: "Het boek noemt het adres ‘Gouwe 30’. In het spel gaan we uit van de Lage Gouwe 30: een pand met een gepleisterde tuitgevel uit de achttiende eeuw, nu een rijksmonument.",
+    source: `${BOOK}; Rijksmonumentenregister, monument 16785 (Lage Gouwe 30). De keuze voor de Lage Gouwe is een aanname van de makers.`,
+    refs: ["boek.vandam", "rce.16785"],
+    todo: "Hoge of Lage Gouwe: na te gaan in het adresboek van Gouda (1940–1945) of de LO-stukken in SAMH toegang 196",
     verified: false,
   },
   "natura.boskoop": {

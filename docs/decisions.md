@@ -473,6 +473,16 @@ houdt alleen de loopcyclus (134 KB). De luchtachtergrond en de dossierplaat zijn
 als sfeerbeeld, niet als archieffoto. De herstelcode kreeg versie 8: het versieveld van 3 bits was vol,
 dus versie 8 schrijft 0 en daarna een versie van 5 bits; codes van versie 1 tot en met 7 werken nog.
 
+Adres (20 december): de maker kiest de Lage Gouwe 30 (rijksmonument 16785, gepleisterde tuitgevel). Het boek
+zegt alleen ‘Gouwe 30’, dus dat staat als aanname in `natura.adres`, onbevestigd en zichtbaar gemarkeerd;
+de stop zit op de wandeling tussen de Bonera-gevel en de Markt. De ‘nu’-foto is een Commons-foto in het
+publieke domein (`npm run archive`). Beeld: gras, zand en brugplanken zijn met Higgsfield gemaakte
+materiaalfoto's, naadloos gemaakt en in wereldcoördinaten op twee schalen gesampled zodat de herhaling
+niet opvalt. Eén grondshader tekent gras, zandweg, karrensporen, plassen in de kuilen en de oevers, en
+snijdt het water uit (eerder lag het grasvlak over de Gouwe heen). De zon staat laag in het zuiden, voor
+de wagen uit: Boskoop ligt ten noorden van Gouda. De wagenbak veert bij kuilen en hellingen en rammelt op
+keien en planken; het paard ademt wolkjes in de kou (niet bij ‘minder beweging’).
+
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
 - Blaeu-kaart: pin-posities zijn op het oog geplaatst. Georefereren met controlepunten in M8.

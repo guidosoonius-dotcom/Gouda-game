@@ -28,8 +28,9 @@ interface Input {
 
 const CAMERA = { fov: 42, near: 0.5, far: 460, position: [4.5, 15, 15] as [number, number, number] };
 /** A cold, slightly faded February day. */
-const GRADE: Grade = { contrast: 1.04, saturate: 0.82, split: 0.4 };
-const SUN: [number, number, number] = [-14, 16, -22];
+const GRADE: Grade = { contrast: 1.07, saturate: 0.88, split: 0.45 };
+/** A low winter sun at twenty past twelve: south (ahead, the road runs south to Gouda), a little west, about 25° up. */
+const SUN: [number, number, number] = [9, 13, -26];
 /** Seconds the soldier takes to count the load. */
 const COUNT_TIME = 4.2;
 
@@ -163,18 +164,18 @@ export function RideGame() {
   const scene = useMemo(
     () => (
       <>
-        <color attach="background" args={["#a7adb0"]} />
-        <fog attach="fog" args={["#aeb3b2", 40, 260]} />
+        <color attach="background" args={["#a9aaa6"]} />
+        <fog attach="fog" args={["#acaca6", 34, 230]} />
         <Night
           moon={SUN}
           focus={(out) => out.set(sim.current.x, 0, sim.current.z - 6)}
           extent={26}
-          keyColor="#fff1dc"
-          keyIntensity={2.2}
-          fillColor="#b9c8d8"
-          fillIntensity={0.8}
-          ambient={["#c9d0d6", 0.55]}
-          hemi={["#dfe6ec", "#5b5546", 1.25]}
+          keyColor="#ffe6c2"
+          keyIntensity={2.7}
+          fillColor="#a9bccf"
+          fillIntensity={0.55}
+          ambient={["#c4ccd4", 0.32]}
+          hemi={["#d3dce6", "#5e5744", 1.2]}
           skyEnv={false}
         />
         <RideWorld barrier={barrier} />

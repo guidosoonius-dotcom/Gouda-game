@@ -12,6 +12,13 @@ import present from "./archive-files.json";
 const COMMONS = "https://commons.wikimedia.org/wiki/File:";
 
 export const ARCHIVE = {
+  lageGouwe30: {
+    file: "lage-gouwe-30.webp",
+    alt: "Lage Gouwe 30 in Gouda: een smal huis met een gepleisterde tuitgevel, 2010.",
+    credit: "Foto: Gouwenaar, 2010, Wikimedia Commons (publiek domein)",
+    licence: "Publiek domein",
+    source: `${COMMONS}Lage_Gouwe_30_Gouda.jpg`,
+  },
   stadhuisTrap: {
     file: "stadhuis-trap.webp",
     alt: "De trap en de hoofdingang van het stadhuis op de Markt in Gouda, september 1940.",

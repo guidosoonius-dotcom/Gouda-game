@@ -59,8 +59,8 @@ function Askers({ sim }: { sim: React.RefObject<RideSim> }) {
     <>
       <Asker sim={sim} index={0} name="man" scale={0.95} />
       <Asker sim={sim} index={0} name="vrouw" scale={0.62} dx={-0.8} />
-      <Model name="handkar" position={[g.x - 1.4, 0, g.z - 1.6]} rotation-y={0.5} />
-      <group ref={given} position={[g.x - 1.4, 0.55, g.z - 1.4]} visible={false}>
+      <Model name="handkar" position={[g.x + 0.1, 0, g.z - 2.6]} rotation-y={0.15} />
+      <group ref={given} position={[g.x + 0.1, 0.55, g.z - 2.4]} visible={false}>
         <primitive object={cartSack} />
       </group>
       <Asker sim={sim} index={1} name="vrouw" scale={0.92} />

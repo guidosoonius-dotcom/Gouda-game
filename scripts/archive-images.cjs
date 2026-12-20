@@ -31,6 +31,8 @@ const FILES = {
   "pijproker": "De_pijproker_Station_Gouda_door_Willem_van_Norden.jpg",
   "affiche-eenpan": "Winterhulp_Eenpansmaaltijd.jpg",
   "affiche-boom": "Spaar_deze_boom.jpg",
+  // chapter 6, De rit (December 2026)
+  "lage-gouwe-30": "Lage_Gouwe_30_Gouda.jpg",
 };
 
 // Committed as webp, not downloaded (a postcard the maker supplied): kept in the list as they are.

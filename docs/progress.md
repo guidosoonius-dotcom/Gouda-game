@@ -9,8 +9,9 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   sleepstrook, inhouden met een knop; keien, kuilen en de brug laten de lading schuiven. Twee vragen
   langs de weg (geef je een zak?), een telling bij de wachtpost, drie aflopen (klopt, opgeschreven,
   ingehouden), krant No. 6 en epiloog-echo's. Intern id 7, getoond als 6. Herstelcode versie 8.
-  Gemeten: 58 draw calls, 107k driehoeken. Nog te doen: feiten over Natura verifiëren, het adres
-  vaststellen en dan de wandelstop toevoegen.
+  Gemeten: 56 draw calls, 106k driehoeken. Wandelstop Lage Gouwe 30 (aanname, gemarkeerd). Higgsfield-
+  texturen voor gras, zand en planken; veren, rammelen en adem van het paard. Nog te doen: feiten over
+  Natura verifiëren, `npm run archive` voor de foto van Lage Gouwe 30.
 - **M0 Fundament:** Next.js 16 (App Router, TS), Tailwind v4-tokens, zelf-gehoste fonts, Zustand-store
   met persist, view-router, procedureel geluid (`src/lib/sound.ts`).
 - **M1 Hoofdstuk 1 speelbaar:** titel → Blaeu-kaart (lantaarn, lakzegels, tijdlijn, archiefkaart) →

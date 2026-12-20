@@ -56,6 +56,7 @@ export const REFS = {
   "w.sintjan": wiki("Sint-Janskerk_(Gouda)", "Sint-Janskerk (Gouda)"),
   "w.glazen": wiki("Gebrandschilderde_glazen_in_de_Grote_of_Sint-Janskerk_in_Gouda", "Gebrandschilderde glazen in de Grote of Sint-Janskerk in Gouda"),
   "w.avondklok": wiki("Avondklok", "Avondklok"),
+  "rce.16785": { title: "Lage Gouwe 30, 2801 LG te Gouda", by: "Rijksdienst voor het Cultureel Erfgoed, monumentenregister", kind: "web", url: "https://monumentenregister.cultureelerfgoed.nl/monumenten/16785" },
   "w.molens": wiki("Molens_in_Gouda", "Molens in Gouda"),
   "w.synagoge": wiki("Synagoge_(Gouda)", "Synagoge (Gouda)"),
   "w.wittebrood": wiki("Zweeds_wittebrood", "Zweeds wittebrood"),
