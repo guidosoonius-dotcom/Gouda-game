@@ -482,6 +482,10 @@ niet opvalt. Eén grondshader tekent gras, zandweg, karrensporen, plassen in de 
 snijdt het water uit (eerder lag het grasvlak over de Gouwe heen). De zon staat laag in het zuiden, voor
 de wagen uit: Boskoop ligt ten noorden van Gouda. De wagenbak veert bij kuilen en hellingen en rammelt op
 keien en planken; het paard ademt wolkjes in de kou (niet bij ‘minder beweging’).
+Bediening (20 december): sturen is slepen waar je wilt over het scherm (een ring toont het beginpunt en
+hoe ver je trekt); inhouden is een ronde knop met teugels, vastgehouden, in de stijl van de duimen en de bel
+in de andere spellen. De HUD ligt onder de pauzeknop. Kuilen zijn een plas die de lucht spiegelt, met een
+scherpe natte rand en een ring donkere modder, zodat je ze van ver ziet aankomen.
 
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.

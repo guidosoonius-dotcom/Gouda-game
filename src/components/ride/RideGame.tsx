@@ -193,8 +193,9 @@ export function RideGame() {
         {scene}
       </GameCanvas>
       <Cinema />
+      {/* the HUD first: its drag area fills the screen, and the pause button must stay on top of it */}
+      {phase === "play" && <RideHud hud={hud} oneButton={oneButton} onSteer={steer} onHold={hold} />}
       <PauseLayer active={phase === "play"} title="De rit naar de molen" onRestart={start} />
-      {phase === "play" && <RideHud hud={hud} onSteer={steer} onHold={hold} />}
       <AnimatePresence>
         {phase !== "play" && (
           <RideOverlay

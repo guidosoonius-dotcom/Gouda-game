@@ -88,18 +88,21 @@ function useGroundMaterial() {
           float rut = exp(-pow(abs(p.x) - uRut, 2.0) * 34.0) * (0.6 + 0.4 * rn(p * vec2(1.5, 0.25)));
           float crown = exp(-p.x * p.x * 1.4);
           s *= (1.0 - 0.34 * rut) * (1.0 + 0.06 * crown);
-          // puddles in the holes, with a dark muddy rim
+          // the holes: a ring of churned dark mud, a sharp wet lip, and a puddle that mirrors the sky
           vPuddle = 0.0;
           float mud = 0.0;
+          float lip = 0.0;
           for (int i = 0; i < ${ROAD.holes.length}; i++) {
-            vec2 d = (p - uHoles[i].xy) / vec2(1.0, 0.7);
-            float r = uHoles[i].z * (0.85 + 0.3 * rn(p * 3.0 + float(i)));
+            vec2 d = (p - uHoles[i].xy) / vec2(1.0, 0.72);
             float l = length(d);
-            vPuddle = max(vPuddle, smoothstep(r, r * 0.72, l));
-            mud = max(mud, smoothstep(r * 1.55, r * 0.9, l));
+            float r = uHoles[i].z * (0.92 + 0.26 * rn(d / (l + 1e-3) * 1.6 + float(i) * 3.1));
+            vPuddle = max(vPuddle, smoothstep(r, r * 0.84, l));
+            mud = max(mud, smoothstep(r * 1.8, r * 0.95, l) * (0.75 + 0.25 * rn(p * 5.0)));
+            lip = max(lip, exp(-pow((l - r) / (r * 0.1), 2.0)));
           }
-          s = mix(s, s * vec3(0.55, 0.5, 0.44), mud * 0.85);
-          s = mix(s, vec3(0.13, 0.13, 0.12), vPuddle);
+          s = mix(s, s * vec3(0.4, 0.36, 0.31), mud);
+          s *= 1.0 - 0.5 * lip;
+          s = mix(s, vec3(0.2, 0.21, 0.22), vPuddle);
           // the verge between road and grass is trodden and darker; the banks are damp mud
           float verge = smoothstep(edge + 0.9, edge + 0.1, abs(p.x)) * (1.0 - road);
           g = mix(g, g * vec3(0.78, 0.72, 0.62), verge * 0.7);
@@ -113,12 +116,12 @@ function useGroundMaterial() {
         .replace(
           "#include <roughnessmap_fragment>",
           `#include <roughnessmap_fragment>
-          roughnessFactor = mix(roughnessFactor, 0.06, vPuddle);`,
+          roughnessFactor = mix(roughnessFactor, 0.04, vPuddle);`,
         )
         .replace(
           "#include <metalnessmap_fragment>",
           `#include <metalnessmap_fragment>
-          metalnessFactor = mix(metalnessFactor, 0.3, vPuddle);`,
+          metalnessFactor = mix(metalnessFactor, 0.55, vPuddle);`,
         );
     };
     return m;

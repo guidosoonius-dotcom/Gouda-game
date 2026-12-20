@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { TUNING } from "@/game/tuning";
 
 export interface RideHudState {
@@ -25,22 +25,57 @@ function caption(h: RideHudState): string {
   return "Stuur om de kuilen heen. Wie kalm rijdt, valt niet op.";
 }
 
-/** DOM overlay of the ride: the count on the cart and on the waybill, the load, a steering strip and the reins. */
-export function RideHud({ hud, onSteer, onHold }: { hud: RideHudState; onSteer: (v: number) => void; onHold: (on: boolean) => void }) {
-  const from = useRef<number | null>(null);
+/** Pixels of finger travel for a full turn of the reins. */
+const RANGE = 72;
+
+/** Reins: two straps from the bit to one fist, pulled back. */
+function ReinsIcon() {
+  return (
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+      <path d="M5 4 L12 19 M23 4 L16 19 M10.5 19 h7 v4.5 h-7z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/**
+ * DOM overlay of the ride: the count on the cart and on the waybill, the load, and the reins. Steering
+ * is a drag anywhere on the screen (a ring shows where the drag started and how far it pulls);
+ * reining in is the round button, held, in the style of the other games' thumbs.
+ */
+export function RideHud({ hud, oneButton, onSteer, onHold }: { hud: RideHudState; oneButton: boolean; onSteer: (v: number) => void; onHold: (on: boolean) => void }) {
+  const drag = useRef<{ id: number; x: number } | null>(null);
+  const ring = useRef<HTMLDivElement>(null);
+  const knob = useRef<HTMLSpanElement>(null);
+  const [held, setHeld] = useState(false);
+  const [steered, setSteered] = useState(false);
   const off = hud.onCart !== hud.paper;
   const lean = Math.max(-1, Math.min(1, hud.tilt));
-  const steer = {
+  const release = (e: React.PointerEvent) => {
+    if (drag.current?.id !== e.pointerId) return;
+    drag.current = null;
+    onSteer(0);
+    if (ring.current) ring.current.style.opacity = "0";
+  };
+  const pad = {
     onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => {
+      if (drag.current) return;
       e.currentTarget.setPointerCapture(e.pointerId);
-      from.current = e.clientX;
+      drag.current = { id: e.pointerId, x: e.clientX };
+      const box = e.currentTarget.getBoundingClientRect();
+      if (ring.current) Object.assign(ring.current.style, { left: `${e.clientX - box.left}px`, top: `${e.clientY - box.top}px`, opacity: "1" });
+      if (knob.current) knob.current.style.transform = "translateX(0px)";
+      setSteered(true);
     },
     onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => {
-      if (from.current !== null) onSteer(Math.max(-1, Math.min(1, (e.clientX - from.current) / 70)));
+      if (drag.current?.id !== e.pointerId) return;
+      const v = Math.max(-1, Math.min(1, (e.clientX - drag.current.x) / RANGE));
+      onSteer(v);
+      if (knob.current) knob.current.style.transform = `translateX(${v * 30}px)`;
     },
-    onPointerUp: () => ((from.current = null), onSteer(0)),
-    onPointerCancel: () => ((from.current = null), onSteer(0)),
+    onPointerUp: release,
+    onPointerCancel: release,
   };
+  const hold = (on: boolean) => (setHeld(on), onHold(on));
   const count = (label: string, n: number, mark?: boolean) => (
     <div className={`flex flex-col gap-0.5 bg-parchment px-3 py-1.5 text-ink shadow-[0_2px_0_#23272a] ${mark ? "border-l-4 border-wax" : ""}`}>
       <span className="label text-[length:calc(11px*var(--ts,1))] text-ash">{label}</span>
@@ -49,7 +84,16 @@ export function RideHud({ hud, onSteer, onHold }: { hud: RideHudState; onSteer: 
   );
   return (
     <div className="pointer-events-none absolute inset-0 font-label text-parchment" style={{ textShadow: "0 1px 2px rgba(10,13,17,.85)" }}>
-      <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-night/75 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-night/75 to-transparent" />
+      {!oneButton && (
+        <div {...pad} role="slider" aria-label="Sturen: sleep naar links of rechts, waar je wilt op het scherm" aria-valuemin={-1} aria-valuemax={1} aria-valuenow={0} className="pointer-events-auto absolute inset-0 touch-none select-none">
+          <div ref={ring} className="pointer-events-none absolute flex h-[88px] w-[88px] -translate-x-1/2 -translate-y-1/2 items-center justify-between rounded-full border border-parchment/45 bg-night/30 px-2.5 opacity-0 transition-opacity duration-150">
+            <span className="text-[length:calc(11px*var(--ts,1))] text-parchment/70">◀</span>
+            <span ref={knob} className="h-7 w-7 rounded-full border-2 border-ochre bg-ochre/25" />
+            <span className="text-[length:calc(11px*var(--ts,1))] text-parchment/70">▶</span>
+          </div>
+        </div>
+      )}
       <div className="absolute inset-x-4 top-[max(30px,env(safe-area-inset-top))] flex justify-between" style={{ textShadow: "none" }} role="status" aria-label={`Op de wagen ${hud.onCart} zakken, op de vrachtbrief ${hud.paper}`}>
         {count("Op de wagen", hud.onCart, off)}
         {count("Vrachtbrief", hud.paper)}
@@ -66,33 +110,31 @@ export function RideHud({ hud, onSteer, onHold }: { hud: RideHudState; onSteer: 
         </div>
       </div>
 
-      <p className="absolute inset-x-8 bottom-[170px] m-0 text-center font-fell text-[length:calc(16px*var(--ts,1))] italic leading-snug tracking-normal">{caption(hud)}</p>
+      <p className="absolute inset-x-6 bottom-[calc(132px+env(safe-area-inset-bottom))] m-0 text-center font-fell text-[length:calc(16px*var(--ts,1))] italic leading-snug tracking-normal">{caption(hud)}</p>
 
-      <div className="absolute inset-x-4 bottom-[calc(24px+env(safe-area-inset-bottom))] flex items-stretch gap-2.5">
-        <div
-          {...steer}
-          role="slider"
-          aria-label="Sturen: sleep naar links of rechts"
-          aria-valuemin={-1}
-          aria-valuemax={1}
-          aria-valuenow={0}
-          className="pointer-events-auto flex min-h-[72px] flex-1 touch-none select-none items-center justify-center border border-dashed border-parchment/60 bg-night/35"
+      {!oneButton && (
+        <span
+          className={`absolute bottom-[calc(52px+env(safe-area-inset-bottom))] left-5 max-w-[190px] font-fell text-[length:calc(13px*var(--ts,1))] italic leading-snug tracking-normal text-bone transition-opacity duration-700 ${steered ? "opacity-50" : "opacity-100"}`}
         >
-          <span className="label text-[length:calc(12px*var(--ts,1))] tracking-[0.14em]">◀ Sleep om te sturen ▶</span>
-        </div>
-        <button
-          type="button"
-          aria-label="Inhouden (vasthouden)"
-          onPointerDown={(e) => (e.currentTarget.setPointerCapture(e.pointerId), onHold(true))}
-          onPointerUp={() => onHold(false)}
-          onPointerCancel={() => onHold(false)}
-          onContextMenu={(e) => e.preventDefault()}
-          className="pointer-events-auto w-[118px] touch-none select-none bg-parchment text-ink active:bg-ochre"
-          style={{ textShadow: "none" }}
-        >
-          <span className="label text-[length:calc(14px*var(--ts,1))] tracking-[0.14em]">Houd in</span>
-        </button>
-      </div>
+          ◀ Sleep waar je wilt over het scherm om te sturen ▶
+        </span>
+      )}
+      <button
+        type="button"
+        aria-label="Inhouden (vasthouden)"
+        aria-pressed={held}
+        onPointerDown={(e) => (e.currentTarget.setPointerCapture(e.pointerId), hold(true))}
+        onPointerUp={() => hold(false)}
+        onPointerCancel={() => hold(false)}
+        onContextMenu={(e) => e.preventDefault()}
+        className={`pointer-events-auto absolute bottom-[calc(26px+env(safe-area-inset-bottom))] right-5 flex h-[88px] w-[88px] touch-none select-none flex-col items-center justify-center gap-1 rounded-full border-2 transition-[transform,background-color,border-color] duration-100 ${
+          held ? "scale-95 border-ochre bg-ochre text-slate" : "border-parchment/50 bg-night/60 text-parchment"
+        }`}
+        style={{ textShadow: "none" }}
+      >
+        <ReinsIcon />
+        <span className="label text-[length:calc(11px*var(--ts,1))] tracking-[0.18em]">Houd in</span>
+      </button>
     </div>
   );
 }
