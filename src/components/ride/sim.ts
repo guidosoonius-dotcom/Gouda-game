@@ -51,7 +51,11 @@ export type RideOutcome = "klopt" | "opgeschreven" | "ingehouden";
 export type AskerId = (typeof ROAD.askers)[number]["id"];
 
 export type RideEvent =
-  | { type: "knock" | "fall" | "creak" | "barrier" | "control" | "open" }
+  | { type: "fall" | "barrier" | "control" | "open" }
+  /** A jolt: what the wagon hit, and how hard (the added lean, about 0..0.8). */
+  | { type: "knock"; what: "kuil" | "helling" | "boom"; strength: number }
+  /** The ropes creak; `lean` is how far the load leans (creakAt..1). */
+  | { type: "creak"; lean: number }
   | { type: "ask"; who: AskerId }
   | { type: "done"; outcome: RideOutcome };
 
@@ -182,9 +186,9 @@ export function stepRide(s: RideSim, input: RideInput, dt: number): RideEvent[] 
   s.tilt += steer * s.v * T.turnLean * dt;
   s.tilt *= Math.exp(-T.settle * Math.max(0, 1 - s.v / T.trot) * dt);
 
-  const knock = (strength: number, side: number) => {
+  const knock = (strength: number, side: number, what: "kuil" | "helling" | "boom") => {
     s.tilt += side * strength;
-    ev.push({ type: "knock" });
+    ev.push({ type: "knock", what, strength });
   };
   ROAD.holes.forEach((h, i) => {
     if (s.hit[i] || Math.abs(s.z - h.z) > 0.4) return;
@@ -192,19 +196,19 @@ export function stepRide(s: RideSim, input: RideInput, dt: number): RideEvent[] 
     const wheel = Math.min(Math.abs(s.x - T.cartHalfWidth - h.x), Math.abs(s.x + T.cartHalfWidth - h.x));
     if (wheel > h.r) return;
     s.hit[i] = true;
-    knock(T.holeKick * (0.3 + s.v / T.trot), h.x > s.x ? 1 : -1);
+    knock(T.holeKick * (0.3 + s.v / T.trot), h.x > s.x ? 1 : -1, "kuil");
   });
   ROAD.ramps.forEach((z, i) => {
     if (s.rampHit[i] || s.z > z) return;
     s.rampHit[i] = true;
-    if (s.v > T.walk) knock(T.rampKick * (s.v - T.walk), s.tilt >= 0 ? 1 : -1);
+    if (s.v > T.walk) knock(T.rampKick * (s.v - T.walk), s.tilt >= 0 ? 1 : -1, "helling");
   });
 
   // The barrier: running into it stops the horse dead, and the load does not stop with it.
   if (!s.checked && s.z <= ROAD.barrierZ) {
     s.z = ROAD.barrierZ;
     if (s.v > 0.3) {
-      knock(T.barrierKick * s.v, s.tilt >= 0 ? 1 : -1);
+      knock(T.barrierKick * s.v, s.tilt >= 0 ? 1 : -1, "boom");
       ev.push({ type: "barrier" });
     }
     s.v = 0;
@@ -213,7 +217,7 @@ export function stepRide(s: RideSim, input: RideInput, dt: number): RideEvent[] 
   // the ropes creak while the load leans far: a sound, and a cue on screen
   if (Math.abs(s.tilt) > T.creakAt && s.t >= s.nextCreak) {
     s.nextCreak = s.t + T.creakEvery;
-    ev.push({ type: "creak" });
+    ev.push({ type: "creak", lean: Math.min(1, Math.abs(s.tilt)) });
   }
   while (Math.abs(s.tilt) >= 1 && s.onCart > 0) {
     const side = Math.sign(s.tilt);

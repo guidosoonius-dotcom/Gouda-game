@@ -85,6 +85,12 @@ export function setMuted(value: boolean) {
   if (master && ctx) master.gain.setTargetAtTime(value ? 0 : 0.9, ctx.currentTime, 0.03);
 }
 
+/** The context and the effects output, for sounds built elsewhere (`lib/rideSound.ts`). */
+export function sfxOut(): { c: AudioContext; out: GainNode } | null {
+  const c = ac();
+  return c && master ? { c, out: master } : null;
+}
+
 function noiseBuffer(c: AudioContext, seconds: number) {
   const buf = c.createBuffer(1, Math.floor(c.sampleRate * seconds), c.sampleRate);
   const data = buf.getChannelData(0);
@@ -92,8 +98,8 @@ function noiseBuffer(c: AudioContext, seconds: number) {
   return buf;
 }
 
-interface NoiseOpts { dur: number; freq: number; q?: number; gain: number; type?: BiquadFilterType; attack?: number; sweepTo?: number }
-function noise({ dur, freq, q = 1, gain, type = "bandpass", attack = 0.003, sweepTo }: NoiseOpts, delay = 0) {
+export interface NoiseOpts { dur: number; freq: number; q?: number; gain: number; type?: BiquadFilterType; attack?: number; sweepTo?: number }
+export function noise({ dur, freq, q = 1, gain, type = "bandpass", attack = 0.003, sweepTo }: NoiseOpts, delay = 0) {
   const c = ac();
   if (!c || !master) return;
   const t = c.currentTime + delay;
@@ -113,8 +119,8 @@ function noise({ dur, freq, q = 1, gain, type = "bandpass", attack = 0.003, swee
   src.stop(t + dur + 0.02);
 }
 
-interface ToneOpts { freq: number; dur: number; gain: number; type?: OscillatorType; to?: number; attack?: number }
-function tone({ freq, dur, gain, type = "sine", to, attack = 0.005 }: ToneOpts, delay = 0) {
+export interface ToneOpts { freq: number; dur: number; gain: number; type?: OscillatorType; to?: number; attack?: number }
+export function tone({ freq, dur, gain, type = "sine", to, attack = 0.005 }: ToneOpts, delay = 0) {
   const c = ac();
   if (!c || !master) return;
   const t = c.currentTime + delay;

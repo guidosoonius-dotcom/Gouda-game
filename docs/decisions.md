@@ -486,6 +486,11 @@ Bediening (20 december): sturen is slepen waar je wilt over het scherm (een ring
 hoe ver je trekt); inhouden is een ronde knop met teugels, vastgehouden, in de stijl van de duimen en de bel
 in de andere spellen. De HUD ligt onder de pauzeknop. Kuilen zijn een plas die de lucht spiegelt, met een
 scherpe natte rand en een ring donkere modder, zodat je ze van ver ziet aankomen.
+Geluid (20 december): kuilen, stoten en kraken zijn procedureel (`lib/rideSound.ts`, Web Audio, geen
+bestanden). Een kuil is een doffe dreun met plons en spetters, een rammel van de bak en een plof van de
+zakken, sterker naarmate je harder rijdt. Hellingen en de boom geven een houten klop; kraken is een
+haperende zaagtand door een smal filter, hoger en dubbel als de lading verder helt. Elk geluid heeft al
+een beeld: de bak veert, de balk ‘lading’ kleurt rood en de tekst zegt dat het touw kraakt.
 
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.

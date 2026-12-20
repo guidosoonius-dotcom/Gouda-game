@@ -8,6 +8,7 @@ import { echoesFor } from "@/game/choices";
 import { rideStars } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
 import { sfx, unlockAudio } from "@/lib/sound";
+import { rideSfx } from "@/lib/rideSound";
 import { intensity } from "@/lib/music";
 import { isFrozen } from "@/lib/pause";
 import { Cinema, Night } from "@/components/canal/Night";
@@ -60,10 +61,9 @@ function Loop({ sim, input, counting, running, oneButton, onHud, onEvent }: {
     // one-button setting: the horse keeps to the middle of the road by itself; you only rein in
     const steer = oneButton ? Math.max(-1, Math.min(1, -s.x * 0.9)) : keys || i.steer;
     for (const e of stepRide(s, { steer, hold: i.hold }, dt)) {
-      if (e.type === "knock") sfx.settle();
-      else if (e.type === "fall") sfx.reject();
-      else if (e.type === "barrier") sfx.rumble();
-      else if (e.type === "creak") (sfx.cue(), (creak.current = 0.9));
+      if (e.type === "knock") e.what === "kuil" ? rideSfx.pothole(e.strength) : rideSfx.bang(e.strength, e.what === "boom");
+      else if (e.type === "fall") (sfx.settle(), sfx.reject());
+      else if (e.type === "creak") (rideSfx.creak(e.lean), (creak.current = 0.9));
       else if (e.type === "ask") onEvent("ask");
       else if (e.type === "control") onEvent("control");
       else if (e.type === "done") onEvent("done", e.outcome);
