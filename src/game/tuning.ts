@@ -134,6 +134,10 @@ export const TUNING = {
     bombEvery: 7.5,
     bombWarn: 2.6,
     bombRadius: 4.6,
+    /** The picture slides up, as with a shift lens, until the wheels stand above the caption: pixels
+     *  kept free at the bottom, where the wheels stand without a shift, and the largest shift (both as
+     *  a fraction of the height). */
+    lens: { clear: 238, wheels: 0.835, max: 0.17 },
   },
   /** De rit (chapter 6): horse and cart from Boskoop to the mill, by day (`components/ride/sim.ts`). */
   ride: {

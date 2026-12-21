@@ -525,6 +525,41 @@ Bewust niet gedaan:
 - camera die trilt of ‘weeft’: misselijkmakend en strijdig met ‘minder beweging’.
 Onder ‘minder beweging’ staat de korrel stil.
 
+## Grafische ronde over alle vier de 3D-spellen (21 december 2026)
+Doel: een duidelijk rijker beeld binnen hetzelfde budget, zonder nabewerkingspasses. Alles is code; alleen
+twee bomen zijn nieuw in Blender (`knotwilg`, `boom_kaal`) en de daken en gevels zijn daar verfijnd. Higgsfield
+is niet gebruikt.
+- **Spiegeling zonder spiegelbeeld** (`canal/mirror.ts`): de twee rijen huizen worden één keer plat in een
+  textuur getekend; water en natte klinkers zoeken op waar een teruggekaatste straal die rij raakt. Een
+  echte spiegeling tekent de hele set elk beeld opnieuw.
+- **Water** (`canal/Water.tsx`): drie lagen rimpels, ringen van de riemen, een kielzog, lampen als
+  lichtpaden. De maan krijgt een vierde, fijnste laag die haar spiegelbeeld in losse vonken breekt; zonder die
+  laag was het een witte vlek.
+- **Vuur, rook, gloed, druppels** (`canal/cards.ts`): één geïnstantieerde set kaartjes per soort, de vorm
+  komt uit de shader. **Mist** (`canal/air.ts`) zit in de materialen zelf en ligt laag boven de grond.
+- **Zoeklichten** (`canal/Beam.tsx`): zachte randen, stof in de bundel, en `floor` laat de kegel vlak boven het
+  water uitdoven. Zonder dat snijdt de kegel het water en staat er een harde boog in beeld.
+- **Vluchtspoor schuift het beeld op** (`TUNING.bike.lens`): de fietser stond achter het opschrift. De camera
+  zelf laten zakken kantelt de gevels; een verschoven projectie (zoals een shiftlens) niet. De verschuiving
+  volgt de hoogte van het scherm.
+- **De rit in februari**: dor riet, rijp, kale bomen en knotwilgen, sloten, stoepranden in de stad.
+Gemeten (schaduwen inbegrepen): Nachtvaart 82–125 draw calls en 180–264k driehoeken, Vluchtspoor 121–143 en
+190–233k, De rit 54–78 en 127–171k, Over de daken 101–114 en 131–152k. 3D per spel hoogstens 1512 KB (De rit,
+grens 1536), totaal 2964 KB (grens 3000): een nieuw model past er alleen nog bij als er iets kleiner wordt.
+`tests/graphics.test.ts` bewaakt de grens per spel.
+
+## Het hele spel nagelopen (21 december 2026)
+Alle schermen gefotografeerd op 390×844, 360×640 en met de grootste letters, en per scherm automatisch
+gemeten: tekst buiten beeld, knoppen kleiner dan 44 px, letters kleiner dan 11 px, contrast onder 4,5:1. Een bot
+speelde de zeven zijspoorpuzzels uit via het scherm. Vaste keuzes die daaruit volgden:
+- na een opgeloste puzzel schuift het antwoord vanzelf in beeld (`ui/Reveal.tsx`): op kleine telefoons viel
+  ‘Verder’ onder de rand;
+- in de spelschermen is het statuslabel kort (‘Onzichtbaar’) en legt het opschrift uit waarom; lange labels
+  braken af of raakten de pauzeknop;
+- een stempel op een foto staat altijd op papier, nooit rood op donker;
+- namen met een streepje (Sint-Jan) blijven bij elkaar via `whitespace-nowrap`, niet met onzichtbare tekens: die
+  maken de tekst onvindbaar voor zoeken en voor de tests.
+
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
 - Blaeu-kaart: pin-posities zijn op het oog geplaatst. Georefereren met controlepunten in M8.

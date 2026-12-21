@@ -71,6 +71,7 @@ function useWater(moonAt: [number, number, number]) {
           uniform sampler2D uRipple;
           uniform vec3 uMoon;
           vec3 wNormal;
+          vec3 wSpark;
           float wFoam;
           float wShade;
           ${MIRROR_GLSL}`,
@@ -113,6 +114,10 @@ function useWater(moonAt: [number, number, number]) {
             float hull = length(vec2(q.x / 0.86, (q.y - 0.2) / 2.1));
             wShade = 1.0 - 0.62 * smoothstep(1.3, 0.9, hull);
             wNormal = normalize(vec3(-slope.x, 1.0, -slope.y));
+            // the smallest ripples only matter to the moon: they break its image into loose sparks
+            vec2 s4 = texture2D(uRipple, p.yx * 1.9 + uTime * vec2(-0.05, 0.041)).rg * 2.0 - 1.0;
+            vec2 fine = slope * 1.15 + s4 * 0.1 * gust;
+            wSpark = normalize(vec3(-fine.x, 1.0, -fine.y));
             normal = normalize((viewMatrix * vec4(wNormal, 0.0)).xyz);
           }`,
         )
@@ -149,8 +154,9 @@ function useWater(moonAt: [number, number, number]) {
               light += vec3(1.0, 0.6, 0.25) * uGlints[i].w * fresnel * (pow(s, 380.0) * 5.0 + pow(s, 50.0) * 0.35) / (1.0 + dist * 0.05);
             }
             // the moon breaks into sparks on the crests, in a path that runs from it to the viewer
-            float moon = max(dot(r, uMoon), 0.0);
-            light += vec3(0.72, 0.85, 1.0) * (pow(moon, 1800.0) * 0.5 + pow(moon, 260.0) * 0.05 + pow(moon, 26.0) * 0.022);
+            vec3 rs = reflect(-v, wSpark);
+            float moon = max(dot(normalize(vec3(rs.x, abs(rs.y) + 0.02, rs.z)), uMoon), 0.0);
+            light += vec3(0.72, 0.85, 1.0) * (pow(moon, 1600.0) * 0.32 + pow(moon, 240.0) * 0.03 + pow(moon, 22.0) * 0.014);
             totalEmissiveRadiance += light * wShade + vec3(0.32, 0.4, 0.46) * wFoam * 0.5;
             radiance = vec3(0.0);
             irradiance *= wShade;

@@ -98,7 +98,7 @@ export function CanalHud({
             {Array.from({ length: 10 }, (_, i) => (
               <span
                 key={i}
-                className="w-[11px] transition-colors duration-150"
+                className="w-[2.6vw] max-w-[11px] transition-colors duration-150"
                 style={{
                   height: 8 + i,
                   background: i < bars ? (i >= alertBar ? "#e25b4a" : "#e2a93a") : i >= alertBar ? "rgba(226,91,74,.35)" : "rgba(237,230,214,.2)",
@@ -119,8 +119,8 @@ export function CanalHud({
         <span className="font-fell text-[length:calc(17px*var(--ts,1))] tracking-normal">{Math.max(0, Math.round(hud.dist))} m</span>
       </div>
 
-      <div className="absolute inset-x-5 top-[calc(max(46px,env(safe-area-inset-top))+100px)] flex h-9 items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-1 items-center">
+      <div className="absolute inset-x-5 top-[calc(max(46px,env(safe-area-inset-top))+100px)] flex min-h-9 items-start justify-between gap-2">
+        <div className="flex min-h-9 min-w-0 flex-1 items-center">
           {hud.lit && !hud.hidden ? (
             <div className="flex w-full items-center gap-2.5 border-l-2 border-alarm bg-night/65 px-2 py-1.5">
               <span className="label text-[length:calc(11px*var(--ts,1))] text-[#f2c1b8]">In het licht</span>
@@ -129,11 +129,9 @@ export function CanalHud({
               </span>
             </div>
           ) : hud.alerted ? (
-            <span className="label border-l-2 border-alarm bg-night/65 px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] text-[#f2c1b8]">De wacht hoort iets</span>
+            <span className="label border-l-2 border-alarm bg-night/65 px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] text-[#f2c1b8]">De wacht luistert</span>
           ) : hud.hidden || hud.underBridge ? (
-            <span className="label border-l-2 border-ochre bg-night/65 px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] text-ochre">
-              {hud.hidden ? "In het riet · onzichtbaar" : "Onder de brug · onzichtbaar"}
-            </span>
+            <span className="label border-l-2 border-ochre bg-night/65 px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] text-ochre">Onzichtbaar</span>
           ) : null}
         </div>
         {/* Bells of the Sint-Jan: a ring that fills up, then a filled chip while they toll. */}

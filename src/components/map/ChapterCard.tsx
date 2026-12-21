@@ -6,12 +6,12 @@ import { motion } from "motion/react";
 import { CHAPTERS, chapterNumber, type Chapter } from "@/data/chapters";
 import { formatMetres, type GeoState } from "@/lib/geo";
 import { Arrow } from "@/components/ui/icons";
-import { keepTogether } from "@/lib/text";
+import { hyphenated } from "@/lib/text";
 
 function Field({ label, value, accent }: { label: string; value: React.ReactNode; accent?: boolean }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <span className="label text-[length:calc(11px*var(--ts,1))] tracking-[0.16em] text-[#6e6a60]">{label}</span>
+      <span className="label text-[length:calc(11px*var(--ts,1))] tracking-[0.16em] text-[#625e54]">{label}</span>
       <span className={`break-words font-type leading-tight text-[length:calc(13.5px*var(--ts,1))] ${accent ? "text-wax" : ""}`}>{value}</span>
     </div>
   );
@@ -79,7 +79,9 @@ export function ChapterCard({
           {stamp}
         </span>
       </div>
-      <h2 className="m-0 pl-[34px] font-fell text-[length:calc(28px*var(--ts,1))] font-normal leading-[1.05]">{keepTogether(chapter.title)}</h2>
+      <h2 className="m-0 pl-[34px] font-fell text-[length:calc(28px*var(--ts,1))] font-normal leading-[1.05]">
+        {hyphenated(chapter.title).map((part, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{part}</span> : part))}
+      </h2>
       <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-3 pl-[34px] min-[375px]:gap-x-5">
         <Field label="ADRES" value={chapter.place} />
         <Field label={location ? "TIJD" : "DATUM"} value={location ? time : chapter.dateShort} />

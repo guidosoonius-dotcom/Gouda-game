@@ -43,7 +43,7 @@ export function DossierScreen() {
   };
 
   // a real photograph (with its credit) instead of an illustration, where a page has one
-  const photo = page.kind === "scene" ? page.photo : undefined;
+  const photo = page.kind === "scene" || page.kind === "task" ? page.photo : undefined;
   const backdrop = photo ? `/img/archive/${photo.file}` : page.image;
 
   return (

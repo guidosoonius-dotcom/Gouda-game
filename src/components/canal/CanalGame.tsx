@@ -154,9 +154,10 @@ export function CanalGame() {
     ambience.start();
     sim.current = createSim(crew);
     sim.current.status = "play";
-    // Dev aid: /?z=-60 starts further down the canal (ignored in production builds).
-    const z = process.env.NODE_ENV !== "production" ? Number(new URLSearchParams(window.location.search).get("z")) : 0;
-    if (z < 0) Object.assign(sim.current, { z, graceUntil: 4, checkpoint: { x: 0, z, reed: -1 } });
+    // Dev aid: /?z=-60&x=3 starts further down the canal (ignored in production builds).
+    const q = process.env.NODE_ENV !== "production" ? new URLSearchParams(window.location.search) : null;
+    const [z, x] = [Number(q?.get("z")), Number(q?.get("x"))];
+    if (z < 0) Object.assign(sim.current, { z, x, graceUntil: 4, checkpoint: { x, z, reed: -1 } });
     setHud(HUD_START);
     setPhase("play");
   };

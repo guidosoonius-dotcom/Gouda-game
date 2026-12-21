@@ -12,8 +12,8 @@ export function CounterCard({ customer, cut, onCut }: { customer: Customer; cut:
       style={{ background: "#e6dcc4 url(/img/markt/card.webp) center/cover" }}
     >
       <div className="flex items-baseline justify-between">
-        <span className={`label ${TS[11]} text-[#4f4b42]`}>Bonkaart · brood en vet</span>
-        <span className={`font-label ${TS[12]} text-[#4f4b42]`}>{customer.mouths === 1 ? "1 persoon" : `${customer.mouths} personen`}</span>
+        <span className={`label ${TS[11]} text-[#46423a]`}>Bonkaart · brood en vet</span>
+        <span className={`font-label ${TS[12]} text-[#46423a]`}>{customer.mouths === 1 ? "1 persoon" : `${customer.mouths} personen`}</span>
       </div>
       <div className="grid grid-cols-4 gap-1.5">
         {customer.coupons.map((c, i) => {

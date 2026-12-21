@@ -39,12 +39,12 @@ export function InterludeScreen({ scene, onDone }: { scene: Interlude; onDone: (
       <div className="absolute inset-x-0 top-0 h-[56%] overflow-hidden">
         <div className="anim-kenburns absolute inset-0 bg-cover" style={{ backgroundImage: `url(${scene.image})`, backgroundPosition: "50% 40%" }} />
         <Grain id="thuis-grain" />
-        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(14,17,20,.85) 0%, rgba(14,17,20,0) 26%, rgba(14,17,20,0) 50%, #0e1114 100%)" }} />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(14,17,20,.94) 0%, rgba(14,17,20,.72) 14%, rgba(14,17,20,0) 34%, rgba(14,17,20,0) 50%, #0e1114 100%)" }} />
       </div>
 
       <header className="absolute left-5 right-5 top-[max(46px,env(safe-area-inset-top))] flex items-center justify-between gap-3">
         <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">{frame ? scene.label : scene.label.replace("Thuis", "Thuis aan de Gouwe")}</span>
-        <span className="rotate-3 border-[1.5px] border-wax px-1.5 font-stamp text-[length:calc(11px*var(--ts,1))] tracking-[0.16em] text-wax">FICTIE</span>
+        <span className="rotate-3 border-[1.5px] border-wax bg-parchment px-1.5 pt-px font-stamp text-[length:calc(11px*var(--ts,1))] tracking-[0.16em] text-wax">FICTIE</span>
       </header>
 
       <div className="absolute inset-x-[22px] bottom-[calc(24px+env(safe-area-inset-bottom))] flex flex-col gap-4">

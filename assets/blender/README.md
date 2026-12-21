@@ -22,6 +22,7 @@ ontworpen. Materiaal `Lamp` krijgt in het spel een gloed.
 | `zoeklicht` | 1,65 m | voet van het statief | `Zoeklicht`, `Head` (draaipunt op 1,35 m; lens kijkt naar +Z) |
 | `wachtpost` | huisje 1,1 × 1,1 × 2,5 m met zandzakken | maaiveld, midden van het huisje; opening naar −X | `Wachtpost` |
 | `boom` | ± 7 m | voet van de stam | `Boom` |
+| `knotwilg`, `boom_kaal` | 5,0 m en 8,2 m; winterbomen voor De rit | voet van de stam | `Knotwilg`, `BoomKaal` |
 | `fiets` | 1,8 m lang | grond, tussen de wielen | `Fiets` |
 | `meerpaal` | 2,5 m, waarvan 1,65 m boven water | waterlijn | `Meerpaal` |
 | `vracht` | twee kisten en een ton | grond | `Vracht` |

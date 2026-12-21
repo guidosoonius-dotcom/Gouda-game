@@ -78,7 +78,7 @@ export function RideHud({ hud, oneButton, onSteer, onHold }: { hud: RideHudState
   const hold = (on: boolean) => (setHeld(on), onHold(on));
   const count = (label: string, n: number, mark?: boolean) => (
     <div className={`flex flex-col gap-0.5 bg-parchment px-3 py-1.5 text-ink shadow-[0_2px_0_#23272a] ${mark ? "border-l-4 border-wax" : ""}`}>
-      <span className="label text-[length:calc(11px*var(--ts,1))] text-ash">{label}</span>
+      <span className="label text-[length:calc(11px*var(--ts,1))] text-ink/75">{label}</span>
       <span className="font-type text-[length:calc(24px*var(--ts,1))] leading-none">{n}</span>
     </div>
   );

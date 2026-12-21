@@ -70,7 +70,7 @@ export function RoofHud({ hud, onDown, onUp }: { hud: RoofHudState; onDown: () =
         </div>
       </div>
 
-      <div className="absolute inset-x-5 top-[calc(max(46px,env(safe-area-inset-top))+78px)] flex h-9 items-center justify-between gap-2">
+      <div className="absolute left-5 right-[70px] top-[calc(max(46px,env(safe-area-inset-top))+78px)] flex h-9 items-center justify-between gap-2">
         {hud.leap === "open" ? (
           <div className="flex flex-1 items-center gap-2.5 border-l-2 border-ochre bg-night/65 px-2 py-1.5" role="img" aria-label="Springen: tik als de streep in het gele deel is">
             <span className="label text-[length:calc(11px*var(--ts,1))] text-ochre">Spring</span>
@@ -90,7 +90,7 @@ export function RoofHud({ hud, onDown, onUp }: { hud: RoofHudState; onDown: () =
             </span>
           </div>
         ) : !hud.moving ? (
-          <span className="label border-l-2 border-ochre bg-night/65 px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] text-ochre">Achter de schoorsteen · onzichtbaar</span>
+          <span className="label border-l-2 border-ochre bg-night/65 px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] text-ochre">{hud.kees ? "Onzichtbaar" : "Schoorsteen · onzichtbaar"}</span>
         ) : hud.flat ? (
           <span className="label border-l-2 border-ochre bg-night/65 px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] text-ochre">Plat op het dak</span>
         ) : (

@@ -1,2 +1,5 @@
-/** A hyphenated name stays on one line: "Sint-Jan" never breaks after its hyphen (word joiners around it). */
-export const keepTogether = (text: string) => text.replace(/(\p{L})-(\p{L})/gu, "$1\u2060-\u2060$2");
+/**
+ * Splits a title so that a hyphenated name stays on one line: every second part ("Sint-Jan") goes in a
+ * `whitespace-nowrap` span. The text itself stays untouched, for search, copy and screen readers.
+ */
+export const hyphenated = (text: string) => text.split(/(\p{L}+(?:-\p{L}+)+)/u);

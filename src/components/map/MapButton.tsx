@@ -30,7 +30,7 @@ export function MapButton({
       className={`relative flex min-h-[58px] w-[60px] [@container_(max-height:330px)]:min-h-11 [@container_(max-height:330px)]:py-0 flex-col items-center justify-center gap-[3px] border bg-night/80 px-0.5 py-1.5 ${accent ? "border-ochre" : "border-[#3a434b]"}`}
     >
       {children}
-      <span className="font-label text-[length:calc(11px*var(--ts,1))] [@container_(max-height:330px)]:hidden font-bold leading-none tracking-[0.1em]" style={{ color }}>
+      <span className="font-label text-[length:calc(11px*var(--ts,1))] [@container_(max-height:330px)]:hidden font-bold leading-none tracking-[calc(0.1em-(var(--ts,1)-1)*0.3em)]" style={{ color }}>
         {word}
       </span>
       {badge}

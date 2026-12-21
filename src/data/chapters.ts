@@ -50,7 +50,7 @@ export type DossierPage =
   /** `photo`: a real photograph instead of an illustration, shown with its credit. */
   | { kind: "scene"; image: string; lines: string[]; quote?: string; photo?: ArchiveImage }
   | { kind: "then-now"; image: string; intro: string; then: ArchiveSlot; now: ArchiveSlot; anchor: string }
-  | { kind: "task"; image: string; title: string; brief: string; cta: string }
+  | { kind: "task"; image: string; title: string; brief: string; cta: string; photo?: ArchiveImage }
   | { kind: "dilemma"; image: string; lines: string[]; quote: string; choice: ChoiceId };
 
 export interface MirrorStory {
@@ -329,6 +329,8 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: "task",
         image: "",
+        // the same postcard stays on: the player stands still in front of it
+        photo: shown(ARCHIVE.oosthaven),
         title: "Blijf even staan",
         brief: "Dit hoofdstuk heeft geen opdracht, geen klok en geen goed of fout. Je loopt met Johanna mee naar binnen. Meer niet.",
         cta: "Ga mee naar binnen",
