@@ -126,7 +126,14 @@ const detail = {
   uBump: { value: TUNING.gfx.hifi.bump },
   /** Height of the water in a scene with walls standing in it (the canal); far below: none. */
   uWaterLine: { value: -1000 },
+  /** How wet the roofs are after the rain: 0 damp, 1 they shine under the moon. */
+  uWet: { value: 0 },
 };
+
+/** Rain-wet roof tiles and lead (Over de daken); 0 switches it off. */
+export function setWetRoofs(wet: number) {
+  detail.uWet.value = wet;
+}
 
 /** Walls touching water at this height get a wet band and algae; null switches it off. */
 export function setWaterLine(y: number | null) {

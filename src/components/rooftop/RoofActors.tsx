@@ -8,8 +8,8 @@ import { type Figure, useFigure } from "@/components/canal/Figure";
 import { crouch, hang, leap, prone, teeter } from "@/components/canal/poses";
 import { TUNING } from "@/game/tuning";
 import { sfx } from "@/lib/sound";
-import { HOUSES, RIDGE_Z, houseAt, ridgeAt, roofAt, stride } from "./layout";
-import type { Leap, RoofSim } from "./sim";
+import { HOUSES, RIDGE_Z, hideAt, houseAt, ridgeAt, roofAt, stride } from "./layout";
+import { ROOF, type Leap, type RoofSim } from "./sim";
 
 interface Runner {
   group: THREE.Group | null;
@@ -20,8 +20,11 @@ interface Runner {
   phase: number;
   run: number;
   flat: number;
+  /** Offset from the ridge line to the dark side of the chimney, eased. */
+  hide: { x: number; z: number };
 }
-const runner = (): Runner => ({ group: null, y: ridgeAt(0), air: 0, phase: 0, run: 0, flat: 0 });
+const dark = { x: 0, z: 0 };
+const runner = (): Runner => ({ group: null, y: ridgeAt(0), air: 0, phase: 0, run: 0, flat: 0, hide: { x: 0, z: 0 } });
 /** Lying flat, the courier slides this far down the front slope, out of sight of the towers. */
 const FLAT_DZ = 0.5;
 /** Feet on the ridge tiles, not in them. */
@@ -38,7 +41,7 @@ export function RoofActors({ sim }: { sim: React.RefObject<RoofSim> }) {
   const { camera } = useThree();
   const look = useRef(new THREE.Vector3(7, ridgeAt(0) + 0.3, RIDGE_Z));
 
-  const animate = (r: Runner, fig: Figure, x: number, moving: boolean, flat: boolean, dt: number, steps: boolean, leapState: Leap = "none", hanging = 0) => {
+  const animate = (r: Runner, fig: Figure, x: number, moving: boolean, flat: boolean, dt: number, steps: boolean, leapState: Leap = "none", hanging = 0, chimney: number | null = null, behind = 1) => {
     // hesitating at an edge or hanging from one is not running
     const running = moving && !flat && leapState !== "balk" && hanging <= 0;
     if (running) {
@@ -54,14 +57,20 @@ export function RoofActors({ sim }: { sim: React.RefObject<RoofSim> }) {
     const st = stride(x);
     if (steps && r.air > 0.3 && st.air === 0) sfx.step();
     r.air = st.air;
-    const dz = FLAT_DZ * r.flat;
-    const feet = st.air > 0 ? st.y : roofAt(x, dz);
+    // waiting at a chimney: on the side the searchlight does not reach
+    if (chimney === null) dark.x = dark.z = 0;
+    else hideAt(chimney, sim.current.t, dark);
+    const ease = 1 - Math.exp(-(chimney === null ? 9 : 5) * dt);
+    r.hide.x += (dark.x * behind + (chimney === null ? 0 : chimney - x) - r.hide.x) * ease;
+    r.hide.z += (dark.z * behind - r.hide.z) * ease;
+    const dz = FLAT_DZ * r.flat + r.hide.z;
+    const feet = st.air > 0 ? st.y : roofAt(x + r.hide.x, dz);
     r.y += (feet - r.y) * (1 - Math.exp(-20 * dt));
     // hanging from the far edge after a jump that came too early: pulled up as `hanging` runs out
     const h = Math.min(1, hanging / TUNING.rooftop.scramble);
     const edge = HOUSES[houseAt(x)].x0;
     const hx = h > 0 ? edge - 0.1 + (x - edge + 0.1) * (1 - h) ** 2 : x;
-    r.group?.position.set(hx, feet + SOLE - 0.85 * h * h, RIDGE_Z + dz);
+    r.group?.position.set(hx + r.hide.x, feet + SOLE - 0.85 * h * h, RIDGE_Z + dz);
     fig.root.rotation.x = r.flat * 1.42;
     fig.root.position.y = r.flat * 0.16;
     fig.begin();
@@ -78,9 +87,11 @@ export function RoofActors({ sim }: { sim: React.RefObject<RoofSim> }) {
   useFrame((_, delta) => {
     const s = sim.current;
     const dt = Math.min(delta, 0.05);
-    animate(a.current, me, s.x, s.moving, s.flat, dt, true, s.leap, s.hang);
+    const at = ROOF.covers[s.cover];
+    const chimney = !s.moving && Math.abs(s.x - at) < 0.3 ? at : null;
+    animate(a.current, me, s.x, s.moving, s.flat, dt, true, s.leap, s.hang, chimney);
     if (b.current.group) b.current.group.visible = s.kees;
-    if (s.kees) animate(b.current, kees, s.x - (s.moving ? TUNING.rooftop.keesGap : 0.9), s.moving, s.flat, dt, false);
+    if (s.kees) animate(b.current, kees, s.x - (s.moving ? TUNING.rooftop.keesGap : 0.9), s.moving, s.flat, dt, false, "none", 0, chimney, 1.75);
 
     // Camera: behind and above the courier, looking along the roofs toward the next chimneys.
     const ease = 1 - Math.exp(-2.8 * dt);

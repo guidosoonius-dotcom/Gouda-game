@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useMemo } from "react";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { Instanced, place } from "@/components/canal/Kit";
+import { Cards } from "@/components/canal/cards";
 import { rng } from "@/components/canal/layout";
 import { sfx } from "@/lib/sound";
 import { CHIMNEY_Z, HOUSES, RIDGE_Z, roofAt } from "./layout";
@@ -13,76 +14,33 @@ type SimRef = React.RefObject<RoofSim>;
 
 // ---------- chimney smoke ----------
 
-const PUFFS = 7; // per smoking chimney
+const PUFFS = 8; // per smoking chimney
 /** Chimneys with a fire lit below (November 1942: coal is rationed, so not all of them). */
 const SMOKING = ROOF.covers.filter((_, i) => i % 3 !== 2).map((x) => new THREE.Vector3(x + 0.3, roofAt(x, RIDGE_Z - CHIMNEY_Z) + 2.8, CHIMNEY_Z));
 
-const smokeVert = /* glsl */ `
-  attribute float aSize;
-  attribute float aAlpha;
-  uniform float uViewH;
-  varying float vAlpha;
-  void main() {
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    gl_Position = projectionMatrix * mv;
-    gl_PointSize = aSize * projectionMatrix[1][1] * uViewH * 0.5 / -mv.z;
-    vAlpha = aAlpha;
-  }`;
-const smokeFrag = /* glsl */ `
-  uniform vec3 uColor;
-  varying float vAlpha;
-  void main() {
-    float d = length(gl_PointCoord - 0.5) * 2.0;
-    float a = smoothstep(1.0, 0.15, d) * vAlpha;
-    if (a < 0.004) discard;
-    gl_FragColor = vec4(uColor, a);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-  }`;
-
-/** Thin coal smoke from a few chimneys, leaning with the wind. One draw call for all of it. */
+/** Coal smoke from a few chimneys, leaning with the wind, pale where the moon catches it. One draw call. */
 function Smoke() {
-  const size = useThree((s) => s.size.height * s.viewport.dpr);
-  const n = SMOKING.length * PUFFS;
-  const { geo, mat } = useMemo(() => {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-    g.setAttribute("aSize", new THREE.BufferAttribute(new Float32Array(n), 1));
-    g.setAttribute("aAlpha", new THREE.BufferAttribute(new Float32Array(n), 1));
-    const m = new THREE.ShaderMaterial({
-      vertexShader: smokeVert,
-      fragmentShader: smokeFrag,
-      uniforms: { uViewH: { value: 800 }, uColor: { value: new THREE.Color("#8a94a2") } },
-      transparent: true,
-      depthWrite: false,
-    });
-    return { geo: g, mat: m };
-  }, [n]);
-
+  const cards = useMemo(() => {
+    const c = new Cards(SMOKING.length * PUFFS, "smoke");
+    for (let i = 0; i < c.count; i++) c.color(i, 0.2, 0.235, 0.29);
+    return c;
+  }, []);
+  useEffect(() => () => cards.dispose(), [cards]);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
-    mat.uniforms.uViewH.value = size;
-    const pos = geo.attributes.position.array as Float32Array;
-    const sz = geo.attributes.aSize.array as Float32Array;
-    const al = geo.attributes.aAlpha.array as Float32Array;
     SMOKING.forEach((c, ci) => {
       for (let k = 0; k < PUFFS; k++) {
         const i = ci * PUFFS + k;
-        const age = (t * 0.11 + k / PUFFS + ci * 0.37) % 1;
+        const run = t * 0.1 + k / PUFFS + ci * 0.37;
+        const age = run % 1;
         // rises, then bends away downwind (-x, toward the back of the town)
-        pos[i * 3] = c.x - age * age * 5.5 + Math.sin(t * 0.7 + i) * 0.2 * age;
-        pos[i * 3 + 1] = c.y + age * 4.2;
-        pos[i * 3 + 2] = c.z - age * 2.2;
-        sz[i] = 0.5 + age * 2.6;
-        al[i] = Math.min(1, age * 5) * Math.pow(1 - age, 1.3) * 0.7;
+        const w = 0.55 + age * 3.6;
+        cards.set(i, c.x - age * age * 6.5 + Math.sin(t * 0.7 + i) * 0.2 * age, c.y + age * 4.4, c.z - age * 2.4, w, w, Math.min(1, age * 7) * Math.pow(1 - age, 1.25) * 0.62, (i * 0.37 + Math.floor(run) * 0.21) % 7, age);
       }
     });
-    geo.attributes.position.needsUpdate = true;
-    geo.attributes.aSize.needsUpdate = true;
-    geo.attributes.aAlpha.needsUpdate = true;
+    cards.commit(t);
   });
-
-  return <points geometry={geo} material={mat} frustumCulled={false} renderOrder={2} />;
+  return <primitive object={cards.mesh} />;
 }
 
 // ---------- pigeons ----------

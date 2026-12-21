@@ -4,7 +4,7 @@
  * kinds and the hops up and down a step are scenery.
  */
 import { rng } from "@/components/canal/layout";
-import { ROOF, RUNUP } from "./sim";
+import { ROOF, RUNUP, beamX } from "./sim";
 
 export type RoofKind = "dakhuis" | "dakhuis_steil" | "dakhuis_plat";
 
@@ -105,3 +105,25 @@ export function stride(x: number) {
 /** The two lookout towers behind the roofs, each with a searchlight. */
 export const TOWERS = ROOF.beams.map((b) => ({ x: (b.from + b.to) / 2, z: -13 }));
 export const TOWER_TOP = 14.3;
+
+/** How far from the middle of the chimney someone crouches behind it (m). */
+const HIDE = 1.0;
+/**
+ * The side of the chimney at `x` that lies in the dark: away from the searchlight whose light is
+ * nearest. The rules say nobody sees you there; this keeps the picture true to them, so the courier
+ * shuffles round the chimney as the light comes by. Writes the offset from (x, RIDGE_Z) to `out`.
+ */
+export function hideAt(x: number, t: number, out: { x: number; z: number }) {
+  let dx = 0;
+  let dz = 0;
+  TOWERS.forEach((tower, i) => {
+    const lx = x - tower.x;
+    const lz = CHIMNEY_Z - (tower.z + 1.2);
+    const near = 1 / (1 + (beamX(i, t) - x) ** 2) / Math.hypot(lx, lz);
+    dx += lx * near;
+    dz += lz * near;
+  });
+  const len = Math.hypot(dx, dz) || 1;
+  out.x = (dx / len) * HIDE;
+  out.z = CHIMNEY_Z - RIDGE_Z + (dz / len) * HIDE;
+}

@@ -21,6 +21,7 @@ uniform vec3 uFire[4];
 uniform float uWindowGlow;
 uniform float uTimeW;
 uniform float uWaterLine;
+uniform float uWet;
 float dHeight;
 float dRough;
 float dWet;
@@ -157,13 +158,17 @@ dWet = 0.0;
     // moss gathers where the tiles overlap and in the hollows
     float moss = smoothstep(0.5, 0.8, 0.7 * vnoise(uv * 1.4) + 0.3 * vnoise(uv * 8.0)) * (0.4 + 0.6 * joint);
     detail *= mix(vec3(1.0), vec3(0.78, 1.0, 0.55), moss * 0.7);
+    // here and there a paler tile that was replaced, and lichen in round spots
+    float lichen = smoothstep(0.62, 0.7, vnoise(uv * 5.0 + 20.0)) * smoothstep(0.5, 0.7, vnoise(uv * 0.7 + 9.0));
+    detail *= mix(vec3(1.0), vec3(1.5, 1.6, 1.45), lichen * 0.6);
   }
   if (k == 6.0) detail *= 0.7 + 0.3 * grain;
   float puddle = 0.0;
   if (k == 9.0) {
     // lead: sheets with raised seams every 0.6 m, dull grey with a white bloom; on a flat roof
     // the rain stands in shallow puddles that mirror the moon and the searchlight
-    float seam = smoothstep(0.475, 0.5, abs(fract(uv.x / 0.6) - 0.5));
+    float wide = fwidth(uv.x / 0.6);
+    float seam = smoothstep(0.475 - wide, 0.5, abs(fract(uv.x / 0.6) - 0.5)) * smoothstep(0.5, 0.1, wide);
     detail *= (0.9 + 0.2 * vnoise(uv * vec2(2.0, 0.4))) * mix(1.0, 1.12, seam);
     if (n.y > 0.9) {
       puddle = smoothstep(0.55, 0.68, 0.6 * vnoise(uv * 0.45) + 0.4 * vnoise(uv * 1.6 + 3.0)) * (1.0 - seam);
@@ -173,7 +178,7 @@ dWet = 0.0;
   diffuseColor.rgb *= detail;
   // roughness per material: joints stay matt, tiles are damp, glass and lead shine
   if (k == 1.0) dRough = 0.88 + 0.1 * joint;
-  else if (k == 2.0) dRough = 0.55 + 0.3 * joint;
+  else if (k == 2.0) dRough = mix(0.55 + 0.3 * joint, 0.4 + 0.35 * joint + 0.2 * vnoise(uv * 0.8), uWet);
   else if (k == 3.0) dRough = 0.78;
   else if (k == 4.0) dRough = 0.8 + 0.12 * joint;
   else if (k == 5.0) dRough = 0.12;
@@ -194,6 +199,9 @@ if (dRough >= 0.0) roughnessFactor = dRough;`;
 export const fragNormal = /* glsl */ `
 #ifdef HIFI
 normal = reliefNormal(-vViewPosition, normal, dHeight);
+// where the relief is finer than a pixel its highlights would sparkle: spread them out instead
+vec3 bend = fwidth(normal);
+roughnessFactor = min(1.0, sqrt(roughnessFactor * roughnessFactor + min(dot(bend, bend) * 3.0, 0.7)));
 #endif`;
 
 export const fragWindows = /* glsl */ `
@@ -210,5 +218,5 @@ if (uWindowGlow > 0.0 && vKind > 4.5 && vKind < 5.5) {
   }
   float flick = 0.75 + 0.25 * sin(uTimeW * (6.0 + 5.0 * hw) + hw * 40.0);
   totalEmissiveRadiance += vec3(1.0, 0.44, 0.14) * fire * flick * 0.6 * (0.3 + 0.7 * hw) * uWindowGlow;
-  totalEmissiveRadiance += vec3(1.0, 0.68, 0.34) * step(0.86, hw) * 0.55 * flick * uWindowGlow;
+  totalEmissiveRadiance += vec3(1.0, 0.68, 0.34) * step(0.86, hw) * step(vWNor.y, 0.3) * 0.55 * flick * uWindowGlow; // skylights stay dark
 }`;

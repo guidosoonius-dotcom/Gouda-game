@@ -57,7 +57,7 @@ MATERIALS = {
     "StonePale": ("#b8b09e", False),
     "Sandstone": ("#6f665a", False),
     "Slate": ("#3b4552", False),
-    "Stucco": ("#b9b2a2", False),
+    "Stucco": ("#a39b8a", False),
     "Relief": ("#dcd6c8", False),
     "ArmsRed": ("#a3262a", False),
     "Jute": ("#a08a64", False),

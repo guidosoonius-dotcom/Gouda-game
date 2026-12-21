@@ -39,11 +39,40 @@ def ends(b, h, rise=0.0):
 
 def dormer(b, x, h, rise, k, size=1.0):
     dy, dz = -D / 2 * (1 - k), h + rise * k
-    # lead-clad cheeks, a white painted front frame around the window
-    b.box((1.5 * size, 1.5, 1.25 * size), (x, dy + 0.3, dz + 0.3 * size), "Lead")
+    # boarded cheeks gone grey, a white painted front frame around the window
+    b.box((1.5 * size, 1.5, 1.25 * size), (x, dy + 0.3, dz + 0.3 * size), "WoodDark")
     b.box((1.3 * size, 0.05, 1.05 * size), (x, dy - 0.47, dz + 0.3 * size), "WoodWhite")
     b.box((1.1 * size, 0.06, 0.85 * size), (x, dy - 0.5, dz + 0.3 * size), "Glass")
     b.box((1.8 * size, 1.8, 0.1), (x, dy + 0.25, dz + 0.3 + 0.67 * size), "Roof")
+    b.box((1.86 * size, 0.06, 0.13), (x, dy - 0.67, dz + 0.3 + 0.66 * size), "WoodWhite")  # fascia
+    b.box((1.3 * size, 0.14, 0.05), (x, dy - 0.53, dz + 0.3 * size - 0.53 * size), "Sandstone")  # sill
+
+
+def ridge_tiles(b, z, tile):
+    """Half-round clay ridge tiles, each lapping over the next, bedded in mortar."""
+    n = 23
+    step = (W + 0.3) / n
+    for i in range(n):
+        x0 = -(W + 0.3) / 2 + i * step
+        rings = []
+        for x, r in ((x0 - 0.05, 0.215), (x0 + step, 0.175)):
+            rings.append([(x, math.cos(a) * r, z - 0.05 + math.sin(a) * r * 0.95) for a in (math.pi * k / 5 for k in range(6))])
+        b.loft(rings, tile, cap_first=True, cap_last=False)
+    b.box((W + 0.26, 0.4, 0.08), (0, 0, z - 0.07), "Sandstone")
+
+
+def roof_bits(b, h, rise, slope):
+    """What pokes through a roof: a cast-iron tilting light and two vent pipes."""
+    def on(x, k):
+        return (x, -(D / 2 + 0.3) * (1 - k), h + rise * k)
+    x, y, z = on(-W * 0.12, 0.62)
+    b.box((0.62, 0.8, 0.12), (x, y, z + 0.06), "WoodDark", rot=(slope, 0, 0))
+    b.box((0.5, 0.66, 0.05), (x, y - 0.03, z + 0.12), "Glass", rot=(slope, 0, 0))
+    b.box((0.04, 0.66, 0.04), (x, y - 0.03, z + 0.15), "WoodDark", rot=(slope, 0, 0))
+    for px, k in ((W * 0.34, 0.8), (-W * 0.4, 0.3)):
+        x, y, z = on(px, k)
+        b.cyl(0.07, 0.07, 0.5, (x, y, z + 0.2), "BrickDark", segs=7)
+        b.cyl(0.13, 0.03, 0.12, (x, y, z + 0.5), "BrickDark", segs=7)
 
 
 def saddle(name, h, rise, tile, dormers, hoist=False):
@@ -53,12 +82,17 @@ def saddle(name, h, rise, tile, dormers, hoist=False):
     # open ends: the brick gables (ends) close the roof, the tiles overhang them a little
     b.loft([[(x, -D / 2 - 0.3, h), (x, D / 2 + 0.3, h), (x, 0, h + rise)] for x in (-W / 2 - 0.12, W / 2 + 0.12)], tile, cap_first=False, cap_last=False)
     ends(b, h, rise)
-    b.box((W + 0.3, 0.34, 0.14), (0, 0, h + rise - 0.02), "Lead")  # lead-covered ridge: the route catches the moon
-    b.box((W + 0.3, 0.2, 0.16), (0, -D / 2 - 0.34, h - 0.02), "WoodWhite")
+    ridge_tiles(b, h + rise, tile)  # the route: its round top catches the moon
+    # the gutter: a white wooden trough with a zinc lining, so from above it is dark, not a white bar
+    b.box((W + 0.3, 0.26, 0.16), (0, -D / 2 - 0.4, h - 0.06), "WoodWhite")
+    b.box((W + 0.28, 0.2, 0.02), (0, -D / 2 - 0.4, h + 0.022), "Metal")
     slope = math.atan2(rise, D / 2 + 0.3)
-    for k in (0.2, 0.4, 0.6, 0.8):
-        y = -(D / 2 + 0.3) * (1 - k)
-        b.box((W + 0.2, 0.07, 0.05), (0, y, h + rise * k + 0.04), "BrickDark", rot=(slope, 0, 0))
+    # barge boards along the gable ends
+    length = math.hypot(rise, D / 2 + 0.3)
+    for s in (-1, 1):
+        for side in (-1, 1):
+            b.box((0.06, length, 0.2), (s * (W / 2 + 0.13), side * (D / 2 + 0.3) / 2, h + rise / 2 - 0.06), "WoodDark", rot=(-side * slope, 0, 0))
+    roof_bits(b, h, rise, slope)
     for x, k, size in dormers:
         dormer(b, x, h, rise, k, size)
     if hoist:
