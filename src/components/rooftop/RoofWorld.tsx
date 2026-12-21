@@ -3,6 +3,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { useRim } from "@/components/canal/Figure";
 import { Post } from "@/components/canal/CanalGuards";
 import { Instanced, Model, place, preload, spotOnly, type ModelName } from "@/components/canal/Kit";
 import { rng } from "@/components/canal/layout";
@@ -163,6 +164,7 @@ function Lights({ sim }: { sim: React.RefObject<RoofSim> }) {
 }
 
 export function RoofWorld({ sim }: { sim: React.RefObject<RoofSim> }) {
+  useRim("#a9c6f2", 1.4, [0.5, 0.8, -0.6]);
   return (
     <group>
       <Town />

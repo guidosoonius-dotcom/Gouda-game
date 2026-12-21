@@ -1,0 +1,43 @@
+/** How single models are finished when the kit bakes them (`flatten` in Kit.tsx). */
+import type { KIND } from "./detailShader";
+
+export interface Look {
+  /** How much colour is kept and how bright it stays. Polyfork models are bright and saturated, the kit is dark and dusty. */
+  sat?: number;
+  gain?: number;
+  /** Surface for a model whose materials have no name (Polyfork): what the detail shader draws on it. */
+  kind?: keyof typeof KIND;
+  /** Smooth shading, except over edges sharper than this angle (radians). */
+  smooth?: number;
+  /** The model moves: its pattern sticks to the model instead of to the world, or the grain would swim over it. */
+  own?: boolean;
+}
+
+export const LOOKS: Record<string, Look> = {
+  windvaan: { sat: 0.1, gain: 0.2 },
+  dakladder: { sat: 0.75, gain: 0.55, kind: "wood" },
+  waslijn: { sat: 0.25, gain: 1.1 },
+  ton: { sat: 0.6, gain: 0.65, kind: "wood" },
+  dakluik: { sat: 0.4, gain: 0.38 },
+  kat: { sat: 0.5, gain: 1, own: true, smooth: 1.1 },
+  wagen: { sat: 0.7, gain: 0.8, kind: "wood", own: true },
+  aanplakbord: { sat: 0.6, gain: 0.8, kind: "wood" },
+  zandzakken: { sat: 0.5, gain: 0.75, kind: "jute", smooth: 1.1 },
+  prikkeldraad: { sat: 0.5, gain: 0.8 },
+  slagboom: { kind: "wood" },
+  schilderhuis: { kind: "wood" },
+  zak: { own: true, smooth: 1.3, sat: 0.72, gain: 0.92 },
+  knotwilg: { gain: 5, sat: 0.8 },
+  boom_kaal: { gain: 4, sat: 0.8 },
+  schouw: { own: true },
+  vracht: { own: true },
+  fiets: { own: true },
+  handkar: { own: true },
+  vliegtuig: { own: true },
+  eend: { own: true, smooth: 1.1 },
+  duif: { own: true, smooth: 1.1 },
+  zoeklicht: { own: true },
+};
+
+/** Added to a vertex's `kind` when the model is `own`; the detail shader takes it off again. */
+export const OWN = 32;

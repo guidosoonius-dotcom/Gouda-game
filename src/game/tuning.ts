@@ -13,7 +13,7 @@ export const TUNING = {
     hifi: {
       shadowMap: 2048,
       /** Metres covered by one repeat of each detail map: brick, tiles, wood, stone, cobble, plaster. */
-      scale: [2.6, 2.4, 1.3, 2.6, 2.2, 3.2],
+      scale: [1.55, 2.2, 1.3, 2.6, 2.2, 3.2],
       /** Depth in metres of the relief (mortar joints, tile edges, planks), faded out with distance. */
       bump: 0.012,
       /** Relief of the clinkers in the bicycle street (three's bumpScale on the cobble image). */
@@ -180,6 +180,8 @@ export const TUNING = {
       jolt: 0.9, spring: 70, springDamp: 7, rattleKeien: 0.035, rattleBrug: 0.022, rattleZand: 0.007,
       /** The horse's breath in the cold: seconds between puffs walking and trotting, and how long one lasts. */
       breathWalk: 2.1, breathTrot: 1.2, breathLife: 1.7,
+      /** Seconds a sack takes from the load to the road. */
+      sackFall: 0.5,
     },
     keepBase: 1,
     keepPerMissing: 2,

@@ -1,8 +1,8 @@
 /**
  * GLSL of the kit's detail material (see `detailMaterial` in materials.ts). Every surface gets its
  * pattern from world position, projected on its own plane, so no model needs UVs:
- * - always: brick, tile, wood and stone patterns, rising damp and rain streaks on walls, moss on
- *   roofs, a roughness per material (wet tiles and glass catch the light, brick does not), and,
+ * - always: brick, tile, wood and stone patterns, rising damp and rain streaks on walls, soot around
+ *   the fires of chapter 5, moss on roofs, a roughness per material (wet tiles and glass catch the light, brick does not), and,
  *   where a scene sets `uWaterLine`, a wet band and algae on walls standing in the water;
  * - HIFI ("Hoge beeldkwaliteit"): the patterns come from detail maps made from generated material
  *   photos (`public/img/kit/*.webp`, a colour ratio to their mean, so the model keeps its colour),
@@ -10,12 +10,13 @@
  */
 
 /** Surface families, stored per vertex as `kind` (see SURFACE in materials.ts). */
-export const KIND = { brick: 1, roof: 2, wood: 3, stone: 4, window: 5, soot: 6, cobble: 7, plaster: 8, metal: 9, bark: 10 } as const;
+export const KIND = { brick: 1, roof: 2, wood: 3, stone: 4, window: 5, soot: 6, cobble: 7, plaster: 8, metal: 9, bark: 10, cloth: 11, jute: 12 } as const;
 
 export const fragCommon = /* glsl */ `
 varying float vKind;
 varying vec3 vWPos;
 varying vec3 vWNor;
+varying vec3 vPat;
 uniform vec3 uFire[4];
 uniform float uWindowGlow;
 uniform float uTimeW;
@@ -52,7 +53,7 @@ dWet = 0.0;
   vec3 n = normalize(vWNor);
   // each face gets its own plane: u along the face, v up it (up the slope on a roof)
   vec3 t = abs(n.y) > 0.99 ? vec3(1.0, 0.0, 0.0) : normalize(cross(vec3(0.0, 1.0, 0.0), n));
-  vec2 uv = vec2(dot(vWPos, t), dot(vWPos, cross(n, t)));
+  vec2 uv = vec2(dot(vPat, t), dot(vPat, cross(n, t)));
   float dist = length(vWPos - cameraPosition);
   float fade = smoothstep(75.0, 12.0, dist);
   float grain = 0.5 * vnoise(uv * 9.0) + 0.5 * vnoise(uv * 2.3);
@@ -72,7 +73,7 @@ dWet = 0.0;
   }
 #else
   if (k == 1.0) {
-    vec2 b = uv / vec2(0.44, 0.15);
+    vec2 b = uv / vec2(0.3, 0.1);
     b.x += 0.5 * mod(floor(b.y), 2.0);
     vec2 f = fract(b);
     float face = smoothstep(0.0, 0.07, f.x) * smoothstep(0.0, 0.16, f.y);
@@ -103,7 +104,28 @@ dWet = 0.0;
     dHeight = f * 0.8;
     joint = 1.0 - f;
   }
+  if (k == 11.0) {
+    // canvas: a weave up close, sagging folds between the ribs, rain stains toward the lower edge
+    float fold = 0.5 + 0.5 * sin(uv.x * 5.2 + 0.6 * sin(uv.y * 2.0));
+    float weave = 0.5 + 0.25 * sin(uv.x * 210.0) + 0.25 * sin(uv.y * 210.0);
+    detail = vec3((0.72 + 0.3 * fold) * mix(1.0, 0.86 + 0.28 * weave, smoothstep(14.0, 5.0, dist)) * (0.7 + 0.5 * vnoise(uv * vec2(2.6, 0.8))));
+    dHeight = fold * 0.9;
+  }
+  if (k == 12.0) {
+    // jute: a coarse open weave with thicker threads here and there, and a crumpled, dusty bag
+    vec2 w = uv * 88.0;
+    float thread = 0.5 + 0.5 * sin(w.x * 3.1416) * sin(w.y * 3.1416);
+    float near = smoothstep(17.0, 7.0, dist);
+    float slub = mix(0.5, vnoise(vec2(uv.x * 6.0, uv.y * 70.0)) * 0.5 + vnoise(vec2(uv.x * 70.0, uv.y * 6.0)) * 0.5, near);
+    float crease = vnoise(uv * vec2(4.0, 8.0) + 1.5 * vnoise(uv * 3.0));
+    detail = vec3((0.72 + 0.46 * crease) * mix(1.0, 0.86 + 0.28 * thread, near) * (0.88 + 0.24 * slub));
+    dHeight = crease * 0.6 + thread * 0.2 * near;
+    joint = 1.0 - thread;
+  }
   detail *= 0.92 + 0.16 * grain;
+  // no two stretches of wall or roof weather alike: slow drifts of light and of warm and cool
+  float patina = vnoise(uv * 0.31 + 4.0) - 0.5;
+  detail *= (1.0 + 0.26 * patina) * mix(vec3(1.0), vec3(1.05, 1.0, 0.94), clamp(patina * 2.0, -1.0, 1.0));
   float wall = 1.0 - smoothstep(0.3, 0.6, abs(n.y));
   if (wall > 0.0 && (k == 1.0 || k == 3.0 || k == 4.0 || k == 8.0)) {
     // rising damp at the foot of walls and quays, rain streaks running down from sills and eaves
@@ -111,6 +133,16 @@ dWet = 0.0;
     float streak = smoothstep(0.35, 0.75, vnoise(vec2(uv.x * 6.0, vWPos.y * 0.3)) * (0.6 + 0.6 * vnoise(vec2(uv.x * 1.3 + 7.0, vWPos.y * 0.8))));
     detail *= mix(vec3(1.0), vec3(0.62, 0.68, 0.6), damp * wall);
     detail *= 1.0 - 0.2 * streak * wall;
+  }
+  if (wall > 0.0 && uWindowGlow > 0.0 && k != 5.0) {
+    // soot around the fires: it licks up the wall above them and thins out in ragged tongues
+    float soot = 0.0;
+    for (int i = 0; i < 4; i++) {
+      float d = distance(vWPos.xz, uFire[i].xy);
+      soot += uFire[i].z * 0.42 * smoothstep(7.5, 0.5, d - vWPos.y * 0.12);
+    }
+    soot = smoothstep(0.25, 0.85, soot * (0.45 + 0.9 * vnoise(vec2(uv.x * 1.1, vWPos.y * 0.35))) * (0.7 + 0.5 * grain));
+    detail *= 1.0 - 0.82 * soot;
   }
   float wl = vWPos.y - uWaterLine;
   if (wall > 0.0 && wl > -2.0 && wl < 1.2) {
@@ -149,7 +181,7 @@ dWet = 0.0;
   else if (k == 7.0) dRough = 0.6 + 0.3 * joint;
   else if (k == 8.0) dRough = 0.9;
   else if (k == 9.0) dRough = mix(0.5, 0.04, puddle);
-  else if (k == 10.0) dRough = 0.95;
+  else if (k == 10.0 || k == 11.0 || k == 12.0) dRough = 0.95;
   if (dWet > 0.0) dRough = mix(dRough < 0.0 ? 0.86 : dRough, 0.18, dWet);
 #ifdef HIFI
   dHeight *= uBump * smoothstep(40.0, 6.0, dist);

@@ -1,14 +1,16 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { radialTexture } from "@/components/canal/textures";
+import { Cards } from "@/components/canal/cards";
 import { TUNING } from "@/game/tuning";
 import type { BikeSim } from "./sim";
 
 const SLOTS = 3;
 const PIECES = 34;
+/** Billows of dust per impact. */
+const PUFFS = 8;
 const GRAVITY = 24;
 const TONES = ["#7a4a3a", "#5a3a30", "#8a8579", "#4a3028", "#6b5d52"];
 
@@ -26,9 +28,10 @@ interface Piece {
  * flying through the air.
  */
 export function BikeBombs({ sim }: { sim: React.RefObject<BikeSim> }) {
-  const tex = useMemo(radialTexture, []);
   const marks = useRef<(THREE.Group | null)[]>([]);
-  const dust = useRef<(THREE.Sprite | null)[]>([]);
+  const dust = useMemo(() => new Cards(SLOTS * PUFFS, "smoke"), []);
+  const burst = useMemo(() => new Cards(SLOTS, "halo", { haze: 0.004 }), []);
+  useEffect(() => () => (dust.dispose(), burst.dispose()), [dust, burst]);
   const flash = useRef<THREE.PointLight>(null);
   const chunks = useRef<(THREE.InstancedMesh | null)[]>([]);
   const last = useRef(Array.from({ length: SLOTS }, () => ({ x: 0, z: 0, t: -99, fired: true })));
@@ -84,15 +87,22 @@ export function BikeBombs({ sim }: { sim: React.RefObject<BikeSim> }) {
           pc.scale = 0.14 + ((n * 13) % 7) * 0.05;
         });
       }
-      const sprite = dust.current[i];
-      if (sprite) {
-        sprite.visible = age >= 0 && age < 3.2;
-        sprite.position.set(L.x, 1.8 + age * 1.6, L.z);
-        sprite.scale.setScalar(4 + age * 9);
-        const m = sprite.material as THREE.SpriteMaterial;
-        m.opacity = Math.max(0, 0.8 - age * 0.28);
-        m.color.set(age < 0.1 ? "#fff1c8" : age < 0.5 ? "#c88a50" : "#6a5f55");
+      // a ring of dust that rolls outward and a column that shoots up, brown and lit by the blast at first
+      const live = age >= 0 && age < 3.6;
+      for (let k = 0; k < PUFFS; k++) {
+        const n = i * PUFFS + k;
+        const up = k < 3;
+        const a = (k / (PUFFS - 3)) * Math.PI * 2 + i;
+        const go = live ? 1 - Math.exp(-2.6 * age) : 0;
+        const reach = up ? 0 : 4.6 * go;
+        const size = live ? (up ? 3 + go * (4 + k * 1.6) : 2.2 + go * 5) : 0;
+        const fire = Math.exp(-age * 7);
+        dust.set(n, L.x + Math.cos(a) * reach, up ? 0.8 + go * (2.6 + k * 2.4) + age * 0.5 : 0.7 + go * 0.9, L.z + Math.sin(a) * reach, size, size, live ? 0.95 * Math.pow(1 - age / 3.6, 1.2) : 0, n * 0.43, age * 0.35);
+        dust.color(n, 0.1 + 2.2 * fire, 0.075 + 0.95 * fire, 0.06 + 0.25 * fire);
       }
+      const ball = age >= 0 && age < 0.5 ? Math.pow(1 - age / 0.5, 2) : 0;
+      burst.set(i, L.x, 1.8, L.z, 26, 22, ball);
+      burst.color(i, 1, 0.62, 0.28);
       // one flash light for all bombs: the most recent impact takes it
       if (flash.current && age >= 0 && age < 0.6 && L.t >= flashT) {
         flashT = L.t;
@@ -120,10 +130,14 @@ export function BikeBombs({ sim }: { sim: React.RefObject<BikeSim> }) {
         }
       }
     }
+    dust.commit(s.t);
+    burst.commit(s.t);
   });
 
   return (
     <>
+      <primitive object={dust.mesh} />
+      <primitive object={burst.mesh} />
       <pointLight ref={flash} color="#ffd9a0" intensity={0} distance={40} decay={1.6} />
       {Array.from({ length: SLOTS }, (_, i) => (
         <group key={i}>
@@ -141,9 +155,6 @@ export function BikeBombs({ sim }: { sim: React.RefObject<BikeSim> }) {
               <meshBasicMaterial color="#fff0d8" transparent opacity={0.4} depthWrite={false} toneMapped={false} />
             </mesh>
           </group>
-          <sprite ref={(m) => void (dust.current[i] = m)} visible={false}>
-            <spriteMaterial map={tex} transparent depthWrite={false} />
-          </sprite>
           {TUNING.gfx.life && (
             <instancedMesh ref={(m) => void (chunks.current[i] = m)} args={[undefined, undefined, PIECES]} frustumCulled={false} visible={false} castShadow>
               <boxGeometry />

@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useMemo } from "react";
 import * as THREE from "three";
-import { Instanced, Model, glow, place, preload, type ModelName } from "@/components/canal/Kit";
+import { Instanced, Model, place, preload, type ModelName } from "@/components/canal/Kit";
+import { useMirror, type MirrorSpec } from "@/components/canal/mirror";
+import { useRim } from "@/components/canal/Figure";
 import { useWetStreet } from "@/components/canal/WetStreet";
 import { rng } from "@/components/canal/layout";
-import { radialTexture } from "@/components/canal/textures";
 import { TUNING } from "@/game/tuning";
 import { BikeBombs } from "./BikeBombs";
+import { FIRES, Fires } from "./BikeFires";
 import { BikeLife } from "./BikeLife";
 import { BikeSky } from "./BikeSky";
 import { STREET, type BikeSim } from "./sim";
@@ -20,16 +21,12 @@ const CHUNK = 48;
 export const HW = STREET.halfWidth;
 const SIDEWALK = 1.7;
 
-/** Fires in the ground floors along the street: flames, smoke, a light, and glow in the windows. */
-export const FIRES = [
-  { x: -(HW + 2.4), y: 0.9, z: STREET.ruin.z, s: 1.9 },
-  { x: -(HW - 0.2), y: 1.6, z: -41, s: 1 },
-  { x: HW - 0.2, y: 1.7, z: -78, s: 1.1 },
-  { x: -(HW - 0.2), y: 1.6, z: -106, s: 0.9 },
-];
+/** The houses as the puddles mirror them, photographed once (`mirror.ts`). */
+const MIRROR: MirrorSpec = { half: HW + 0.3, depth: 0.2, from: -160, to: 18, height: 15 };
 
 function Street() {
-  const ground = useWetStreet(60, HW * 2 + 0.6, "#cfc8d0");
+  const mirror = useMirror(MIRROR);
+  const ground = useWetStreet(60, HW * 2 + 0.6, "#cfc8d0", mirror);
   const walk = useWetStreet(60, SIDEWALK, "#948b84");
   const p = useMemo(() => {
     const r = rng(1126);
@@ -62,7 +59,7 @@ function Street() {
   }, []);
   return (
     <>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0, -85]} receiveShadow>
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0, -85]} receiveShadow userData={{ noMirror: true }}>
         <planeGeometry args={[HW * 2 + 0.6, 240]} />
         <primitive object={ground} attach="material" />
       </mesh>
@@ -128,99 +125,8 @@ function ShelterSign() {
   );
 }
 
-/**
- * Real lights for the fires: fewer than there are fires, handed to the fires nearest the player and
- * faded out with distance before they move on. Every point light costs every lit pixel of the street,
- * and the number of lights must stay the same (a change recompiles every shader).
- */
-export const FIRE_LIGHTS = 3;
-// At most three fires lie within twice this distance of each other, so no lit fire ever loses its light.
-export const FIRE_REACH = 44;
-const BY_DISTANCE = FIRES.map((_, i) => i);
-
-/** Flames, smoke columns and the light and glow on the ground that they throw. */
-function Fires({ sim }: { sim: React.RefObject<BikeSim> }) {
-  const tex = useMemo(radialTexture, []);
-  const flames = useRef<(THREE.Sprite | null)[]>([]);
-  const smoke = useRef<(THREE.Sprite | null)[]>([]);
-  const lights = useRef<(THREE.PointLight | null)[]>([]);
-  const SMOKE = 6;
-
-  useEffect(() => {
-    FIRES.forEach((f, i) => glow.uFire.value[i].set(f.x, f.z, 2.4 * f.s));
-    glow.uWindowGlow.value = 1;
-    return () => {
-      glow.uWindowGlow.value = 0;
-      glow.uFire.value.forEach((v) => v.set(0, 9999, 0));
-    };
-  }, []);
-
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
-    FIRES.forEach((f, i) => {
-      for (let k = 0; k < 4; k++) {
-        const sp = flames.current[i * 4 + k];
-        if (!sp) continue;
-        const ph = i * 3 + k * 1.7;
-        const fl = 0.7 + 0.3 * Math.sin(t * (8 + k * 2.3) + ph) * Math.sin(t * 5.1 + ph * 2);
-        sp.position.set(f.x + 0.5 + Math.sin(t * 2.2 + ph) * 0.25, f.y + 0.2 + fl * 0.9 * f.s + k * 0.55 * f.s, f.z + (k - 1.5) * 0.8 * f.s);
-        sp.scale.set((3.1 - k * 0.5) * f.s * fl, (5.2 - k * 0.8) * f.s * fl, 1);
-      }
-      for (let k = 0; k < SMOKE; k++) {
-        const s = smoke.current[i * SMOKE + k];
-        if (!s) continue;
-        const rise = (t * 0.16 + k / SMOKE + i * 0.17) % 1;
-        s.position.set(f.x + Math.sin(t * 0.3 + k * 2) * 1.2 + rise * 5, f.y + 1 + rise * 15 * f.s, f.z - rise * 4);
-        s.scale.setScalar((4.5 + rise * 12) * (0.8 + f.s * 0.3));
-        const m = s.material as THREE.SpriteMaterial;
-        m.opacity = 0.62 * (1 - rise) * Math.min(1, rise * 6);
-        m.color.setRGB(0.12 + 0.5 * (1 - rise) * (1 - rise), 0.1 + 0.2 * (1 - rise) * (1 - rise), 0.1 + 0.05 * (1 - rise));
-      }
-    });
-
-    // the fire lights go to the fires nearest to where the player looks
-    const focus = sim.current.z - 12;
-    BY_DISTANCE.sort((a, b) => Math.abs(FIRES[a].z - focus) - Math.abs(FIRES[b].z - focus));
-    for (let k = 0; k < FIRE_LIGHTS; k++) {
-      const light = lights.current[k];
-      const i = BY_DISTANCE[k];
-      const f = FIRES[i];
-      if (!light || f === undefined) continue;
-      const near = THREE.MathUtils.smoothstep(FIRE_REACH - Math.abs(f.z - focus), 0, FIRE_REACH * 0.5);
-      light.position.set(f.x * 0.9, f.y + 0.6, f.z);
-      light.intensity = near * 90 * f.s * (0.75 + 0.25 * Math.sin(t * 9 + i * 2) * Math.sin(t * 5.3 + i));
-    }
-  });
-
-  const add = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending } as const;
-  return (
-    <>
-      {Array.from({ length: FIRE_LIGHTS }, (_, k) => (
-        <pointLight key={k} ref={(m) => void (lights.current[k] = m)} color="#ff8a3a" intensity={0} distance={19} decay={1.5} />
-      ))}
-      {FIRES.map((f, i) => (
-        <group key={i}>
-          {[0, 1, 2, 3].map((k) => (
-            <sprite key={k} ref={(m) => void (flames.current[i * 4 + k] = m)}>
-              <spriteMaterial map={tex} color={k < 2 ? "#ff7a1c" : "#ffc060"} {...add} opacity={1 - k * 0.1} />
-            </sprite>
-          ))}
-          <mesh rotation-x={-Math.PI / 2} position={[f.x * 0.82, 0.04, f.z]}>
-            <circleGeometry args={[7 * f.s, 28]} />
-            <meshBasicMaterial color="#ff6a1c" {...add} opacity={0.1} />
-          </mesh>
-          {Array.from({ length: SMOKE }, (_, k) => (
-            <sprite key={k} ref={(m) => void (smoke.current[i * SMOKE + k] = m)}>
-              <spriteMaterial map={tex} transparent depthWrite={false} />
-            </sprite>
-          ))}
-        </group>
-      ))}
-    </>
-  );
-}
-
 export function BikeWorld({ sim }: { sim: React.RefObject<BikeSim> }) {
+  useRim("#ff9a52", 1.5, [0, 0.5, -1]);
   return (
     <group>
       <BikeSky />

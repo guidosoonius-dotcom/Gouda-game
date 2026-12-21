@@ -3,8 +3,9 @@ toward +X. Origin at ground level, middle of the facade.
 
 Detail: six-pane windows with white frames, stone sills and lintels, brick bands at every floor,
 a drainpipe, a shop front with awning on some houses, finials and chimneys. `damage` adds blown-out
-windows, soot above them, a broken gable top and a few missing roof tiles (the bomb damage seen in
-chapter 5). Windows are dark: the game lights them."""
+windows, a broken gable top and bare rafters behind it (the bomb damage seen in chapter 5). Windows
+are dark: the game lights them, and the game's shader blackens the walls around its fires."""
+import math
 import random
 from _lib import Builder, export, preview, reset
 
@@ -45,7 +46,6 @@ def window(b, y, z, w=0.86, h=1.5, broken=False, shutters=False, rnd=None, inset
     b.box((0.05, w + 0.12, h + 0.1), (-0.03 + d, y, z), "WindowDark" if broken else "WoodWhite")
     b.box((0.04, w - 0.04, h - 0.04), (-0.07 + d, y, z), "WindowDark" if broken else "Glass")
     if broken:
-        b.box((0.03, w + 0.5, 0.8), (-0.01, y, z + h / 2 + 0.45), "Soot")       # soot streak above
         b.box((0.06, 0.05, h * 0.6), (-0.09 + d, y + 0.1, z - 0.15), "WoodWhite", rot=(0.5, 0, 0.35))
         return
     # glazing bars: flat strips on the glass (a box each would cost six times the triangles)
@@ -86,6 +86,23 @@ def front_wall(b, width, eaves, holes, mat):
         b.quad([(0, y, 0), (WALL, y, 0), (WALL, y, eaves), (0, y, eaves)], mat, (0, s, 0))
 
 
+def awning(b, w, z0, z1, out):
+    """A striped canvas awning over the shop front: it sags between its ribs, with a scalloped valance."""
+    n = 9
+    for i in range(n):
+        ya, yb = -w / 2 + w * i / n, -w / 2 + w * (i + 1) / n
+        mat = "Awning" if i % 2 == 0 else "AwningPale"
+        mid = (-0.05 - out * 0.52, (z0 + z1) / 2 - 0.07)
+        top = [(-0.05, z0), mid, (-0.05 - out, z1)]
+        for (xa, za), (xb, zb) in zip(top, top[1:]):
+            for up in (1, -1):                                                     # canvas has two sides
+                b.quad([(xa, ya, za), (xa, yb, za), (xb, yb, zb), (xb, ya, zb)], mat, (-0.3 * up, 0, up))
+        for d in (-1, 1):
+            b.poly([(-0.05 - out, ya, z1), (-0.05 - out, yb, z1), (-0.05 - out, yb, z1 - 0.14), (-0.05 - out, (ya + yb) / 2, z1 - 0.24), (-0.05 - out, ya, z1 - 0.14)][::d], mat)
+    for s in (-1, 1):
+        b.box((out, 0.03, 0.03), (-0.05 - out / 2, s * w / 2, z1 + 0.02), "Metal")
+
+
 def build(kind, name, width, eaves, brick="Brick", damage=False, shop=False, seed=1):
     reset()
     rnd = random.Random(seed)
@@ -95,17 +112,41 @@ def build(kind, name, width, eaves, brick="Brick", damage=False, shop=False, see
     b.box((0.1, width + 0.04, 0.45), (-0.03, 0, 0.22), "Stone")                    # plinth
     prof, ridge = profile(kind, width, eaves)
     if damage:
-        # a chunk of the gable is gone: cut the profile off along a jagged line
-        prof = [(y, min(z, eaves + 0.5 + 0.9 * abs(y) / (width / 2) + 0.7 * rnd.random())) if z > eaves + 0.5 else (y, z) for y, z in prof]
+        # the blast took the gable top: what is left ends in a jagged line of broken courses, higher
+        # at the sides than in the middle. Everything that stood on the lost part went with it.
+        def upto(y):
+            for (y0, z0), (y1, z1) in zip(prof, prof[1:]):
+                if y0 <= y <= y1 and y1 > y0:
+                    return z0 + (z1 - z0) * (y - y0) / (y1 - y0)
+            return eaves
+        cut, n = [(-width / 2, eaves)], 15
+        for i in range(n + 1):
+            y = -width / 2 + width * i / n
+            z = min(upto(y), eaves + 0.35 + 1.5 * (abs(y) / (width / 2)) ** 1.5 + 0.55 * rnd.random())
+            y0 = max(-width / 2, y - width / n / 2)
+            cut += [(y0, z), (min(width / 2, y0 + width / n * (0.5 if i in (0, n) else 1)), z)]
+        prof = cut + [(width / 2, eaves)]
     b.loft([[(0.0, y, z) for y, z in prof], [(0.4, y, z) for y, z in prof]], brick)
-    top = eaves + (1.3 if damage else ridge)
-    b.loft([[(x, -width / 2, eaves), (x, width / 2, eaves), (x, 0, top)] for x in (0.4, DEPTH)], "Roof")
+    top = eaves + ridge
+    if damage:
+        # the front of the roof is gone too: bare rafters, charred, before the tiles that still lie
+        b.loft([[(x, -width / 2, eaves), (x, width / 2, eaves), (x, 0, top)] for x in (3.4, DEPTH)], "Roof")
+        run, slope = math.hypot(width / 2, ridge), math.atan2(ridge, width / 2)
+        for i, x in enumerate((0.9, 1.7, 2.5, 3.2)):
+            for s in (-1, 1):
+                k = 1.0 if i > 1 else 0.45 + 0.4 * rnd.random()    # the first ones broke off short
+                b.box((0.12, run * k, 0.16), (x, s * (width / 2 - width / 4 * k), eaves + ridge / 2 * k), "Soot", rot=(-s * slope, 0, 0))
+        b.box((1.6, 0.14, 0.2), (2.7, 0, top - 0.1), "Soot")
+    else:
+        b.loft([[(x, -width / 2, eaves), (x, width / 2, eaves), (x, 0, top)] for x in (0.4, DEPTH)], "Roof")
     b.box((0.14, width + 0.12, 0.2), (-0.05, 0, eaves - 0.12), "WoodWhite")        # gutter board
     b.box((0.1, width + 0.06, 0.1), (-0.04, 0, eaves - 0.3), "Stone")              # cornice moulding
     for z in (2.9, 5.7, 8.5):                                                      # brick bands per floor
         if z < eaves - 0.3:
             b.box((0.06, width + 0.02, 0.16), (-0.02, 0, z), "Stone")
-    if kind == "trap":
+    if damage:
+        pass
+    elif kind == "trap":
         sw, sh = width * 0.105, 0.62
         for i in range(5):
             for s in (-1, 1):
@@ -124,9 +165,12 @@ def build(kind, name, width, eaves, brick="Brick", damage=False, shop=False, see
         b.box((0.06, width - 1.6, 2.0), (-0.1 + INSET, 0.2, 1.5), "Glass")
         for y in range(-2, 3):
             b.box((0.07, 0.06, 2.0), (-0.12 + INSET, 0.2 + y * (width - 1.8) / 5, 1.5), "WoodDark")
-        b.loft([[(-0.05, -width / 2 + 0.4, 3.1), (-0.05, width / 2 - 0.4, 3.1), (-1.0, width / 2 - 0.4, 2.65), (-1.0, -width / 2 + 0.4, 2.65)],
-                [(-0.05, -width / 2 + 0.4, 3.1), (-0.05, width / 2 - 0.4, 3.1), (-1.0, width / 2 - 0.4, 2.65), (-1.0, -width / 2 + 0.4, 2.65)]], "Awning")
-        b.box((0.9, 0.7, 2.2), (-0.5, -width / 2 + 0.6, 1.2), "WoodDark")  # door
+        awning(b, width - 0.8, 3.15, 2.62, 1.15)
+        y = -width / 2 + 0.5                                                       # the shop door beside it
+        b.box((0.1, 0.86, 2.4), (-0.02, y, 1.2), "WoodWhite")
+        b.box((0.06, 0.7, 2.26), (-0.06, y, 1.18), "WoodDark")
+        b.box((0.05, 0.5, 1.0), (-0.085, y, 1.62), "Glass")
+        b.box((0.4, 0.95, 0.12), (-0.2, y, 0.06), "Stone")
     else:
         holes.append((-width * 0.27, 1.65, 1.2, 2.9))                            # door with fanlight
         b.box((0.08, 1.2, 2.9), (0.15, -width * 0.27, 1.65), "WoodDark")
@@ -140,13 +184,13 @@ def build(kind, name, width, eaves, brick="Brick", damage=False, shop=False, see
         for y in (-width * 0.3, 0, width * 0.3):
             holes.append((y, z, *opening(0.86, 1.5)))
             window(b, y, z, broken=damage and rnd.random() < 0.55, rnd=rnd)
-    window(b, 0, eaves + 1.25, w=0.7, h=1.0, broken=damage and rnd.random() < 0.5, rnd=rnd, inset=0)
+    if not damage:
+        window(b, 0, eaves + 1.25, w=0.7, h=1.0, rnd=rnd, inset=0)
     front_wall(b, width, eaves, holes, brick)
-    b.box((0.9, 0.14, 0.14), (-0.3, 0, eaves + 2.15), "WoodDark")                  # hoisting beam
+    if not damage:
+        b.box((0.9, 0.14, 0.14), (-0.3, 0, eaves + 2.15), "WoodDark")              # hoisting beam
     b.box((0.04, 0.04, eaves), (-0.18, width / 2 - 0.12, eaves / 2), "Metal")      # drainpipe
     if damage:
-        for _ in range(6):                                                         # soot patches on the brick
-            b.box((0.07, 0.8 + rnd.random() * 0.9, 1.0 + rnd.random() * 1.6), (-0.04, (rnd.random() - 0.5) * (width - 1), 2.5 + rnd.random() * (eaves - 3)), "Soot")
         for _ in range(7):                                                         # rubble on the ledge
             b.box((0.3, 0.25, 0.18), (-0.25, (rnd.random() - 0.5) * width, 0.35), "BrickDark", rot=(0, 0, rnd.random() * 3))
     b.build()
