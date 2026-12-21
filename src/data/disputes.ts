@@ -33,7 +33,7 @@ export const DISPUTES = {
     question: "Was er in 1942 al een Goudse Zeilweek?",
     intro: "Twee bronnen vertellen het anders. Misschien bedoelen ze niet hetzelfde: een zeilweek van één vereniging, of een van twee samen.",
     voices: [
-      { year: "1942", who: "Programma's in het Streekarchief Midden-Holland (Collectie varia, inv.nr. 307)", says: "Er zijn programma's van de ‘Goudse zeilweek 1942’, en een uitnodiging voor die van 1943." },
+      { year: "1942", who: "Programma’s in het Streekarchief Midden-Holland (Collectie varia, inv.nr. 307)", says: "Er zijn programma’s van de ‘Goudse zeilweek 1942’, en een uitnodiging voor die van 1943." },
       { year: "recent", who: "Zeilvereniging Elfhoeven, ‘Historie’", says: "De eerste gezamenlijke Goudse Zeilweek was met Pinksteren 1946." },
     ],
     settled: ["zeil.archief", "zeil.elfhoeven"],

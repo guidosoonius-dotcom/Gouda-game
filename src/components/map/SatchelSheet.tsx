@@ -106,7 +106,7 @@ export function SatchelSheet({ onClose }: { onClose: () => void }) {
                           <button type="button" onClick={() => pick(it.id)} className="relative flex h-full min-h-[118px] w-full flex-col items-center gap-1.5 bg-parchment px-1.5 pb-2 pt-2.5 text-ink">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={lookSrc(it.look)} alt="" className="h-[52px] w-auto object-contain" />
-                            <span className="line-clamp-3 text-center font-news text-[length:calc(12.5px*var(--ts,1))] font-semibold leading-tight">{it.title}</span>
+                            <span className="line-clamp-5 text-balance text-center font-news text-[length:calc(12.5px*var(--ts,1))] font-semibold leading-tight">{it.title}</span>
                             {it.fiction && <span className="font-stamp text-[length:calc(11px*var(--ts,1))] tracking-[0.12em] text-wax">FICTIE</span>}
                             {fresh.includes(it.id) && (
                               <span className="absolute -right-1 -top-1 bg-wax px-1 font-label text-[length:calc(11px*var(--ts,1))] font-bold tracking-[0.1em] text-[#f3d6c4]">NIEUW</span>

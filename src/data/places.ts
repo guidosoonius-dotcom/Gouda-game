@@ -1,4 +1,4 @@
-/** Every place in the game: the five evenings and the side stories. */
+/** Every place in the game: the six chapters and the side stories. */
 import { CHAPTERS, type Chapter, type DossierPage } from "./chapters";
 import { SIDES } from "./sides";
 

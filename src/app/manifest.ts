@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Koerier aan de Gouwe",
     short_name: "Koerier",
-    description: "Vijf avonden in Gouda, 1940–1945. Een historische locatiegame.",
+    description: "Zes dagen in Gouda, 1940–1945. Een historische locatiegame.",
     lang: "nl",
     start_url: "/",
     scope: "/",

@@ -109,15 +109,21 @@ export function TitleScreen() {
       />
 
       <div className="absolute inset-x-6 top-[max(54px,env(safe-area-inset-top))] flex items-center gap-3">
-        <span className="label text-[length:calc(11px*var(--ts,1))] tracking-[0.27em] text-bone">Vijf avonden in Gouda</span>
+        <span className="label text-[length:calc(11px*var(--ts,1))] tracking-[0.27em] text-bone">Zes dagen in Gouda</span>
         <span className="h-px flex-1 bg-bone/40" />
         <span className="label text-[length:calc(11px*var(--ts,1))] tracking-[0.27em] text-bone">1940—1945</span>
       </div>
 
-      <div className="absolute inset-x-6 bottom-[max(30px,env(safe-area-inset-bottom))] flex flex-col gap-[22px]">
+      <div className="absolute inset-x-6 bottom-[max(30px,env(safe-area-inset-bottom))] isolate flex flex-col gap-[22px] [@media(max-height:700px)]:gap-4">
+        {/* belongs to the text, not to the picture: the words stay readable however high they reach */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-x-6 -bottom-10 -top-14 -z-10"
+          style={{ background: "linear-gradient(180deg, rgba(10,13,17,0) 0%, rgba(10,13,17,.55) 18%, rgba(10,13,17,.86) 42%, #0a0d11 70%)" }}
+        />
         <h1 className="m-0 flex flex-col font-normal">
-          <span className="font-fell text-[length:calc(76px*var(--ts,1))] leading-[0.86] tracking-[-1.5px]">Koerier</span>
-          <span className="pl-1 font-fell text-[length:calc(36px*var(--ts,1))] italic leading-[1.1] text-ochre">aan de Gouwe</span>
+          <span className="font-fell text-[length:calc(76px*var(--ts,1))] leading-[0.86] [@media(max-height:700px)]:text-[length:calc(58px*var(--ts,1))] tracking-[-1.5px]">Koerier</span>
+          <span className="pl-1 font-fell text-[length:calc(36px*var(--ts,1))] italic leading-[1.1] [@media(max-height:700px)]:text-[length:calc(28px*var(--ts,1))] text-ochre">aan de Gouwe</span>
         </h1>
         <p className="m-0 max-w-[310px] font-type text-[length:calc(15px*var(--ts,1))] leading-[1.55] text-[#d8d0be]">
           Gouda, mei 1940. De grond trilt, het glas moet weg, en iemand vraagt je om een papier dat je maar één keer
@@ -152,13 +158,13 @@ export function TitleScreen() {
             KOPTELEFOON AANBEVOLEN · 12+
           </span>
           <span className="flex flex-wrap items-center gap-x-5">
-            <button type="button" onClick={() => setSettings(true)} className="py-3 tracking-[0.15em] underline decoration-dotted underline-offset-4">
+            <button type="button" onClick={() => setSettings(true)} className="min-h-11 py-3 tracking-[0.15em] underline decoration-dotted underline-offset-4">
               INSTELLINGEN
             </button>
-            <button type="button" onClick={() => setReread(true)} className="py-3 tracking-[0.15em] underline decoration-dotted underline-offset-4">
+            <button type="button" onClick={() => setReread(true)} className="min-h-11 py-3 tracking-[0.15em] underline decoration-dotted underline-offset-4">
               ZO WERKT HET
             </button>
-            <button type="button" onClick={() => setAbout(true)} className="py-3 tracking-[0.15em] underline decoration-dotted underline-offset-4">
+            <button type="button" onClick={() => setAbout(true)} className="min-h-11 py-3 tracking-[0.15em] underline decoration-dotted underline-offset-4">
               OVER DIT SPEL
             </button>
           </span>

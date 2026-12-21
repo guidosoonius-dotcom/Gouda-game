@@ -133,8 +133,8 @@ export function CanalGuards({ sim }: { sim: SimRef }) {
   const spot = useRef<THREE.SpotLight>(null);
   const point = useRef<THREE.PointLight>(null);
   const target = useMemo(() => new THREE.Object3D(), []);
-  const beamA = useBeam(COURSE.beam.radius, 0.95);
-  const beamB = useBeam(COURSE.band.half, 0.5);
+  const beamA = useBeam(COURSE.beam.radius, 0.95, undefined, 0);
+  const beamB = useBeam(COURSE.band.half, 0.5, undefined, 0);
   const poolA = usePool(false, 0.4);
   const poolB = usePool(true, 0.32);
 

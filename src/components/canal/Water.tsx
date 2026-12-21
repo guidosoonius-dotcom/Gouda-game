@@ -150,7 +150,7 @@ function useWater(moonAt: [number, number, number]) {
             }
             // the moon breaks into sparks on the crests, in a path that runs from it to the viewer
             float moon = max(dot(r, uMoon), 0.0);
-            light += vec3(0.72, 0.85, 1.0) * (pow(moon, 1800.0) * 0.8 + pow(moon, 260.0) * 0.09 + pow(moon, 26.0) * 0.026);
+            light += vec3(0.72, 0.85, 1.0) * (pow(moon, 1800.0) * 0.5 + pow(moon, 260.0) * 0.05 + pow(moon, 26.0) * 0.022);
             totalEmissiveRadiance += light * wShade + vec3(0.32, 0.4, 0.46) * wFoam * 0.5;
             radiance = vec3(0.0);
             irradiance *= wShade;

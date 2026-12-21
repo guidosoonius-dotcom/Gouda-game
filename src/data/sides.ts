@@ -479,7 +479,7 @@ export const SIDES: Chapter[] = [
     puzzle: {
       kind: "zeil",
       title: "Rond de boeien",
-      intro: "De wedstrijd en jouw boot zijn verzonnen; de programma's van de zeilweek liggen echt in het archief. Tik op een vak naast de boot.",
+      intro: "De wedstrijd en jouw boot zijn verzonnen; de programma’s van de zeilweek liggen echt in het archief. Tik op een vak naast de boot.",
       done: "Bij de finish klinkt een toeter. Op de steiger zegt iemand dat het net is alsof er geen oorlog is. Niemand antwoordt.",
     },
     mirror: {
@@ -487,13 +487,13 @@ export const SIDES: Chapter[] = [
       dateline: "REEUWIJK · ZOMER 1942",
       story: () => ({
         headline: "Kleine boot rondt beide boeien; zeilweek gaat door",
-        body: "Je zat met je voeten in het water en het zeil boven je hoofd. Bij boei 2 riep de schipper dat je goed had gekeken. ’s Avonds fietste je terug naar de stad, met verbrande handen.",
+        body: "Je zat met je voeten in het water en het zeil boven je hoofd. Bij boei 2 riep de schipper dat je goed had gekeken. ’s\u00a0Avonds fietste je terug naar de stad, met verbrande handen.",
       }),
       scan: { label: "PROGRAMMA · Goudse Zeilweek 1942", credit: "Streekarchief Midden-Holland, Collectie varia (0200), inv.nr. 307 · nog in te zien" },
       notice: {
         title: "Wat bewaard bleef",
         fact: "zeil.archief",
-        body: "De schipper en de wedstrijd zijn verzonnen. De programma's van de zeilweek niet. Maar niet elke bron noemt 1942: lees ze naast elkaar in de krant.",
+        body: "De schipper en de wedstrijd zijn verzonnen. De programma’s van de zeilweek niet. Maar niet elke bron noemt 1942: lees ze naast elkaar in de krant.",
       },
       reward: "Een programma van de zeilweek (een afschrift)",
     },

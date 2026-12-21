@@ -103,7 +103,7 @@ export function RoofHud({ hud, onDown, onUp }: { hud: RoofHudState; onDown: () =
         )}
       </div>
 
-      <p className="absolute inset-x-10 bottom-[196px] m-0 text-center font-fell text-[length:calc(16px*var(--ts,1))] italic leading-snug tracking-normal">{caption(hud)}</p>
+      <p className="absolute inset-x-10 bottom-[196px] m-0 text-balance text-center font-fell text-[length:calc(16px*var(--ts,1))] italic leading-snug tracking-normal">{caption(hud)}</p>
 
       <button
         type="button"

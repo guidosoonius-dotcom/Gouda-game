@@ -16,6 +16,7 @@ export function AcrosticPuzzle({ puzzle, onSolved }: { puzzle: Acrostic; onSolve
   const showLetters = solved || tries >= 3;
 
   const check = () => {
+    if (!norm(entry)) return;
     if (norm(entry) === norm(puzzle.answer)) {
       setSolved(true);
       onSolved();
@@ -29,7 +30,14 @@ export function AcrosticPuzzle({ puzzle, onSolved }: { puzzle: Acrostic; onSolve
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1.5 bg-[#e9e1cc] px-4 py-4 text-ink shadow-[0_10px_24px_rgba(0,0,0,.45)]">
-        <span className="text-center font-stamp text-[length:calc(15px*var(--ts,1))] tracking-[0.18em]">{puzzle.heading}</span>
+        <span className="text-center font-stamp text-[length:calc(15px*var(--ts,1))] tracking-[0.18em]">
+          {/* two lines, broken where the dot stands and not after it */}
+          {puzzle.heading.split(" · ").map((part) => (
+            <span key={part} className="block">
+              {part}
+            </span>
+          ))}
+        </span>
         <span className="mb-1 h-px bg-ink/40" />
         {puzzle.lines.map((line) => (
           <p key={line} className="m-0 font-type text-[length:calc(14.5px*var(--ts,1))] leading-[1.45]">

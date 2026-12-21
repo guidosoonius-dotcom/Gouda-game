@@ -98,7 +98,7 @@ export function ToonbankPuzzle({ onSolved }: { onSolved: () => void }) {
 
   return (
     // fills the screen: the painted scene gives way first on a small phone, the counter never scrolls
-    <div className="-mx-5 flex min-h-0 flex-1 flex-col">
+    <div className="-mx-5 -mb-[calc(24px+env(safe-area-inset-bottom))] flex min-h-0 flex-1 flex-col">
       <CounterHud shop={shop} />
       <div className="relative mx-4 min-h-[104px] max-h-[300px] flex-[1_1_200px] overflow-hidden bg-slate">
         <AnimatePresence initial={false}>
@@ -113,11 +113,11 @@ export function ToonbankPuzzle({ onSolved }: { onSolved: () => void }) {
             transition={{ duration: 0.5 }}
           />
         </AnimatePresence>
-        <span className={`absolute left-3 top-3 bg-paper px-2 py-1 font-label ${TS[12]} font-bold text-ink`}>
+        <span className={`absolute left-3 top-3 max-w-[calc(100%-186px)] bg-paper px-2 py-1 font-label ${TS[12]} font-bold text-ink`}>
           {customer.name} · {customer.mouths} {customer.mouths === 1 ? "mond" : "monden"}
         </span>
         {step === "coupons" && (
-          <div className="absolute right-3 top-3 flex w-[150px] flex-col border-[3px] border-[#5b4630] bg-[#1f2e27]/95 px-2.5 py-1.5 font-type text-paper">
+          <div className="absolute right-3 top-3 flex w-[156px] flex-col border-[3px] border-[#5b4630] bg-[#1f2e27]/95 px-2.5 py-1.5 font-type text-paper">
             <span className={`${TS[11]} tracking-[0.06em] text-[#c9d7c8]`}>{BOARD[0].toUpperCase()}</span>
             {BOARD.slice(1).map((l) => (
               <span key={l} className={`${TS[12]} leading-snug`}>
@@ -128,7 +128,7 @@ export function ToonbankPuzzle({ onSolved }: { onSolved: () => void }) {
         )}
       </div>
       <div aria-hidden="true" className="mx-2 h-3 flex-none border-t-[3px] border-[#8a6342] bg-[#5a3d27] shadow-[0_6px_12px_rgba(0,0,0,.5)]" />
-      <div className="flex flex-[1_0_auto] flex-col gap-2 px-4 pb-3 pt-2.5" style={{ background: "#4a3424 url(/img/markt/counter.webp) center/cover" }}>
+      <div className="flex flex-[1_0_auto] flex-col gap-2 px-4 pb-[calc(24px+env(safe-area-inset-bottom))] pt-2.5" style={{ background: "#4a3424 url(/img/markt/counter.webp) center/cover" }}>
         <div className="flex flex-col gap-1.5">
           <CounterSteps customer={customer} step={step} />
           {hint && <p className={`m-0 font-news ${TS[15]} leading-snug text-parchment [text-shadow:0_1px_3px_rgba(0,0,0,.85)]`}>{hint}</p>}

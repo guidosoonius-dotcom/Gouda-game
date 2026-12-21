@@ -25,6 +25,7 @@ const frag = /* glsl */ `
 uniform vec3 uColor;
 uniform float uPower;
 uniform float uTime;
+uniform float uFloor;
 varying vec3 vN;
 varying vec3 vV;
 varying vec3 vW;
@@ -40,7 +41,9 @@ void main() {
   // bright where the light leaves the lamp, spread thin (and gone just before the ground) at the far end
   float fall = 1.0 / (1.0 + 2.6 * vAlong) * (1.0 - smoothstep(0.82, 1.0, vAlong));
   float mist = 0.55 + 0.9 * bn(vW * 0.55 + vec3(uTime * 0.22, uTime * 0.05, uTime * 0.12)) * (0.6 + 0.6 * bn(vW * 1.7 - vec3(uTime * 0.3, 0.0, 0.0)));
-  float a = thick * fall * mist * uPower;
+  // the lower side of a slanting cone dips into the water: let it melt away before it does, or it draws a hard arch
+  float low = smoothstep(uFloor, uFloor + 2.2, vW.y);
+  float a = thick * fall * mist * uPower * low;
   a += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
   gl_FragColor = vec4(uColor, max(a, 0.0));
   #include <tonemapping_fragment>
@@ -49,15 +52,16 @@ void main() {
 
 /**
  * A searchlight's beam in the damp air: a cone whose edges melt away, with drifting mist in it.
- * `aim(from, to)` points it; radius is that of the pool of light at the far end.
+ * `aim(from, to)` points it; radius is that of the pool of light at the far end; `floor` is the height
+ * of the ground or water it falls on.
  */
-export function useBeam(radius: number, power = 0.5, color = "#ffd98a") {
+export function useBeam(radius: number, power = 0.5, color = "#ffd98a", floor = -100) {
   const mesh = useMemo(() => {
     const g = new THREE.CylinderGeometry(0.06, 1, 1, 36, 6, true);
     const m = new THREE.ShaderMaterial({
       vertexShader: vert,
       fragmentShader: frag,
-      uniforms: { uColor: { value: new THREE.Color(color) }, uPower: { value: power }, uTime: sway.uTime },
+      uniforms: { uColor: { value: new THREE.Color(color) }, uPower: { value: power }, uTime: sway.uTime, uFloor: { value: floor } },
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,
@@ -68,7 +72,7 @@ export function useBeam(radius: number, power = 0.5, color = "#ffd98a") {
     mesh.renderOrder = 5;
     mesh.userData.noMirror = true;
     return mesh;
-  }, [color, power]);
+  }, [color, power, floor]);
   useEffect(() => () => (mesh.geometry.dispose(), mesh.material.dispose()), [mesh]);
   return useMemo(
     () => ({

@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
+import { Arrow } from "@/components/ui/icons";
+import { Reveal } from "@/components/ui/Reveal";
 import { emptyPlacement, evaluate, place, remove, type Placement } from "@/game/rooms";
 import { ROOM_LEVELS } from "@/data/rooms";
 import { sfx } from "@/lib/sound";
@@ -130,12 +132,12 @@ export function RoomsPuzzle({ onSolved }: { onSolved: () => void }) {
       )}
 
       {solved && !last && (
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col gap-3">
+        <Reveal className="flex flex-col gap-3">
           <MaxLetter month={level.month} text={level.letter} />
           <button type="button" onClick={nextLevel} className="flex h-[54px] items-center justify-between bg-ochre px-[18px] font-label text-[length:calc(14px*var(--ts,1))] font-bold tracking-[0.17em] text-slate">
-            {ROOM_LEVELS[li + 1].month.toUpperCase()} <span aria-hidden="true">→</span>
+            {ROOM_LEVELS[li + 1].month.toUpperCase()} <Arrow color="#14181d" />
           </button>
-        </motion.div>
+        </Reveal>
       )}
     </div>
   );

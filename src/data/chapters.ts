@@ -93,7 +93,7 @@ export interface Chapter {
   /** Typed on the index card, e.g. "14 mei 1940". */
   dateShort: string;
   time: string;
-  /** 0..1 on the 1940–1945 timeline. */
+  /** 0..1 on the timeline of the war years (`yearPos`). */
   timeline: number;
   place: string;
   placeHint: string;
@@ -122,7 +122,9 @@ export interface Chapter {
   warmup?: Puzzle;
 }
 
-export const yearPos = (year: number, month: number) => Math.max(0, (year - 1940 + (month - 1) / 12) / 5);
+/** The years on the timeline under the map: the first side story is in April 1939, the epilogue in May 1945. */
+export const TIMELINE_YEARS = [1939, 1940, 1941, 1942, 1943, 1944, 1945];
+export const yearPos = (year: number, month: number) => (year - TIMELINE_YEARS[0] + (month - 1) / 12) / TIMELINE_YEARS.length;
 
 export const CHAPTERS: Chapter[] = [
   {
@@ -546,7 +548,7 @@ export const CHAPTERS: Chapter[] = [
         image: "/img/scenes/rit.webp",
         intro: "Hier stond het huis met de werkplaats waar Natura het eten uitdeelde.",
         then: {
-          label: "FOTO · LO-leden voor de winkel van Bennis, Gouwe 30",
+          label: "FOTO · leden van de LO voor de winkel van Bennis, Gouwe 30",
           credit: "Collectie W. Gerritsen-Prevoo, in: M.J. van Dam, Gouda in de Tweede Wereldoorlog [rechten nog na te gaan]",
         },
         now: { label: "NU · Lage Gouwe 30", credit: "Foto: Gouwenaar, 2010, Wikimedia Commons (publiek domein)", image: shown(ARCHIVE.lageGouwe30) },
@@ -585,7 +587,7 @@ export const CHAPTERS: Chapter[] = [
         };
       },
       scan: {
-        label: "FOTO · LO-leden voor de winkel van Bennis, Gouwe 30",
+        label: "FOTO · leden van de LO voor de winkel van Bennis, Gouwe 30",
         credit: "Collectie W. Gerritsen-Prevoo, in: M.J. van Dam, Gouda in de Tweede Wereldoorlog (rechten nog na te gaan)",
       },
       notice: {

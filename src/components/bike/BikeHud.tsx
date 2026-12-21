@@ -79,7 +79,7 @@ export function BikeHud({
         </span>
       )}
 
-      <p className="absolute inset-x-12 bottom-[176px] m-0 text-center font-fell text-[length:calc(16px*var(--ts,1))] italic leading-snug tracking-normal">{caption(hud)}</p>
+      <p className="absolute inset-x-12 bottom-[176px] m-0 text-balance text-center font-fell text-[length:calc(16px*var(--ts,1))] italic leading-snug tracking-normal">{caption(hud)}</p>
 
       <button type="button" aria-label="Stuur naar links" className={`${zone} -left-[70px]`} {...thumb("L")}>
         <span className="label absolute left-[92px] top-[78px] text-[length:calc(12px*var(--ts,1))] tracking-[0.2em]">Links</span>

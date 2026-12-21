@@ -1,8 +1,11 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Instanced, Model, place, preload, type ModelName } from "@/components/canal/Kit";
+import { kitBox } from "@/components/canal/kitBox";
+import { MATERIALS } from "@/components/canal/materials";
 import { useMirror, type MirrorSpec } from "@/components/canal/mirror";
 import { useRim } from "@/components/canal/Figure";
 import { useWetStreet } from "@/components/canal/WetStreet";
@@ -28,6 +31,15 @@ function Street() {
   const mirror = useMirror(MIRROR);
   const ground = useWetStreet(60, HW * 2 + 0.6, "#cfc8d0", mirror);
   const walk = useWetStreet(60, SIDEWALK, "#948b84");
+  // hardstone kerbs in blocks, each a hair higher or lower than the next
+  const kerbs = useMemo(() => {
+    const r = rng(311);
+    const parts = [-1, 1].flatMap((side) =>
+      Array.from({ length: 170 }, (_, i) => kitBox(0.17, 0.15 + r() * 0.012, 1.17, ["#6f6a65", "#7a756e", "#66615d"][Math.floor(r() * 3)], "stone").translate(side * (HW + 0.3 - SIDEWALK) + (r() - 0.5) * 0.014, 0.076, 18 - i * 1.2)),
+    );
+    return mergeGeometries(parts)!;
+  }, []);
+  useEffect(() => () => kerbs.dispose(), [kerbs]);
   const p = useMemo(() => {
     const r = rng(1126);
     const rows: THREE.Matrix4[][] = GABLES.map(() => []);
@@ -69,12 +81,9 @@ function Street() {
             <boxGeometry args={[SIDEWALK, 0.14, 240]} />
             <primitive object={walk} attach="material" />
           </mesh>
-          <mesh position={[side * (HW + 0.3 - SIDEWALK), 0.075, -85]}>
-            <boxGeometry args={[0.16, 0.15, 240]} />
-            <meshStandardMaterial color="#8d867d" roughness={0.9} />
-          </mesh>
         </group>
       ))}
+      <mesh geometry={kerbs} material={MATERIALS.flat} receiveShadow />
       {GABLES.map((name, i) => (
         <Instanced key={name} name={name} placements={p.rows[i]} chunk={CHUNK} />
       ))}

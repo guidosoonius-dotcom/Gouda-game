@@ -110,7 +110,7 @@ export function RideHud({ hud, oneButton, onSteer, onHold }: { hud: RideHudState
         </div>
       </div>
 
-      <p className="absolute inset-x-6 bottom-[calc(132px+env(safe-area-inset-bottom))] m-0 text-center font-fell text-[length:calc(16px*var(--ts,1))] italic leading-snug tracking-normal">{caption(hud)}</p>
+      <p className="absolute inset-x-6 bottom-[calc(132px+env(safe-area-inset-bottom))] m-0 text-balance text-center font-fell text-[length:calc(16px*var(--ts,1))] italic leading-snug tracking-normal">{caption(hud)}</p>
 
       {!oneButton && (
         <span

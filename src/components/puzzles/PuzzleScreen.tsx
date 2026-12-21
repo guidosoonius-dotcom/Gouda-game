@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "motion/react";
 import { chapterById } from "@/data/places";
 import { useGameStore } from "@/store/useGameStore";
 import { sfx } from "@/lib/sound";
 import { Arrow, Back } from "@/components/ui/icons";
 import { Grain } from "@/components/ui/Grain";
+import { Reveal } from "@/components/ui/Reveal";
 import { WordsPuzzle } from "./WordsPuzzle";
 import { AcrosticPuzzle } from "./AcrosticPuzzle";
 import { StarsPuzzle } from "./StarsPuzzle";
@@ -27,7 +27,7 @@ export function PuzzleScreen() {
   const chapter = chapterById(chapterId);
   // A warm-up puzzle first (if any), then the main one.
   const [stage, setStage] = useState<"warmup" | "main">(chapter.warmup ? "warmup" : "main");
-  const puzzle = stage === "warmup" ? chapter.warmup! : chapter.puzzle!;
+  const puzzle = (stage === "warmup" && chapter.warmup) || chapter.puzzle!;
   const [solved, setSolved] = useState(false);
   const solve = () => {
     sfx.chime();
@@ -38,12 +38,12 @@ export function PuzzleScreen() {
   return (
     <div className="absolute inset-0 flex flex-col overflow-hidden bg-dusk text-parchment">
       <Grain id="puzzle-grain" />
-      <header className="relative flex flex-none items-center gap-3.5 px-4 pb-3 pt-[max(46px,env(safe-area-inset-top))]">
+      <header className="relative flex flex-none items-center gap-3.5 px-5 pb-1 pt-[max(46px,env(safe-area-inset-top))]">
         <button
           type="button"
           aria-label="Terug naar de kaart"
           onClick={() => go("map")}
-          className="flex h-11 w-11 flex-none items-center justify-center border border-parchment/35 bg-dusk/45"
+          className="flex h-11 w-11 flex-none items-center justify-center border border-parchment/35 bg-dusk/70"
         >
           <Back color="#ede6d6" />
         </button>
@@ -54,7 +54,7 @@ export function PuzzleScreen() {
           {puzzle.kind === "toonbank" && <p className="m-0 mt-0.5 font-news text-[length:calc(12px*var(--ts,1))] italic leading-snug text-bone">{puzzle.intro}</p>}
         </div>
       </header>
-      <div key={stage} className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-[calc(24px+env(safe-area-inset-bottom))]">
+      <div key={stage} className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pt-2.5 [mask-image:linear-gradient(transparent,#000_10px)] pb-[calc(24px+env(safe-area-inset-bottom))]">
         {puzzle.kind !== "toonbank" && <p className="m-0 font-news text-[length:calc(15.5px*var(--ts,1))] italic leading-snug text-bone">{puzzle.intro}</p>}
         {puzzle.kind === "words" && <WordsPuzzle pairs={puzzle.pairs} image={puzzle.image} onSolved={solve} />}
         {puzzle.kind === "acrostic" && <AcrosticPuzzle puzzle={puzzle} onSolved={solve} />}
@@ -67,7 +67,7 @@ export function PuzzleScreen() {
         {puzzle.kind === "ruil" && <RuilPuzzle onSolved={solve} />}
         {puzzle.kind === "zeil" && <ZeilPuzzle onSolved={solve} />}
         {solved && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="mt-auto flex flex-col gap-3 pt-2">
+          <Reveal delay={0.4} className="mt-auto flex flex-col gap-3 pt-2">
             {puzzle.kind === "rooms" && puzzle.doneImage && <img src={puzzle.doneImage.src} alt={puzzle.doneImage.alt} className="-mx-5 h-[200px] max-w-none object-cover" style={{ width: "calc(100% + 2.5rem)" }} />}
             <p className="m-0 border-l-2 border-ochre pl-3 font-news text-[length:calc(16px*var(--ts,1))] leading-snug">{puzzle.done}</p>
             <button
@@ -84,7 +84,7 @@ export function PuzzleScreen() {
               VERDER
               <Arrow color="#14181d" />
             </button>
-          </motion.div>
+          </Reveal>
         )}
       </div>
     </div>

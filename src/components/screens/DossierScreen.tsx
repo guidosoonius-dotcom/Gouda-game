@@ -3,6 +3,7 @@
 import { heroText } from "@/game/hero";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { chapterNumber } from "@/data/chapters";
 import { chapterById, dossierPages, isFinished } from "@/data/places";
 import { echoesFor } from "@/game/choices";
 import { useGameStore } from "@/store/useGameStore";
@@ -66,16 +67,11 @@ export function DossierScreen() {
           </motion.div>
         </AnimatePresence>
         <Grain id="dossier-grain" />
-        {photo && (
-          <span className="absolute bottom-3 right-4 z-10 max-w-[80%] text-right font-label text-[length:calc(11px*var(--ts,1))] leading-snug text-ash">
-            {photo.credit}
-          </span>
-        )}
         <div
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(14,17,20,.85) 0%, rgba(14,17,20,0) 26%, rgba(14,17,20,0) 52%, #0e1114 100%)",
+              "linear-gradient(180deg, rgba(14,17,20,.92) 0%, rgba(14,17,20,.74) 15%, rgba(14,17,20,0) 38%, rgba(14,17,20,0) 54%, #0e1114 100%)",
           }}
         />
       </div>
@@ -85,26 +81,33 @@ export function DossierScreen() {
           type="button"
           aria-label="Terug naar de kaart"
           onClick={() => go("map")}
-          className="flex h-11 w-11 flex-none items-center justify-center border border-parchment/35 bg-dusk/45"
+          className="flex h-11 w-11 flex-none items-center justify-center border border-parchment/35 bg-dusk/70"
         >
           <Back color="#ede6d6" />
         </button>
         <div className="flex flex-1 flex-col gap-1.5">
-          <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">
-            Dossier 0{chapter.id} · {chapter.date} · {chapter.time.replace(" uur", "")}
+          <span className="label text-[length:calc(11px*var(--ts,1))] text-parchment [text-shadow:0_1px_6px_rgba(8,10,12,.9),0_0_2px_rgba(8,10,12,.8)]">
+            {chapter.side ? "Zijspoor" : `Dossier 0${chapterNumber(chapter.id)}`} · {chapter.date} · {chapter.time.replace(" uur", "")}
           </span>
           <div className="flex gap-1" role="img" aria-label={`Blad ${pageIndex + 1} van ${pages.length}`}>
             {pages.map((_, i) => (
-              <span key={i} className={`h-0.5 flex-1 transition-colors duration-500 ${i <= pageIndex ? "bg-ochre" : "bg-parchment/25"}`} />
+              <span key={i} className={`h-0.5 flex-1 transition-colors duration-500 ${i <= pageIndex ? "bg-ochre" : "bg-parchment/40"}`} />
             ))}
           </div>
         </div>
       </header>
+      {/* the credit hangs under the header, where no slip of paper can cover it */}
+      {photo && (
+        <span className="absolute right-5 top-[calc(max(46px,env(safe-area-inset-top))+56px)] max-w-[75%] bg-dusk/75 px-1.5 py-0.5 text-right font-label text-[length:calc(11px*var(--ts,1))] leading-snug text-bone">
+          {photo.credit}
+        </span>
+      )}
 
+      {/* starts below the header and scrolls when the text is taller than the phone */}
       <AnimatePresence mode="wait">
         <motion.div
           key={pageIndex}
-          className="absolute inset-x-[22px] bottom-[calc(26px+env(safe-area-inset-bottom))] flex flex-col gap-5"
+          className="absolute inset-x-0 bottom-0 top-[calc(max(46px,env(safe-area-inset-top))+50px)] flex flex-col gap-5 overflow-y-auto overflow-x-hidden px-[22px] pb-[calc(26px+env(safe-area-inset-bottom))] pt-7 before:mt-auto before:content-[''] [@media(max-height:700px)]:gap-3.5"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}

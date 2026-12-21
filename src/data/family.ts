@@ -39,7 +39,7 @@ export const INTERLUDES: Interlude[] = [
     image: "/img/thuis/tas.webp",
     lines: () => [
       "Voor geschiedenis moet je een werkstuk maken over een gewone Gouwenaar in de oorlog. Geen held, zegt je docent. Gewoon iemand.",
-      "Ze zet een versleten leren tas op tafel, gevonden bij het leeghalen van een huis aan de Gouwe. Erin zit een plattegrond met vijf adressen, een kaartje voor de Kindervoeding en een stapel brieven.",
+      "Ze zet een versleten leren tas op tafel, gevonden bij het leeghalen van een huis aan de Gouwe. Erin zit een plattegrond met zes adressen, een kaartje voor de Kindervoeding en een stapel brieven.",
       "Je slaat de kaart open. Het eerste adres is de Sint-Jan, en de datum erbij is 14 mei 1940.",
     ],
     quote: "‘Lees niet alleen wat erin zit. Ga erheen.’",
@@ -116,7 +116,7 @@ export const INTERLUDES: Interlude[] = [
     lines: () => [
       "Rie is zo licht geworden dat je haar met één arm optilt.",
       "Op een maandagavond, in het donker, staat er een vuilnisauto in de straat. Kinderen klimmen erin, met een kussensloop vol kleren. Ze gaan naar boeren in het oosten, waar nog eten is.",
-      "Moeder knoopt Rie's sjaal twee keer dicht. Dan gaat de klep omhoog, en is het stil in de straat.",
+      "Moeder knoopt Rie’s sjaal twee keer dicht. Dan gaat de klep omhoog, en is het stil in de straat.",
     ],
     fact: "hongerwinter.vuilnisauto",
     letter: "rie",

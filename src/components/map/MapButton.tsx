@@ -26,10 +26,11 @@ export function MapButton({
       type="button"
       aria-label={label}
       onClick={onPress}
-      className={`relative flex min-h-[58px] w-[60px] flex-col items-center justify-center gap-[3px] border bg-night/80 px-0.5 py-1.5 ${accent ? "border-ochre" : "border-[#3a434b]"}`}
+      // a low map (small phone, tall card): only the sign, so the column stays clear of the timeline
+      className={`relative flex min-h-[58px] w-[60px] [@container_(max-height:330px)]:min-h-11 [@container_(max-height:330px)]:py-0 flex-col items-center justify-center gap-[3px] border bg-night/80 px-0.5 py-1.5 ${accent ? "border-ochre" : "border-[#3a434b]"}`}
     >
       {children}
-      <span className="font-label text-[length:calc(11px*var(--ts,1))] font-bold leading-none tracking-[0.1em]" style={{ color }}>
+      <span className="font-label text-[length:calc(11px*var(--ts,1))] [@container_(max-height:330px)]:hidden font-bold leading-none tracking-[0.1em]" style={{ color }}>
         {word}
       </span>
       {badge}

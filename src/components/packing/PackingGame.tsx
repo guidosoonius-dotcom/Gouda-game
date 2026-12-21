@@ -34,8 +34,9 @@ export function PackingGame() {
   const [size, setSize] = useState({ w: 390, h: 844 });
   const maxCols = Math.max(...LEVELS.map((l) => l.cols));
   const maxRows = Math.max(...LEVELS.map((l) => l.rows));
-  const cell = Math.floor(Math.min((size.w - 44 - CRATE_FRAME * 2) / maxCols, (size.h - 440 - CRATE_FRAME * 2) / maxRows, 66));
-  const trayCell = Math.round(cell * 0.5);
+  // header, tray and Willem need about 380 px; the crate gets the rest, also on a small phone
+  const cell = Math.floor(Math.min((size.w - 44 - CRATE_FRAME * 2) / maxCols, (size.h - 380 - CRATE_FRAME * 2) / maxRows, 66));
+  const trayCell = Math.round(cell * (size.h < 700 ? 0.56 : 0.5));
   const g = usePacking(cell, stage, crate);
   const dragged = g.pieces.find((p) => p.id === g.dragId);
 
@@ -72,14 +73,14 @@ export function PackingGame() {
       <div className={`absolute inset-0 flex flex-col ${shaking ? "anim-tremble" : ""}`}>
         <header className="flex items-start justify-between gap-3 px-5 pt-[max(46px,env(safe-area-inset-top))]">
           <div className="flex items-center gap-3">
-            <button type="button" aria-label="Terug naar het dossier" onClick={() => go("dossier")} className="flex h-11 w-11 flex-none items-center justify-center border border-parchment/35 bg-dusk/45">
+            <button type="button" aria-label="Terug naar het dossier" onClick={() => go("dossier")} className="flex h-11 w-11 flex-none items-center justify-center border border-parchment/35 bg-dusk/70">
               <Back color="#ede6d6" />
             </button>
             <div className="flex flex-col gap-1">
               <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">
                 Kist {g.levelIndex + 1} van {LEVELS.length}
               </span>
-              <span className="font-fell text-[length:calc(24px*var(--ts,1))] leading-none">Paneel voor paneel</span>
+              <span className="font-fell text-[length:calc(24px*var(--ts,1))] leading-none [@media(max-width:374px)]:text-[length:calc(20px*var(--ts,1))]">Paneel voor paneel</span>
             </div>
           </div>
           <div className="flex flex-col items-end gap-1.5" role="img" aria-label={`Schokgolven: ${g.rumbles} van ${MAX}`}>
@@ -112,7 +113,8 @@ export function PackingGame() {
                 <div
                   key={`${g.levelIndex}-${p.id}`}
                   onPointerDown={away ? undefined : (e) => g.grab(e, p)}
-                  className="touch-none"
+                  // a small pane is still easy to pick up: the finger may land just beside it
+                  className="relative touch-none before:absolute before:-inset-2.5 before:content-['']"
                   data-piece={p.id}
                   data-rot={p.rot ? 1 : 0}
                   style={{ width: d.w * trayCell, height: d.h * trayCell, outline: away ? "1.5px dashed rgba(237,230,214,.22)" : undefined }}

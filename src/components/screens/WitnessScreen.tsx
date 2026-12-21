@@ -28,7 +28,7 @@ export function WitnessScreen() {
       <div className="flex items-center gap-3">
         <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">Verzonnen scène · de plek is echt</span>
         <span className="h-px flex-1 bg-rule" />
-        <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">
+        <span className="label text-[length:calc(11px*var(--ts,1))] whitespace-nowrap text-bone">
           {index + 1} / {moments.length}
         </span>
       </div>

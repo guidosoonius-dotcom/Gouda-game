@@ -53,9 +53,10 @@ export function MirrorScreen() {
   return (
     <div className="absolute inset-0 overflow-hidden text-[#1c1c1a]" style={{ background: "#d8d3c7 url(/img/krant/papier.webp) center top / 100% auto repeat-y" }}>
       <div className="relative flex h-full flex-col font-type [text-shadow:0_0_.7px_rgba(20,20,18,.5)]">
-        <div className="flex min-h-0 flex-1 flex-col gap-[18px] overflow-y-auto px-[22px] pb-5 pt-[max(44px,env(safe-area-inset-top))]">
+        {/* the print fades out above the buttons instead of being cut through the middle of a line */}
+        <div className="flex min-h-0 flex-1 flex-col gap-[18px] overflow-y-auto px-[22px] pb-10 [mask-image:linear-gradient(#000_calc(100%-32px),transparent)] pt-[max(44px,env(safe-area-inset-top))]">
           <header className="flex flex-col items-center gap-1.5 text-center">
-            <span className={`${TS[11]} tracking-[0.12em]`}>LEES AANDACHTIG · GEEF DOOR · LAAT NIET SLINGEREN</span>
+            <span className={`${TS[11]} text-balance tracking-[0.06em]`}>LEES AANDACHTIG · GEEF DOOR · LAAT NIET SLINGEREN</span>
             <span className="font-stamp text-[length:calc(56px*var(--ts,1))] font-bold leading-[0.95] tracking-[0.04em]">DE KOERIER</span>
             <span aria-hidden="true" className={`${TS[12]} w-full overflow-hidden whitespace-nowrap`}>
               {"=".repeat(60)}
@@ -74,12 +75,21 @@ export function MirrorScreen() {
           {!walkReading && (
           <>
           <section className="relative flex flex-col gap-2 border-[1.5px] border-[#1c1c1a] bg-white/20 px-3.5 pb-4 pt-3.5">
-            <span className={`${TS[11]} tracking-[0.14em]`}>JOUW VERHAAL</span>
-            <h1 className="anim-print m-0 pr-16 font-stamp text-[length:calc(22px*var(--ts,1))] font-bold uppercase leading-[1.1]">{story.headline}</h1>
+            {/* the stamp has a corner of its own: the headline flows around it, never under it */}
+            <div>
+            <span aria-hidden="true" className="float-right h-[calc(44px*var(--ts,1))] w-[calc(98px*var(--ts,1))]" />
+            <span className={`mb-1.5 block ${TS[11]} tracking-[0.14em]`}>JOUW VERHAAL</span>
+            <h1 className="anim-print m-0 font-stamp text-[length:calc(22px*var(--ts,1))] font-bold uppercase leading-[1.1]">{story.headline}</h1>
+            </div>
             <p className={`m-0 ${TS[15]} leading-[1.55]`}>{story.body}</p>
             <span className="anim-slam absolute right-2.5 top-2.5 rotate-6 border-[2.5px] border-wax px-2 py-0.5 font-stamp text-[length:calc(16px*var(--ts,1))] font-bold tracking-[0.16em] text-wax">
               FICTIE
             </span>
+            {STAR_GAMES[chapter.id] && (
+              <div className="border-t border-dashed border-[#1c1c1a]/50 pt-2.5 [text-shadow:none]">
+                <StarRow id={chapter.id} />
+              </div>
+            )}
           </section>
 
           <div aria-hidden="true" className={`text-center ${TS[13]} tracking-[0.5em]`}>
@@ -138,7 +148,6 @@ export function MirrorScreen() {
         </div>
 
         <div className="flex flex-none flex-col gap-3 px-[22px] pb-[calc(22px+env(safe-area-inset-bottom))] pt-1 [text-shadow:none]">
-          {!walkReading && STAR_GAMES[chapter.id] && <StarRow id={chapter.id} />}
           <div className={`flex items-center gap-3 border-t-[3px] border-double border-[#1c1c1a] pt-3 ${walkReading ? "hidden" : ""}`}>
             <Satchel color="#1c1c1a" size={30} />
             <span className="flex flex-1 flex-col gap-px">
