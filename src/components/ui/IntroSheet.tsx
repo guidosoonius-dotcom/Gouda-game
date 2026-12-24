@@ -51,7 +51,7 @@ export function IntroSheet({ first = false, onDone }: { first?: boolean; onDone:
           <span className="label text-[length:calc(11px*var(--ts,1))] tracking-[0.18em] text-bone">Voor je begint</span>
           <h1 className="m-0 font-fell text-[length:calc(40px*var(--ts,1))] font-normal italic leading-none">Zo werkt het</h1>
           <p className="m-0 mt-1 font-news text-[length:calc(16.5px*var(--ts,1))] italic leading-[1.4] text-bone">
-            Je maakt een werkstuk over een gewone Gouwenaar in de oorlog. Je docent geeft je een oude leren tas, met een kaart van vijf adressen erin. Op elk adres speel je één avond uit 1940–1945.
+            Je maakt een werkstuk over een gewone Gouwenaar in de oorlog. Je docent geeft je een oude leren tas, met een kaart van zes adressen erin. Op elk adres speel je één dag uit 1940–1945.
           </p>
         </header>
         <div className="flex flex-col px-6 pt-2">
@@ -71,7 +71,7 @@ export function IntroSheet({ first = false, onDone }: { first?: boolean; onDone:
               </>
             }
           >
-            <P>De rode zegels zijn de hoofdstukken: vijf avonden en een rit bij daglicht. Tik er een aan, lees het dossier en speel. De ruitjes zijn zijsporen: kortere verhalen, wanneer je wilt.</P>
+            <P>De rode zegels zijn de zes hoofdstukken. Tik er een aan, lees het dossier en speel. De ruitjes zijn zijsporen: kortere verhalen, wanneer je wilt.</P>
           </Step>
           <Step title="SPOREN" color="text-ochre" sign={<Mark kind="sporen" size={34} />}>
             <P>Wat je nu nog in de stad kunt zien: een gevel, een glas, een plaquette. Op de kaart staan ze met dit oog. Heb je het gezien, dan kleurt het in.</P>

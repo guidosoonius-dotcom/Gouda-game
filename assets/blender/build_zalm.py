@@ -63,8 +63,21 @@ for sx in (-1, 1):
         for z, h in ((2.3, 2.6), (6.6, 2.4), (10.4, 1.9)):
             b.box((0.12, 1.3, h + 0.3), (x + sx * 0.04, y, z), "StonePale")
             b.box((0.14, 1.04, h), (x + sx * 0.06, y, z), "WindowDark")
+            # glazing bars and a sill: up close from the roofs a bare dark pane looks like a hole
+            b.box((0.16, 0.07, h), (x + sx * 0.07, y, z), "WoodWhite")
+            b.box((0.16, 1.04, 0.07), (x + sx * 0.07, y, z + h * 0.18), "WoodWhite")
+            b.box((0.4, 1.5, 0.12), (x + sx * 0.1, y, z - h / 2 - 0.16), "Sandstone")
     for z in (4.6, 8.6):
         b.box((0.3, D, 0.22), (x + sx * 0.05, 0, z), "StonePale")
+    # the cornice and its brackets run round, a hardstone plinth, corner stones and a rainpipe
+    b.box((0.6, D + 0.5, 0.5), (x, 0, H), "Sandstone")
+    for i in range(12):
+        b.box((0.4, 0.2, 0.36), (x + sx * 0.12, -5.5 + i, H - 0.42), "StonePale")
+    b.box((0.2, D, 0.9), (x + sx * 0.03, 0, 0.45), "Sandstone")
+    for i in range(14):
+        for y in (-D / 2, D / 2):
+            b.box((0.14, 0.9 if i % 2 else 0.6, 0.42), (x + sx * 0.01, y - math.copysign(0.45 if i % 2 else 0.3, y), 1.1 + i * 0.82), "StonePale")
+    b.cyl(0.07, 0.07, H - 0.6, (x + sx * 0.12, 1.75, H / 2), "BrickDark", segs=6)
 b.build()
 export("zalm")
 preview("zalm", view=(0.55, -1.2, 0.25))

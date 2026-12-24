@@ -1,9 +1,13 @@
 # Voortgang
 
-Laatste update: sessie 3 (alle vijf hoofdstukken en de epiloog speelbaar). Start: `npm install && npm run dev` → http://localhost:3000.
-Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
+Laatste update: 21 december 2026 (zes hoofdstukken, zeven zijsporen en de epiloog speelbaar). Start: `npm install && npm run dev` → http://localhost:3000.
+Kies "Speel thuis".
 
 ## Af
+- **Grafische ronde en nalooptocht (21 december 2026):** water met spiegelingen, vuur en rook uit shaders, natte
+  daken en klinkers, lage mist, zachte zoeklichten, De rit in februari; daarna alle schermen, puzzels en
+  spelschermen nagekeken op drie formaten (zie decisions.md). Nog te doen: speeltest met echte kinderen op een
+  echte telefoon (beeldsnelheid is hier alleen in draw calls en driehoeken gemeten).
 - **Polyfork WO2-props (20 december 2026):** slagboom (draait open), schilderhuisje, zandzakken,
   prikkeldraad, zijspan en aanplakbord bij de wachtpost in De rit; verduisterde lantaarns, aanplakborden,
   zandzakken bij de schuilkelder en een zijspan in Vluchtspoor; zandzakken, prikkeldraad, schilderhuisje
@@ -59,7 +63,7 @@ Kies "Speel thuis". Alle vijf hoofdstukken en de epiloog zijn speelbaar.
   raakt in beeld gewond). Het dilemma komt midden in de rit: help je de man zoeken of breng je
   de groep eerst? Krant No. 5 met zes varianten. Kees fietst mee als je hem in hoofdstuk 2 meenam.
 - **Epiloog (sessie 3):** mei 1945 op de Markt. Wie er staan hangt af van je vier keuzes; daarna
-  je vijf avonden op een rij en een brief aan later (blijft op het toestel). Opent zodra alle
+  je keuzes op een rij en een brief aan later (blijft op het toestel). Opent zodra alle
   vijf hoofdstukken gespeeld zijn.
 
 - **Vluchtspoor drastisch verbeterd (sessie 3):** een straat met leven. Lucht, station en keien

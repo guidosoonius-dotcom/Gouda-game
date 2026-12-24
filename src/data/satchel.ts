@@ -45,7 +45,7 @@ export function satchelItems(completed: number[], flags: Flags): SatchelItem[] {
       id: `krant-${ch.id}`,
       look: "krant",
       kind: "krant",
-      title: `De Koerier ${ch.mirror.edition}`,
+      title: `De Koerier ${ch.mirror.edition.replace(" ", "\u00a0")}`,
       note: `${ch.title}. Jouw verhaal naast wat echt gebeurde.`,
       fiction: false,
       mirrorOf: ch.id,
@@ -54,7 +54,7 @@ export function satchelItems(completed: number[], flags: Flags): SatchelItem[] {
       id: `bron-${ch.id}`,
       look: scanLook(ch.mirror.scan.label),
       kind: "bron",
-      title: ch.mirror.scan.label,
+      title: ch.mirror.scan.label.replace(/^([A-Z]+) · (.)/, (_, kind: string, first: string) => `${kind[0]}${kind.slice(1).toLowerCase()}: ${first}`),
       note: ch.mirror.scan.credit,
       fiction: false,
     });

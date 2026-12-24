@@ -9,15 +9,14 @@ import { stand } from "./poses";
 import { spotOnly, useModel } from "./Kit";
 import { HW } from "./layout";
 import { COURSE, type Sim } from "./sim";
-import { beamTexture, radialTexture } from "./textures";
+import { useBeam, usePool } from "./Beam";
 
 type SimRef = React.RefObject<Sim>;
 const DECK = 1.3;
-const LENS = 1.35;
+export const LENS = 1.35;
 /** Feet of the two searchlights: on the bridge deck and on the lock head. */
-const POST_A = new THREE.Vector3(1.6, DECK, COURSE.bridgeZ + 1.05);
-const POST_B = new THREE.Vector3(HW + 1.2, 1.6, COURSE.lockZ + 1.5);
-const UP = new THREE.Vector3(0, 1, 0);
+export const POST_A = new THREE.Vector3(1.6, DECK, COURSE.bridgeZ + 1.05);
+export const POST_B = new THREE.Vector3(HW + 1.2, 1.6, COURSE.lockZ + 1.5);
 const turn = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
 const HAND = new THREE.Vector3();
@@ -123,36 +122,21 @@ function Patrol({ sim }: { sim: SimRef }) {
   );
 }
 
-/** Translucent cone from a lamp to a point on the water. */
-function useCone(radius: number) {
-  const ref = useRef<THREE.Mesh>(null);
-  const aim = (from: THREE.Vector3, to: THREE.Vector3) => {
-    const m = ref.current;
-    if (!m) return;
-    const dir = to.clone().sub(from);
-    const len = dir.length();
-    m.position.copy(from).addScaledVector(dir, 0.5);
-    m.quaternion.setFromUnitVectors(UP, dir.normalize().negate());
-    m.scale.set(radius, len, radius);
-  };
-  return { ref, aim };
-}
-
 /** The soldiers, their searchlights and the light itself. */
 export function CanalGuards({ sim }: { sim: SimRef }) {
-  const beam = useMemo(beamTexture, []);
-  const flare = useMemo(radialTexture, []);
   const aimA = useRef(new THREE.Vector3(0, 0.03, COURSE.beam.zNear));
   const aimB = useRef(new THREE.Vector3(0, 0.03, COURSE.band.zNear));
   const lensA = useMemo(() => POST_A.clone().setY(POST_A.y + LENS), []);
   const lensB = useMemo(() => POST_B.clone().setY(POST_B.y + LENS), []);
-  const disc = useRef<THREE.Group>(null);
-  const band = useRef<THREE.Group>(null);
+  const disc = useRef<THREE.Mesh>(null);
+  const band = useRef<THREE.Mesh>(null);
   const spot = useRef<THREE.SpotLight>(null);
   const point = useRef<THREE.PointLight>(null);
   const target = useMemo(() => new THREE.Object3D(), []);
-  const coneA = useCone(COURSE.beam.radius);
-  const coneB = useCone(COURSE.band.half);
+  const beamA = useBeam(COURSE.beam.radius, 0.95, undefined, 0);
+  const beamB = useBeam(COURSE.band.half, 0.5, undefined, 0);
+  const poolA = usePool(false, 0.4);
+  const poolB = usePool(true, 0.32);
 
   useFrame(({ clock }) => {
     const s = sim.current;
@@ -160,17 +144,16 @@ export function CanalGuards({ sim }: { sim: SimRef }) {
     aimB.current.set(0, 0.03, s.bandZ);
     disc.current?.position.copy(aimA.current);
     band.current?.position.copy(aimB.current);
-    coneA.aim(lensA, aimA.current);
-    coneB.aim(lensB, aimB.current);
+    beamA.aim(lensA, aimA.current);
+    beamB.aim(lensB, aimB.current);
     target.position.copy(aimA.current);
     target.updateMatrixWorld();
-    if (spot.current) spot.current.intensity = 430 + Math.sin(clock.elapsedTime * 9) * 14;
+    if (spot.current) spot.current.intensity = 520 + Math.sin(clock.elapsedTime * 9) * 14;
     point.current?.position.set(0, 2.2, s.bandZ);
   });
 
-  const glow = { color: "#ffd98a", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending } as const;
   return (
-    <>
+    <group userData={{ noMirror: true }}>
       <Post foot={POST_A} aim={aimA} />
       <Post foot={POST_B} aim={aimB} />
       <Patrol sim={sim} />
@@ -178,39 +161,14 @@ export function CanalGuards({ sim }: { sim: SimRef }) {
       <primitive object={target} />
       <spotLight ref={(l) => (spotOnly(l), void (spot.current = l))} position={lensA} target={target} color="#ffd27a" angle={0.2} penumbra={0.55} distance={75} decay={1.6} castShadow={TUNING.gfx.spotShadows} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} />
       <pointLight ref={point} color="#ffd27a" intensity={40} distance={9} decay={1.8} />
-      {[lensA, lensB].map((p, i) => (
-        <sprite key={i} position={p} scale={1.25}>
-          <spriteMaterial map={flare} {...glow} opacity={0.6} />
-        </sprite>
-      ))}
-      <mesh ref={coneA.ref}>
-        <cylinderGeometry args={[0.05, 1, 1, 24, 1, true]} />
-        <meshBasicMaterial {...glow} alphaMap={beam} opacity={0.13} side={THREE.DoubleSide} />
+      <primitive object={beamA.mesh} />
+      <primitive object={beamB.mesh} />
+      <mesh ref={disc} rotation-x={-Math.PI / 2} scale={COURSE.beam.radius * 2} material={poolA} renderOrder={2}>
+        <planeGeometry />
       </mesh>
-      <mesh ref={coneB.ref}>
-        <cylinderGeometry args={[0.05, 1, 1, 20, 1, true]} />
-        <meshBasicMaterial {...glow} alphaMap={beam} opacity={0.06} side={THREE.DoubleSide} />
+      <mesh ref={band} rotation-x={-Math.PI / 2} scale={[COURSE.halfWidth * 2, COURSE.band.half * 2, 1]} material={poolB} renderOrder={2}>
+        <planeGeometry />
       </mesh>
-      <group ref={disc}>
-        <mesh rotation-x={-Math.PI / 2}>
-          <circleGeometry args={[COURSE.beam.radius, 36]} />
-          <meshBasicMaterial {...glow} opacity={0.17} />
-        </mesh>
-        <mesh rotation-x={-Math.PI / 2} position={[0, 0.01, 0]}>
-          <circleGeometry args={[COURSE.beam.radius * 0.62, 28]} />
-          <meshBasicMaterial {...glow} color="#fff0c4" opacity={0.13} />
-        </mesh>
-      </group>
-      <group ref={band}>
-        <mesh rotation-x={-Math.PI / 2}>
-          <planeGeometry args={[COURSE.halfWidth * 2, COURSE.band.half * 2]} />
-          <meshBasicMaterial {...glow} opacity={0.16} />
-        </mesh>
-        <mesh rotation-x={-Math.PI / 2} position={[0, 0.01, 0]}>
-          <planeGeometry args={[COURSE.halfWidth * 2, COURSE.band.half * 0.9]} />
-          <meshBasicMaterial {...glow} color="#fff0c4" opacity={0.14} />
-        </mesh>
-      </group>
-    </>
+    </group>
   );
 }

@@ -13,7 +13,7 @@ import { RoofHud, ROOF_HUD_START, type RoofHudState } from "./RoofHud";
 import { RoofWorld } from "./RoofWorld";
 import { Cinema, Night } from "@/components/canal/Night";
 import { Sky } from "@/components/canal/Sky";
-import { RoofMist, RoofSkyline } from "./RoofSkyline";
+import { RoofSkyline } from "./RoofSkyline";
 import { PauseLayer } from "@/components/ui/PauseLayer";
 import { GameCanvas, type Grade } from "@/components/canal/GameCanvas";
 import { useWindowGlow } from "@/components/canal/Kit";
@@ -41,8 +41,13 @@ function jumpProgress(s: RoofSim) {
   return Math.max(0, Math.min(1, 1 - (al.takeoff - s.x) / TUNING.rooftop.jumpWindow));
 }
 
-const GRADE: Grade = { contrast: 1.07, saturate: 1.1, lift: [0.012, 0.016, 0.026] };
-const MOON: [number, number, number] = [-9, 24, -15];
+/** Mist fills the streets below the roofs and glows toward the moon. */
+const GRADE: Grade = {
+  contrast: 1.07, saturate: 1.06, lift: [0.012, 0.016, 0.026],
+  air: { mist: 0.2, height: 2.9, mistColor: "#33465c", sun: [1, 0.12, -0.25], glow: "#6f8aa8", scatter: 0.4, focus: 5 },
+};
+/** Ahead of the courier and a little to the right: the wet tiles shine toward the camera. */
+const MOON: [number, number, number] = [17, 22, 7];
 
 function Loop({ sim, input, onHud, onEvent }: {
   sim: React.RefObject<RoofSim>;
@@ -145,10 +150,9 @@ export function RoofGame() {
       <>
         <color attach="background" args={["#1a2430"]} />
         <fogExp2 attach="fog" args={["#1a2430", 0.0065]} />
-        <Night moon={MOON} focus={(out) => out.set(sim.current.x + 9, ridgeAt(sim.current.x), 0)} subject={(out) => out.set(sim.current.x - 0.6, ridgeAt(sim.current.x), 1.6)} extent={34} skyEnv={false} />
+        <Night moon={MOON} focus={(out) => out.set(sim.current.x + 9, ridgeAt(sim.current.x), 0)} subject={(out) => out.set(sim.current.x - 0.6, ridgeAt(sim.current.x), 1.6)} extent={34} keyIntensity={3} skyEnv={false} />
         <Sky url="/img/rooftop/sky.webp" yaw={-Math.PI / 2} dist={380} width={420} height={180} y={70} env={0.9} tint="#c8d0dc" />
         <RoofSkyline />
-        <RoofMist />
         <RoofWorld sim={sim} />
         <RoofLife sim={sim} />
         <RoofActors sim={sim} />
@@ -164,7 +168,7 @@ export function RoofGame() {
       </GameCanvas>
 
       <Cinema grain={0.1} />
-      <PauseLayer active={phase === "play" || phase === "caught"} title="Over de daken" onRestart={start} at="right-4 top-[calc(max(30px,env(safe-area-inset-top))+78px)]" />
+      <PauseLayer active={phase === "play" || phase === "caught"} title="Over de daken" onRestart={start} at="right-4 top-[calc(max(30px,env(safe-area-inset-top))+90px)]" />
       {(phase === "play" || phase === "caught") && <RoofHud hud={hud} onDown={down} onUp={up} />}
 
       <AnimatePresence>

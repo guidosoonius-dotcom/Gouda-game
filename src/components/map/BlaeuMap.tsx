@@ -227,7 +227,7 @@ export function BlaeuMap({
             } as React.CSSProperties
           }
         />
-        <svg viewBox={`0 0 ${MW} ${MH}`} className="absolute inset-0 h-full w-full" aria-label="Kaart van Gouda met de vijf adressen">
+        <svg viewBox={`0 0 ${MW} ${MH}`} className="absolute inset-0 h-full w-full" aria-label="Kaart van Gouda met de adressen van het verhaal">
           <defs>
             <radialGradient id="wax" cx="38%" cy="32%" r="75%">
               <stop offset="0%" stopColor="#c9473c" />
@@ -294,7 +294,8 @@ export function BlaeuMap({
         </svg>
       </div>
 
-      <div className="pointer-events-none absolute bottom-[70px] left-3 z-10 flex flex-col gap-1.5">
+      {/* no room for the buttons on a low map: pinching still zooms */}
+      <div className="pointer-events-none absolute bottom-[70px] left-3 z-10 flex flex-col gap-1.5 [@container_(max-height:330px)]:hidden">
         <Button label="Inzoomen" onClick={zoomIn} className={view.zoom >= MAX_ZOOM - 0.01 ? "opacity-40" : ""}>
           +
         </Button>

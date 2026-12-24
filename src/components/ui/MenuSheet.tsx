@@ -69,7 +69,7 @@ export function MenuSheet({ onClose }: { onClose: () => void }) {
           <div className="flex flex-col gap-2">
             <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">Herstelcode</span>
             <p className="m-0 font-news text-[length:calc(14px*var(--ts,1))] leading-snug text-ash">Schrijf deze code op. Daarmee haal je je voortgang terug op elk toestel.</p>
-            <span className="select-text font-type text-[length:calc(22px*var(--ts,1))] tracking-[0.12em] text-ochre">{code}</span>
+            <span className="select-text font-type text-[length:calc(20px*var(--ts,1))] tracking-[0.06em] text-ochre">{code}</span>
             <div className="flex gap-2">
               <label className="sr-only" htmlFor="restore-code">
                 Voer een herstelcode in

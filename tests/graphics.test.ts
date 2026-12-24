@@ -1,4 +1,4 @@
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { TUNING } from "@/game/tuning";
@@ -31,5 +31,20 @@ describe("beeldkwaliteit", () => {
     setDetailMaps(null);
     expect(m.defines).not.toHaveProperty("HIFI");
     expect(m.version).toBe(v + 2);
+  });
+
+  it("keeps the models of each 3D game within 1.5 MB, and each model within 250 KB", () => {
+    for (const file of ["canal/CanalWorld", "bike/BikeWorld", "ride/RideWorld", "rooftop/RoofWorld"]) {
+      const src = readFileSync(join(process.cwd(), "src/components", `${file}.tsx`), "utf8");
+      // the preload list, with the name lists it spreads (`...GABLES`) filled in
+      const list = src.match(/^preload\(\[(.*)\]\);$/m)![1];
+      const names = [...list.matchAll(/\.\.\.(\w+)|"(\w+)"/g)].flatMap(([, spread, name]) =>
+        name ? [name] : [...src.match(new RegExp(`const ${spread}\\b[^=]*= \\[(.*)\\]`))![1].matchAll(/"(\w+)"/g)].map((m) => m[1]),
+      );
+      const sizes = [...new Set(names)].map((n) => statSync(join(process.cwd(), "public/models", `${n}.glb`)).size / 1024);
+      expect(names.length, file).toBeGreaterThan(15);
+      expect(Math.max(...sizes), file).toBeLessThanOrEqual(250);
+      expect(sizes.reduce((a, b) => a + b, 0), file).toBeLessThanOrEqual(1536);
+    }
   });
 });

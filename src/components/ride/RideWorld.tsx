@@ -4,19 +4,19 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Instanced, Model, place, preload, useModel, type ModelName } from "@/components/canal/Kit";
+import { kitBox } from "@/components/canal/kitBox";
 import { rng } from "@/components/canal/layout";
+import { MATERIALS, setReedSeason } from "@/components/canal/materials";
 import { ROAD } from "./sim";
+import { BRIDGE, DITCHES, HW, TOWN } from "./groundMaterial";
 import { Ground, usePlanks } from "./RideGround";
 
 const GABLES: ModelName[] = ["gevel_trap", "gevel_klok", "gevel_tuit"];
-preload([...GABLES, "boom", "riet", "dakhuis", "wachtpost", "molen", "zak", "wagen", "paard", "handkar", "lantaarn", "koerier", "man", "vrouw", "soldaat", "moves", "slagboom", "schilderhuis", "zandzakken", "prikkeldraad", "zijspan", "aanplakbord"]);
+preload([...GABLES, "boom_kaal", "knotwilg", "riet", "dakhuis", "wachtpost", "molen", "zak", "wagen", "paard", "handkar", "lantaarn", "koerier", "man", "vrouw", "soldaat", "moves", "slagboom", "schilderhuis", "zandzakken", "prikkeldraad", "zijspan", "aanplakbord"]);
 
-const HW = ROAD.halfWidth;
 const CHUNK = 48;
-/** The Gouwe runs along the left of the road until the bridge; the town starts after it. */
-const BRIDGE = ROAD.stretches.find((s) => s.kind === "brug")!;
-const TOWN = BRIDGE.to - 10;
 
 /**
  * The sky of a grey February noon: a generated painting of a polder under low cloud, hung far behind
@@ -59,25 +59,22 @@ function Bridge({ barrier }: { barrier: React.RefObject<THREE.Group | null> }) {
   const len = BRIDGE.from - BRIDGE.to;
   const zc = (BRIDGE.from + BRIDGE.to) / 2;
   const deck = usePlanks(HW * 2 + 0.4, len);
+  // handrail, knee rail and posts of both sides in one mesh
+  const rails = useMemo(() => {
+    const parts: THREE.BufferGeometry[] = [];
+    for (const side of [-1, 1]) {
+      const x = side * (HW + 0.15);
+      parts.push(kitBox(0.13, 0.1, len + 0.3, "#5a4734", "wood").translate(x, 1.02, zc), kitBox(0.06, 0.09, len, "#4a3a2c", "wood").translate(x, 0.56, zc));
+      for (let i = 0; i < 7; i++) parts.push(kitBox(0.14, 1.0, 0.14, "#4a3a2c", "wood").translate(x, 0.5, BRIDGE.from - (i * len) / 6));
+    }
+    return mergeGeometries(parts);
+  }, [len, zc]);
   return (
     <>
       <mesh position={[0, 0.06, zc]} receiveShadow castShadow material={deck}>
         <boxGeometry args={[HW * 2 + 0.4, 0.12, len]} />
       </mesh>
-      {[-1, 1].map((side) => (
-        <group key={side}>
-          <mesh position={[side * (HW + 0.15), 1.0, zc]} castShadow>
-            <boxGeometry args={[0.12, 0.12, len]} />
-            <meshStandardMaterial color="#4a3a2c" roughness={0.9} />
-          </mesh>
-          {Array.from({ length: 7 }, (_, i) => (
-            <mesh key={i} position={[side * (HW + 0.15), 0.5, BRIDGE.from - (i * len) / 6]} castShadow>
-              <boxGeometry args={[0.14, 1.0, 0.14]} />
-              <meshStandardMaterial color="#4a3a2c" roughness={0.9} />
-            </mesh>
-          ))}
-        </group>
-      ))}
+      <mesh geometry={rails} material={MATERIALS.flat} castShadow receiveShadow />
       <Model name="wachtpost" position={[HW + 2.4, 0, ROAD.barrierZ - 4.2]} rotation-y={Math.PI / 2} />
       <Checkpoint barrier={barrier} />
     </>
@@ -107,20 +104,45 @@ function Checkpoint({ barrier }: { barrier: React.RefObject<THREE.Group | null> 
   );
 }
 
-/** Willows along the road, reeds on the bank, a few farms; gables in town; the mill at the end. */
+/** A fence of leaning posts between the road and the fields, open where a ditch or the bridge comes. */
+function Fence() {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const geometry = useMemo(() => kitBox(0.11, 1.15, 0.11, "#6a5a48", "wood"), []);
+  const at = useMemo(() => {
+    const r = rng(73);
+    const out: THREE.Matrix4[] = [];
+    for (let z = 24; z > BRIDGE.from + 5; z -= 3.1) {
+      if (DITCHES.some((d) => Math.abs(d - z) < 2.4)) continue;
+      out.push(place(HW + 5.9 + r() * 0.25, 0.5, z, { yaw: r() * 0.6, roll: (r() - 0.5) * 0.22, s: 0.9 + r() * 0.2 }));
+    }
+    return out;
+  }, []);
+  useLayoutEffect(() => {
+    at.forEach((m, i) => ref.current!.setMatrixAt(i, m));
+    ref.current!.instanceMatrix.needsUpdate = true;
+  }, [at]);
+  return <instancedMesh ref={ref} args={[geometry, MATERIALS.flat, at.length]} frustumCulled={false} castShadow receiveShadow />;
+}
+
+/** Pollard willows along the road and bare trees beyond, last year's reeds on the bank and in the ditches, a few farms; gables in town; the mill at the end. */
 function Scenery() {
   const p = useMemo(() => {
     const r = rng(1945);
     const trees: THREE.Matrix4[] = [];
+    const willows: THREE.Matrix4[] = [];
     const reeds: THREE.Matrix4[] = [];
     const farms: THREE.Matrix4[] = [];
     const rows: THREE.Matrix4[][] = GABLES.map(() => []);
     for (let z = 10; z > TOWN; z -= 11 + r() * 6) {
       if (z < BRIDGE.from + 6 && z > BRIDGE.to - 6) continue;
-      trees.push(place(HW + 2.2 + r() * 1.5, 0, z, { yaw: r() * 6.28, s: 0.7 + r() * 0.3 }));
-      if (r() < 0.5) trees.push(place(HW + 9 + r() * 18, 0, z - 4, { yaw: r() * 6.28, s: 0.8 + r() * 0.4 }));
+      if (DITCHES.every((d) => Math.abs(d - z) > 1.8)) willows.push(place(HW + 3.7 + r() * 1.1, 0, z, { yaw: r() * 6.28, s: 0.8 + r() * 0.35 }));
+      if (r() < 0.55 && DITCHES.every((d) => Math.abs(d - z + 4) > 2.5)) trees.push(place(HW + 11 + r() * 18, 0, z - 4, { yaw: r() * 6.28, s: 0.8 + r() * 0.45 }));
     }
+    // a willow now and then between the road and the water
+    for (let z = 2; z > BRIDGE.from + 6; z -= 19 + r() * 9) willows.push(place(-HW - 1.5, -0.05, z, { yaw: r() * 6.28, s: 0.72 + r() * 0.25 }));
     for (let z = 20; z > BRIDGE.from - 2; z -= 2.6 + r() * 2) reeds.push(place(-HW - 1.6 - r() * 0.8, 0, z, { yaw: r() * 6.28, s: 0.8 + r() * 0.5 }));
+    // tufts along the ditches between the fields
+    for (const d of DITCHES) for (let x = HW + 4.5; x < HW + 34; x += 1.6 + r() * 3.4) reeds.push(place(x, -0.2, d + (r() < 0.5 ? 1 : -1) * 0.7, { yaw: r() * 6.28, s: 0.4 + r() * 0.35 }));
     for (const z of [-30, -95, -150]) farms.push(place(HW + 26 + r() * 10, 0, z, { yaw: Math.PI / 2 + (r() - 0.5) * 0.3 }));
     for (const side of [1, -1]) {
       for (let z = TOWN; z > ROAD.millZ - 40; ) {
@@ -129,14 +151,17 @@ function Scenery() {
         const zc = z - w / 2;
         z -= w + 0.03;
         if (side < 0 && zc < ROAD.millZ + 10) continue;
-        rows[kind].push(place(side * (HW + 1.6), 0, zc, { yaw: side > 0 ? 0 : Math.PI, sy: 0.92 + r() * 0.2 }));
+        // the right row stands back: from the camera's side its gables would hide the road
+        rows[kind].push(place(side > 0 ? HW + 3.4 : -(HW + 2.4), 0, zc, { yaw: side > 0 ? 0 : Math.PI, sy: 0.92 + r() * 0.2 }));
       }
     }
-    return { trees, reeds, farms, rows, lamps: [TOWN - 8, TOWN - 34].map((z, i) => place((i % 2 ? 1 : -1) * (HW + 0.4), 0, z)) };
+    return { trees, willows, reeds, farms, rows, lamps: [TOWN - 8, TOWN - 34].map((z, i) => place((i % 2 ? 1 : -1) * (HW + 0.4), 0, z)) };
   }, []);
   return (
     <>
-      <Instanced name="boom" placements={p.trees} chunk={CHUNK} />
+      <Instanced name="boom_kaal" placements={p.trees} chunk={CHUNK} />
+      <Instanced name="knotwilg" placements={p.willows} chunk={CHUNK} />
+      <Fence />
       <Instanced name="riet" placements={p.reeds} chunk={CHUNK} />
       <Instanced name="dakhuis" placements={p.farms} />
       {GABLES.map((name, i) => (
@@ -149,6 +174,7 @@ function Scenery() {
 }
 
 export function RideWorld({ barrier }: { barrier: React.RefObject<THREE.Group | null> }) {
+  useEffect(() => setReedSeason(1), []);
   return (
     <group>
       <RideSky />

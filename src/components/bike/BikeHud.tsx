@@ -54,10 +54,10 @@ export function BikeHud({
 
       <div className="absolute inset-x-5 top-[max(46px,env(safe-area-inset-top))] flex items-start justify-between">
         <div className="flex flex-col gap-1.5">
-          <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">In de schuilkelder</span>
+          <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">In de kelder</span>
           <div className="flex gap-[3px]" role="img" aria-label={`${hud.safe} van ${peopleTotal} mensen veilig, ${hud.behind} lopen achter je`}>
             {Array.from({ length: peopleTotal }, (_, i) => (
-              <span key={i} className="h-3.5 w-[11px]" style={{ background: i < hud.safe ? "#e2a93a" : i < hud.safe + hud.behind ? "rgba(226,169,58,.4)" : "rgba(237,230,214,.2)" }} />
+              <span key={i} className="h-3.5 w-[2.6vw] max-w-[11px]" style={{ background: i < hud.safe ? "#e2a93a" : i < hud.safe + hud.behind ? "rgba(226,169,58,.4)" : "rgba(237,230,214,.2)" }} />
             ))}
           </div>
           <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">{hud.behind > 0 ? `${hud.behind} lopen achter je` : `Nog ${Math.max(0, Math.round(hud.dist))} m`}</span>
@@ -74,12 +74,12 @@ export function BikeHud({
       </div>
 
       {hud.warning && (
-        <span className="label absolute left-5 top-[calc(max(46px,env(safe-area-inset-top))+82px)] border-l-2 border-alarm bg-night/70 px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] text-[#f2c1b8]">
+        <span className="label absolute left-5 top-[calc(max(46px,env(safe-area-inset-top))+82px)] max-w-[calc(100%-40px)] text-balance border-l-2 border-alarm bg-night/70 px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] text-[#f2c1b8]">
           Inslag op komst · blijf uit het rode vlak
         </span>
       )}
 
-      <p className="absolute inset-x-12 bottom-[176px] m-0 text-center font-fell text-[length:calc(16px*var(--ts,1))] italic leading-snug tracking-normal">{caption(hud)}</p>
+      <p className="absolute inset-x-12 bottom-[176px] m-0 text-balance text-center font-fell text-[length:calc(16px*var(--ts,1))] italic leading-snug tracking-normal">{caption(hud)}</p>
 
       <button type="button" aria-label="Stuur naar links" className={`${zone} -left-[70px]`} {...thumb("L")}>
         <span className="label absolute left-[92px] top-[78px] text-[length:calc(12px*var(--ts,1))] tracking-[0.2em]">Links</span>

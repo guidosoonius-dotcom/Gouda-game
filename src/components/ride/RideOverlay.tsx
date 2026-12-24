@@ -68,7 +68,7 @@ export function RideOverlay({ phase, hud, result, cast, onStart, onBack, onAnswe
             <p key={l} className="m-0 font-type text-[length:calc(14.5px*var(--ts,1))] leading-[1.55]">{l}</p>
           ))}
           <p className="m-0 mt-2 font-news text-[length:calc(17px*var(--ts,1))] italic leading-[1.4]">{ASKS[phase === "ask0" ? 0 : 1].quote}</p>
-          <p className="m-0 mt-2 font-type text-[length:calc(13px*var(--ts,1))] leading-[1.5] text-ash-dim">Op de wagen: {hud.onCart}. Op de vrachtbrief: {hud.paper}.</p>
+          <p className="m-0 mt-2 font-type text-[length:calc(13px*var(--ts,1))] leading-[1.5] text-ink/75">Op de wagen: {hud.onCart}. Op de vrachtbrief: {hud.paper}.</p>
         </div>
       )}
       {(phase === "control" || phase === "counted") && (
@@ -90,7 +90,7 @@ export function RideOverlay({ phase, hud, result, cast, onStart, onBack, onAnswe
           <h1 className="m-0 font-fell text-[length:calc(30px*var(--ts,1))] font-normal leading-[1.08]">{ENDINGS[result.outcome].title}</h1>
           <div className={card}>
             <p className="m-0 font-news text-[length:calc(16.5px*var(--ts,1))] leading-[1.5]">{ENDINGS[result.outcome].body}</p>
-            <p className="m-0 mt-2 font-type text-[length:calc(13px*var(--ts,1))] leading-[1.5] text-ash-dim">
+            <p className="m-0 mt-2 font-type text-[length:calc(13px*var(--ts,1))] leading-[1.5] text-ink/75">
               In de molen: {result.onCart} zakken · weggegeven: {result.given} · gevallen: {result.fallen}
             </p>
           </div>

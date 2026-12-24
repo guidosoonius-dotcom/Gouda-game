@@ -71,11 +71,7 @@ export function Dilemma({ id, ready, onPick }: { id: ChoiceId; ready: boolean; o
           </motion.button>
         );
       })}
-      <div className="label flex items-center gap-2.5 pt-1 text-[length:calc(11px*var(--ts,1))] tracking-[0.16em] text-ash">
-        <span className="h-px flex-1 bg-rule" />
-        Geen goed antwoord · je keuze komt terug
-        <span className="h-px flex-1 bg-rule" />
-      </div>
+      <div className="label pt-1 text-center text-balance text-[length:calc(11px*var(--ts,1))] tracking-[0.08em] text-ash">Geen goed antwoord · je keuze komt terug</div>
     </motion.div>
   );
 }

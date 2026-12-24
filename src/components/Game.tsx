@@ -83,7 +83,7 @@ function Task() {
   if (kind === "bicycle") return <BikeGame />;
   if (kind === "ride") return <RideGame />;
   if (kind === "witness") return <WitnessScreen />;
-  if (kind === "puzzle") return <PuzzleScreen />;
+  if (kind === "puzzle") return <PuzzleScreen key={chapter} />;
   return <Loading />;
 }
 
@@ -153,6 +153,8 @@ export function Game() {
       if (q.has("roof")) useGameStore.getState().openTask(2);
       if (q.has("bike")) useGameStore.getState().openTask(5);
       if (q.has("ride")) useGameStore.getState().openTask(7);
+      // for scripts that photograph every screen
+      Object.assign(window, { __game: useGameStore });
     }
   }, []);
   useEffect(() => setMuted(muted), [muted]);

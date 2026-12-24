@@ -9,7 +9,7 @@
 
 - **Doelgroep:** 12+ en algemeen publiek. Speelbaar op locatie (wandeling door Gouda) én thuis.
 - **Speelduur:** ±10–15 min per hoofdstuk, 60–75 min totaal; wandelroute [afstand te meten].
-- **Belofte:** *Jij was erbij.* Vijf avonden in Gouda, 1940–1945. Je maakt keuzes zonder goed
+- **Belofte:** *Jij was erbij.* Zes dagen in Gouda, 1940–1945. Je maakt keuzes zonder goed
   antwoord, en daarna laat de Historische Spiegel zien wat er echt gebeurde.
 - **Toon:** spannend in de minigames, stil en eerlijk in de Spiegel. Geen heldenverhaal waarin
   iedereen in het verzet zat: de omstanders en de grenzen van wat je kon doen horen erbij.

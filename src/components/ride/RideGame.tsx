@@ -29,7 +29,7 @@ interface Input {
 
 const CAMERA = { fov: 42, near: 0.5, far: 460, position: [4.5, 15, 15] as [number, number, number] };
 /** A cold, slightly faded February day. */
-const GRADE: Grade = { contrast: 1.07, saturate: 0.88, split: 0.45, lift: [0.034, 0.029, 0.023] };
+const GRADE: Grade = { contrast: 1.07, saturate: 0.88, split: 0.45, lift: [0.034, 0.029, 0.023], air: { mist: 0.0055, height: 2.6, mistColor: "#c3c4be", sun: [9, 6, -26], glow: "#f0dcb8", scatter: 0.6, focus: 4 } };
 /** A low winter sun at twenty past twelve: south (ahead, the road runs south to Gouda), a little west, about 25° up. */
 const SUN: [number, number, number] = [9, 13, -26];
 /** Seconds the soldier takes to count the load. */
@@ -88,10 +88,14 @@ function Loop({ sim, input, counting, running, oneButton, onHud, onEvent }: {
   return null;
 }
 
+/** With large text the two counts need the full width: the pause button then sits under the load bar. */
+const PAUSE_LOW = "right-4 top-[calc(max(30px,env(safe-area-inset-top))+112px)]";
+
 export function RideGame() {
   const { go, finishTask, advance, scoreGame } = useGameStore();
   const flags = useGameStore((s) => s.flags);
   const oneButton = useGameStore((s) => s.settings.oneButton);
+  const largeText = useGameStore((s) => s.textScale > 1);
   const cast = echoesFor(7, flags, "cast").map((e) => e.text);
   const sim = useRef<RideSim>(createRide());
   const input = useRef<Input>({ steer: 0, hold: false, keys: { L: false, R: false } });
@@ -175,7 +179,7 @@ export function RideGame() {
           fillColor="#a9bccf"
           fillIntensity={0.55}
           ambient={["#c4ccd4", 0.32]}
-          hemi={["#d3dce6", "#5e5744", 1.2]}
+          hemi={["#d3dce6", "#857a62", 1.35]}
           skyEnv={false}
         />
         <RideWorld barrier={barrier} />
@@ -192,10 +196,10 @@ export function RideGame() {
       <GameCanvas camera={CAMERA} grade={GRADE}>
         {scene}
       </GameCanvas>
-      <Cinema vignette={0.42} shade="30,24,18" grain={0.13} />
+      <Cinema vignette={0.42} shade="30,24,18" grain={0.09} />
       {/* the HUD first: its drag area fills the screen, and the pause button must stay on top of it */}
       {phase === "play" && <RideHud hud={hud} oneButton={oneButton} onSteer={steer} onHold={hold} />}
-      <PauseLayer active={phase === "play"} title="De rit naar de molen" onRestart={start} />
+      <PauseLayer active={phase === "play"} title="De rit naar de molen" onRestart={start} at={largeText ? PAUSE_LOW : undefined} />
       <AnimatePresence>
         {phase !== "play" && (
           <RideOverlay

@@ -1,45 +1,39 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { Instanced, place, sway } from "./Kit";
-import { HW, LAYOUT } from "./layout";
+import { LAYOUT, QUAY } from "./layout";
 import { COURSE, type Sim } from "./sim";
-import { radialTexture, streakTexture } from "./textures";
+import { Cards } from "./cards";
+import { LENS, POST_A, POST_B } from "./CanalGuards";
+import { LANTERNS } from "./Water";
 import { CanalDucks } from "./CanalDucks";
 
 type SimRef = React.RefObject<Sim>;
-const MIST = 8;
 
-/** Low banks of mist drifting over the water, recycled around the boat. */
-function Mist({ sim }: { sim: SimRef }) {
-  const map = useMemo(radialTexture, []);
-  const refs = useRef<(THREE.Mesh | null)[]>([]);
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
-    refs.current.forEach((m, i) => {
-      if (!m) return;
-      const along = (i * 13.7 + t * 0.55) % 96;
-      m.position.set(Math.sin(t * 0.05 + i * 2.1) * 3.2, 0.5 + (i % 3) * 0.35, sim.current.z + 16 - along);
-      (m.material as THREE.MeshBasicMaterial).opacity = 0.11 + Math.sin(t * 0.2 + i) * 0.03;
-    });
-  });
-  return (
-    <>
-      {Array.from({ length: MIST }, (_, i) => (
-        <mesh key={i} ref={(m) => void (refs.current[i] = m)} rotation-x={-Math.PI / 2} scale={[15 + (i % 3) * 3, 8 + (i % 2) * 3, 1]}>
-          <planeGeometry />
-          <meshBasicMaterial map={map} color="#a9bfd4" transparent opacity={0.08} depthWrite={false} />
-        </mesh>
-      ))}
-    </>
-  );
+/** The outline of a lime leaf: a lopsided heart with a drawn-out tip, slightly cupped. */
+function leafGeometry() {
+  const s = new THREE.Shape();
+  s.moveTo(0, -0.82);
+  s.quadraticCurveTo(0.42, -0.98, 0.72, -0.5);
+  s.quadraticCurveTo(0.95, 0.05, 0.42, 0.5);
+  s.quadraticCurveTo(0.14, 0.72, 0.03, 1.15);
+  s.quadraticCurveTo(-0.12, 0.66, -0.46, 0.42);
+  s.quadraticCurveTo(-0.92, 0, -0.66, -0.52);
+  s.quadraticCurveTo(-0.4, -0.94, 0, -0.82);
+  const g = new THREE.ShapeGeometry(s, 3);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setZ(i, 0.16 * (p.getX(i) ** 2 + p.getY(i) ** 2 * 0.4));
+  g.computeVertexNormals();
+  return g;
 }
 
 /** October: leaves floating down the canal. They catch the searchlight when it passes. */
 function Leaves({ sim }: { sim: SimRef }) {
   const ref = useRef<THREE.InstancedMesh>(null);
+  const shape = useMemo(leafGeometry, []);
   const m = useMemo(() => new THREE.Matrix4(), []);
   const q = useMemo(() => new THREE.Quaternion(), []);
   const flat = useMemo(() => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2), []);
@@ -47,7 +41,7 @@ function Leaves({ sim }: { sim: SimRef }) {
   const pos = useMemo(() => new THREE.Vector3(), []);
   const size = useMemo(() => new THREE.Vector3(), []);
   useLayoutEffect(() => {
-    const tones = ["#b98a2e", "#8c5a24", "#c9a13a", "#6e4a22"];
+    const tones = ["#8a6a26", "#6e4a20", "#97772e", "#54391c"];
     LAYOUT.leaves.forEach((_, i) => ref.current!.setColorAt(i, new THREE.Color(tones[i % tones.length])));
     ref.current!.instanceColor!.needsUpdate = true;
   }, []);
@@ -60,49 +54,57 @@ function Leaves({ sim }: { sim: SimRef }) {
       const z = front - ((((front - world) % 80) + 80) % 80);
       spin.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, leaf.yaw + t * leaf.drift * 2);
       q.copy(spin).multiply(flat);
-      ref.current!.setMatrixAt(i, m.compose(pos.set(leaf.x + Math.sin(t * 0.3 + i) * 0.12, 0.016, z), q, size.set(leaf.s, leaf.s * 0.7, 1)));
+      ref.current!.setMatrixAt(i, m.compose(pos.set(leaf.x + Math.sin(t * 0.3 + i) * 0.12, 0.016, z), q, size.set(leaf.s * 0.62, leaf.s * 0.62, leaf.s * 0.62)));
     });
     ref.current!.instanceMatrix.needsUpdate = true;
   });
   return (
-    <instancedMesh ref={ref} args={[undefined, undefined, LAYOUT.leaves.length]} frustumCulled={false}>
-      <circleGeometry args={[1, 5]} />
-      <meshStandardMaterial roughness={1} side={THREE.DoubleSide} />
+    <instancedMesh ref={ref} args={[undefined, undefined, LAYOUT.leaves.length]} frustumCulled={false} userData={{ noMirror: true }}>
+      <primitive object={shape} attach="geometry" />
+      <meshStandardMaterial roughness={0.7} side={THREE.DoubleSide} />
     </instancedMesh>
   );
 }
 
-/** Blackout: a few slivers of lamplight past a curtain, each with its streak on the water. */
-function Slivers() {
-  const streak = useMemo(streakTexture, []);
-  const halo = useMemo(radialTexture, []);
-  const glow = useRef<(THREE.Mesh | null)[]>([]);
-  const water = useRef<(THREE.Mesh | null)[]>([]);
+/**
+ * Blackout: a few slivers of lamplight past a curtain, and the halos in the damp air around them, the
+ * street lanterns and the two searchlights. Two draw calls for all of it; the water mirrors them itself.
+ */
+function Lamplight() {
+  const strips = useRef<THREE.InstancedMesh>(null);
+  const halos = useMemo(() => new Cards(LAYOUT.slivers.length + LANTERNS.length + 2, "halo"), []);
+  useEffect(() => () => halos.dispose(), [halos]);
+  const color = useMemo(() => new THREE.Color(), []);
+  useLayoutEffect(() => {
+    const n = LAYOUT.slivers.length;
+    LAYOUT.slivers.forEach((s, i) => {
+      strips.current!.setMatrixAt(i, place(s.x - s.side * 0.1, s.y, s.z, { yaw: (-s.side * Math.PI) / 2 }));
+      halos.color(i, 1, 0.55, 0.2);
+    });
+    strips.current!.instanceMatrix.needsUpdate = true;
+    LANTERNS.forEach((l, i) => (halos.set(n + i, l.x, QUAY + 3.1, l.z, 4.6, 4.6, 0.75), halos.color(n + i, 1, 0.72, 0.36)));
+    [POST_A, POST_B].forEach((p, i) => {
+      halos.set(n + LANTERNS.length + i, p.x, p.y + LENS, p.z, 5.2, 5.2, 0.95);
+      halos.color(n + LANTERNS.length + i, 1, 0.8, 0.48);
+    });
+  }, [halos]);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
     LAYOUT.slivers.forEach((s, i) => {
       const flicker = 0.8 + 0.12 * Math.sin(t * 7.3 + s.seed) + 0.08 * Math.sin(t * 13.1 + s.seed * 3);
-      if (glow.current[i]) (glow.current[i]!.material as THREE.MeshBasicMaterial).opacity = flicker;
-      if (water.current[i]) (water.current[i]!.material as THREE.MeshBasicMaterial).opacity = 0.13 * flicker + 0.03 * Math.sin(t * 2.1 + s.seed);
+      strips.current!.setColorAt(i, color.setRGB(1.5 * flicker, 0.82 * flicker, 0.34 * flicker));
+      halos.set(i, s.x - s.side * 0.25, s.y, s.z, 4.2, 4.2, 0.62 * flicker);
     });
+    strips.current!.instanceColor!.needsUpdate = true;
+    halos.commit(t);
   });
   return (
     <>
-      {LAYOUT.slivers.map((s, i) => (
-        <group key={i}>
-          <mesh ref={(m) => void (glow.current[i] = m)} position={[s.x - s.side * 0.1, s.y, s.z]} rotation-y={(-s.side * Math.PI) / 2}>
-            <planeGeometry args={[0.24, 1.3]} />
-            <meshBasicMaterial color="#f4b45c" transparent toneMapped={false} />
-          </mesh>
-          <sprite position={[s.x - s.side * 0.25, s.y, s.z]} scale={4.4}>
-            <spriteMaterial map={halo} color="#f0a04a" transparent opacity={0.5} depthWrite={false} blending={THREE.AdditiveBlending} />
-          </sprite>
-          <mesh ref={(m) => void (water.current[i] = m)} position={[s.side * (HW - 2.2), 0.02, s.z]} rotation-x={-Math.PI / 2} scale={[-s.side * 4.4, 0.9, 1]}>
-            <planeGeometry />
-            <meshBasicMaterial map={streak} color="#f4b45c" transparent opacity={0.14} depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} />
-          </mesh>
-        </group>
-      ))}
+      <instancedMesh ref={strips} args={[undefined, undefined, LAYOUT.slivers.length]} frustumCulled={false}>
+        <planeGeometry args={[0.2, 1.25]} />
+        <meshBasicMaterial fog={false} />
+      </instancedMesh>
+      <primitive object={halos.mesh} />
     </>
   );
 }
@@ -125,7 +127,7 @@ function Moored() {
   );
 }
 
-/** Everything that moves by itself: mist, leaves, light behind curtains, moored boats, ducks, wind. */
+/** Everything that moves by itself: leaves, light behind curtains, moored boats, ducks, wind. */
 export function CanalLife({ sim }: { sim: SimRef }) {
   useFrame(({ clock }, delta) => {
     const s = sim.current;
@@ -135,9 +137,8 @@ export function CanalLife({ sim }: { sim: SimRef }) {
   });
   return (
     <>
-      <Mist sim={sim} />
       <Leaves sim={sim} />
-      <Slivers />
+      <Lamplight />
       <Moored />
       <CanalDucks sim={sim} />
     </>

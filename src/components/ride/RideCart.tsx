@@ -11,7 +11,8 @@ import { sit } from "@/components/canal/poses";
 import { prefersStill } from "@/lib/still";
 import { TUNING } from "@/game/tuning";
 import { ROAD, surfaceAt, type RideSim } from "./sim";
-import { Breath } from "./RideFx";
+import { coatMaterial, smoothed } from "./coat";
+import { Breath, Splash } from "./RideFx";
 
 /** Where the horse stands in front of the wagon, in the wagon's own frame (its front is +Z). */
 const HORSE_Z = 2.0;
@@ -33,11 +34,12 @@ function Horse({ sim }: { sim: React.RefObject<RideSim> }) {
   const gltf = useGLTF(url("paard"));
   const { root, mixer, action } = useMemo(() => {
     const root = clone(gltf.scene);
-    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85 });
+    const mat = coatMaterial();
     root.traverse((o) => {
       const m = o as THREE.SkinnedMesh;
       if (!m.isSkinnedMesh) return;
       m.material = mat;
+      m.geometry = smoothed(m.geometry);
       m.castShadow = true;
       m.frustumCulled = false;
     });
@@ -73,6 +75,7 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
   // the wagon bed on its springs: rattle from the surface, a jolt (height and roll) from holes and ramps
   const ride = useRef({ dist: 0, y: 0, vy: 0, roll: 0, vroll: 0, hits: 0 });
   const tmp = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), e: new THREE.Euler(), one: new THREE.Vector3(1, 1, 1), at: new THREE.Vector3() }), []);
+  const drop = useRef<number[]>([]);
   const lean = useRef(0);
   const turned = useRef(0);
   const sack = useMemo(() => {
@@ -134,9 +137,15 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
     if (fallen.current) {
       const list = s.fallen.slice(-FALLEN_MAX);
       fallen.current.count = list.length;
+      const first = s.fallen.length - list.length;
       list.forEach((f, i) => {
-        q.setFromEuler(e.set(0, i * 1.7, 0.2));
-        fallen.current!.setMatrixAt(i, m.compose(tmp.at.set(f.x, 0, f.z), q, one));
+        // off the load, over the side board and down: it lands with a short bounce and stays put
+        const age = ((drop.current[first + i] ??= 0), (drop.current[first + i] += dt)) / L.sackFall;
+        const k = Math.min(1, age);
+        const bounce = age > 1 && age < 1.6 ? Math.sin(((age - 1) / 0.6) * Math.PI) * 0.09 : 0;
+        const side = Math.sign(f.x - s.x) || 1;
+        q.setFromEuler(e.set((1 - k) * 2.2, (first + i) * 1.7, 0.2 + (1 - k) * side * 2.6));
+        fallen.current!.setMatrixAt(i, m.compose(tmp.at.set(f.x - (1 - k) * side * 0.9, 1.9 * (1 - k * k) + bounce, f.z), q, one));
       });
       fallen.current.instanceMatrix.needsUpdate = true;
     }
@@ -157,15 +166,18 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
     }
 
     // camera: high three-quarter view from behind and to the right, a little ahead of the cart
-    const ease = 1 - Math.exp(-2.6 * dt);
+    const far = Math.abs(camera.position.z - s.z) > 40; // first frame, or a dev start further on
+    const ease = far ? 1 : 1 - Math.exp(-2.6 * dt);
     const sway = prefersStill() ? 0 : Math.sin(performance.now() / 900) * 0.04;
     // near the guard post, frame a little to the right so the soldier and the barrier's post are in view
     // ...and at the end turn toward the mill on the left
     const mill = Math.max(0, 1 - Math.abs(s.z - ROAD.millZ) / 30);
     const post = Math.max(0, 1 - Math.abs(s.z - ROAD.barrierZ) / 30) * 2.6 - mill * 2.5;
-    camera.position.x += (s.x * 0.5 + 4.5 + post - camera.position.x) * ease;
-    camera.position.y = 15 + mill * 7 + sway;
-    camera.position.z += (s.z + 15 + mill * 3 - camera.position.z) * ease;
+    // between the houses it swings over the road, so the gables on the right stay out of the picture
+    const town = Math.min(1, Math.max(0, (ROAD.barrierZ - 2 - s.z) / 12));
+    camera.position.x += (s.x * 0.5 + 4.5 - town * 3.3 + post - camera.position.x) * ease;
+    camera.position.y = 16.2 + mill * 6.5 + sway;
+    camera.position.z += (s.z + 16 + mill * 3 - camera.position.z) * ease;
     look.current.x += (s.x * 0.6 + post - look.current.x) * ease;
     look.current.z += (s.z - 2.5 - mill * 3 - look.current.z) * ease;
     camera.lookAt(look.current);
@@ -185,6 +197,7 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
       </group>
       <instancedMesh ref={fallen} args={[sack.geometry, sack.material, FALLEN_MAX]} castShadow frustumCulled={false} />
       <Breath sim={sim} cart={group} />
+      <Splash sim={sim} />
     </>
   );
 }

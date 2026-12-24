@@ -13,7 +13,7 @@ export const TUNING = {
     hifi: {
       shadowMap: 2048,
       /** Metres covered by one repeat of each detail map: brick, tiles, wood, stone, cobble, plaster. */
-      scale: [2.6, 2.4, 1.3, 2.6, 2.2, 3.2],
+      scale: [1.55, 2.2, 1.3, 2.6, 2.2, 3.2],
       /** Depth in metres of the relief (mortar joints, tile edges, planks), faded out with distance. */
       bump: 0.012,
       /** Relief of the clinkers in the bicycle street (three's bumpScale on the cobble image). */
@@ -134,6 +134,10 @@ export const TUNING = {
     bombEvery: 7.5,
     bombWarn: 2.6,
     bombRadius: 4.6,
+    /** The picture slides up, as with a shift lens, until the wheels stand above the caption: pixels
+     *  kept free at the bottom, where the wheels stand without a shift, and the largest shift (both as
+     *  a fraction of the height). */
+    lens: { clear: 238, wheels: 0.835, max: 0.17 },
   },
   /** De rit (chapter 6): horse and cart from Boskoop to the mill, by day (`components/ride/sim.ts`). */
   ride: {
@@ -180,6 +184,8 @@ export const TUNING = {
       jolt: 0.9, spring: 70, springDamp: 7, rattleKeien: 0.035, rattleBrug: 0.022, rattleZand: 0.007,
       /** The horse's breath in the cold: seconds between puffs walking and trotting, and how long one lasts. */
       breathWalk: 2.1, breathTrot: 1.2, breathLife: 1.7,
+      /** Seconds a sack takes from the load to the road. */
+      sackFall: 0.5,
     },
     keepBase: 1,
     keepPerMissing: 2,
@@ -219,11 +225,6 @@ export const TUNING = {
     /** The painted skyline beyond the row (RoofSkyline): metres ahead of the camera, sideways
      *  (negative: left), height of its centre and width, in metres; its tint. */
     skyline: { dist: 300, side: -75, y: 8, width: 300, tint: "#aab4c4" },
-    /** Banks of mist between the rows of houses behind the route: depth (z), height and strength. */
-    mist: [
-      { z: -26, height: 9, opacity: 0.22 },
-      { z: -70, height: 20, opacity: 0.3 },
-    ],
     /** Seconds until curfew (19:52 to 20:00 on the clock). */
     time: 80,
     /** Running speed along the ridge (m/s), alone and with Kees in tow. */

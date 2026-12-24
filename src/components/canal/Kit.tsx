@@ -4,7 +4,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { mergeGeometries, toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { KIND } from "./detailShader";
+import { LOOKS, OWN, type Look } from "./looks";
 import { glow, kindOf, MATERIALS, SURFACE, type Kind } from "./materials";
 
 export { glow, sway } from "./materials";
@@ -14,28 +16,13 @@ const NAMES = [
   "kade", "riet", "schouw", "ophaalbrug", "sluisdeur", "soldaat", "zoeklicht", "lantaarn", "boom", "fiets",
   "meerpaal", "wachtpost", "vracht", "gevel_trap", "gevel_klok", "gevel_tuit",
   "dakhuis", "schoorsteen", "koerier", "sintjan", "uitkijk", "man", "vrouw", "puin", "ruine", "schuilkelder",
-  "gevel_trap_schade", "gevel_klok_schade", "gevel_tuit_schade", "vliegtuig", "handkar", "eend", "duif", "moves", "dakhuis_steil", "dakhuis_plat", "waag", "zalm", "zak", "molen",
+  "gevel_trap_schade", "gevel_klok_schade", "gevel_tuit_schade", "vliegtuig", "handkar", "eend", "duif", "moves", "dakhuis_steil", "dakhuis_plat", "boom_kaal", "knotwilg", "waag", "zalm", "zak", "molen",
   // from Polyfork (assets/polyfork.json), imported with scripts/polyfork.cjs
   "windvaan", "dakladder", "waslijn", "ton", "dakluik", "kat", "wagen", "paard",
   "slagboom", "schilderhuis", "zijspan", "verduisterlamp", "aanplakbord", "zandzakken", "prikkeldraad",
 ] as const;
 export type ModelName = (typeof NAMES)[number];
 
-/**
- * Polyfork models are bright and saturated, the kit is dark and dusty. Per model: how much colour is kept
- * (`sat`) and how bright it stays (`gain`), so the weathervane reads as iron and the washing as linen.
- */
-const MUTED: Partial<Record<ModelName, { sat: number; gain: number }>> = {
-  windvaan: { sat: 0.1, gain: 0.2 },
-  dakladder: { sat: 0.75, gain: 0.55 },
-  waslijn: { sat: 0.25, gain: 1.1 },
-  ton: { sat: 0.6, gain: 0.65 },
-  dakluik: { sat: 0.4, gain: 0.38 },
-  kat: { sat: 0.5, gain: 1 },
-  wagen: { sat: 0.7, gain: 0.8 },
-  paard: { sat: 0.8, gain: 0.85 },
-  aanplakbord: { sat: 0.6, gain: 0.8 }, zandzakken: { sat: 0.5, gain: 0.75 }, prikkeldraad: { sat: 0.5, gain: 0.8 },
-};
 export const url = (name: ModelName) => `/models/${name}.glb`;
 /** Fetch the models of one minigame before its scene mounts. */
 export const preload = (names: ModelName[]) => names.forEach((n) => useGLTF.preload(url(n)));
@@ -57,14 +44,14 @@ export function useWindowGlow(value: number) {
   }, [value]);
 }
 
-
 /**
  * Bakes each material's colour into vertex colours and merges the primitives of a node, so a
  * whole model draws in one call. Node names and hierarchy (oars, legs, heads) stay intact.
  */
-function flatten(root: THREE.Object3D, look?: { sat: number; gain: number }) {
+function flatten(root: THREE.Object3D, look: Look = {}) {
   if (root.userData.flat) return root;
   root.userData.flat = true;
+  const { sat = 1, gain = 1 } = look;
   const meshes: THREE.Mesh[] = [];
   root.traverse((o) => (o as THREE.Mesh).isMesh && meshes.push(o as THREE.Mesh));
   const bake = (mesh: THREE.Mesh) => {
@@ -88,16 +75,15 @@ function flatten(root: THREE.Object3D, look?: { sat: number; gain: number }) {
       let r = c.r * (vc ? vc.getX(i) : 1);
       let gr = c.g * (vc ? vc.getY(i) : 1);
       let b = c.b * (vc ? vc.getZ(i) : 1);
-      if (look) {
-        const l = 0.2126 * r + 0.7152 * gr + 0.0722 * b;
-        r = (l + (r - l) * look.sat) * look.gain;
-        gr = (l + (gr - l) * look.sat) * look.gain;
-        b = (l + (b - l) * look.sat) * look.gain;
-      }
+      const l = 0.2126 * r + 0.7152 * gr + 0.0722 * b;
+      r = (l + (r - l) * sat) * gain;
+      gr = (l + (gr - l) * sat) * gain;
+      b = (l + (b - l) * sat) * gain;
       colors.set([r, gr, b], i * 3);
     }
     g.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-    g.setAttribute("kind", new THREE.BufferAttribute(new Float32Array(count).fill(SURFACE[(mesh.material as THREE.Material).name] ?? 0), 1));
+    const surface = SURFACE[(mesh.material as THREE.Material).name] ?? (look.kind ? KIND[look.kind] : 0);
+    g.setAttribute("kind", new THREE.BufferAttribute(new Float32Array(count).fill(surface + (look.own ? OWN : 0)), 1));
     // leaf cards carry their place in the leaf atlas
     if (kindOf((mesh.material as THREE.Material).name) === "leaf") {
       const uv = src.attributes.uv;
@@ -107,7 +93,7 @@ function flatten(root: THREE.Object3D, look?: { sat: number; gain: number }) {
     }
     if (src.index) g.setIndex(Array.from(src.index.array));
     if (!src.attributes.normal) g.computeVertexNormals();
-    return g;
+    return look.smooth ? toCreasedNormals(g, look.smooth) : g;
   };
   const merged = new Map<THREE.Object3D, Partial<Record<Kind, THREE.BufferGeometry[]>>>();
   for (const mesh of meshes) {
@@ -141,7 +127,7 @@ function flatten(root: THREE.Object3D, look?: { sat: number; gain: number }) {
 /** A private copy of a kit model (for unique, animated things: boat, soldiers, searchlights). */
 export function useModel(name: ModelName) {
   const { scene } = useGLTF(url(name));
-  return useMemo(() => flatten(scene, MUTED[name]).clone(true), [scene, name]);
+  return useMemo(() => flatten(scene, LOOKS[name]).clone(true), [scene, name]);
 }
 
 export function Model({ name, ...props }: { name: ModelName } & React.ComponentProps<"group">) {
@@ -199,7 +185,7 @@ interface InstancedProps {
 export function Instanced({ name, placements, tints, only, live, spot, chunk, axis = "z" }: InstancedProps) {
   const { scene } = useGLTF(url(name));
   const parts = useMemo(() => {
-    const root = flatten(scene, MUTED[name]);
+    const root = flatten(scene, LOOKS[name]);
     root.updateMatrixWorld(true);
     const out: THREE.Mesh[] = [];
     (only ? root.getObjectByName(only)! : root).traverse((o) => (o as THREE.Mesh).isMesh && out.push(o as THREE.Mesh));

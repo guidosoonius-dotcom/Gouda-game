@@ -1,12 +1,13 @@
 "use client";
 
 import { prefersStill } from "@/lib/still";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { useFigure } from "@/components/canal/Figure";
 import { useModel } from "@/components/canal/Kit";
 import { cower, sit, stand } from "@/components/canal/poses";
+import { TUNING } from "@/game/tuning";
 import { STREET, type BikeSim } from "./sim";
 
 /** One of the townspeople. Stands dazed, walks behind the bike, or cowers after a blast. */
@@ -98,8 +99,24 @@ function Rider({ follow, scale = 1 }: { follow: (out: { x: number; z: number; v:
 
 const SIDE_VIEW = process.env.NODE_ENV !== "production" && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("cam") === "side";
 
+/** Shifts the picture up like a shift lens, so the rider stays clear of the caption and the thumbs. */
+function useLens(camera: THREE.PerspectiveCamera, height: number) {
+  useEffect(() => {
+    const L = TUNING.bike.lens;
+    const offsetY = THREE.MathUtils.clamp(L.wheels - (height - L.clear) / height, 0, L.max);
+    camera.view = { enabled: true, fullWidth: 1, fullHeight: 1, offsetX: 0, offsetY, width: 1, height: 1 };
+    camera.updateProjectionMatrix();
+    return () => {
+      camera.view = null;
+      camera.updateProjectionMatrix();
+    };
+  }, [camera, height]);
+}
+
 export function BikeActors({ sim, kees, shake }: { sim: React.RefObject<BikeSim>; kees: boolean; shake: React.RefObject<number> }) {
-  const { camera } = useThree();
+  const camera = useThree((st) => st.camera) as THREE.PerspectiveCamera;
+  const height = useThree((st) => st.size.height);
+  useLens(camera, height);
   const look = useRef(new THREE.Vector3(0, 3.6, -14));
   const prevX = useRef(0);
   const lean = useRef(0);

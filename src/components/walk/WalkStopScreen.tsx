@@ -33,7 +33,7 @@ export function WalkStopScreen() {
 
   return (
     <div className="absolute inset-0 flex flex-col overflow-hidden bg-night text-parchment">
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pb-5">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto [mask-image:linear-gradient(#000_calc(100%-24px),transparent)] pb-8">
         <div className="relative flex-none">
           {pictures.length > 0 ? (
             <div className="flex snap-x snap-mandatory overflow-x-auto">
@@ -54,7 +54,7 @@ export function WalkStopScreen() {
             type="button"
             aria-label="Terug naar de route"
             onClick={() => go("walk")}
-            className="absolute left-4 top-[max(46px,env(safe-area-inset-top))] flex h-11 w-11 items-center justify-center border border-parchment/35 bg-dusk/60"
+            className="absolute left-4 top-[max(46px,env(safe-area-inset-top))] flex h-11 w-11 items-center justify-center border border-parchment/35 bg-dusk/85"
           >
             <Back color="#ede6d6" />
           </button>

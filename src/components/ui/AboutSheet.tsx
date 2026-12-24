@@ -17,7 +17,7 @@ const BLOCKS: { title: string; lines: string[] }[] = [
   {
     title: "De kaart",
     lines: [
-      "De kaart op het beginscherm is een plattegrond van Gouda door J. Blaeu, 1649, publiek domein. Dat is niet de stad van 1940: sindsdien is er veel gebouwd en gesloopt. De plek van de vijf adressen op de kaart is met de hand bepaald.",
+      "De kaart op het beginscherm is een plattegrond van Gouda door J. Blaeu, 1649, publiek domein. Dat is niet de stad van 1940: sindsdien is er veel gebouwd en gesloopt. De plek van de adressen op de kaart is met de hand bepaald.",
     ],
   },
   {

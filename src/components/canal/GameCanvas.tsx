@@ -4,6 +4,7 @@ import { memo, Suspense, useEffect, useRef, useState, type ReactNode } from "rea
 import { Canvas, useFrame, useThree, type CanvasProps } from "@react-three/fiber";
 import * as THREE from "three";
 import { DetailMaps } from "./DetailMaps";
+import { applyAir, type Air } from "./air";
 import { TUNING } from "@/game/tuning";
 import { usePaused } from "@/lib/pause";
 
@@ -18,6 +19,8 @@ export interface Grade {
   /** Film toe: how far black is lifted (display space, per channel), so shadows read as dense film
    *  rather than empty pixels, with a tint of their own (cool at night, warm by day). */
   lift?: [number, number, number];
+  /** Low mist and light in the haze (see `air.ts`). */
+  air?: Air;
 }
 
 const BASE = THREE.ShaderChunk.tonemapping_pars_fragment;
@@ -121,7 +124,7 @@ function Warmup() {
  */
 export const GameCanvas = memo(function GameCanvas({ camera, grade, children }: { camera: CanvasProps["camera"]; grade: Grade; children: ReactNode }) {
   // the grade must be in place before the first shader compiles
-  useState(() => applyGrade(grade));
+  useState(() => (applyGrade(grade), applyAir(grade.air)));
   // paused: keep the last picture, draw nothing (the clock and the battery both rest)
   const paused = usePaused();
   return (

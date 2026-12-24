@@ -1,12 +1,15 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { useRim } from "@/components/canal/Figure";
 import { Post } from "@/components/canal/CanalGuards";
 import { Instanced, Model, place, preload, spotOnly, type ModelName } from "@/components/canal/Kit";
 import { rng } from "@/components/canal/layout";
-import { beamTexture, radialTexture } from "@/components/canal/textures";
+import { setWetRoofs } from "@/components/canal/materials";
+import { useBeam } from "@/components/canal/Beam";
+import { Cards } from "@/components/canal/cards";
 import { TUNING } from "@/game/tuning";
 import { CHIMNEY_Z, HOUSES, RIDGE_Z, TOWERS, TOWER_TOP, ridgeAt, roofAt, type RoofKind } from "./layout";
 import { roofProps } from "./props";
@@ -108,61 +111,57 @@ function Town() {
   );
 }
 
-/** Searchlights on the lookout towers: cone, pool of light on the tiles, and their crews. */
-function Lights({ sim }: { sim: React.RefObject<RoofSim> }) {
-  const beam = useMemo(beamTexture, []);
-  const pool = useMemo(radialTexture, []);
-  const feet = useMemo(() => TOWERS.map((t) => new THREE.Vector3(t.x, TOWER_TOP, t.z + 1.2)), []);
-  const aims = useRef(TOWERS.map(() => new THREE.Vector3()));
-  const aimRefs = useMemo(() => aims.current.map((v) => ({ current: v })), []);
-  const targets = useMemo(() => TOWERS.map(() => new THREE.Object3D()), []);
-  const cones = useRef<(THREE.Mesh | null)[]>([]);
-  const pools = useRef<(THREE.Sprite | null)[]>([]);
-
-  useFrame(() => {
-    TOWERS.forEach((_, i) => {
-      const x = beamX(i, sim.current.t);
-      const to = aims.current[i].set(x, ridgeAt(x) + 0.2, RIDGE_Z + 0.9);
-      const from = feet[i].clone().setY(TOWER_TOP + 1.35);
-      targets[i].position.copy(to);
-      targets[i].updateMatrixWorld();
-      pools.current[i]?.position.copy(to);
-      const cone = cones.current[i];
-      if (cone) {
-        const dir = to.clone().sub(from);
-        const len = dir.length();
-        cone.position.copy(from).addScaledVector(dir, 0.5);
-        cone.quaternion.setFromUnitVectors(UP, dir.normalize().negate());
-        cone.scale.set(ROOF.beams[i].r, len, ROOF.beams[i].r);
-      }
-    });
+/** One searchlight on its tower: the beam in the damp air, the light on the tiles, the crew. */
+function Searchlight({ sim, i, halo }: { sim: React.RefObject<RoofSim>; i: number; halo: Cards }) {
+  const t = TOWERS[i];
+  const beam = useBeam(ROOF.beams[i].r, 0.62, "#ffdd9a");
+  const foot = useMemo(() => new THREE.Vector3(t.x, TOWER_TOP, t.z + 1.2), [t]);
+  const lens = useMemo(() => foot.clone().setY(TOWER_TOP + 1.35), [foot]);
+  const aim = useRef(new THREE.Vector3());
+  const target = useMemo(() => new THREE.Object3D(), []);
+  useFrame(({ camera }) => {
+    const x = beamX(i, sim.current.t);
+    aim.current.set(x, ridgeAt(x) + 0.2, RIDGE_Z + 0.9);
+    target.position.copy(aim.current);
+    target.updateMatrixWorld();
+    beam.aim(lens, aim.current);
+    // the lens flares when it looks our way
+    const facing = Math.max(0, aim.current.clone().sub(lens).normalize().dot(camera.position.clone().sub(lens).normalize()));
+    const size = 3.2 + 5 * facing * facing;
+    halo.set(i, lens.x, lens.y, lens.z, size, size, 0.75 + 0.6 * facing);
   });
+  return (
+    <>
+      <Post foot={foot} aim={aim} />
+      <primitive object={target} />
+      <primitive object={beam.mesh} />
+      <spotLight ref={spotOnly} position={lens} target={target} color="#ffd27a" intensity={1050} angle={0.13} penumbra={0.45} distance={90} decay={1.5} castShadow={TUNING.gfx.spotShadows} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} />
+    </>
+  );
+}
 
-  const glow = { color: "#ffd98a", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending } as const;
+/** The searchlights on the lookout towers and the glare of their lenses. */
+function Lights({ sim }: { sim: React.RefObject<RoofSim> }) {
+  const halo = useMemo(() => {
+    const cards = new Cards(TOWERS.length, "halo");
+    TOWERS.forEach((_, i) => cards.color(i, 1, 0.78, 0.42));
+    return cards;
+  }, []);
+  useEffect(() => () => halo.dispose(), [halo]);
+  useFrame(({ clock }) => halo.commit(clock.elapsedTime));
   return (
     <>
       {TOWERS.map((_, i) => (
-        <group key={i}>
-          <Post foot={feet[i]} aim={aimRefs[i]} />
-          <primitive object={targets[i]} />
-          <spotLight ref={spotOnly} position={[feet[i].x, TOWER_TOP + 1.35, feet[i].z]} target={targets[i]} color="#ffd27a" intensity={900} angle={0.13} penumbra={0.5} distance={90} decay={1.5} castShadow={TUNING.gfx.spotShadows} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} />
-          <sprite position={[feet[i].x, TOWER_TOP + 1.35, feet[i].z]} scale={1.6}>
-            <spriteMaterial map={pool} {...glow} opacity={0.7} />
-          </sprite>
-          <mesh ref={(m) => void (cones.current[i] = m)}>
-            <cylinderGeometry args={[0.05, 1, 1, 20, 1, true]} />
-            <meshBasicMaterial {...glow} alphaMap={beam} opacity={0.16} side={THREE.DoubleSide} />
-          </mesh>
-          <sprite ref={(m) => void (pools.current[i] = m)} scale={[ROOF.beams[i].r * 3.2, ROOF.beams[i].r * 3.2, 1]}>
-            <spriteMaterial map={pool} {...glow} opacity={0.42} />
-          </sprite>
-        </group>
+        <Searchlight key={i} sim={sim} i={i} halo={halo} />
       ))}
+      <primitive object={halo.mesh} />
     </>
   );
 }
 
 export function RoofWorld({ sim }: { sim: React.RefObject<RoofSim> }) {
+  useRim("#a9c6f2", 1.4, [0.5, 0.8, -0.6]);
+  useEffect(() => (setWetRoofs(1), () => setWetRoofs(0)), []);
   return (
     <group>
       <Town />

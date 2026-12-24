@@ -50,8 +50,9 @@ function clock(t: number) {
 }
 
 const CAMERA = { fov: 64, near: 0.5, far: 130, position: [0, 11.5, 13] as [number, number, number] };
-const GRADE: Grade = { contrast: 1.07, saturate: 1.1, lift: [0.012, 0.016, 0.026] };
-const MOON: [number, number, number] = [-14, 26, 12];
+const GRADE: Grade = { contrast: 1.07, saturate: 1.1, lift: [0.012, 0.016, 0.026], air: { mist: 0.05, height: 1.1, mistColor: "#40566e", sun: [-13, 12, -30], glow: "#7f9cc0", scatter: 0.55, focus: 5 } };
+/** Ahead and to the left, where the painted sky has it: its light comes over the water to the boat. */
+const MOON: [number, number, number] = [-5, 23, -24];
 
 /** Runs the simulation inside the render loop and reports to the DOM at 10 Hz. */
 function Loop({ sim, fx, input, onHud, onEvent }: {
@@ -153,9 +154,10 @@ export function CanalGame() {
     ambience.start();
     sim.current = createSim(crew);
     sim.current.status = "play";
-    // Dev aid: /?z=-60 starts further down the canal (ignored in production builds).
-    const z = process.env.NODE_ENV !== "production" ? Number(new URLSearchParams(window.location.search).get("z")) : 0;
-    if (z < 0) Object.assign(sim.current, { z, graceUntil: 4, checkpoint: { x: 0, z, reed: -1 } });
+    // Dev aid: /?z=-60&x=3 starts further down the canal (ignored in production builds).
+    const q = process.env.NODE_ENV !== "production" ? new URLSearchParams(window.location.search) : null;
+    const [z, x] = [Number(q?.get("z")), Number(q?.get("x"))];
+    if (z < 0) Object.assign(sim.current, { z, x, graceUntil: 4, checkpoint: { x, z, reed: -1 } });
     setHud(HUD_START);
     setPhase("play");
   };
@@ -182,7 +184,7 @@ export function CanalGame() {
         <fogExp2 attach="fog" args={["#0f2232", 0.013]} />
         <Night moon={MOON} focus={(out) => out.set(sim.current.x * 0.3, 0, sim.current.z - 12)} extent={32} skyEnv={false} />
         <Sky url="/img/canal/sky.webp" dist={120} width={180} height={77} y={28} env={0.9} tint="#c4cede" follow={0.9} />
-        <CanalWorld />
+        <CanalWorld moon={MOON} />
         <CanalLife sim={sim} />
         <CanalGuards sim={sim} />
         <CanalActors sim={sim} fx={fx} />

@@ -7,7 +7,7 @@ import { STAR_GAMES } from "@/game/stars";
 import { SIDES } from "@/data/sides";
 import { useState } from "react";
 import { AnimatePresence } from "motion/react";
-import { CHAPTERS } from "@/data/chapters";
+import { CHAPTERS, TIMELINE_YEARS } from "@/data/chapters";
 import { chapterById } from "@/data/places";
 import { currentChapterId, useGameStore, type Mode } from "@/store/useGameStore";
 import { formatMetres, useDistance } from "@/lib/geo";
@@ -32,7 +32,7 @@ function ModeTab({ mode, label }: { mode: Mode; label: string }) {
       type="button"
       aria-pressed={active}
       onClick={() => setMode(mode)}
-      className={`-my-2 py-2 font-label text-[length:calc(12px*var(--ts,1))] tracking-[0.14em] ${active ? "font-bold text-parchment" : "font-semibold text-ash"}`}
+      className={`-my-3 min-w-11 py-3 text-left font-label text-[length:calc(12px*var(--ts,1))] tracking-[0.14em] ${active ? "font-bold text-parchment" : "font-semibold text-ash"}`}
     >
       <span className={`block border-b-2 pb-1.5 ${active ? "border-ochre" : "border-transparent"}`}>{label}</span>
     </button>
@@ -45,11 +45,13 @@ function Timeline({ at, year }: { at: number; year: string }) {
       <div className="absolute inset-x-0 top-2.5 h-px bg-[#4a535b]" />
       <div
         className="absolute inset-x-0 top-1 h-[7px]"
-        style={{ background: "repeating-linear-gradient(90deg, #4a535b 0 1px, transparent 1px calc(100% / 30))" }}
+        style={{ background: "repeating-linear-gradient(90deg, #4a535b 0 1px, transparent 1px calc(100% / 28))" }}
       />
-      <div className="absolute inset-x-0 top-4 flex justify-between font-label text-[length:calc(11px*var(--ts,1))] font-semibold tracking-[0.1em] text-ash-dim">
-        {[1940, 1941, 1942, 1943, 1944, 1945].map((y) => (
-          <span key={y} className={year.endsWith(String(y)) ? "text-parchment" : ""}>
+      {/* every year is a column that starts at its tall tick, so a month falls inside its own year */}
+      <div className="absolute inset-x-0 top-0 grid grid-cols-7 font-label text-[length:calc(11px*var(--ts,1))] font-semibold tracking-[0.06em] text-ash">
+        {TIMELINE_YEARS.map((y) => (
+          <span key={y} className={`relative pl-0.5 pt-4 ${year.endsWith(String(y)) ? "font-bold text-parchment" : ""}`}>
+            <span aria-hidden="true" className="absolute left-0 top-0 h-3.5 w-px bg-ash-dim" />
             {y}
           </span>
         ))}
@@ -147,7 +149,7 @@ export function MapScreen() {
           className="pointer-events-none absolute inset-0"
           style={{ background: "radial-gradient(ellipse 75% 55% at 50% 46%, rgba(10,13,17,0) 40%, rgba(10,13,17,.78) 100%)" }}
         />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-night from-20% to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-night from-25% via-night/80 via-65% to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-night from-15% to-transparent" />
 
         <header className="absolute inset-x-5 top-[max(46px,env(safe-area-inset-top))] flex items-start justify-between">
@@ -175,7 +177,7 @@ export function MapScreen() {
             <Gear color="#ede6d6" />
           </button>
         </header>
-        <div className="absolute right-5 top-[calc(max(46px,env(safe-area-inset-top))+56px)] flex flex-col gap-2">
+        <div className="absolute right-5 top-[calc(max(46px,env(safe-area-inset-top))+52px)] flex flex-col gap-2 [@container_(max-height:330px)]:gap-1">
           <MapButton
             label={`Koerierstas, ${items.length} stukken${unseen ? ", er zit iets nieuws in" : ""}`}
             word="TAS"
@@ -196,7 +198,7 @@ export function MapScreen() {
         <button
           type="button"
           onClick={press(() => go("epilogue"))}
-          className="mx-3.5 mb-2 flex h-12 flex-none items-center justify-between bg-ochre px-[18px] font-label text-[length:calc(13px*var(--ts,1))] font-bold tracking-[0.17em] text-slate"
+          className="mx-3.5 mb-2 flex min-h-12 flex-none items-center justify-between gap-3 bg-ochre py-1.5 text-left px-[18px] font-label text-[length:calc(13px*var(--ts,1))] font-bold tracking-[0.17em] text-slate"
         >
           {completed.includes(6) ? "HERLEES DE EPILOOG · MEI 1945" : "MEI 1945 · NAAR DE MARKT"}
           <Arrow color="#14181d" />

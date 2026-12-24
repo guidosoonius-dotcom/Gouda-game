@@ -10,6 +10,8 @@ import { bureauStars } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
 import { sfx } from "@/lib/sound";
 import { FactText } from "@/components/ui/Fact";
+import { Arrow } from "@/components/ui/icons";
+import { Reveal } from "@/components/ui/Reveal";
 import { BureauTools } from "./BureauTools";
 
 const STAMP: Record<Verdict, { label: string; color: string }> = {
@@ -148,12 +150,12 @@ export function BureauPuzzle({ onSolved }: { onSolved: () => void }) {
           )}
 
           {result ? (
-            <>
+            <Reveal className="flex flex-col gap-3">
               <p className="m-0 font-news text-[length:calc(16px*var(--ts,1))] leading-snug">{result.text}</p>
               <button type="button" onClick={next} className="flex h-[54px] items-center justify-between bg-ochre px-[18px] font-label text-[length:calc(14px*var(--ts,1))] font-bold tracking-[0.17em] text-slate">
-                {desk.day + 1 < ORDERS.length ? "VOLGENDE DAG" : "VRIJDAG"} <span aria-hidden="true">→</span>
+                {desk.day + 1 < ORDERS.length ? "VOLGENDE DAG" : "VRIJDAG"} <Arrow color="#14181d" />
               </button>
-            </>
+            </Reveal>
           ) : (
             <>
               <BureauTools tools={toolsOn(ORDERS, desk.day)} open={tool} onOpen={setTool} fresh={order.tool} />

@@ -55,7 +55,7 @@ function Thumb({ side, onDown, onUp }: { side: Side; onDown: (s: Side) => void; 
       <span className={`absolute top-[62px] flex flex-col items-center gap-1.5 ${left ? "left-[92px]" : "left-[80px]"}`}>
         <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
           <path
-            d={left ? "M6 28 L24 10 M22 6 l7 7 -4 4 -7 -7z" : "M28 28 L10 10 M12 6 l-7 7 4 4 7 -7z"}
+            d={left ? "M4 30 L20 14 M18.5 15.5 C17.5 10 23.5 3.5 30 4 C30.5 10.5 24 16.5 18.5 15.5Z" : "M30 30 L14 14 M15.5 15.5 C16.5 10 10.5 3.5 4 4 C3.5 10.5 10 16.5 15.5 15.5Z"}
             fill="none"
             stroke="#ede6d6"
             strokeWidth="1.6"
@@ -98,7 +98,7 @@ export function CanalHud({
             {Array.from({ length: 10 }, (_, i) => (
               <span
                 key={i}
-                className="w-[11px] transition-colors duration-150"
+                className="w-[2.6vw] max-w-[11px] transition-colors duration-150"
                 style={{
                   height: 8 + i,
                   background: i < bars ? (i >= alertBar ? "#e25b4a" : "#e2a93a") : i >= alertBar ? "rgba(226,91,74,.35)" : "rgba(237,230,214,.2)",
@@ -119,8 +119,8 @@ export function CanalHud({
         <span className="font-fell text-[length:calc(17px*var(--ts,1))] tracking-normal">{Math.max(0, Math.round(hud.dist))} m</span>
       </div>
 
-      <div className="absolute inset-x-5 top-[calc(max(46px,env(safe-area-inset-top))+100px)] flex h-9 items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-1 items-center">
+      <div className="absolute inset-x-5 top-[calc(max(46px,env(safe-area-inset-top))+100px)] flex min-h-9 items-start justify-between gap-2">
+        <div className="flex min-h-9 min-w-0 flex-1 items-center">
           {hud.lit && !hud.hidden ? (
             <div className="flex w-full items-center gap-2.5 border-l-2 border-alarm bg-night/65 px-2 py-1.5">
               <span className="label text-[length:calc(11px*var(--ts,1))] text-[#f2c1b8]">In het licht</span>
@@ -129,11 +129,9 @@ export function CanalHud({
               </span>
             </div>
           ) : hud.alerted ? (
-            <span className="label border-l-2 border-alarm bg-night/65 px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] text-[#f2c1b8]">De wacht hoort iets</span>
+            <span className="label border-l-2 border-alarm bg-night/65 px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] text-[#f2c1b8]">De wacht luistert</span>
           ) : hud.hidden || hud.underBridge ? (
-            <span className="label border-l-2 border-ochre bg-night/65 px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] text-ochre">
-              {hud.hidden ? "In het riet · onzichtbaar" : "Onder de brug · onzichtbaar"}
-            </span>
+            <span className="label border-l-2 border-ochre bg-night/65 px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] text-ochre">Onzichtbaar</span>
           ) : null}
         </div>
         {/* Bells of the Sint-Jan: a ring that fills up, then a filled chip while they toll. */}
@@ -165,7 +163,7 @@ export function CanalHud({
 
       {/* Marie, as a caption between the thumbs */}
       <p
-        className="absolute inset-x-12 bottom-[176px] m-0 text-center font-fell text-[length:calc(16px*var(--ts,1))] italic leading-snug tracking-normal text-parchment"
+        className="absolute inset-x-12 bottom-[176px] m-0 text-balance text-center font-fell text-[length:calc(16px*var(--ts,1))] italic leading-snug tracking-normal text-parchment"
         style={{ textShadow: "0 1px 3px #0a0d11, 0 0 12px #0a0d11, 0 0 2px #0a0d11" }}
       >
         {marieSays(hud)}
@@ -187,7 +185,7 @@ export function CanalHud({
           <span className="label text-[length:calc(12px*var(--ts,1))] tracking-[0.18em]">Stil</span>
         </button>
       ) : (
-        <span className="absolute inset-x-0 bottom-[calc(22px+env(safe-area-inset-bottom))] text-center font-fell text-[length:calc(13px*var(--ts,1))] italic leading-tight text-bone">
+        <span className="absolute inset-x-0 bottom-[112px] text-center font-fell text-[length:calc(13px*var(--ts,1))] italic leading-tight text-bone">
           beide vast:
           <br />
           stil liggen

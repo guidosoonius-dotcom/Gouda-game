@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { type Figure, useFigure } from "./Figure";
 import { spotCaster, useModel } from "./Kit";
 import { sit } from "./poses";
+import { dropRing, surface } from "./Water";
 import type { Sim } from "./sim";
 
 export interface Fx {
@@ -14,7 +15,6 @@ export interface Fx {
   oar: { L: number; R: number };
 }
 
-const RINGS = 16;
 const STROKE = 0.55;
 
 const SEAT = new THREE.Vector3();
@@ -64,9 +64,6 @@ export function CanalActors({ sim, fx }: { sim: React.RefObject<Sim>; fx: React.
     part.rower.visible = false;
     part.passenger.visible = false;
   }, [part]);
-  const rings = useRef<(THREE.Mesh | null)[]>([]);
-  const ringState = useRef(Array.from({ length: RINGS }, () => ({ age: 9, loud: 0 })));
-  const ringNext = useRef(0);
   const wake = useRef(0);
   const duck = useRef(0);
   const { camera } = useThree();
@@ -113,26 +110,14 @@ export function CanalActors({ sim, fx }: { sim: React.RefObject<Sim>; fx: React.
       }
     }
 
-    // Wake: small rings shed from the stern while the boat is under way.
+    // The water answers: a wake behind the hull, rings where the oars go in (drawn by `Water`).
+    surface.uWake.value.set(s.heading, s.v);
     wake.current += dt;
-    if (s.v > 0.9 && wake.current > 0.42) {
+    if (s.v > 0.9 && wake.current > 0.5) {
       wake.current = 0;
-      fx.current.rings.push({ x: s.x - Math.sin(s.heading) * 1.9, z: s.z + Math.cos(s.heading) * 1.9, loud: 0.05 + s.v * 0.035 });
+      dropRing(s.x - Math.sin(s.heading) * 1.9, s.z + Math.cos(s.heading) * 1.9, 0.05 + s.v * 0.03);
     }
-    for (const req of fx.current.rings.splice(0)) {
-      const i = ringNext.current++ % RINGS;
-      ringState.current[i] = { age: 0, loud: req.loud };
-      rings.current[i]?.position.set(req.x, 0.02, req.z);
-    }
-    ringState.current.forEach((r, i) => {
-      r.age += dt;
-      const m = rings.current[i];
-      if (!m) return;
-      const k = Math.min(1, r.age / 2.2);
-      m.visible = k < 1;
-      m.scale.setScalar(0.4 + k * (1.6 + r.loud * 2.2));
-      (m.material as THREE.MeshBasicMaterial).opacity = (1 - k) * (0.18 + r.loud * 0.4);
-    });
+    for (const req of fx.current.rings.splice(0)) dropRing(req.x, req.z, Math.min(1, req.loud));
 
     // Camera: looks down the canal over the boat, smoothed independent of frame rate.
     const ease = 1 - Math.exp(-3.2 * dt);
@@ -145,18 +130,12 @@ export function CanalActors({ sim, fx }: { sim: React.RefObject<Sim>; fx: React.
 
   return (
     <>
-      <group ref={(g) => (spotCaster(g), void (boat.current = g))}>
+      <group ref={(g) => (spotCaster(g), void (boat.current = g))} userData={{ noMirror: true }}>
         <primitive object={schouw} />
         <primitive object={rower.root} />
         <primitive object={passenger.root} rotation-y={Math.PI} />
         <primitive object={jaap.root} />
       </group>
-      {Array.from({ length: RINGS }, (_, i) => (
-        <mesh key={i} ref={(m) => void (rings.current[i] = m)} rotation-x={-Math.PI / 2} visible={false}>
-          <ringGeometry args={[0.82, 1, 28]} />
-          <meshBasicMaterial color="#dde6ea" transparent opacity={0} depthWrite={false} />
-        </mesh>
-      ))}
     </>
   );
 }

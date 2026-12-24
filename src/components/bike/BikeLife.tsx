@@ -1,14 +1,16 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { useFigure, type FigureName } from "@/components/canal/Figure";
+import { Cards } from "@/components/canal/cards";
 import { useModel } from "@/components/canal/Kit";
 import { rng } from "@/components/canal/layout";
 import { radialTexture } from "@/components/canal/textures";
 import { sfx } from "@/lib/sound";
-import { FIRES, HW } from "./BikeWorld";
+import { FIRES } from "./BikeFires";
+import { HW } from "./BikeWorld";
 import { STREET, type BikeSim } from "./sim";
 
 type SimRef = React.RefObject<BikeSim>;
@@ -151,29 +153,24 @@ function Particles() {
   );
 }
 
-/** Low drifting dust and smoke across the street, lit orange from the fires. */
+const HAZE = 9;
+
+/** Low drifting dust and smoke across the street, lit orange from the fires. One draw call. */
 function Haze({ sim }: { sim: SimRef }) {
-  const tex = useMemo(radialTexture, []);
-  const refs = useRef<(THREE.Sprite | null)[]>([]);
+  const cards = useMemo(() => new Cards(HAZE, "smoke"), []);
+  useEffect(() => () => cards.dispose(), [cards]);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
-    refs.current.forEach((s, i) => {
-      if (!s) return;
+    for (let i = 0; i < HAZE; i++) {
       const along = (i * 17.3 + t * 1.1) % 130;
-      s.position.set(Math.sin(t * 0.08 + i * 1.9) * 3.5, 1.2 + (i % 3) * 0.9, sim.current.z + 12 - along);
-      s.scale.set(16 + (i % 4) * 3, 6 + (i % 3) * 2, 1);
-      (s.material as THREE.SpriteMaterial).opacity = 0.1 + 0.04 * Math.sin(t * 0.3 + i);
-    });
+      // thin near the camera, so it never lies over the rider
+      const near = Math.min(1, Math.max(0, (along - 20) / 22));
+      cards.set(i, Math.sin(t * 0.08 + i * 1.9) * 4.5, 1.6 + (i % 3) * 1.1, sim.current.z + 12 - along, 15 + (i % 4) * 3, 7 + (i % 3) * 2, 0.3 * near * Math.min(1, (130 - along) / 20), i * 0.71, 0.4);
+      cards.color(i, 0.2, 0.11, 0.075);
+    }
+    cards.commit(t);
   });
-  return (
-    <>
-      {Array.from({ length: 11 }, (_, i) => (
-        <sprite key={i} ref={(m) => void (refs.current[i] = m)}>
-          <spriteMaterial map={tex} color="#8a6a55" transparent depthWrite={false} />
-        </sprite>
-      ))}
-    </>
-  );
+  return <primitive object={cards.mesh} />;
 }
 
 export function BikeLife({ sim }: { sim: SimRef }) {

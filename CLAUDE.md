@@ -39,11 +39,14 @@ Read only the section you need; do not load whole documents by default.
    while the dossier is open. Resolution is adaptive (`TUNING.gfx.dpr*`: starts at 1.5, max 2).
    Keep the number of lights constant during play (a change recompiles every shader). Measured budget per frame (shadow pass included):
    about 200 draw calls and 270k triangles for the bicycle street, the heaviest scene; keep new
-   work inside that, and keep architecture models unbevelled (bevels multiply triangles by ~8). Shadows: one 1024 moon map that follows the player
+   work inside that (the kit is at 2964 of 3000 KB), and keep architecture models unbevelled (bevels multiply triangles by ~8). Shadows: one 1024 moon map that follows the player
    plus one per searchlight, all switchable in `TUNING.gfx`; no post-processing passes. The film
    look: vignette and grain in CSS with plain alpha only (no CSS `filter` or blend modes over the
    canvas: each costs a full-screen compositing pass), colour grade and split toning in the tone
-   mapping (`Grade` in `GameCanvas`).
+   mapping (`Grade` in `GameCanvas`). Shared effects, reuse them: `canal/mirror.ts` (reflections from one
+   baked strip), `canal/cards.ts` (instanced flames, smoke, halos, drops), `canal/air.ts` (low mist in every
+   kit material), `canal/looks.ts` (surfaces per model), `useBeam` in `canal/Beam.tsx` (searchlight cones;
+   pass `floor` above water).
 5. All movement and damping is frame-rate independent (`1 - Math.exp(-k * dt)`), never per-frame factors.
 6. Gameplay numbers live in `src/game/tuning.ts`, never inline.
 7. History: never present fiction as fact. Every factual claim and real name lives in

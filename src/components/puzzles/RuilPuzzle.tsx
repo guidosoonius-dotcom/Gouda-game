@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { canTrade, GOAL, ITEM_NAMES, ruilStars, start, stuck, trade, TRADERS, won, type Ruil } from "@/game/ruil";
 import { sfx } from "@/lib/sound";
 import { useGameStore } from "@/store/useGameStore";
+import { Reveal } from "@/components/ui/Reveal";
 
 /**
  * Zondag op het veld (side story 16): trade along the Kleiweg until the saddler cuts a lace for the
@@ -80,14 +81,14 @@ export function RuilPuzzle({ onSolved }: { onSolved: () => void }) {
       </section>
 
       {blocked && (
-        <div className="flex flex-col gap-2">
+        <Reveal className="flex flex-col gap-2">
           <p className="m-0 font-news text-[length:calc(15px*var(--ts,1))] italic leading-snug text-bone">
             Niemand wil nog iets van wat je hebt, en {ITEM_NAMES[GOAL]} heb je niet. Luister nog eens naar de zadelmaker, en werk terug.
           </p>
           <button type="button" onClick={again} className="min-h-11 border border-ochre font-label text-[length:calc(12px*var(--ts,1))] font-bold tracking-[0.12em] text-ochre">
             BEGIN DE MIDDAG OPNIEUW
           </button>
-        </div>
+        </Reveal>
       )}
       {!blocked && !done && run.trades > 0 && (
         <button type="button" onClick={again} className="label h-11 self-start text-[length:calc(11px*var(--ts,1))] text-ash">

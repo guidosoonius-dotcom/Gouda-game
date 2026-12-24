@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
@@ -31,6 +31,38 @@ const B = new THREE.Vector3();
 const C = new THREE.Vector3();
 const D = new THREE.Vector3();
 const E = new THREE.Vector3();
+
+/**
+ * A rim of light around the people, from wherever the scene has its moon or fire: it lifts them off a
+ * dark background, as a film would light them, without a light source of its own.
+ */
+const rim = { uRim: { value: new THREE.Color(0, 0, 0) }, uRimFrom: { value: new THREE.Vector3(0, 0.4, -1).normalize() } };
+export function useRim(color: string, strength: number, from: [number, number, number]) {
+  const [x, y, z] = from;
+  useEffect(() => {
+    rim.uRim.value.set(color).multiplyScalar(strength);
+    rim.uRimFrom.value.set(x, y, z).normalize();
+    return () => void rim.uRim.value.setRGB(0, 0, 0);
+  }, [color, strength, x, y, z]);
+}
+export function rimmed<M extends THREE.MeshStandardMaterial>(m: M): M {
+  if (m.userData.rimmed) return m;
+  m.userData.rimmed = true;
+  m.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, rim);
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform vec3 uRim;\nuniform vec3 uRimFrom;")
+      .replace(
+        "#include <opaque_fragment>",
+        `float edge = 1.0 - max(dot(normal, normalize(vViewPosition)), 0.0);
+        float lit = smoothstep(-0.35, 0.7, dot(normal, normalize((viewMatrix * vec4(uRimFrom, 0.0)).xyz)));
+        outgoingLight += uRim * edge * edge * edge * lit * (0.35 + diffuseColor.rgb * 2.0);
+        #include <opaque_fragment>`,
+      );
+  };
+  m.customProgramCacheKey = () => "rimmed";
+  return m;
+}
 
 interface Sampler {
   bone: THREE.Bone;
@@ -66,9 +98,12 @@ export class Figure {
         // the bounding sphere is that of the rest pose; a figure lying down would be culled
         mesh.frustumCulled = false;
         if (tint) {
-          mesh.material = (mesh.material as THREE.MeshStandardMaterial).clone();
-          (mesh.material as THREE.MeshStandardMaterial).color.set(tint);
+          const own = (mesh.material as THREE.MeshStandardMaterial).clone();
+          own.userData = {};
+          own.color.set(tint);
+          mesh.material = own;
         }
+        rimmed(mesh.material as THREE.MeshStandardMaterial);
       }
     });
     this.hips = this.bone.Hips;

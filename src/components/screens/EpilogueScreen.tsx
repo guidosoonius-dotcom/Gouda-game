@@ -19,7 +19,7 @@ const DAYS: { date: string; facts: FactId[] }[] = [
 ];
 
 /**
- * May 1945, the Markt. No task: who is standing there depends on the five evenings, and the
+ * May 1945, the Markt. No task: who is standing there depends on the six chapters, and the
  * player writes a short letter to later. The choices did not change history, only this story.
  */
 export function EpilogueScreen() {
@@ -85,7 +85,7 @@ export function EpilogueScreen() {
 
         {made.length > 0 && (
           <section className="flex flex-col gap-1.5 border-y border-press py-3">
-            <span className="label text-[length:calc(11px*var(--ts,1))]">Jouw vijf avonden</span>
+            <span className="label text-[length:calc(11px*var(--ts,1))]">Jouw keuzes</span>
             {made.map((c) => {
               const opt = flags[c.id] === c.A.value ? c.A : c.B;
               return (

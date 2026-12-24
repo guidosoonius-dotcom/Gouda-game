@@ -117,7 +117,7 @@ export const FACTS = {
   },
   "curfew.hours": {
     claim:
-      "Vanaf 1 november 1940 gold in bezet Nederland een spertijd, aanvankelijk van middernacht tot vier uur. Later werd die vervroegd: voor Joden vanaf juni 1942 tot acht uur ’s avonds, na aanslagen ook in Amsterdam, en vanaf september 1944 voor iedereen van acht tot vier.",
+      "Vanaf 1 november 1940 gold in bezet Nederland een spertijd, aanvankelijk van middernacht tot vier uur. Later werd die vervroegd: voor Joden vanaf juni 1942 tot acht uur ’s\u00a0avonds, na aanslagen ook in Amsterdam, en vanaf september 1944 voor iedereen van acht tot vier.",
     source: "Wikipedia, ‘Avondklok’; Historiek, ‘Nederland in de Tweede Wereldoorlog: de bezetting’",
     refs: ["w.avondklok", "historiek.bezetting"],
     todo: "welke uren gold in Gouda in november 1942?",
@@ -311,7 +311,7 @@ export const FACTS = {
     verified: false,
   },
   "spoor.kerk.ochtend": {
-    claim: "In de duisternis wisten sommigen zich te verstoppen of te vluchten. ’s Ochtends kregen de mannen brood en kaas en liepen ze verder naar Utrecht.",
+    claim: "In de duisternis wisten sommigen zich te verstoppen of te vluchten. ’s\u00a0Ochtends kregen de mannen brood en kaas en liepen ze verder naar Utrecht.",
     source: "Wikipedia, ‘Sint-Janskerk (Gouda)’ (naar Van Dam); B.A. Sijes (1951)",
     refs: ["w.sintjan", "boek.sijes"],
     todo: "vertrektijd: om vijf uur (Wikipedia) of het bevel om zeven uur (getuige bij Sijes)",
@@ -339,7 +339,7 @@ export const FACTS = {
     verified: false,
   },
   "liberation.may": {
-    claim: "Op 7 mei 1945, tegen zeven uur ’s avonds, reden vrachtauto’s van de RAF de Markt op: de eerste bevrijders in Gouda. Een dag later kwamen de Canadezen.",
+    claim: "Op 7 mei 1945, tegen zeven uur ’s\u00a0avonds, reden vrachtauto’s van de RAF de Markt op: de eerste bevrijders in Gouda. Een dag later kwamen de Canadezen.",
     source: "Canon van Gouda, ‘Tweede Wereldoorlog’; Oorlogsbronnen, ‘Bevrijding Gouda’; E. Kooistra, ‘De aankomst van de bevrijders in Gouda’, Tidinge 2016 nr. 2",
     refs: ["canon.gouda", "oorlogsbronnen", "tidinge.2016"],
     todo: "Wikipedia noemt 8 mei rond 18.45 uur voor de RAF; artikel van Kooistra nalezen",
@@ -408,7 +408,7 @@ export const FACTS = {
     verified: false,
   },
   "raid.6nov": {
-    claim: "Maandag 6 november 1944, rond acht uur ’s ochtends: zes bommen vallen tussen de Ridder van Catsweg en de nieuwe verbindingsweg. Later die ochtend volgt een tweede aanval. Acht Gouwenaars komen die dag om.",
+    claim: "Maandag 6 november 1944, rond acht uur ’s\u00a0ochtends: zes bommen vallen tussen de Ridder van Catsweg en de nieuwe verbindingsweg. Later die ochtend volgt een tweede aanval. Acht Gouwenaars komen die dag om.",
     source: "M.J. van Dam, ‘Gouda in de Tweede Wereldoorlog’ (2006), p. 224; Werkgroep Goudse oorlogsslachtoffers (gouda4045.nl)",
     refs: ["boek.vandam", "gouda4045"],
     todo: "aantal toestellen en bommen van de tweede aanval",
@@ -770,7 +770,7 @@ export const FACTS = {
   },
   // Side story 17: Zeilweek 1942
   "zeil.archief": {
-    claim: "In het Streekarchief Midden-Holland liggen programma's van de Goudse Zeilweek van 1942, en een uitnodiging en inschrijfbiljet voor die van 1943.",
+    claim: "In het Streekarchief Midden-Holland liggen programma’s van de Goudse Zeilweek van 1942, en een uitnodiging en inschrijfbiljet voor die van 1943.",
     source: "Streekarchief Midden-Holland, Collectie varia (0200), inv.nr. 307",
     refs: ["samh.0200"],
     todo: "het stuk zelf inzien",

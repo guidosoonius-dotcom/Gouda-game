@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIRE_LIGHTS, FIRE_REACH, FIRES } from "@/components/bike/BikeWorld";
+import { FIRE_LIGHTS, FIRE_REACH, FIRES } from "@/components/bike/BikeFires";
 
 describe("fire lights in the burning street", () => {
   it("never more fires within reach of one point than there are lights, so no lit fire loses its light", () => {

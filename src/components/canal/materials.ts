@@ -4,6 +4,7 @@
  */
 import * as THREE from "three";
 import { TUNING } from "@/game/tuning";
+import { OWN } from "./looks";
 import { fragColor, fragCommon, fragNormal, fragRoughness, fragWindows, KIND } from "./detailShader";
 
 /**
@@ -16,7 +17,12 @@ export const glow = {
 };
 
 /** Shared by every swaying material: one clock, the boat's position, how hard it brushes the reeds. */
-export const sway = { uTime: { value: 0 }, uBoat: { value: new THREE.Vector3() }, uRustle: { value: 0 } };
+export const sway = { uTime: { value: 0 }, uBoat: { value: new THREE.Vector3() }, uRustle: { value: 0 }, uDry: { value: 0.5 } };
+
+/** How far the reeds have died back: 0 green summer, 0.6 October, 1 the bleached straw of February. */
+export function setReedSeason(dry: number) {
+  sway.uDry.value = dry;
+}
 
 function swayMaterial(strength: number) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide });
@@ -24,12 +30,16 @@ function swayMaterial(strength: number) {
     Object.assign(shader.uniforms, sway, { uStrength: { value: strength } });
     // reeds: dark and green at the water, pale straw toward the tips, each stem a little different
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying float vStemH;\nvarying float vStem;")
+      .replace("#include <common>", "#include <common>\nuniform float uDry;\nvarying float vStemH;\nvarying float vStem;")
       .replace(
         "#include <color_fragment>",
         `#include <color_fragment>
         float tip = smoothstep(0.2, 1.6, vStemH);
-        diffuseColor.rgb *= mix(vec3(0.42, 0.5, 0.36), vec3(1.05, 0.98, 0.72), tip) * (0.8 + 0.4 * vStem);`,
+        // the drier the season, the more stems have bleached to straw, from the tip down
+        float dry = smoothstep(0.0, 0.5, uDry * 1.25 - 0.55 * vStem * (1.0 - uDry) - 0.3 * (1.0 - tip) * (1.0 - uDry));
+        float tone = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+        diffuseColor.rgb = mix(diffuseColor.rgb * vec3(0.78, 0.74, 0.6), tone * vec3(1.42, 1.12, 0.66), dry);
+        diffuseColor.rgb *= mix(vec3(0.34, 0.33, 0.27), vec3(1.05, 1.0, 0.86), tip) * (0.72 + 0.5 * vStem);`,
       );
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nuniform float uTime;\nuniform vec3 uBoat;\nuniform float uRustle;\nuniform float uStrength;\nvarying float vStemH;\nvarying float vStem;")
@@ -101,11 +111,11 @@ function foliageMaterial() {
 }
 
 /** Surface families for the procedural detail shader, stored per vertex as `kind`. */
-const { brick, roof, wood, stone, window: glass, soot, cobble, plaster, metal, bark } = KIND;
+const { brick, roof, wood, stone, window: glass, soot, cobble, plaster, metal, bark, cloth, jute } = KIND;
 export const SURFACE: Record<string, number> = {
   Brick: brick, BrickDark: brick, Roof: roof, RoofRed: roof, Slate: roof, Wood: wood, WoodDark: wood, WoodWhite: wood,
   Stone: stone, StonePale: stone, Sandstone: stone, Relief: stone, Cobble: cobble, Stucco: plaster, Lead: metal, Bark: bark,
-  Glass: glass, WindowDark: glass, Soot: soot,
+  Awning: cloth, AwningPale: cloth, Jute: jute, JuteDark: jute, Glass: glass, WindowDark: glass, Soot: soot,
 };
 
 /** The detail maps of "Hoge beeldkwaliteit", in the order of the layers (see detailShader.ts). */
@@ -116,7 +126,14 @@ const detail = {
   uBump: { value: TUNING.gfx.hifi.bump },
   /** Height of the water in a scene with walls standing in it (the canal); far below: none. */
   uWaterLine: { value: -1000 },
+  /** How wet the roofs are after the rain: 0 damp, 1 they shine under the moon. */
+  uWet: { value: 0 },
 };
+
+/** Rain-wet roof tiles and lead (Over de daken); 0 switches it off. */
+export function setWetRoofs(wet: number) {
+  detail.uWet.value = wet;
+}
 
 /** Walls touching water at this height get a wet band and algae; null switches it off. */
 export function setWaterLine(y: number | null) {
@@ -134,11 +151,12 @@ function detailMaterial() {
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, glow, detail, { uTimeW: sway.uTime });
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nattribute float kind;\nvarying float vKind;\nvarying vec3 vWPos;\nvarying vec3 vWNor;")
+      .replace("#include <common>", "#include <common>\nattribute float kind;\nvarying float vKind;\nvarying vec3 vWPos;\nvarying vec3 vWNor;\nvarying vec3 vPat;")
       .replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
-        vKind = kind;
+        bool own = kind > ${OWN - 0.5};
+        vKind = own ? kind - ${OWN}.0 : kind;
         vec4 wp = vec4(transformed, 1.0);
         vec3 wn = objectNormal;
         #ifdef USE_INSTANCING
@@ -146,7 +164,16 @@ function detailMaterial() {
           wn = mat3(instanceMatrix) * wn;
         #endif
         vWPos = (modelMatrix * wp).xyz;
-        vWNor = normalize(mat3(modelMatrix) * wn);`,
+        vWNor = normalize(mat3(modelMatrix) * wn);
+        vPat = vWPos;
+        // a model that moves carries its pattern along (each copy starts at another place in it)
+        if (own) {
+          vWNor = objectNormal;
+          vPat = transformed;
+          #ifdef USE_INSTANCING
+            vPat += vec3(1.7, 0.9, 2.3) * float(gl_InstanceID);
+          #endif
+        }`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", `#include <common>\n${fragCommon}`)

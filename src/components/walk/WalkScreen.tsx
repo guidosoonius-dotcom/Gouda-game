@@ -20,7 +20,7 @@ export function WalkScreen() {
 
   return (
     <div className="absolute inset-0 flex flex-col overflow-hidden bg-night text-parchment">
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-5 pt-[max(46px,env(safe-area-inset-top))]">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto [mask-image:linear-gradient(#000_calc(100%-24px),transparent)] px-5 pb-8 pt-[max(46px,env(safe-area-inset-top))]">
         <header className="flex items-start gap-3.5">
           <button type="button" aria-label="Terug naar het begin" onClick={() => go("title")} className="flex h-11 w-11 flex-none items-center justify-center border border-parchment/35">
             <Back color="#ede6d6" />
