@@ -88,10 +88,14 @@ function Loop({ sim, input, counting, running, oneButton, onHud, onEvent }: {
   return null;
 }
 
+/** With large text the two counts need the full width: the pause button then sits under the load bar. */
+const PAUSE_LOW = "right-4 top-[calc(max(30px,env(safe-area-inset-top))+112px)]";
+
 export function RideGame() {
   const { go, finishTask, advance, scoreGame } = useGameStore();
   const flags = useGameStore((s) => s.flags);
   const oneButton = useGameStore((s) => s.settings.oneButton);
+  const largeText = useGameStore((s) => s.textScale > 1);
   const cast = echoesFor(7, flags, "cast").map((e) => e.text);
   const sim = useRef<RideSim>(createRide());
   const input = useRef<Input>({ steer: 0, hold: false, keys: { L: false, R: false } });
@@ -195,7 +199,7 @@ export function RideGame() {
       <Cinema vignette={0.42} shade="30,24,18" grain={0.09} />
       {/* the HUD first: its drag area fills the screen, and the pause button must stay on top of it */}
       {phase === "play" && <RideHud hud={hud} oneButton={oneButton} onSteer={steer} onHold={hold} />}
-      <PauseLayer active={phase === "play"} title="De rit naar de molen" onRestart={start} />
+      <PauseLayer active={phase === "play"} title="De rit naar de molen" onRestart={start} at={largeText ? PAUSE_LOW : undefined} />
       <AnimatePresence>
         {phase !== "play" && (
           <RideOverlay

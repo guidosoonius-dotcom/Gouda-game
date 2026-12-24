@@ -54,53 +54,56 @@ export function RoofHud({ hud, onDown, onUp }: { hud: RoofHudState; onDown: () =
       <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-night/55 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-night/80 to-transparent" />
 
-      <div className="absolute inset-x-5 top-[max(46px,env(safe-area-inset-top))] flex items-start justify-between">
-        <div className="flex flex-col gap-1.5">
-          <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">Spertijd om acht uur</span>
-          <div className="h-[3px] w-[150px] bg-parchment/20" role="img" aria-label={`Nog ${Math.ceil(hud.timeLeft)} seconden`}>
-            <div className={`h-full ${urgent ? "bg-alarm" : "bg-ochre"}`} style={{ width: `${left * 100}%` }} />
+      {/* one column, so that wrapped headings (small phone, large text) push the status down */}
+      <div className="absolute inset-x-5 top-[max(46px,env(safe-area-inset-top))] flex flex-col gap-3">
+        <div className="flex min-h-[66px] items-start justify-between">
+          <div className="flex flex-col gap-1.5">
+            <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">Spertijd om acht uur</span>
+            <div className="h-[3px] w-[150px] bg-parchment/20" role="img" aria-label={`Nog ${Math.ceil(hud.timeLeft)} seconden`}>
+              <div className={`h-full ${urgent ? "bg-alarm" : "bg-ochre"}`} style={{ width: `${left * 100}%` }} />
+            </div>
+            <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">
+              Schoorsteen {hud.cover} van {ROOF.covers.length - 1}
+            </span>
           </div>
-          <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">
-            Schoorsteen {hud.cover} van {ROOF.covers.length - 1}
-          </span>
+          <div className="flex flex-col items-end gap-0.5">
+            <span className={`font-fell text-[length:calc(34px*var(--ts,1))] leading-none ${urgent ? "text-[#f2c1b8]" : ""}`}>{clock(hud.timeLeft)}</span>
+            <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">Nov 1942</span>
+          </div>
         </div>
-        <div className="flex flex-col items-end gap-0.5">
-          <span className={`font-fell text-[length:calc(34px*var(--ts,1))] leading-none ${urgent ? "text-[#f2c1b8]" : ""}`}>{clock(hud.timeLeft)}</span>
-          <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">Nov 1942</span>
-        </div>
-      </div>
 
-      <div className="absolute left-5 right-[70px] top-[calc(max(46px,env(safe-area-inset-top))+78px)] flex h-9 items-center justify-between gap-2">
-        {hud.leap === "open" ? (
-          <div className="flex flex-1 items-center gap-2.5 border-l-2 border-ochre bg-night/65 px-2 py-1.5" role="img" aria-label="Springen: tik als de streep in het gele deel is">
-            <span className="label text-[length:calc(11px*var(--ts,1))] text-ochre">Spring</span>
-            <span className="relative h-[10px] flex-1 bg-parchment/15">
-              <span className="absolute inset-y-0 right-0 bg-ochre/45" style={{ left: `${CLEAN * 100}%` }} />
-              <span className="absolute inset-y-0 right-0 w-[3px] bg-alarm" />
-              <span className="absolute -inset-y-1 w-[3px] bg-parchment" style={{ left: `calc(${hud.jump * 100}% - 1.5px)` }} />
+        <div className="mr-[50px] flex min-h-9 items-center justify-between gap-2">
+          {hud.leap === "open" ? (
+            <div className="flex flex-1 items-center gap-2.5 border-l-2 border-ochre bg-night/65 px-2 py-1.5" role="img" aria-label="Springen: tik als de streep in het gele deel is">
+              <span className="label text-[length:calc(11px*var(--ts,1))] text-ochre">Spring</span>
+              <span className="relative h-[10px] flex-1 bg-parchment/15">
+                <span className="absolute inset-y-0 right-0 bg-ochre/45" style={{ left: `${CLEAN * 100}%` }} />
+                <span className="absolute inset-y-0 right-0 w-[3px] bg-alarm" />
+                <span className="absolute -inset-y-1 w-[3px] bg-parchment" style={{ left: `calc(${hud.jump * 100}% - 1.5px)` }} />
+              </span>
+            </div>
+          ) : hud.leap === "balk" ? (
+            <span className="label border-l-2 border-alarm bg-night/65 px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] text-[#f2c1b8]">Aan de rand · in het open</span>
+          ) : hud.lit ? (
+            <div className="flex flex-1 items-center gap-2.5 border-l-2 border-alarm bg-night/65 px-2 py-1.5">
+              <span className="label text-[length:calc(11px*var(--ts,1))] text-[#f2c1b8]">In het licht</span>
+              <span className="h-[3px] flex-1 bg-parchment/15">
+                <span className="block h-full bg-alarm" style={{ width: `${Math.min(1, hud.exposure) * 100}%` }} />
+              </span>
+            </div>
+          ) : !hud.moving ? (
+            <span className="label border-l-2 border-ochre bg-night/65 px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] text-ochre">{hud.kees ? "Onzichtbaar" : "Schoorsteen · onzichtbaar"}</span>
+          ) : hud.flat ? (
+            <span className="label border-l-2 border-ochre bg-night/65 px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] text-ochre">Plat op het dak</span>
+          ) : (
+            <span />
+          )}
+          {hud.kees && !hud.moving && (
+            <span className={`label flex-none border px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] ${hud.safe ? "border-ochre bg-ochre text-slate" : "border-parchment/25 bg-night/60"}`} style={{ textShadow: "none" }}>
+              Kees: {hud.safe ? "nu!" : "wacht"}
             </span>
-          </div>
-        ) : hud.leap === "balk" ? (
-          <span className="label border-l-2 border-alarm bg-night/65 px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] text-[#f2c1b8]">Aan de rand · in het open</span>
-        ) : hud.lit ? (
-          <div className="flex flex-1 items-center gap-2.5 border-l-2 border-alarm bg-night/65 px-2 py-1.5">
-            <span className="label text-[length:calc(11px*var(--ts,1))] text-[#f2c1b8]">In het licht</span>
-            <span className="h-[3px] flex-1 bg-parchment/15">
-              <span className="block h-full bg-alarm" style={{ width: `${Math.min(1, hud.exposure) * 100}%` }} />
-            </span>
-          </div>
-        ) : !hud.moving ? (
-          <span className="label border-l-2 border-ochre bg-night/65 px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] text-ochre">{hud.kees ? "Onzichtbaar" : "Schoorsteen · onzichtbaar"}</span>
-        ) : hud.flat ? (
-          <span className="label border-l-2 border-ochre bg-night/65 px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] text-ochre">Plat op het dak</span>
-        ) : (
-          <span />
-        )}
-        {hud.kees && !hud.moving && (
-          <span className={`label flex-none border px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] ${hud.safe ? "border-ochre bg-ochre text-slate" : "border-parchment/25 bg-night/60"}`} style={{ textShadow: "none" }}>
-            Kees: {hud.safe ? "nu!" : "wacht"}
-          </span>
-        )}
+          )}
+        </div>
       </div>
 
       <p className="absolute inset-x-10 bottom-[196px] m-0 text-balance text-center font-fell text-[length:calc(16px*var(--ts,1))] italic leading-snug tracking-normal">{caption(hud)}</p>
