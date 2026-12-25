@@ -16,6 +16,7 @@ import { MirrorScreen } from "./screens/MirrorScreen";
 import { MemorialScreen, WitnessScreen } from "./screens/WitnessScreen";
 import { PackingGame } from "./packing/PackingGame";
 import { PuzzleScreen } from "./puzzles/PuzzleScreen";
+import { Safe } from "./ui/Mishap";
 import { WalkGuard } from "./ui/WalkGuard";
 import { WalkScreen } from "./walk/WalkScreen";
 import { WalkStopScreen } from "./walk/WalkStopScreen";
@@ -190,7 +191,7 @@ export function Game() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.35, ease: "easeInOut" }}
               >
-                {SCREENS[view]()}
+                <Safe>{SCREENS[view]()}</Safe>
               </motion.div>
             </AnimatePresence>
           )}

@@ -193,11 +193,13 @@
 .anim-print { animation: print 1.3s 0.2s cubic-bezier(0.4, 0, 0.2, 1) both; }
 .anim-print-late { animation: print 1.3s 0.6s cubic-bezier(0.4, 0, 0.2, 1) both; }
 .anim-tremble { animation: tremble 0.32s linear 3; }
+.anim-wait { animation: wait 1.6s ease-in-out infinite; }
+@keyframes wait { 50% { opacity: 0.45; } }
 
 @media (prefers-reduced-motion: reduce) {
   .anim-kenburns, .anim-sweep, .anim-fog, .anim-caret, .anim-grain, .anim-lantern,
   .anim-lantern-inv, .anim-seal, .anim-halo, .anim-route, .anim-ping, .anim-slam,
-  .anim-print, .anim-print-late, .anim-tremble, .anim-call {
+  .anim-print, .anim-print-late, .anim-tremble, .anim-call, .anim-wait {
     animation: none;
   }
   .anim-slam { opacity: 0.88; transform: rotate(-9deg); }
@@ -205,7 +207,7 @@
 /* the same for the in-game setting "Minder beweging" (class on <html>) */
 .still :is(.anim-kenburns, .anim-sweep, .anim-fog, .anim-caret, .anim-grain, .anim-lantern,
   .anim-lantern-inv, .anim-seal, .anim-halo, .anim-route, .anim-ping, .anim-slam,
-  .anim-print, .anim-print-late, .anim-tremble, .anim-call) {
+  .anim-print, .anim-print-late, .anim-tremble, .anim-call, .anim-wait) {
   animation: none;
 }
 .still .anim-slam { opacity: 0.88; transform: rotate(-9deg); }

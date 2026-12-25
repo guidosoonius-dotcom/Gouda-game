@@ -1,10 +1,11 @@
 "use client";
 
-import { memo, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Canvas, useFrame, useThree, type CanvasProps } from "@react-three/fiber";
 import * as THREE from "three";
 import { DetailMaps } from "./DetailMaps";
 import { applyAir, type Air } from "./air";
+import { setCurtain, useCurtain, warmJobs } from "./curtain";
 import { TUNING } from "@/game/tuning";
 import { usePaused } from "@/lib/pause";
 
@@ -99,13 +100,14 @@ function AdaptiveQuality() {
 }
 
 /**
- * Compiles every shader the scene will need before play starts, including those of things that are
+ * Compiles every shader the scene will need before the first frame, including those of things that are
  * hidden until later (a bomb, a flash, a fallen star), so no material compiles in the middle of the
- * action. Uses parallel compilation where the browser has it.
+ * action. Uses parallel compilation where the browser has it: the page stays quick meanwhile.
  */
-function Warmup() {
+function Warmup({ onBuilt }: { onBuilt: () => void }) {
   const { gl, scene, camera } = useThree();
   useEffect(() => {
+    let gone = false;
     const hidden: THREE.Object3D[] = [];
     scene.traverse((o) => {
       if (!o.visible && !(o as THREE.Light).isLight) {
@@ -116,10 +118,24 @@ function Warmup() {
     // compile() collects the materials synchronously, so the hidden objects can go away again at once
     const done = gl.compileAsync(scene, camera);
     hidden.forEach((o) => (o.visible = false));
-    done.catch(() => undefined);
-  }, [gl, scene, camera]);
+    const late = setTimeout(onBuilt, G.curtainMax * 1000);
+    done
+      .then(async () => {
+        for (const job of warmJobs()) if (!gone) await job(gl);
+      })
+      .catch(() => undefined)
+      .then(() => !gone && onBuilt());
+    return () => ((gone = true), clearTimeout(late));
+  }, [gl, scene, camera, onBuilt]);
+  // the first frames make the shadow maps, hand the pictures to the graphics chip and bake the reflections
+  const frames = useRef(0);
+  useFrame(() => {
+    if (++frames.current === BEHIND) setCurtain(true);
+  });
   return null;
 }
+/** Frames drawn before the curtain opens; the reflections are baked in the third (`mirror.ts`). */
+const BEHIND = 5;
 
 /**
  * The canvas of the 3D minigames: one place for resolution, antialiasing, shadows, the grade, the
@@ -131,23 +147,50 @@ export const GameCanvas = memo(function GameCanvas({ camera, grade, children }: 
   useState(() => (applyGrade(grade), applyAir(grade.air)));
   // paused: keep the last picture, draw nothing (the clock and the battery both rest)
   const paused = usePaused();
+  // nothing is drawn until the shaders are there, or until it has taken too long
+  const [built, setBuilt] = useState(false);
+  const onBuilt = useCallback(() => setBuilt(true), []);
+  // a phone short of memory takes the picture away (often while another app is in front): build a new one behind
+  // the curtain; the game itself is kept outside the canvas and goes on where it was
+  const [life, setLife] = useState(0);
+  useEffect(() => {
+    const lost = () => (setCurtain(false), setBuilt(false), setLife((n) => n + 1));
+    document.addEventListener("webglcontextlost", lost, true);
+    return () => (document.removeEventListener("webglcontextlost", lost, true), setCurtain(false));
+  }, []);
   return (
-    <Canvas
-      frameloop={paused ? "never" : "always"}
-      shadows="percentage"
-      dpr={typeof window === "undefined" ? 1 : Math.min(G.dprStart, window.devicePixelRatio || 1)}
-      camera={camera}
-      gl={{ antialias: true, powerPreference: "high-performance", toneMapping: THREE.CustomToneMapping }}
-      // Checking each shader for errors waits for it to finish compiling, which turns parallel
-      // compilation back into a stall. Development keeps the check; players do not need it.
-      onCreated={({ gl }) => void (gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production")}
-    >
-      <Suspense fallback={null}>
-        <DetailMaps />
-        {children}
-        <Warmup />
-      </Suspense>
-      <AdaptiveQuality />
-    </Canvas>
+    <>
+      <Canvas
+        key={life}
+        frameloop={paused || !built ? "never" : "always"}
+        shadows="percentage"
+        dpr={typeof window === "undefined" ? 1 : Math.min(G.dprStart, window.devicePixelRatio || 1)}
+        camera={camera}
+        gl={{ antialias: true, powerPreference: "high-performance", toneMapping: THREE.CustomToneMapping }}
+        // Checking each shader for errors waits for it to finish compiling, which turns parallel
+        // compilation back into a stall. Development keeps the check; players do not need it.
+        onCreated={({ gl }) => void (gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production")}
+      >
+        <Suspense fallback={null}>
+          <DetailMaps />
+          {children}
+          <Warmup onBuilt={onBuilt} />
+        </Suspense>
+        <AdaptiveQuality />
+      </Canvas>
+      <Cloth />
+    </>
   );
 });
+
+/** The curtain itself: a cloth that fades away. (A canvas that is faded in instead can show holes in Chrome.) */
+function Cloth() {
+  const open = useCurtain();
+  return (
+    <div
+      aria-hidden
+      className={`pointer-events-none absolute inset-0 bg-slate ${open ? "invisible opacity-0" : ""}`}
+      style={{ transition: open ? `opacity ${G.curtainFade}s ease-out, visibility 0s ${G.curtainFade}s` : "none" }}
+    />
+  );
+}

@@ -4,6 +4,7 @@ import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
+import { asset } from "@/lib/asset";
 import { TUNING } from "@/game/tuning";
 
 /**
@@ -14,7 +15,7 @@ import { TUNING } from "@/game/tuning";
  */
 export function RoofSkyline() {
   const { camera } = useThree();
-  const map = useTexture("/img/rooftop/skyline.webp");
+  const map = useTexture(asset("/img/rooftop/skyline.webp"));
   const rig = useRef<THREE.Group>(null);
   const S = TUNING.rooftop.skyline;
   const image = map.image as { width: number; height: number };

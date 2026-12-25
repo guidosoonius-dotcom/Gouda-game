@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { asset } from "@/lib/asset";
 import { flatten } from "./flatten";
 import { LOOKS } from "./looks";
 import { glow, MATERIALS } from "./materials";
@@ -24,7 +25,7 @@ const NAMES = [
 ] as const;
 export type ModelName = (typeof NAMES)[number];
 
-export const url = (name: ModelName) => `/models/${name}.glb`;
+export const url = (name: ModelName) => asset(`/models/${name}.glb`);
 /** Fetch the models of one minigame before its scene mounts. */
 export const preload = (names: ModelName[]) => names.forEach((n) => useGLTF.preload(url(n)));
 

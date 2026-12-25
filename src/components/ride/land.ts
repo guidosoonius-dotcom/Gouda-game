@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { preload, suspend } from "suspend-react";
 import { loadLayers } from "@/components/canal/library";
+import { asset } from "@/lib/asset";
 import { TUNING } from "@/game/tuning";
 import { useGameStore } from "@/store/useGameStore";
 import { ROAD } from "./sim";
@@ -18,7 +19,7 @@ export const SUN: [number, number, number] = [15.4, 14.4, -26.7];
 
 /** The ground's own materials (`assets/textures/ride.py`): sand road, winter grass, setts. */
 const KEY = "ride-ground";
-const load = (_: string, hifi: boolean) => loadLayers((name) => `/img/rit/${name}.webp`, TUNING.ride.look.ground, "grond", hifi);
+const load = (_: string, hifi: boolean) => loadLayers((name) => asset(`/img/rit/${name}.webp`), TUNING.ride.look.ground, "grond", hifi);
 export const useLand = (hifi: boolean) => suspend(load, [KEY, hifi]);
 export function preloadLand() {
   if (typeof window !== "undefined") preload(load, [KEY, useGameStore.getState().settings.hifi]);

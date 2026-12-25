@@ -60,7 +60,9 @@ Read only the section you need; do not load whole documents by default.
    coloured in and briefly moved with AI (`mirror/ArchiveFilm.tsx`), labelled as such on the picture,
    with the original one tap away and a still under "minder beweging" (`public/video/*.mp4`, <= 1.5 MB).
 8. Chapter 3 (Oosthaven 31) has no score, timer, failure state or modifiers.
-9. No game over: failing a minigame changes the story outcome, it never blocks progress.
+9. No game over: failing a minigame changes the story outcome, it never blocks progress. Nor does a download that
+   fails or a phone without 3D (`ui/Mishap.tsx`, `game/without.ts`). Ask for every file of a 3D scene with `asset()`
+   (`lib/asset.ts`): phones keep old copies.
 10. Accessibility: `prefers-reduced-motion`, no flashing above 3 Hz, contrast 4.5:1,
     text scalable (write font sizes as `text-[length:calc(Npx*var(--ts,1))]`, N >= 11; no
     `maximumScale`), every audio cue also visual. iOS has no `navigator.vibrate`. Every 3D

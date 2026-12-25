@@ -52,10 +52,13 @@ export function PauseLayer({
     const onHide = () => document.hidden && pause();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && (paused ? resume() : pause());
     document.addEventListener("visibilitychange", onHide);
+    // the phone took the 3D picture away: wait while `GameCanvas` builds it again (caught on its way down: it does not bubble)
+    document.addEventListener("webglcontextlost", pause, true);
     window.addEventListener("keydown", onKey);
     setBackOverride(() => (paused ? resume() : pause(), true));
     return () => {
       document.removeEventListener("visibilitychange", onHide);
+      document.removeEventListener("webglcontextlost", pause, true);
       window.removeEventListener("keydown", onKey);
       setBackOverride(null);
     };

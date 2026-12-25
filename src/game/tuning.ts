@@ -4,6 +4,11 @@ export const TUNING = {
   gfx: {
     /** Seconds the opening shot of a game takes to swing to the view you play from. */
     crane: 2.8,
+    /** Seconds the picture takes to fade in once the scene is built, and the longest it waits for the shaders. */
+    curtainFade: 0.7,
+    curtainMax: 12,
+    /** After this many seconds of loading the player may read on without the game. */
+    curtainSlow: 20,
     /** Moonlight casts soft shadows (one 1024 map that follows the player). */
     shadows: true,
     /** Searchlights cast shadows too (one extra map per light). */

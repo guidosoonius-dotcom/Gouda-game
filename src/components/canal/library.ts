@@ -9,6 +9,7 @@
  * One small texture of random numbers (`uRnd`) serves all noise in the shaders (see `surface.ts`).
  */
 import * as THREE from "three";
+import { asset } from "@/lib/asset";
 import { TUNING } from "@/game/tuning";
 
 /** Order of the layers; the shader counts on it (`LAYER` in detailShader.ts). */
@@ -16,7 +17,7 @@ export const LAYERS = ["brick", "tiles", "wood", "stone", "cobble", "plaster", "
 /** The steepest slope the relief can hold in its 8 bits. */
 export const SLOPE = 1.6;
 
-const kit = (name: string) => `/img/kit/${name}.webp`;
+const kit = (name: string) => asset(`/img/kit/${name}.webp`);
 
 /** A tile of 256 x 256 random numbers, always the same ones. */
 function randomTexture() {

@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { warmAlso } from "./curtain";
 
 export interface MirrorSpec {
   /** Where the rows begin, left and right of the middle, and how far behind that the fronts stand. */
@@ -27,6 +28,20 @@ export interface MirrorSpec {
 const W = 2048;
 const H = 512;
 const CROSS = 256;
+
+/** Takes away what has no place in the picture (guards with their searchlight, beams, the boat); returns what puts it back. */
+function hideMovers(gl: THREE.WebGLRenderer, scene: THREE.Scene) {
+  const hidden: THREE.Object3D[] = [];
+  scene.traverse((o) => {
+    if (o.visible && o.userData.noMirror) (hidden.push(o), (o.visible = false));
+  });
+  return () => {
+    hidden.forEach((o) => (o.visible = true));
+    // the next shadow pass goes by the lights counted last: count them again, or it makes a second set of shaders
+    gl.compile(NOTHING, new THREE.Camera(), scene);
+  };
+}
+const NOTHING = new THREE.Object3D();
 
 export function useMirror(spec: MirrorSpec) {
   const { gl, scene } = useThree();
@@ -48,14 +63,33 @@ export function useMirror(spec: MirrorSpec) {
     [rows, cross, spec],
   );
 
+  // drawn into a texture, without haze, every material needs a shader of its own: they compile behind the
+  // curtain with the others
+  useEffect(
+    () =>
+      warmAlso((gl) => {
+        const restore = hideMovers(gl, scene); // their lights too: the number of lights is part of every shader
+        const seen: THREE.Object3D[] = [];
+        scene.traverseVisible((o) => void seen.push(o));
+        // compile() also takes what is hidden; it only walks through what it is given, so it gets the list
+        const list = { traverse: (f: (o: THREE.Object3D) => void) => seen.forEach(f), traverseVisible: () => {} };
+        const { fog } = scene;
+        scene.fog = null;
+        gl.setRenderTarget(rows);
+        const done = gl.compileAsync(list as unknown as THREE.Object3D, new THREE.OrthographicCamera(), scene);
+        gl.setRenderTarget(null);
+        scene.fog = fog;
+        restore();
+        return done;
+      }),
+    [scene, rows],
+  );
+
   const frame = useRef(0);
   useFrame(() => {
     // the third frame: everything is mounted, instanced and lit, and the shadow map exists
     if (++frame.current !== 3) return;
-    const hidden: THREE.Object3D[] = [];
-    scene.traverse((o) => {
-      if (o.visible && o.userData.noMirror) (hidden.push(o), (o.visible = false));
-    });
+    const restore = hideMovers(gl, scene);
     const { background, fog } = scene;
     const colour = gl.getClearColor(new THREE.Color());
     const alpha = gl.getClearAlpha();
@@ -96,7 +130,7 @@ export function useMirror(spec: MirrorSpec) {
     gl.shadowMap.autoUpdate = auto;
     scene.background = background;
     scene.fog = fog;
-    hidden.forEach((o) => (o.visible = true));
+    restore();
     uniforms.uMirrorOn.value = 1;
   });
   return uniforms;

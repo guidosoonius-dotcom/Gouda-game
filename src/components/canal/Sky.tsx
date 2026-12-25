@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
+import { asset } from "@/lib/asset";
 import { stof } from "./library";
 import { sway } from "./materials";
 
@@ -41,7 +42,7 @@ interface Props {
  */
 export function Sky({ from, yaw = 0, turn = 0, dist, width, height, y, env = 1, tint = "#ffffff", sat = 1, haze, hazeTop = 0.4, hazeFrom = 0, follow = 1 }: Props) {
   const { gl, scene, camera } = useThree();
-  const [sky, around] = useTexture([`/img/${from}/sky.webp`, `/img/${from}/sky_env.webp`]);
+  const [sky, around] = useTexture([asset(`/img/${from}/sky.webp`), asset(`/img/${from}/sky_env.webp`)]);
   const rig = useRef<THREE.Group>(null);
 
   const material = useMemo(() => {

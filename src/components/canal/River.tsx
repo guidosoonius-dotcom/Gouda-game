@@ -11,6 +11,7 @@ import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { useFigure } from "./Figure";
 import { useModel } from "./Kit";
+import { asset } from "@/lib/asset";
 import { BANK } from "./layout";
 import { crouch } from "./poses";
 import { COURSE, type Sim } from "./sim";
@@ -18,7 +19,7 @@ import { COURSE, type Sim } from "./sim";
 const F = (v: number) => v.toFixed(2);
 
 export function useBank() {
-  const map = useTexture("/img/canal/oever.webp");
+  const map = useTexture(asset("/img/canal/oever.webp"));
   return useMemo(() => {
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = 4;

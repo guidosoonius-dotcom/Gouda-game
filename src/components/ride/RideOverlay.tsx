@@ -2,7 +2,7 @@
 
 import { Arrow } from "@/components/ui/icons";
 import { TUNING } from "@/game/tuning";
-import { Earned } from "@/components/ui/Earned";
+import { Briefing, Ending, Rules } from "@/components/ui/Briefing";
 import { OverScene } from "@/components/ui/OverScene";
 import { rideStars } from "@/game/stars";
 import type { RideHudState } from "./RideHud";
@@ -43,27 +43,44 @@ export function RideOverlay({ phase, hud, result, cast, onStart, onBack, onAnswe
   onRideOn: () => void;
   onNext: () => void;
 }) {
-  const label = phase === "intro" ? "Februari 1945 · middag" : phase === "done" ? "Bij de molen" : phase === "control" || phase === "counted" ? "De brug · controle" : "Langs de weg";
+  if (phase === "intro") {
+    return (
+      <Briefing
+        label="Februari 1945 · middag"
+        title={<>De rit <span className="italic text-ochre">naar de molen</span></>}
+        main={{ label: "OP DE BOK", onClick: onStart }}
+        other={{ label: "TERUG NAAR HET DOSSIER", onClick: onBack }}
+      >
+        <Rules
+          lines={[
+            "Sleep om te sturen, om de kuilen heen. Houd in om af te remmen: het paard is zwaar en stopt traag.",
+            "Over keien en de brug stapvoets. Te hard, en de zakken schuiven tot er een valt.",
+            `Bij de brug telt een soldaat de zakken. Op de vrachtbrief staan er ${TUNING.ride.sacks}.`,
+            ...cast,
+          ]}
+        />
+      </Briefing>
+    );
+  }
+  if (phase === "done") {
+    return (
+      <Briefing
+        label="Bij de molen"
+        title={ENDINGS[result.outcome].title}
+        earned={{ id: 7, got: rideStars(result.fallen) }}
+        main={{ label: "LEES DE KRANT", onClick: onNext }}
+        other={{ label: "NOG EEN KEER", onClick: onStart }}
+      >
+        <Ending>{ENDINGS[result.outcome].body}</Ending>
+        <p className="m-0 mt-2 font-type text-[length:calc(13px*var(--ts,1))] leading-[1.5] text-ink/75">
+          In de molen: {result.onCart} zakken · weggegeven: {result.given} · gevallen: {result.fallen}
+        </p>
+      </Briefing>
+    );
+  }
   return (
     <OverScene>
-      <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">{label}</span>
-      {phase === "intro" && (
-        <>
-          <h1 className="m-0 font-fell text-[length:calc(32px*var(--ts,1))] font-normal leading-[1.06]">
-            De rit <span className="italic text-ochre">naar de molen</span>
-          </h1>
-          <div className={card}>
-            <ul className="m-0 flex list-none flex-col gap-2 p-0 font-type text-[length:calc(14px*var(--ts,1))] leading-[1.5]">
-              <li>Sleep om te sturen, om de kuilen heen. Houd in om af te remmen: het paard is zwaar en stopt traag.</li>
-              <li>Over keien en de brug stapvoets. Te hard, en de zakken schuiven tot er een valt.</li>
-              <li>Bij de brug telt een soldaat de zakken. Op de vrachtbrief staan er {TUNING.ride.sacks}.</li>
-              {cast.map((c) => (
-                <li key={c}>{c}</li>
-              ))}
-            </ul>
-          </div>
-        </>
-      )}
+      <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">{phase === "control" || phase === "counted" ? "De brug · controle" : "Langs de weg"}</span>
       {(phase === "ask0" || phase === "ask1") && (
         <div className={card}>
           {ASKS[phase === "ask0" ? 0 : 1].lines.map((l) => (
@@ -87,29 +104,7 @@ export function RideOverlay({ phase, hud, result, cast, onStart, onBack, onAnswe
           </p>
         </div>
       )}
-      {phase === "done" && (
-        <>
-          <h1 className="m-0 font-fell text-[length:calc(30px*var(--ts,1))] font-normal leading-[1.08]">{ENDINGS[result.outcome].title}</h1>
-          <Earned id={7} got={rideStars(result.fallen)} />
-          <div className={card}>
-            <p className="m-0 font-news text-[length:calc(16.5px*var(--ts,1))] leading-[1.5]">{ENDINGS[result.outcome].body}</p>
-            <p className="m-0 mt-2 font-type text-[length:calc(13px*var(--ts,1))] leading-[1.5] text-ink/75">
-              In de molen: {result.onCart} zakken · weggegeven: {result.given} · gevallen: {result.fallen}
-            </p>
-          </div>
-        </>
-      )}
       <div className="flex flex-col gap-2.5">
-        {phase === "intro" && (
-          <>
-            <button type="button" onClick={onStart} className={primary}>
-              OP DE BOK <Arrow color="#14181d" />
-            </button>
-            <button type="button" onClick={onBack} className={secondary}>
-              TERUG NAAR HET DOSSIER <Arrow color="#ede6d6" />
-            </button>
-          </>
-        )}
         {(phase === "ask0" || phase === "ask1") && (
           <>
             <button type="button" onClick={() => onAnswer(true)} className={primary}>
@@ -124,16 +119,6 @@ export function RideOverlay({ phase, hud, result, cast, onStart, onBack, onAnswe
           <button type="button" onClick={onRideOn} className={primary}>
             RIJ VERDER <Arrow color="#14181d" />
           </button>
-        )}
-        {phase === "done" && (
-          <>
-            <button type="button" onClick={onNext} className={primary}>
-              LEES DE KRANT <Arrow color="#14181d" />
-            </button>
-            <button type="button" onClick={onStart} className={secondary}>
-              NOG EEN KEER <Arrow color="#ede6d6" />
-            </button>
-          </>
         )}
       </div>
     </OverScene>

@@ -172,7 +172,8 @@ Formaat: beslissing · waarom · alternatief.
     gevels is vaak een straat ernaast. Zonder meting opent "Ik ben er" meteen.
 48. **De service worker bewaart, hij beslist niets.** Pagina's eerst via het netwerk (anders blijft
     een oude versie hangen), bestanden met hash en modellen uit de cache met verversing op de
-    achtergrond. Alleen in productie geregistreerd.
+    achtergrond. Alleen in productie geregistreerd. (Sinds 25 december 2026 hebben de bestanden van de
+    3D-scènes een stempel in hun adres en worden ze niet meer ververst: zie ‘Als er onderweg iets misgaat’.)
 
 49. **Zijsporen zijn bewust zijtakken.** Stadhuis, Weeshuis, Synagoge en Markt vertellen wat de
     hoofdlijn niet vertelt (het bestuur, de kinderen van vóór de oorlog, de Joodse gemeente, de
@@ -620,6 +621,23 @@ de 3D-spellen, en lag aan het eind van het verhaal de tijdlijn over de knoppen v
 aan het scherm hangt, staat in een laag die scrollt zodra hij hoger is dan het scherm (`ui/OverScene.tsx` voor de
 3D-spellen). De kaart heeft een minimale hoogte voor zijn eigen knoppen. Op een laag scherm past de kop van de
 krant op één regel en scrollt de regel over de koerierstas mee.
+
+## Als er onderweg iets misgaat (25 december 2026)
+Dit spel wordt buiten gespeeld, op mobiele data. Vier dingen bleken mis te kunnen gaan, elk nagebootst en getest:
+- **Eén bestand komt niet binnen**: dat gaf een witte Engelse foutpagina. Nu vraagt de service worker er drie keer
+  om (`public/sw.js`), en anders komt er een Nederlands scherm (`ui/Mishap.tsx`): probeer opnieuw, of lees verder
+  zonder dit spel. Het verhaal neemt dan de middelste afloop, zonder sterren (`game/without.ts`). Dat geldt ook voor
+  een telefoon die geen 3D kan tonen, en wie langer dan 20 seconden op het laden wacht, krijgt dezelfde uitweg.
+- **De telefoon heeft nog bestanden van de vorige versie**: de service worker gaf eerst het oude model en haalde pas
+  daarna het nieuwe op. Met nieuwe code liep De rit daarop vast en bleef Nachtvaart zwart. Elk bestand van een
+  3D-scène heeft nu een stempel van zijn inhoud in het adres (`lib/asset.ts`, gemaakt in `next.config.ts`; een test
+  bewaakt dat niemand het vergeet). Zo'n bestand wordt één keer opgehaald en daarna niet meer: minder data.
+- **De telefoon neemt het 3D-beeld weg** (weinig geheugen, een andere app): het spel pauzeert en `GameCanvas` bouwt
+  het beeld opnieuw op. De stand van het spel staat buiten het canvas en blijft.
+- **Het openen**: het eerste beeld hield de pagina seconden vast. Nu worden de shaders vooraf gemaakt, ook die voor de
+  spiegelingen, achter een doek (`canal/curtain.ts`). De uitleg is meteen te lezen, op de knop staat LADEN tot de
+  scène er is. Op deze machine duurt het niet korter: hier ontbreekt de uitbreiding waarmee een telefoon shaders
+  naast de pagina maakt. Een canvas dat zelf infadet gaf in Chrome soms een gat in het beeld; vandaar het doek.
 
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.

@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { Sky } from "@/components/canal/Sky";
+import { asset } from "@/lib/asset";
 import { STREET } from "./sim";
 
 /**
@@ -12,7 +13,7 @@ import { STREET } from "./sim";
  * round-arched windows, a glass veranda), not a photograph.
  */
 export function BikeSky() {
-  const station = useTexture("/img/bike/station.webp");
+  const station = useTexture(asset("/img/bike/station.webp"));
   useMemo(() => void (station.colorSpace = THREE.SRGBColorSpace), [station]);
   return (
     <>

@@ -1,5 +1,6 @@
 import { useLoader } from "@react-three/fiber";
 import * as THREE from "three";
+import { asset } from "@/lib/asset";
 
 /**
  * The motions that came with the people of the drone game: one small file for all of them (`crowd.bin`,
@@ -16,7 +17,7 @@ interface Head {
   at: number;
 }
 
-const URL = "/models/crowd.bin";
+const URL = asset("/models/crowd.bin");
 const ROW = 91; // 22 rotations and one place
 const A = new THREE.Quaternion();
 const B = new THREE.Quaternion();

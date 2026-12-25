@@ -1,10 +1,13 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { Stars } from "@/game/stars";
+import { TUNING } from "@/game/tuning";
+import { goOnWithout } from "@/game/without";
 import { Earned } from "./Earned";
 import { Arrow } from "./icons";
 import { OverScene } from "./OverScene";
+import { useCurtain } from "@/components/canal/curtain";
 
 interface Choice {
   label: string;
@@ -21,6 +24,9 @@ export function Briefing({ label, title, children, main, other, earned }: {
   /** At the end: which game (`STAR_RULES`) and the stars of this attempt. */
   earned?: { id: number; got: Stars };
 }) {
+  // the scene is still being built: read on, the button lights up when it is there
+  const open = useCurtain();
+  const slow = useSlow(!open);
   return (
     <OverScene className="gap-5">
       <div className="flex flex-col gap-2">
@@ -29,18 +35,39 @@ export function Briefing({ label, title, children, main, other, earned }: {
       </div>
       {earned && <Earned {...earned} />}
       <div className="-rotate-1 bg-parchment px-5 py-4 text-ink shadow-[0_14px_30px_rgba(0,0,0,.55)]">{children}</div>
+      {slow && (
+        <p role="status" className="m-0 font-news text-[length:calc(15px*var(--ts,1))] italic leading-[1.4] text-parchment">
+          Het laden duurt lang. Misschien is het bereik hier slecht.
+        </p>
+      )}
       <div className="flex flex-col gap-2.5">
-        <button type="button" onClick={main.onClick} className="flex min-h-[54px] items-center justify-between bg-ochre px-[18px] py-2 text-left font-label text-[length:calc(14px*var(--ts,1))] font-bold tracking-[0.17em] text-slate">
+        <button type="button" onClick={main.onClick} disabled={!open} className="relative flex min-h-[54px] items-center justify-between gap-3 bg-ochre px-[18px] py-2 text-left font-label text-[length:calc(14px*var(--ts,1))] font-bold tracking-[0.17em] text-slate disabled:bg-[#a37a2b]">
           {main.label}
-          <Arrow color="#14181d" />
+          {open ? <Arrow color="#14181d" /> : <span className="text-[length:calc(11px*var(--ts,1))] anim-wait tracking-[0.12em]">LADEN …</span>}
         </button>
-        <button type="button" onClick={other.onClick} className="flex min-h-12 items-center justify-between border border-parchment/45 px-[18px] py-2 text-left font-label text-[length:calc(13px*var(--ts,1))] font-bold tracking-[0.17em] text-parchment">
-          {other.label}
-          <Arrow color="#ede6d6" />
-        </button>
+        {[other, slow && { label: "LEES VERDER ZONDER DIT SPEL", onClick: goOnWithout }].map(
+          (c) =>
+            c && (
+              <button key={c.label} type="button" onClick={c.onClick} className="flex min-h-12 items-center justify-between gap-3 border border-parchment/45 px-[18px] py-2 text-left font-label text-[length:calc(13px*var(--ts,1))] font-bold tracking-[0.17em] text-parchment">
+                {c.label}
+                <Arrow color="#ede6d6" />
+              </button>
+            ),
+        )}
       </div>
     </OverScene>
   );
+}
+
+/** True once the wait has lasted long enough to offer another way on. */
+function useSlow(waiting: boolean) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!waiting) return setSlow(false);
+    const id = setTimeout(() => setSlow(true), TUNING.gfx.curtainSlow * 1000);
+    return () => clearTimeout(id);
+  }, [waiting]);
+  return slow;
 }
 
 /** What to know before you start, in short lines. */

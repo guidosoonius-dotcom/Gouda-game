@@ -12,6 +12,7 @@ import { MATERIALS, sway } from "@/components/canal/materials";
 import { rippleTexture } from "@/components/canal/mirror";
 import { NOISE } from "@/components/canal/surface";
 import { TUNING } from "@/game/tuning";
+import { asset } from "@/lib/asset";
 import { useGroundMaterial } from "./groundMaterial";
 import { BRIDGE, HW, SUN, TOWN, WALK } from "./land";
 import { ROAD } from "./sim";
@@ -96,7 +97,7 @@ function useWaterMaterial() {
 /** The bridge deck: generated weathered planks across the road. */
 export function usePlanks(width: number, length: number) {
   const { gl } = useThree();
-  const planks = useTexture("/img/rit/planken.webp");
+  const planks = useTexture(asset("/img/rit/planken.webp"));
   return useMemo(() => {
     const t = planks.clone();
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
