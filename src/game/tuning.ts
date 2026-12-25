@@ -187,6 +187,8 @@ export const TUNING = {
     rein: 0.85,
     /** Below this (m/s) the cart counts as standing still at the guard post. */
     stopSpeed: 0.25,
+    /** Seconds the soldier there takes to count the load. */
+    countTime: 4.2,
     /** Sideways steering speed (m/s) at walking pace and above; half the cart's width (m). */
     steer: 1.7,
     cartHalfWidth: 0.95,

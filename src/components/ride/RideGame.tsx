@@ -41,8 +41,6 @@ const CAMERA = { fov: 42, near: 0.5, far: 460, position: [4.5, 15, 15] as [numbe
 const GRADE: Grade = { contrast: 1.18, saturate: 1.04, split: 0.55, lift: [0.018, 0.020, 0.026], air: { mist: 0.0016, height: 2.2, mistColor: "#cfcac0", sun: SUN, glow: "#ffdca6", scatter: 0.55, focus: 4 } };
 /** The middle of the shadows once the camera is down in the yard of the mill. */
 const YARD = new THREE.Vector3(-6, 0, ROAD.millZ - 13);
-/** Seconds the soldier takes to count the load. */
-const COUNT_TIME = 4.2;
 
 function Loop({ sim, input, counting, running, oneButton, onHud, onEvent }: {
   sim: React.RefObject<RideSim>;
@@ -63,7 +61,7 @@ function Loop({ sim, input, counting, running, oneButton, onHud, onEvent }: {
     arrive(s, dt);
     intensity(rideDanger(s));
     if (s.status === "control") {
-      counting.current += dt / COUNT_TIME;
+      counting.current += dt / TUNING.ride.countTime;
       if (counting.current >= 1) onEvent("counted", resolveControl(s));
     }
     const i = input.current;

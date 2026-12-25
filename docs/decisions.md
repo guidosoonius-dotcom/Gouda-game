@@ -739,8 +739,8 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
   stro: per model en per materiaal is de kleur bij te stellen (`tone` en `under` in `canal/looks.ts`).
 - **De controlepost.** De slagboom ging dwars door het dak van het wachthuisje, het prikkeldraad stak in een gevel, en de soldaat
   schoof zijwaarts langs het paard terwijl de tekst zei dat hij telde. Nu staat de boom naast de stoeprand
-  (`ride/RideWorld.tsx`). De soldaat (`ride/Soldier.tsx`) steekt zijn hand op als de wagen komt, loopt erheen, telt met zijn
-  vinger langs de zakken en tikt tegen zijn helm, of wijst aan wat hier blijft. Die zakken liggen daarna naast de post.
+  (`ride/RideWorld.tsx`). De soldaat (`ride/Soldier.tsx`) steekt zijn hand op als de wagen komt en stapt naar voren, zodat hij ook
+  bij een vroege stop op tijd bij de lading is. Hij loopt erheen, telt met zijn vinger langs de zakken en tikt tegen zijn helm, of wijst aan wat hier blijft. Die zakken liggen daarna naast de post.
 - **Figuren zonder binnenwerk** (`_figure.py`). De generator had onder elke lange jas ook een lijf, een broek en een zwarte
   voering verzonnen. Bij het lopen kwamen die als donkere vlekken door de stof, en ze kostten een derde van de driehoeken.
   `hollow` haalt weg wat van geen enkele kant licht ziet, `tuck` maakt de benen dunner waar de jas ze verbergt, en `legs` geeft de

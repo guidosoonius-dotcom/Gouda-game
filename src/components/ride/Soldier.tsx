@@ -16,6 +16,8 @@ type SimRef = React.RefObject<RideSim>;
 
 /** Where he stands guard: on the pavement, beside the post of the barrier. */
 const GUARD = { x: HW + 0.75, z: ROAD.barrierZ - 2.4 };
+/** Where he goes to meet a wagon that still has to be checked: beside the road, before the barrier. */
+const MEET = { x: HW + 0.4, z: ROAD.barrierZ + 2.4 };
 /** Counting, he walks along the sacks: how far from the middle of the wagon, and from where to where behind its front axle (m). */
 const LOAD = { x: 1.8, from: 0.4, to: 2.4 };
 /** How fast he walks (m/s): to the wagon, along the sacks, and back to his post. */
@@ -35,8 +37,8 @@ const POLE = new THREE.Vector3();
 const round = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 /**
- * The soldier at the barrier. He puts up his hand when the wagon comes, walks up to it and along the sacks, counting
- * them one by one with his finger. Is it right, then he touches his helmet; is it not, then he points at the sacks
+ * The soldier at the barrier. When the wagon comes he puts up his hand and steps forward, then he walks up to it and
+ * along the sacks, counting them one by one with his finger. Is it right, then he touches his helmet; is it not, then he points at the sacks
  * that stay here. Then the barrier goes up and he walks back to his post.
  */
 export function Soldier({ sim, barrier }: { sim: SimRef; barrier: React.RefObject<THREE.Group | null> }) {
@@ -58,8 +60,10 @@ export function Soldier({ sim, barrier }: { sim: SimRef; barrier: React.RefObjec
     me.sign = Math.max(0, me.sign - dt);
     if (!counting && !me.sign) me.along = 0;
 
-    // to the first sack, along the load, a moment beside it, and back
-    const [gx, gz] = counting ? [s.x + LOAD.x, s.z + LOAD.from + me.along] : me.sign ? [me.x, me.z] : [GUARD.x, GUARD.z];
+    // up to the wagon, along the load from the first sack, a moment beside it, and back
+    const halt = !s.checked && !counting && s.z - me.z < HALT;
+    const post = halt ? MEET : GUARD;
+    const [gx, gz] = counting ? [s.x + LOAD.x, s.z + LOAD.from + me.along] : me.sign ? [me.x, me.z] : [post.x, post.z];
     const far = Math.hypot(gx - me.x, gz - me.z);
     if (counting && far < 0.06) me.along = Math.min(LOAD.to - LOAD.from, me.along + PACE.along * dt);
     const step = Math.min(far, (counting ? (me.along ? PACE.along * 1.3 : PACE.there) : PACE.back) * dt);
@@ -91,7 +95,7 @@ export function Soldier({ sim, barrier }: { sim: SimRef; barrier: React.RefObjec
     fig.turn("Spine02", UP, me.look * 0.3);
     fig.turn("Head", UP, me.look * 0.6);
     // the right hand: up to stop the wagon; from sack to sack; afterwards to the helmet, or pointing at what stays
-    me.halt += ((!s.checked && !counting && s.z - me.z < HALT ? 1 : 0) - me.halt) * ease(5);
+    me.halt += ((halt ? 1 : 0) - me.halt) * ease(5);
     me.count += ((counting && me.along > 0 ? 1 : 0) - me.count) * ease(7);
     me.hail += ((me.sign > 0.45 && me.sign < SIGN - 0.15 ? 1 : 0) - me.hail) * ease(9);
     const salute = s.outcome === "klopt" && !counting ? me.hail : 0;
