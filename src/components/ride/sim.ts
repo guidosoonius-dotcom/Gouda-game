@@ -155,8 +155,17 @@ const hash = (n: number) => {
   return x - Math.floor(x);
 };
 
+/** Someone asks for a sack: the horse comes to a stand by itself, a little further on. */
+function halt(s: RideSim, dt: number) {
+  const v = Math.max(0, s.v - T.halt * dt);
+  s.z -= ((s.v + v) / 2) * dt;
+  s.yaw *= Math.exp(-6 * dt);
+  s.v = v;
+}
+
 export function stepRide(s: RideSim, input: RideInput, dt: number): RideEvent[] {
   const ev: RideEvent[] = [];
+  if (s.status === "ask") halt(s, dt);
   if (s.status !== "play" || dt <= 0) return ev;
   s.t += dt;
   const kind = surfaceAt(s.z);
@@ -237,7 +246,6 @@ export function stepRide(s: RideSim, input: RideInput, dt: number): RideEvent[] 
     s.asked[i] = true;
     s.asking = i;
     s.status = "ask";
-    s.v = 0;
     ev.push({ type: "ask", who: ROAD.askers[i].id });
     return ev;
   }

@@ -5,7 +5,8 @@
 // needs no decoder) and writes `public/models/<our-name>.glb`. `--static` first strips the skeleton and the
 // animations and the normals (an animal is kept in its rest pose; the game recomputes smooth normals) and simplifies it to about a third of the triangles (it stays small on screen).
 // `--clips=Walk` keeps the skeleton and only the named clips (the ones inside the GLB, never the .mjs),
-// strips the normals, simplifies to about half and resamples the clips (the draft horse of chapter 6).
+// strips the normals, simplifies to about half and resamples the clips. `--clips=` alone keeps just the skeleton
+// (the draft horse of chapter 6, `--clips= --full`: the game works out how it walks).
 // `--variant={"boomLength":4.8}` takes the GLB of a geometry remix (`/cdn/<id>-remix.glb`) instead of the default.
 // `--paint=#5e6b48>#5d6159,...` repaints a colour zone: the vertices whose COLOR_0 is exactly that albedo
 // (the zones listed in the asset's -params.json). `--lamp=#e4dcc6` moves the faces of a zone into a
@@ -14,6 +15,9 @@
 // without a decoder): about half the size, for the flat-shaded props whose normals keep every face apart.
 // `--join` merges all parts into one mesh per material (for props that never move: one draw call each).
 // `--drop=wheel-` empties the meshes under every node whose name starts so (the nodes stay, to hang our own on).
+// `--trim=steer-front:0.3` takes away the loose pieces of a node that reach further forward (+Z) than that many
+// metres from its pivot (the pole of the wagon: our horse walks between shafts of our own).
+// `--full`, with `--clips`, keeps every triangle: a harness that hugs the body goes under the skin when both are simplified.
 // Then add the model to `assets/polyfork.json`; `tests/polyfork.test.ts` checks that.
 const { spawnSync } = require("node:child_process");
 const { createRequire } = require("node:module");
@@ -84,6 +88,48 @@ async function paint(input, output, paints, lamps) {
   return output;
 }
 
+/** Takes away the loose pieces (triangles that share corners) of a node that reach further than `far` along +Z. */
+async function trim(input, output, name, far) {
+  const root = spawnSync("npm", ["root", "-g"], { encoding: "utf8" }).stdout.trim();
+  const { NodeIO } = createRequire(path.join(root, "@gltf-transform", "cli", "package.json"))("@gltf-transform/core");
+  const io = new NodeIO();
+  const doc = await io.read(input);
+  const top = doc.getRoot().listNodes().find((n) => n.getName() === name);
+  const pivot = top.getWorldTranslation()[2];
+  let gone = 0;
+  const visit = (node) => {
+    for (const prim of node.getMesh()?.listPrimitives() ?? []) {
+      const pos = prim.getAttribute("POSITION"), n = pos.getCount(), v = [0, 0, 0];
+      const index = prim.getIndices() ? Array.from(prim.getIndices().getArray()) : [...Array(n).keys()];
+      // corners at the same place belong together
+      const at = new Map(), spot = [...Array(n).keys()].map((i) => {
+        const key = pos.getElement(i, v).map((c) => c.toFixed(3)).join();
+        return at.get(key) ?? (at.set(key, at.size), at.size - 1);
+      });
+      const parent = [...Array(at.size).keys()];
+      const find = (x) => { while (parent[x] !== x) x = parent[x] = parent[parent[x]]; return x; };
+      for (let t = 0; t < index.length; t += 3) for (const k of [1, 2]) parent[find(spot[index[t + k]])] = find(spot[index[t]]);
+      const reach = new Map(), z = node.getWorldTranslation()[2] - pivot;
+      for (let i = 0; i < n; i++) reach.set(find(spot[i]), Math.max(reach.get(find(spot[i])) ?? -Infinity, pos.getElement(i, v)[2] + z));
+      const keep = index.filter((_, i) => reach.get(find(spot[index[i - (i % 3)]])) <= far);
+      gone += (index.length - keep.length) / 3;
+      // only the corners still in use go along
+      const used = [...new Set(keep)], slot = new Map(used.map((i, k) => [i, k]));
+      for (const a of prim.listAttributes()) {
+        const w = a.getElementSize(), from = a.getArray(), to = new from.constructor(used.length * w);
+        used.forEach((i, k) => to.set(from.subarray(i * w, i * w + w), k * w));
+        a.setArray(to);
+      }
+      prim.setIndices(doc.createAccessor().setType("SCALAR").setArray(new Uint16Array(keep.map((i) => slot.get(i)))).setBuffer(pos.getBuffer()));
+    }
+    node.listChildren().forEach(visit);
+  };
+  visit(top);
+  console.log(`trimmed ${gone} triangles off ${name}`);
+  await io.write(output, doc);
+  return output;
+}
+
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "polyfork-"));
   const raw = path.join(tmp, "raw.glb");
@@ -102,6 +148,7 @@ async function paint(input, output, paints, lamps) {
     current = path.join(tmp, "dropped.glb");
     await io.write(current, doc);
   }
+  if (opt("trim")) current = await trim(current, path.join(tmp, "trimmed.glb"), ...opt("trim").split(":"));
   const clips = flag && flag.startsWith("--clips=") ? flag.slice(8).split(",") : null;
   if (clips) {
     const root = spawnSync("npm", ["root", "-g"], { encoding: "utf8" }).stdout.trim();
@@ -117,7 +164,8 @@ async function paint(input, output, paints, lamps) {
     const simple = path.join(tmp, "simple.glb");
     run("gltf-transform", ["weld", current, simple]);
     const slim = path.join(tmp, "slim.glb");
-    run("gltf-transform", ["simplify", simple, slim, "--ratio", "0.5", "--error", "0.02"]);
+    if (flags.includes("--full")) fs.copyFileSync(simple, slim);
+    else run("gltf-transform", ["simplify", simple, slim, "--ratio", "0.5", "--error", "0.02"]);
     const sampled = path.join(tmp, "sampled.glb");
     run("gltf-transform", ["resample", slim, sampled]);
     current = sampled;

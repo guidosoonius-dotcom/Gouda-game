@@ -2,26 +2,24 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
-import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
-import { useModel, url } from "@/components/canal/Kit";
+import { useModel } from "@/components/canal/Kit";
 import { rng } from "@/components/canal/layout";
 import { useFigure } from "@/components/canal/Figure";
 import { sit } from "@/components/canal/poses";
 import { prefersStill } from "@/lib/still";
-import { HOOVES, wagonSound } from "@/lib/wagonSound";
+import { wagonSound } from "@/lib/wagonSound";
 import { TUNING } from "@/game/tuning";
 import { surfaceAt, type RideSim } from "./sim";
 import { lead } from "./arrive";
-import { coatMaterial, smoothed } from "./coat";
+import { Horse, type HorseState } from "./Horse";
+import { Reins } from "./reins";
 import { Breath, Splash } from "./RideFx";
 import { Wheels } from "./Wheels";
 
-/** Where the horse stands in front of the wagon, in the wagon's own frame (its front is +Z). */
-const HORSE_Z = 2.0;
-/** Metres the horse travels in one loop of its walk clip. */
-const STRIDE = 2.6;
+/** The driver on the seat across the front of the box, feet on the board before it (`build_lamoen.py`): hips, ankles, wrists. */
+const SEAT = { hip: [1.97, 0.19], foot: [0.17, 1.533, 0.817], hand: [0.14, 2.14, 0.62] } as const;
+const PALM = new THREE.Vector3(0, -0.02, 0.075);
 /** The load, 48 sacks: rows across the box, highest at the back, so from behind you see who holds the reins. */
 const ROWS = [5, 5, 4, 4, 3, 3];
 const BOX = { x: 0.42, back: -2.55, step: 0.47, floor: 1.0, layer: 0.255 };
@@ -43,46 +41,14 @@ const SLOTS = (() => {
 })();
 const FALLEN_MAX = 24;
 
-/** The draft horse with its own walk clip, played by distance so the hooves do not slide. */
-function Horse({ sim }: { sim: React.RefObject<RideSim> }) {
-  const gltf = useGLTF(url("paard"));
-  const { root, mixer, action } = useMemo(() => {
-    const root = clone(gltf.scene);
-    const mat = coatMaterial();
-    root.traverse((o) => {
-      const m = o as THREE.SkinnedMesh;
-      if (!m.isSkinnedMesh) return;
-      m.material = mat;
-      m.geometry = smoothed(m.geometry);
-      m.castShadow = true;
-      m.frustumCulled = false;
-    });
-    const mixer = new THREE.AnimationMixer(root);
-    const action = mixer.clipAction(gltf.animations[0]);
-    action.play();
-    return { root, mixer, action };
-  }, [gltf]);
-  useEffect(() => () => void mixer.stopAllAction(), [mixer]);
-  const walked = useRef(0);
-  useFrame((_, delta) => {
-    const s = sim.current;
-    const before = walked.current / STRIDE;
-    walked.current += s.v * Math.min(delta, 0.05);
-    const now = walked.current / STRIDE;
-    // standing: the clip waits on its first frame; walking: one loop per stride
-    mixer.setTime((now % 1) * action.getClip().duration);
-    // every hoof is heard as it lands, on whatever lies under it: the front ones reach the planks first
-    HOOVES.forEach((at, leg) => {
-      if (Math.floor(now - at) > Math.floor(before - at)) wagonSound.step(leg, surfaceAt(s.z - HORSE_Z + (leg % 2 ? -0.2 : 1.1)), s.v);
-    });
-  });
-  return <primitive object={root} position={[0, 0, HORSE_Z]} />;
-}
-
 /** Horse, wagon, the sacks on it (leaning with the load) and the courier on the box. */
 export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
   const wagon = useModel("wagen");
   const zak = useModel("zak");
+  const gear = useModel("lamoen");
+  const [shafts, box] = useMemo(() => [gear.getObjectByName("Lamoen")!, gear.getObjectByName("Bok")!], [gear]);
+  const horse = useRef<HorseState>(null);
+  const reins = useMemo(() => new Reins(), []);
   const fig = useFigure("koerier");
   const group = useRef<THREE.Group>(null);
   const load = useRef<THREE.Group>(null);
@@ -101,9 +67,9 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
     zak.traverse((o) => (o as THREE.Mesh).isMesh && !mesh && (mesh = o as THREE.Mesh));
     return mesh!;
   }, [zak]);
-  const seat = useMemo(() => ({ hip: new THREE.Vector3(), feet: [new THREE.Vector3(), new THREE.Vector3()] as [THREE.Vector3, THREE.Vector3], hand: new THREE.Vector3(), pole: new THREE.Vector3() }), []);
+  const seat = useMemo(() => ({ hip: new THREE.Vector3(), feet: [new THREE.Vector3(), new THREE.Vector3()] as [THREE.Vector3, THREE.Vector3], hand: new THREE.Vector3(), at: new THREE.Vector3(), pole: new THREE.Vector3() }), []);
 
-  useEffect(() => () => wagonSound.stop(), []);
+  useEffect(() => () => (wagonSound.stop(), reins.dispose()), [reins]);
   useLayoutEffect(() => {
     SLOTS.forEach((s, i) => (onCart.current!.setColorAt(i, s.tint), i < FALLEN_MAX && fallen.current!.setColorAt(i, s.tint)));
     fallen.current!.count = 0;
@@ -170,20 +136,23 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
       fallen.current.instanceMatrix.needsUpdate = true;
     }
 
-    // the courier on the box, reins in both hands toward the horse
+    // the courier on the box, reins in both hands
     g.updateMatrixWorld(true);
     fig.begin();
-    // the courier rides the bed: the hips take its rattle and roll, the feet stay on the footboard
-    g.localToWorld(seat.hip.set(-bedRoll * 0.6, 1.62 + bedY, 0.32));
-    g.localToWorld(seat.feet[0].set(0.2, 1.0 + bedY * 0.5, 0.82));
-    g.localToWorld(seat.feet[1].set(-0.2, 1.0 + bedY * 0.5, 0.82));
-    sit(fig, seat.hip, seat.feet, 0.35 + rattle * 1.5 + (s.v / TUNING.ride.trot) * 0.08);
-    for (const side of ["Left", "Right"] as const) {
-      const out = side === "Left" ? 1 : -1;
-      // the reins pull the hands forward a little more when the horse trots, back when reining in
-      const pull = 0.82 + (s.v / TUNING.ride.trot) * 0.12 + rattle * 0.8;
-      fig.reach("Arm", side, g.localToWorld(seat.hand.set(out * 0.18, 1.67 + bedY, pull)), fig.dir(out, -1, 0, seat.pole));
-    }
+    // the hips take the rattle and the roll of the bed, the feet stay on the footboard; whoever holds the horse
+    // back leans away from it and takes the reins in
+    const held = horse.current?.rein ?? 0;
+    g.localToWorld(seat.hip.set(-bedRoll * 0.6, SEAT.hip[0] + bedY, SEAT.hip[1]));
+    seat.feet.forEach((f, i) => g.localToWorld(f.set((i ? -1 : 1) * SEAT.foot[0], SEAT.foot[1] + bedY * 0.8, SEAT.foot[2])));
+    sit(fig, seat.hip, seat.feet, 0.24 + rattle * 1.5 + (s.v / TUNING.ride.trot) * 0.08 - held * 0.2);
+    ([[1, "Left"], [-1, "Right"]] as const).forEach(([out, side], i) => {
+      const give = (s.v / TUNING.ride.trot) * 0.05 + rattle * 0.8 - held * 0.15;
+      const hand = seat.hand.set(out * SEAT.hand[0], SEAT.hand[1] + bedY + held * 0.05, SEAT.hand[2] + give);
+      fig.reach("Arm", side, g.localToWorld(seat.at.copy(hand)), fig.dir(out, -1, -0.2, seat.pole));
+      fig.turn(`${side}Hand`, fig.dir(1, 0, 0, seat.pole), 0.35);
+      // through the palm, a hand's breadth past the wrist
+      if (horse.current) reins.lay(i as 0 | 1, g.worldToLocal(horse.current.end(out, seat.at)), hand.add(PALM), 0.09 - held * 0.06);
+    });
   });
 
   return (
@@ -191,14 +160,16 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
       <group ref={group}>
         <group ref={body}>
           <primitive object={wagon} />
+          <primitive object={box} />
           <group ref={load}>
             <instancedMesh ref={onCart} args={[sack.geometry, sack.material, SLOTS.length]} castShadow receiveShadow frustumCulled={false} />
           </group>
         </group>
         <Wheels sim={sim} cart={group} />
         <group ref={team}>
-          <Horse sim={sim} />
+          <Horse sim={sim} shafts={shafts} state={horse} />
         </group>
+        <primitive object={reins.mesh} />
         <primitive object={fig.root} />
       </group>
       <instancedMesh ref={fallen} args={[sack.geometry, sack.material, FALLEN_MAX]} castShadow receiveShadow frustumCulled={false} />

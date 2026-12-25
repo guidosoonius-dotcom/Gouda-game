@@ -40,6 +40,7 @@ ontworpen. Materiaal `Lamp` krijgt in het spel een gloed.
 | `waag`, `zalm` | Waag 14 m breed en ± 17 m hoog; De Zalm 8 m breed, lager dan de Waag; alleen als silhouet in de verte | maaiveld, midden; voorgevel naar +Z | `Waag`, `Zalm` |
 | `duif` | 0,3 m, zittend | onder de poten; snavel naar +Z | `Duif` |
 | `boerderij` | boerderij met hooiberg, voor De rit | maaiveld, midden | `Boerderij` |
+| `lamoen` | twee bomen van 3 m met zwenghout, strengen, draagriem en broek, en de bok met voetenplank (De rit); `HORSE` is gelijk aan `HORSE_Z` in `ride/team.ts` | vooras van de wagen; naar +Z | `Lamoen`, `Bok` |
 | `wiel`, `zak`, `zandzakken` | spaakwiel van de wagen, graanzak, muurtje van zandzakken | naaf; onderkant; maaiveld | `Wiel`, `Zak`, `Zandzakken` |
 
 Boten, watervogels en voorbijgangers uit de dronegame staan in `assets/dronegame.json` en worden gemaakt met

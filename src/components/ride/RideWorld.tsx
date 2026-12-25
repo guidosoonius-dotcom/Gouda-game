@@ -16,7 +16,7 @@ import { BRIDGE, DITCHES, HW, preloadLand, TOWN, WALK } from "./land";
 import { Ground, usePlanks } from "./RideGround";
 
 const GABLES: ModelName[] = ["gevel_trap", "gevel_klok", "gevel_tuit"];
-preload([...GABLES, "boom_kaal", "knotwilg", "boerderij", "wachtpost", "molen", "zak", "wagen", "wiel", "paard", "handkar", "lantaarn", "koerier", "soldaat", "moves", "slagboom", "schilderhuis", "zandzakken", "prikkeldraad", "zijspan", "aanplakbord", "baret", "hoofddoek", "meisje", "winterjas", "oma", "schipper", "fiets", "tjalk"]);
+preload([...GABLES, "boom_kaal", "knotwilg", "boerderij", "wachtpost", "molen", "zak", "wagen", "lamoen", "wiel", "paard", "handkar", "lantaarn", "koerier", "soldaat", "moves", "slagboom", "schilderhuis", "zandzakken", "prikkeldraad", "zijspan", "aanplakbord", "baret", "hoofddoek", "meisje", "winterjas", "oma", "schipper", "fiets", "tjalk"]);
 preloadMoves();
 preloadLand();
 
@@ -62,10 +62,10 @@ function Checkpoint({ barrier }: { barrier: React.RefObject<THREE.Group | null> 
   const z = ROAD.barrierZ;
   return (
     <>
-      <primitive object={pole} position={[HW + 0.6, 0, z - 3.6]} rotation-y={Math.PI} />
+      <primitive object={pole} position={[HW + 0.6, 0, z - 4.15]} rotation-y={Math.PI} />
       <Model name="schilderhuis" position={[-(HW + 0.9), 0, z - 2.2]} rotation-y={Math.PI / 2} />
       <Model name="zandzakken" position={[-(HW + 2.2), 0, z - 0.6]} rotation-y={0.15} />
-      <Model name="prikkeldraad" position={[-(HW + 3.6), 0, z - 3.8]} />
+      <Model name="prikkeldraad" position={[-(HW + 3.6), 0, z - 4.35]} />
       <Model name="zijspan" position={[HW + 1.8, 0, z + 7]} rotation-y={0.3} />
       <Model name="aanplakbord" position={[HW + 1.0, 0, z + 2.5]} rotation-y={-Math.PI / 2 + 0.6} />
     </>

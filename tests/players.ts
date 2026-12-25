@@ -196,7 +196,7 @@ export function playRide(p: RidePlayer, seed: number) {
   const fellAt: number[] = [];
   const running = () => s.status !== "done" && s.t < 600;
   while (running()) {
-    if (s.status === "ask") Ride.resolveAsk(s, false);
+    if (s.status === "ask" && s.v === 0) Ride.resolveAsk(s, false);
     if (s.status === "control") Ride.resolveControl(s);
     const now = see({ t: s.t, v: s.v, z: s.z, x: s.x, tilt: s.tilt });
     let want = 0;

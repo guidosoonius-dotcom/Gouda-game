@@ -8,9 +8,6 @@ import { between, level, patter, type Strike } from "./knocks";
 import { bedOut, noise } from "./sound";
 import { hush, play, turn, voice, type Voice } from "./voices";
 
-/** When each hoof lands in one loop of the walk (left hind, left front, right hind, right front): `paard.glb`. */
-export const HOOVES = [0.23, 0.48, 0.73, 0.98];
-
 /** One hoof: the heel, and right after it the toe. */
 export const HOOF: Record<Surface, () => Strike[]> = {
   keien: () => {
@@ -77,7 +74,7 @@ function open(): Rig | null {
 }
 
 export const wagonSound = {
-  /** A hoof comes down: harder the faster the horse goes, the front ones a little heavier. */
+  /** A hoof comes down (left hind, left front, right hind, right front): harder the faster the horse goes, the front ones a little heavier. */
   step(leg: number, kind: Surface, v: number) {
     play(HOOF[kind], 0.4, { gain: LEVEL[kind].hoof * (leg % 2 ? 1 : 0.8) * Math.min(1.25, 0.55 + 0.25 * v) * between(0.85, 1.1), rate: [0.95, 1.04, 0.99, 1.08][leg] });
   },

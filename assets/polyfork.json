@@ -55,7 +55,8 @@
       "file": "paard.glb",
       "credit": "Polyfork (polyfork.dev), Draft Horse; free for use in games, mesh files CC BY 4.0",
       "page": "https://polyfork.dev/asset/draft-horse-519160",
-      "date": "2026-12-19"
+      "date": "2026-12-25",
+      "changes": "skeleton only, without its clips: the game works out how it walks (src/components/ride/gait.ts)"
     },
     {
       "id": "four-wheel-wagon-adb946",
@@ -64,7 +65,7 @@
       "credit": "Polyfork (polyfork.dev), Four-Wheel Wagon; free for use in games, mesh files CC BY 4.0",
       "page": "https://polyfork.dev/asset/four-wheel-wagon-adb946",
       "date": "2026-12-25",
-      "changes": "without its wheels (ours are wiel.glb)"
+      "changes": "without its wheels (ours are wiel.glb) and its pole (our horse walks between lamoen.glb)"
     },
     {
       "id": "checkpoint-barrier-pole-59c197",

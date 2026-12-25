@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { level, patter, roar, shot } from "@/lib/knocks";
 import { CRACKLE, RATTLE } from "@/lib/streetSound";
 import { CLATTER, OAR, TILE } from "@/lib/nightSound";
-import { HOOF, HOOVES, TYRE } from "@/lib/wagonSound";
+import { HOOF, TYRE } from "@/lib/wagonSound";
 import { fireHeard, FIRES } from "@/components/bike/street";
 
 const RATE = 44100;
@@ -76,49 +76,6 @@ describe("sounds made of knocks", () => {
 });
 
 describe("the sound fits the picture", () => {
-  it("a hoof sounds when it lands in the walk of the model", () => {
-    const file = readFileSync("public/models/paard.glb");
-    const json = file.readUInt32LE(12);
-    const gltf = JSON.parse(file.subarray(20, 20 + json).toString());
-    const bin = file.subarray(28 + json);
-    const read = (i: number): number[][] => {
-      const a = gltf.accessors[i];
-      const v = gltf.bufferViews[a.bufferView];
-      const n = { SCALAR: 1, VEC3: 3, VEC4: 4 }[a.type as "SCALAR"]!;
-      const size = a.componentType === 5126 ? 4 : 2;
-      const at = (v.byteOffset ?? 0) + (a.byteOffset ?? 0);
-      return Array.from({ length: a.count }, (_, k) => Array.from({ length: n }, (_, c) => {
-        const o = at + k * (v.byteStride ?? size * n) + c * size;
-        return size === 4 ? bin.readFloatLE(o) : Math.max(-1, bin.readInt16LE(o) / 32767);
-      }));
-    };
-    type Node = { name: string; children?: number[]; translation?: number[]; rotation?: number[]; scale?: number[] };
-    const nodes: Node[] = gltf.nodes;
-    const clip = gltf.animations[0];
-    const moves = clip.channels.map((c: { sampler: number; target: { node: number; path: "translation" | "rotation" | "scale" } }) => ({ ...c.target, t: read(clip.samplers[c.sampler].input).map((e) => e[0]), v: read(clip.samplers[c.sampler].output) }));
-    const end = Math.max(...moves.map((m: { t: number[] }) => m.t[m.t.length - 1]));
-    const height = (foot: string, phase: number) => {
-      const local = nodes.map((n) => ({ translation: n.translation ?? [0, 0, 0], rotation: n.rotation ?? [0, 0, 0, 1], scale: n.scale ?? [1, 1, 1] }));
-      for (const m of moves) {
-        const j = Math.max(1, m.t.findIndex((t: number) => t >= phase * end));
-        const k = (phase * end - m.t[j - 1]) / (m.t[j] - m.t[j - 1] || 1);
-        const [a, b] = [m.v[j - 1], m.v[j]];
-        local[m.node][m.path as "rotation"] = m.path === "rotation" ? new Quaternion(...(a as [number, number, number, number])).slerp(new Quaternion(...(b as [number, number, number, number])), k).toArray() : a.map((x: number, c: number) => x + (b[c] - x) * k);
-      }
-      const world = new Matrix4();
-      for (let i = nodes.findIndex((n) => n.name === foot); i >= 0; i = nodes.findIndex((n) => n.children?.includes(i)))
-        world.premultiply(new Matrix4().compose(new Vector3(...(local[i].translation as [number, number, number])), new Quaternion(...(local[i].rotation as [number, number, number, number])), new Vector3(...(local[i].scale as [number, number, number]))));
-      return new Vector3().setFromMatrixPosition(world).y;
-    };
-    ["LeftHindFoot", "LeftFrontFoot", "RightHindFoot", "RightFrontFoot"].forEach((foot, leg) => {
-      const y = Array.from({ length: 100 }, (_, i) => height(foot, i / 100));
-      const low = Math.min(...y);
-      const lands = y.findIndex((h, i) => h - low < 0.014 && y[(i + 99) % 100] - low >= 0.014);
-      const off = Math.abs(lands / 100 - HOOVES[leg]);
-      expect(Math.min(off, 1 - off), `${foot} lands at ${lands / 100}`).toBeLessThan(0.04);
-    });
-  });
-
   it("a fire is loudest beside you and comes from its own side", () => {
     for (const f of FIRES) {
       const beside = fireHeard(0, f.z);

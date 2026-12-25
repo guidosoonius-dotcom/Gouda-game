@@ -17,7 +17,7 @@ function runBot(give: boolean, careful = true, dt = DT) {
   const s = started();
   let falls = 0;
   while (s.status !== "done" && s.t < 400) {
-    if (s.status === "ask") resolveAsk(s, give);
+    if (s.status === "ask" && s.v === 0) resolveAsk(s, give);
     if (s.status === "control") resolveControl(s);
     let want = 0;
     for (const h of ROAD.holes) {
@@ -81,6 +81,25 @@ describe("De rit", () => {
     expect(s.z).toBeGreaterThanOrEqual(ROAD.barrierZ);
     expect(control).toBe(true);
     expect(s.status).toBe("control");
+  });
+
+  it("whoever asks for a sack lets the horse come to a stand by itself, beside them and clear of the potholes", () => {
+    const [who] = ROAD.askers;
+    for (const v of [0.4, T.walk, T.trot])
+      for (const fps of [30, 120]) {
+        const s = started();
+        Object.assign(s, { z: who.z + T.askAhead + 0.001, v });
+        expect(stepRide(s, { steer: 0, hold: false }, 1 / fps)).toContainEqual({ type: "ask", who: who.id });
+        const [from, fast] = [s.z, s.v];
+        expect(fast).toBeGreaterThan(0);
+        while (s.v > 0) expect(stepRide(s, { steer: 1, hold: false }, 1 / fps)).toEqual([]);
+        expect(from - s.z).toBeCloseTo((fast * fast) / (2 * T.halt), 1);
+        expect(s.z - who.z).toBeGreaterThan(2);
+        expect(s.z - who.z).toBeLessThan(T.askAhead + 0.1);
+        resolveAsk(s, true);
+        expect([s.status, s.given]).toEqual(["play", 1]);
+      }
+    for (const a of ROAD.askers) for (const h of ROAD.holes) expect(h.z < a.z + 1.5 || h.z > a.z + T.askAhead + 0.5).toBe(true);
   });
 
   it("the verdict grows with what is missing", () => {

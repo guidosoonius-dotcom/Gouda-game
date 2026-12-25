@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { arrive, arrived, arriving, atDoor, lead, readNow, textView, yardView } from "@/components/ride/arrive";
 import { HW, MILL } from "@/components/ride/land";
 import { ROAD, createRide, resolveControl, stepRide, type RideSim } from "@/components/ride/sim";
+import { NOSE } from "@/components/ride/team";
 import { TUNING } from "@/game/tuning";
 
 const T = TUNING.ride;
@@ -48,7 +49,7 @@ describe("De rit: het erf van de molen op", () => {
 
   it("the horse stands in the yard with its nose at the doors, not in them", () => {
     expect(X).toBeLessThan(-HW);
-    const nose = X - Math.sin(T.arrive.turn) * 3.5;
+    const nose = X - Math.sin(T.arrive.turn) * NOSE.z;
     expect(nose).toBeGreaterThan(MILL.x + 3.5 + 0.6);
   });
 

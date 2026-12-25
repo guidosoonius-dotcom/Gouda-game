@@ -10,7 +10,7 @@ import { RidePassers, SUNLIT } from "./RidePassers";
 import { ROAD, type RideSim } from "./sim";
 
 /** How close someone comes to the horse while asking, and how fast they walk there. */
-const BESIDE = { x: 1.55, z: -2.4 };
+const BESIDE = { x: 1.55, z: -2.9 };
 const PACE = 1.35;
 
 /** Someone at the roadside: looks round, turns to the cart when it comes, and walks up to the horse to ask. */

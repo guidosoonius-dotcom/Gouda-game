@@ -8,8 +8,8 @@ Kies "Speel thuis".
   Higgsfield-foto's met echt reliëf, kamers achter de ramen, riet en bomen uit uitsnedes, vuur en rook uit een
   filmpje; voorbijgangers, fietsers, boten en watervogels uit de eigen dronegame, aangekleed voor 1940–1945; een
   openingsshot per spel; De rit in lage winterzon; achter de Havensluis de Hollandse IJssel, met sluisdeuren die op
-  een kier gaan en een boot die echt wegvaart; De rit eindigt op het erf van de molen. Bestand tegen slecht bereik, oude bestanden in het geheugen en een
-  telefoon zonder 3D: er is altijd een Nederlandse uitweg. Een telefoon op zijn kant krijgt een verzoek om hem
+  een kier gaan en een boot die echt wegvaart; De rit eindigt op het erf van de molen, met een paard dat in een lamoen
+  loopt en echt stapt en draaft. Bestand tegen slecht bereik, oude bestanden in het geheugen en een telefoon zonder 3D: er is altijd een Nederlandse uitweg. Een telefoon op zijn kant krijgt een verzoek om hem
   rechtop te zetten en de klok wacht. Moeilijkheid bijgesteld met gesimuleerde spelers, sterren en ‘Nog een keer’
   aan het eind van elk spel en elke puzzel, trillen (uit te zetten). Kleine telefoon met grote letters: alles past of
   scrollt, ook de kolommen van de krant. Elk spel speelt op elke telefoon even snel (getest van 30 tot 144 beelden

@@ -209,13 +209,14 @@ export const TUNING = {
     afterFall: 0.45,
     creakAt: 0.6,
     creakEvery: 1.1,
-    /** Someone at the roadside steps up when the horse is this close (m). */
-    askAhead: 4,
+    /** Someone at the roadside steps up when the wagon is this close (m), and how the horse then comes to a stand (m/s²). */
+    askAhead: 5,
+    halt: 2.6,
     /** After the finish the horse walks into the yard of the mill by itself (`ride/arrive.ts`), in one bend to
      *  `stop` (x, z): first `straight` m on, at the end `last` m straight at the doors, `turn` radians from the
      *  road. At `walk` m/s, braking over the last metres (`brake`, 1/s). The camera comes down in `down` s; the
      *  text comes `near` m before the wagon stands still, and the camera makes room for it in `back` s. */
-    arrive: { stop: [-4.8, -279.8], straight: 6.5, last: 4.5, turn: 1.08, walk: 1.9, brake: 0.9, down: 3.4, near: 1.2, back: 3.2 },
+    arrive: { stop: [-4.36, -279.56], straight: 6.5, last: 4.5, turn: 1.08, walk: 1.9, brake: 0.9, down: 3.4, near: 1.2, back: 3.2 },
     /** Looks only. */
     look: {
       /** The ground's pictures (`assets/textures/ride.py`): metres per picture, and metres their heights span. */

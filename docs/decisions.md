@@ -471,7 +471,7 @@ krijgen geen 3D-figuur en geen dialoog; de mensen in de scène zijn verzonnen en
 (Hoge of Lage Gouwe 30) is niet zeker, dus de wandelstop wacht (`offWalk`). Welke molen het was en of die
 in 1945 nog draaide weten we niet: daarom een molenromp zonder wieken en geen naam.
 Paard en wagen komen van Polyfork; het paard had 1,4 MB aan animaties, `scripts/polyfork.cjs --clips=Walk`
-houdt alleen de loopcyclus (134 KB). De luchtachtergrond en de dossierplaat zijn met Higgsfield gemaakt,
+hield alleen de loopcyclus (134 KB; sinds 25 december rekent het spel de gang zelf uit en is ook die weg). De luchtachtergrond en de dossierplaat zijn met Higgsfield gemaakt,
 als sfeerbeeld, niet als archieffoto. De herstelcode kreeg versie 8: het versieveld van 3 bits was vol,
 dus versie 8 schrijft 0 en daarna een versie van 5 bits; codes van versie 1 tot en met 7 werken nog.
 
@@ -588,8 +588,8 @@ omgevingsschaduw en een echte spiegel in, en die botsen met regel 4 (geen extra 
 - **De rit heeft lage winterzon** met resten sneeuw en dun ijs. Dat is sfeer, geen feit over een bepaalde dag.
 Gemeten (schaduwen inbegrepen): Nachtvaart 90–125 draw calls en 150–200k driehoeken (blokkenbouw houdt het onder
 265k), Vluchtspoor 121–150 en 190–211k, De rit 59–86 en 132–164k, Over de daken 77–116 en 108–150k. 3D per spel:
-1165, 1438, 1440 en 921 KB. Niet gemeten: de beeldsnelheid op een echte telefoon. Na de nieuwe molen: De rit 1468 KB, de
-hele kit 2896 KB (grens 3000); het slot op het erf 78–81 draw calls en 180–187k driehoeken.
+1165, 1438, 1440 en 921 KB. Niet gemeten: de beeldsnelheid op een echte telefoon. Na de nieuwe molen en het lamoen: De rit
+1480 KB, de hele kit 2866 KB (grens 3000); De rit tekent onderweg 66–89 draw calls en 157–178k driehoeken, op het erf tot 193k.
 
 ## Achter de Havensluis ligt de rivier (25 december 2026)
 De maker vroeg of het klopt dat er huizen achter de sluis staan. Nee: de Haven kwam daar uit op de Hollandse
@@ -684,8 +684,8 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
 ## Geluid dat bij het beeld hoort (25 december 2026)
 - **Wat ontbrak.** Je zag een paard, een beslagen wagen en brandende huizen, maar je hoorde alleen de kuilen en de bel.
   Roeien was één plons, lopen op het dak een zachte tik die op een telefoon wegviel.
-- **De rit:** elke hoef klinkt op het moment dat hij in beeld neerkomt (`HOOVES` in `lib/wagonSound.ts`; `tests/knocks.test.ts`
-  rekent dat na op de loopbeweging van `paard.glb`), op wat eronder ligt: dof op zand, klinkend op keien, hol op de planken
+- **De rit:** elke hoef klinkt op het moment dat hij in beeld neerkomt (`landed` in `ride/gait.ts`, getest in
+  `tests/gait.test.ts`), op wat eronder ligt: dof op zand, klinkend op keien, hol op de planken
   van de brug. De voorhoeven klinken dus eerder op de brug dan de wielen. De ijzeren banden ratelen mee, harder en sneller met de
   vaart. Zo hoor je ook waar je langzaam moet: het geluid verandert op de plek waar de lading gaat schuiven. Staat het paard
   stil, dan blaast het hoorbaar uit bij zijn eerste ademwolk. En de Gouwe kabbelt.
@@ -708,6 +708,24 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
   gehaald, en liet ze in Nachtvaart toch slaan. Volgens Wikipedia gingen er in 1943 twee van de vier weg en bleven de twee
   grootste hangen, omdat ze aan het carillon vastzaten. De regel van het spel blijft dus, de zin bij het stadhuis is
   minder stellig, en de krant van Nachtvaart vertelt het (`sintjan.klokken`, nog niet nagekeken).
+
+## Paard en wagen van dichtbij (25 december 2026)
+- **Wat er mis was.** In het slotshot staat de wagen ineens dichtbij. De dissel van het model, gemaakt voor twee paarden, lag
+  plat op de grond tussen de benen van ons ene paard. De schenen van de koerier staken door het voorschot in het paard, zijn
+  handen hielden niets vast en het tuig verdween hier en daar onder de huid.
+- **Nu:** het paard loopt in een lamoen (`build_lamoen.py`): twee bomen langs de flanken, een zwenghout met strengen, een draagriem
+  en een broek. Het staat een halve meter verder naar voren (`HORSE_Z` in `ride/team.ts`). De koerier zit op een bankje boven op de
+  bak, de voeten op een plank, met de teugels echt in de hand (`ride/reins.ts`); houdt hij in, dan leunt hij achterover en gaat het
+  hoofd van het paard omhoog. De dissel is van het Polyfork-model af (`--trim`) en het paard houdt al zijn driehoeken (`--full`):
+  half zo fijn zakte het tuig in de huid. Eén paard in een lamoen is gewoon passend tuig, geen bewering over de echte rit.
+- **De gang wordt uitgerekend, niet afgespeeld** (`ride/gait.ts`, `ride/legs.ts`). Het model had alleen een stap. In draf ging die
+  sneller, en stond de wagen stil, dan bevroor het paard midden in een pas. Nu blijft elke hoef op zijn plek op de weg tot hij wordt
+  opgetild, ook bij wegrijden, inhouden, sturen en de bocht het erf op. `tests/gait.test.ts` rekent dat na: hooguit 1,5 cm, in een
+  bocht 3,5 cm omdat het paard op zijn hoef draait. Stappen gaat in vier tikken, draven in twee, met een moment dat alle hoeven los
+  zijn. Staat het stil, dan zet het zijn benen één voor één recht, ademt, draait een oor en zwaait met zijn staart. Het
+  loopfilmpje is uit het bestand: 100 KB in plaats van 138.
+- **Vroeg iemand om een zak,** dan stond de wagen in één beeld stil, ook uit volle draf. Nu rolt hij uit en blijft hij naast de
+  vrager staan (`halt` in `ride/sim.ts`, `TUNING.ride.halt`).
 
 ## Open vragen
 - Sloeg de Sint-Jan in oktober 1944 ’s avonds ook echt? Twee klokken hingen er nog, van het uurwerk weten we het niet.

@@ -8,11 +8,11 @@ import { prefersStill } from "@/lib/still";
 import { wagonSound } from "@/lib/wagonSound";
 import { Cards } from "@/components/canal/cards";
 import { ROAD, type RideSim } from "./sim";
+import { NOSE } from "./team";
 
 const PUFFS = 3;
 const SPRAY = 14;
-/** The horse's muzzle in the wagon's frame (horse 2 m ahead of the wagon, its nose 1.35 m further). */
-const MUZZLE = new THREE.Vector3(0, 1.72, 3.32);
+const MUZZLE = new THREE.Vector3(0, NOSE.y, NOSE.z);
 
 /** Moves `n` cards that each live a moment: born by `emit`, then drifting under gravity and drag. */
 interface Bit { age: number; life: number; at: THREE.Vector3; v: THREE.Vector3; size: number }

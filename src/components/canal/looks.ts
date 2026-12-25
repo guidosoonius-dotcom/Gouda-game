@@ -26,6 +26,7 @@ export const LOOKS: Record<string, Look> = {
   boerderij: { sat: 0.72 },
   molen: { sat: 0.8 },
   wiel: { sat: 0.5, gain: 0.8, own: true, smooth: 0.6 },
+  lamoen: { sat: 0.6, gain: 0.95, own: true, smooth: 0.8 },
   aanplakbord: { sat: 0.6, gain: 0.8, kind: "wood" },
   zandzakken: { smooth: 1.1, sat: 0.7, gain: 0.66 },
   wachtpost: { smooth: 0.8 },
