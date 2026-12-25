@@ -2,26 +2,29 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import { TUNING } from "@/game/tuning";
 import { canalStars } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
 import { ambience, sfx, unlockAudio } from "@/lib/sound";
 import { Briefing, Ending, Rules } from "@/components/ui/Briefing";
+import { Spotted } from "@/components/ui/Spotted";
+import { buzz } from "@/lib/buzz";
 import { CAMERA_HEIGHT, CanalActors, type Fx } from "./CanalActors";
 import { CanalHud, HUD_START, type HudState } from "./CanalHud";
 import { CanalGuards } from "./CanalGuards";
 import { CanalLife } from "./CanalLife";
 import { CanalWorld } from "./CanalWorld";
+import { CAUSES, ENDINGS } from "./endings";
 import { Cinema, Night } from "./Night";
 import { Sky } from "./Sky";
 import { PauseLayer } from "@/components/ui/PauseLayer";
 import { GameCanvas, type Grade } from "./GameCanvas";
 import { useWindowGlow } from "./Kit";
-import { COURSE, canalDanger, createSim, step, type Outcome, type Side, type Sim } from "./sim";
-import { craning, endCrane } from "./crane";
+import { COURSE, canalDanger, coastIsClear, createSim, patience, step, type Outcome, type Side, type Sim } from "./sim";
+import { craning, endCrane, wakeUp } from "./crane";
 import { intensity } from "@/lib/music";
-import { isFrozen } from "@/lib/pause";
+import { isFrozen, useRelease } from "@/lib/pause";
 
 interface Input {
   strokes: Side[];
@@ -29,21 +32,6 @@ interface Input {
   /** The single "lie still" button of the one-button setting: the same as holding both oars. */
   still?: boolean;
 }
-
-const ENDINGS: Record<Outcome, { title: string; body: string }> = {
-  stil: {
-    title: "Niemand heeft jullie gezien",
-    body: "De sluisdeur gaat op een kier. Marie knikt. Achter jullie zwaait het licht nog altijd over leeg water.",
-  },
-  gezien: {
-    title: "Gezien, maar niet gepakt",
-    body: "Een fluit, een schreeuw, en toen het riet. Jullie zijn er. Morgen weet de wacht dat hier iemand vaart.",
-  },
-  omweg: {
-    title: "Marie kiest een andere weg",
-    body: "‘Zo lukt het niet. Ik weet een sloot achterlangs.’ Het duurt een uur langer. Niemand vraagt waarom jullie nat zijn.",
-  },
-};
 
 function clock(t: number) {
   const minutes = 19 * 60 + 45 + Math.floor(t / 10);
@@ -83,10 +71,10 @@ function Loop({ sim, fx, input, onHud, onEvent }: {
           z: s.z + Math.sin(s.heading) * sx + 0.4,
           loud: e.masked ? 0.1 : 0.6,
         });
-      } else if (e.type === "bump") sfx.settle();
+      } else if (e.type === "bump") (sfx.settle(), buzz(25));
       else if (e.type === "toll") sfx.bell();
       else if (e.type === "alert") sfx.reject();
-      else if (e.type === "caught") (sfx.whistle(), onEvent("caught"));
+      else if (e.type === "caught") (sfx.whistle(), buzz([60, 50, 120]), (sinceHud.current = 1), onEvent("caught"));
       else if (e.type === "respawn") onEvent("respawn");
       else if (e.type === "done") (sfx.chime(), onEvent("done", e.outcome));
     }
@@ -101,11 +89,13 @@ function Loop({ sim, fx, input, onHud, onEvent }: {
         bellIn: Math.max(0, s.bell.next - s.t),
         hidden: s.hidden,
         lit: s.lit,
-        exposure: s.exposure / TUNING.canal.exposureLimit,
+        exposure: s.exposure / patience(s),
         alerted: s.t < s.alertUntil,
         underBridge: s.underBridge,
         z: s.z,
         caught: s.caught,
+        cause: s.cause,
+        clear: s.hidden && coastIsClear(s),
       });
     }
   });
@@ -126,12 +116,15 @@ export function CanalGame() {
   const [outcome, setOutcome] = useState<Outcome>("stil");
 
   const down = useCallback((side: Side) => {
+    wakeUp();
     input.current.held[side] = performance.now();
     input.current.strokes.push(side);
   }, []);
   const up = useCallback((side: Side) => {
     input.current.held[side] = 0;
   }, []);
+  const release = useCallback(() => void (input.current = { strokes: [], held: { L: 0, R: 0 } }), []);
+  useRelease(release);
 
   useEffect(() => {
     const key = (e: KeyboardEvent, pressed: boolean) => {
@@ -153,12 +146,15 @@ export function CanalGame() {
     unlockAudio();
     sfx.paper();
     ambience.start();
+    release();
     sim.current = createSim(crew);
     sim.current.status = "play";
     // Dev aid: /?z=-60&x=3 starts further down the canal (ignored in production builds).
     const q = process.env.NODE_ENV !== "production" ? new URLSearchParams(window.location.search) : null;
     const [z, x] = [Number(q?.get("z")), Number(q?.get("x"))];
     if (z < 0) (Object.assign(sim.current, { z, x, graceUntil: 4, checkpoint: { x, z, reed: -1 } }), endCrane());
+    // dev aid: scripts can pose the scene
+    if (process.env.NODE_ENV !== "production") Object.assign(window, { __sim: sim.current });
     setHud(HUD_START);
     setPhase("play");
   };
@@ -208,26 +204,11 @@ export function CanalGame() {
       )}
 
       <AnimatePresence>
-        {phase === "caught" && (
-          <motion.div
-            key="caught"
-            className="pointer-events-none absolute inset-0 flex items-center justify-center"
-            style={{ background: "radial-gradient(ellipse at 50% 50%, rgba(158,42,43,0) 30%, rgba(158,42,43,.6) 100%)" }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <div className="flex flex-col items-center gap-3">
-              <span className="-rotate-6 border-[3px] border-alarm bg-night/70 px-4 py-1 font-stamp text-[length:calc(34px*var(--ts,1))] tracking-[0.2em] text-alarm">GEZIEN</span>
-              <span className="font-fell text-[length:calc(17px*var(--ts,1))] italic text-parchment">
-                {hud.caught >= TUNING.canal.maxCaught ? "‘Zo lukt het niet.’" : "Terug naar het laatste riet."}
-              </span>
-            </div>
-          </motion.div>
-        )}
+        {phase === "caught" && <Spotted key="caught" why={CAUSES[hud.cause]} then={hud.caught >= TUNING.canal.maxCaught ? "‘Zo lukt het niet,’ fluistert Marie." : "Terug naar het laatste riet."} />}
         {(phase === "intro" || phase === "done") && (
           <Briefing
             key={phase}
+            earned={phase === "done" ? { id: 4, got: canalStars(outcome) } : undefined}
             label={phase === "intro" ? "Oktober 1944 · 19:45" : "Bij de sluis"}
             title={phase === "intro" ? <>Nachtvaart <span className="italic text-ochre">bij het Verlaat</span></> : ENDINGS[outcome].title}
             main={phase === "intro" ? { label: "AFVAREN", onClick: start } : { label: "LEES DE KRANT", onClick: () => (sfx.paper(), advance()) }}
@@ -238,7 +219,7 @@ export function CanalGame() {
                 lines={[
                   "Tik links en rechts om de beurt om te roeien.",
                   "Elke slag maakt lawaai. Wordt de meter rood, dan komt het licht naar je toe.",
-                  "In het riet en onder de brug ben je onzichtbaar.",
+                  "In het riet en onder de brug ben je onzichtbaar. Marie fluistert wanneer je verder kunt.",
                   "Slaat de Sint-Jan, dan hoort niemand je riemen.",
                   crew === 3 && "Jaap roeit mee: zwaarder en luider, maar in de maat gaat het hard.",
                 ]}

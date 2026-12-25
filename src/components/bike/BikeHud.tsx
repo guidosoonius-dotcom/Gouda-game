@@ -8,15 +8,19 @@ export interface BikeHudState {
   safe: number;
   behind: number;
   warning: boolean;
-  near: boolean;
+  /** People within reach of the bell: still waiting, or run for cover after a blast. */
+  near: false | "wachten" | "schuilen";
+  /** Left behind for good. */
+  missed: number;
   searching: boolean;
   dist: number;
 }
 
-export const BIKE_HUD_START: BikeHudState = { timeLeft: TUNING.bike.time, safe: 0, behind: 0, warning: false, near: false, searching: false, dist: 150 };
+export const BIKE_HUD_START: BikeHudState = { timeLeft: TUNING.bike.time, safe: 0, behind: 0, warning: false, near: false, missed: 0, searching: false, dist: 150 };
 
 function caption(h: BikeHudState): string {
   if (h.warning) return "Het fluit! Weg van het rode vlak, of rem.";
+  if (h.near === "schuilen") return "Ze liggen plat op straat. Bel ze overeind!";
   if (h.near) return "Daar staan mensen. Bel!";
   if (h.searching) return "Naar het ingestorte huis. Gerrit heeft de groep.";
   if (h.behind > 0) return "Rustig aan. Ze lopen achter je.";
@@ -55,10 +59,17 @@ export function BikeHud({
       <div className="absolute inset-x-5 top-[max(46px,env(safe-area-inset-top))] flex items-start justify-between">
         <div className="flex flex-col gap-1.5">
           <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">In de kelder</span>
-          <div className="flex gap-[3px]" role="img" aria-label={`${hud.safe} van ${peopleTotal} mensen veilig, ${hud.behind} lopen achter je`}>
-            {Array.from({ length: peopleTotal }, (_, i) => (
-              <span key={i} className="h-3.5 w-[2.6vw] max-w-[11px]" style={{ background: i < hud.safe ? "#e2a93a" : i < hud.safe + hud.behind ? "rgba(226,169,58,.4)" : "rgba(237,230,214,.2)" }} />
-            ))}
+          <div className="flex gap-[3px]" role="img" aria-label={`${hud.safe} van ${peopleTotal} mensen veilig, ${hud.behind} lopen achter je, ${hud.missed} achtergebleven`}>
+            {Array.from({ length: peopleTotal }, (_, i) => {
+              const lost = i >= peopleTotal - hud.missed;
+              return (
+                <span
+                  key={i}
+                  className={`h-3.5 w-[2.6vw] max-w-[11px] transition-colors duration-300 ${lost ? "border border-parchment/30" : ""}`}
+                  style={{ background: lost ? "transparent" : i < hud.safe ? "#e2a93a" : i < hud.safe + hud.behind ? "rgba(226,169,58,.5)" : "rgba(237,230,214,.2)" }}
+                />
+              );
+            })}
           </div>
           <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">{hud.behind > 0 ? `${hud.behind} lopen achter je` : `Nog ${Math.max(0, Math.round(hud.dist))} m`}</span>
         </div>
@@ -92,7 +103,7 @@ export function BikeHud({
         aria-label="Bel"
         onPointerDown={onBell}
         className={`pointer-events-auto absolute bottom-[calc(26px+env(safe-area-inset-bottom))] left-1/2 flex h-[84px] w-[84px] -translate-x-1/2 touch-none flex-col items-center justify-center gap-1 rounded-full border-2 transition-transform active:scale-90 ${
-          hud.near ? "border-ochre bg-ochre text-slate" : "border-parchment/50 bg-night/60"
+          hud.near ? "anim-call border-ochre bg-ochre text-slate" : "border-parchment/50 bg-night/60"
         }`}
         style={{ textShadow: "none" }}
       >

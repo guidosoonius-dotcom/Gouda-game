@@ -3,9 +3,9 @@
 import { STAR_GAMES, STAR_RULES } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
 
-function Star({ on, color }: { on: boolean; color: string }) {
+export function Star({ on, color, size = 20 }: { on: boolean; color: string; size?: number }) {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
       <path
         d="M12 2.8l2.75 5.83 6.37.79-4.68 4.4 1.2 6.3L12 17.03l-5.64 3.09 1.2-6.3-4.68-4.4 6.37-.79z"
         fill={on ? color : "none"}

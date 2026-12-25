@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import { TUNING } from "@/game/tuning";
 import { roofStars } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
 import { ambience, sfx, unlockAudio } from "@/lib/sound";
 import { Briefing, Ending, Rules } from "@/components/ui/Briefing";
+import { Spotted } from "@/components/ui/Spotted";
+import { buzz } from "@/lib/buzz";
 import { RoofActors } from "./RoofActors";
 import { RoofHud, ROOF_HUD_START, type RoofHudState } from "./RoofHud";
 import { RoofWorld } from "./RoofWorld";
@@ -19,10 +21,10 @@ import { GameCanvas, type Grade } from "@/components/canal/GameCanvas";
 import { useWindowGlow } from "@/components/canal/Kit";
 import { RoofLife } from "./RoofLife";
 import { HOUSES, ridgeAt } from "./layout";
-import { ROOF, alleyAfter, createRoof, dashIsSafe, roofDanger, stepRoof, type RoofOutcome, type RoofSim } from "./sim";
-import { craning, endCrane } from "@/components/canal/crane";
+import { ROOF, alleyAfter, createRoof, roofDanger, stepRoof, whispers, type RoofOutcome, type RoofSim } from "./sim";
+import { craning, endCrane, wakeUp } from "@/components/canal/crane";
 import { intensity } from "@/lib/music";
-import { isFrozen } from "@/lib/pause";
+import { isFrozen, useRelease } from "@/lib/pause";
 
 interface Input {
   tap: boolean;
@@ -34,6 +36,9 @@ const ENDINGS: Record<RoofOutcome, { title: string; body: string }> = {
   gezien: { title: "Gezien, maar op tijd", body: "Beneden klinkt een fluit. Je laat je door het dakraam zakken. ‘Controle,’ zeg je. Meer is niet nodig." },
   telaat: { title: "De klok slaat acht", body: "Te laat voor de daken. Je neemt de steeg en bonst op de achterdeur, terwijl aan de voorkant al wordt aangebeld." },
 };
+
+/** Seen three times: the clock has not run out, but the roofs are no longer safe. */
+const DRIVEN_OFF = { title: "De daken zijn niet meer veilig", body: "Alle lichten zoeken nu naar jou. Je laat je zakken in een steeg, wacht tot de laarzen voorbij zijn en bonst op de achterdeur, terwijl aan de voorkant al wordt aangebeld." };
 
 /** 0 when the jump window opens, 1 at the take-off point; the clean stretch is the last part. */
 function jumpProgress(s: RoofSim) {
@@ -67,8 +72,8 @@ function Loop({ sim, input, onHud, onEvent }: {
       if (e.type === "arrive") sfx.settle();
       else if (e.type === "jumpCue") sfx.cue();
       else if (e.type === "jump") sfx.leap();
-      else if (e.type === "scramble") sfx.scramble();
-      else if (e.type === "caught") (sfx.whistle(), onEvent("caught"));
+      else if (e.type === "scramble") (sfx.scramble(), buzz([20, 40, 20]));
+      else if (e.type === "caught") (sfx.whistle(), buzz([60, 50, 120]), (since.current = 1), onEvent("caught"));
       else if (e.type === "respawn") onEvent("respawn");
       else if (e.type === "done") ((e.outcome === "telaat" ? sfx.bell : sfx.chime)(), onEvent("done", e.outcome));
     }
@@ -79,7 +84,7 @@ function Loop({ sim, input, onHud, onEvent }: {
       since.current = 0;
       onHud({
         timeLeft: s.timeLeft, cover: s.cover, moving: s.moving, flat: s.flat, lit: s.lit,
-        exposure: s.exposure / TUNING.rooftop.exposureLimit, kees: s.kees, safe: !s.moving && dashIsSafe(s), caught: s.caught,
+        exposure: s.exposure / TUNING.rooftop.exposureLimit, kees: s.kees, safe: whispers(s), caught: s.caught,
         leap: s.leap, hang: s.hang > 0, jump: jumpProgress(s),
       });
     }
@@ -101,10 +106,13 @@ export function RoofGame() {
   const [outcome, setOutcome] = useState<RoofOutcome>("ongezien");
 
   const down = useCallback(() => {
+    wakeUp();
     input.current.tap = true;
     input.current.downAt = performance.now();
   }, []);
   const up = useCallback(() => void (input.current.downAt = 0), []);
+  const release = useCallback(() => void (input.current = { tap: false, downAt: 0 }), []);
+  useRelease(release);
 
   useEffect(() => {
     const kd = (e: KeyboardEvent) => e.code === "Space" && !e.repeat && down();
@@ -118,13 +126,14 @@ export function RoofGame() {
     unlockAudio();
     sfx.paper();
     ambience.start();
+    release();
     sim.current = createRoof(kees, startCover);
     sim.current.status = "play";
     // Dev aid: /?cover=7 starts further along the roofs (ignored in production builds).
     const c = process.env.NODE_ENV !== "production" ? Number(new URLSearchParams(window.location.search).get("cover")) : 0;
     if (c > 0 && c < ROOF.covers.length - 1) (Object.assign(sim.current, { cover: c, x: ROOF.covers[c] }), endCrane());
     // dev aid: scripts can pose the courier (e.g. halfway over an alley, with status "ready")
-    if (process.env.NODE_ENV !== "production") Object.assign(window, { __roof: sim.current, __houses: HOUSES });
+    if (process.env.NODE_ENV !== "production") Object.assign(window, { __sim: sim.current, __houses: HOUSES });
     setHud({ ...ROOF_HUD_START, kees });
     setPhase("play");
   };
@@ -143,6 +152,7 @@ export function RoofGame() {
     [finishTask, scoreGame],
   );
 
+  const ending = outcome === "telaat" && hud.caught >= TUNING.rooftop.maxCaught ? DRIVEN_OFF : ENDINGS[outcome];
   const x0 = ROOF.covers[startCover];
   const camera = useMemo(() => ({ fov: 58, near: 0.5, far: 420, position: [x0 - 12, ridgeAt(x0) + 5.2, 4.2] as [number, number, number] }), [x0]);
   // Memoised so the HUD (10 updates a second) never re-renders the 3D scene.
@@ -173,28 +183,13 @@ export function RoofGame() {
       {(phase === "play" || phase === "caught") && <RoofHud hud={hud} onDown={down} onUp={up} />}
 
       <AnimatePresence>
-        {phase === "caught" && (
-          <motion.div
-            key="caught"
-            className="pointer-events-none absolute inset-0 flex items-center justify-center"
-            style={{ background: "radial-gradient(ellipse at 50% 50%, rgba(158,42,43,0) 30%, rgba(158,42,43,.6) 100%)" }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <div className="flex flex-col items-center gap-3">
-              <span className="-rotate-6 border-[3px] border-alarm bg-night/70 px-4 py-1 font-stamp text-[length:calc(34px*var(--ts,1))] tracking-[0.2em] text-alarm">GEZIEN</span>
-              <span className="font-fell text-[length:calc(17px*var(--ts,1))] italic text-parchment">
-                {hud.caught >= TUNING.rooftop.maxCaught ? "De daken zijn niet meer veilig." : "Terug achter de schoorsteen."}
-              </span>
-            </div>
-          </motion.div>
-        )}
+        {phase === "caught" && <Spotted key="caught" why="Te lang in het licht." then={hud.caught >= TUNING.rooftop.maxCaught ? "De daken zijn niet meer veilig." : "Terug achter de schoorsteen."} />}
         {(phase === "intro" || phase === "done") && (
           <Briefing
             key={phase}
-            label={phase === "intro" ? "November 1942 · 19:52" : "Bij het dakraam"}
-            title={phase === "intro" ? <>Over <span className="italic text-ochre">de daken</span></> : ENDINGS[outcome].title}
+            earned={phase === "done" ? { id: 2, got: roofStars(outcome) } : undefined}
+            label={phase === "intro" ? "November 1942 · 19:52" : outcome === "telaat" ? "Bij de achterdeur" : "Bij het dakraam"}
+            title={phase === "intro" ? <>Over <span className="italic text-ochre">de daken</span></> : ending.title}
             main={phase === "intro" ? { label: "HET DAK OP", onClick: start } : { label: "LEES DE KRANT", onClick: () => (sfx.paper(), advance()) }}
             other={phase === "intro" ? { label: "TERUG NAAR HET DOSSIER", onClick: () => go("dossier") } : { label: "NOG EEN KEER", onClick: start }}
           >
@@ -210,7 +205,7 @@ export function RoofGame() {
                 ]}
               />
             ) : (
-              <Ending>{ENDINGS[outcome].body}</Ending>
+              <Ending>{ending.body}</Ending>
             )}
           </Briefing>
         )}

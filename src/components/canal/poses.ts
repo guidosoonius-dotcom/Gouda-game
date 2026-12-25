@@ -29,6 +29,7 @@ export function crouch(f: Figure) {
   SIDES.forEach((side, i) => {
     const out = sign(side);
     f.reach("Leg", side, FEET[i], f.dir(out * 0.35, 0, 1, V));
+    f.turn(`${side}Foot`, f.dir(1, 0, 0, AXIS), -0.7);
     f.reach("Arm", side, f.at(`${side}Leg`, W).add(f.dir(0, 1, 0.4, V).multiplyScalar(0.06)), f.dir(out, -0.3, -0.6, V));
   });
 }
@@ -44,6 +45,8 @@ export function cower(f: Figure) {
   SIDES.forEach((side, i) => {
     const out = sign(side);
     f.reach("Leg", side, FEET[i], f.dir(out * 0.3, 0, 1, V));
+    // the shins lean forward: turn the feet back, flat on the ground
+    f.turn(`${side}Foot`, f.dir(1, 0, 0, AXIS), -0.6);
     f.reach("Arm", side, f.at("Head", W).add(f.dir(out * 0.6, 0.7, 0.3, V).multiplyScalar(0.16)), f.dir(out, 0.2, 0.3, V));
   });
 }
@@ -57,6 +60,20 @@ export function prone(f: Figure) {
     const hand = f.at(`${side}Arm`, W).add(f.dir(out * 0.1, 0.42, 0.22, V).multiplyScalar(0.5));
     f.reach("Arm", side, hand, f.dir(out, 0, -0.2, V));
   });
+}
+
+/** Flat on the ground in an air raid (the caller tips the figure forward): face down, hands over the head. */
+export function duck(f: Figure) {
+  f.dir(1, 0, 0, AXIS);
+  f.turn("neck", AXIS, -0.12);
+  SIDES.forEach((side) => {
+    const out = sign(side);
+    f.reach("Arm", side, f.at("Head", W).add(f.dir(out * 0.55, 0.5, -0.45, V).multiplyScalar(0.17)), f.dir(out, 0.1, 0.15, V));
+    // the instep on the ground, toes back
+    f.turn(`${side}Foot`, f.dir(1, 0, 0, AXIS), 1.1);
+  });
+  // one knee drawn up: people drop where they stand, they do not lie down neatly
+  f.reach("Leg", "Left", f.at("LeftFoot", W).add(f.dir(0.1, 0.24, 0, V)), f.dir(1, 0.1, 0, V));
 }
 
 /**

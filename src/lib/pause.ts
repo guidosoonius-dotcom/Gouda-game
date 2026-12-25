@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { isWalkBlocked } from "./walk";
 
 /**
@@ -29,6 +29,19 @@ export function usePaused() {
 
 /** The game clock stands still: paused, the page hidden, or (location mode) the player walking. */
 export const isFrozen = () => paused || isWalkBlocked() || (typeof document !== "undefined" && document.hidden);
+
+/**
+ * Lets go of every button a game holds down when it pauses or its window loses focus: the finger's or the
+ * key's "up" never arrives then. `release` must be stable (`useCallback`).
+ */
+export function useRelease(release: () => void) {
+  useEffect(() => {
+    const onPause = () => paused && release();
+    listeners.add(onPause);
+    window.addEventListener("blur", release);
+    return () => (listeners.delete(onPause), window.removeEventListener("blur", release));
+  }, [release]);
+}
 
 /**
  * What the phone's back button does in the current screen, if not the default. A minigame

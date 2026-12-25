@@ -110,19 +110,22 @@ export function roofDanger(s: RoofSim): number {
 
 export const speedOf = (s: RoofSim) => (s.kees ? T.keesSpeed : T.runSpeed);
 
-/** Would a straight dash to the next chimney, started now, stay unseen? Kees whispers this. */
-export function dashIsSafe(s: RoofSim): boolean {
+/** Would a straight dash to the next chimney, started `wait` seconds from now, stay unseen? */
+export function dashIsSafe(s: RoofSim, wait = 0): boolean {
   const next = ROOF.covers[s.cover + 1];
   if (next === undefined) return false;
   const v = speedOf(s);
   let exposure = 0;
   for (let tau = 0; tau <= (next - s.x) / v; tau += 0.04) {
-    if (inLight(s.x + v * tau, s.t + tau, s.kees)) exposure += 0.04;
+    if (inLight(s.x + v * tau, s.t + wait + tau, s.kees)) exposure += 0.04;
     else exposure = Math.max(0, exposure - 0.08);
     if (exposure > T.exposureLimit * 0.6) return false;
   }
   return true;
 }
+
+/** Kees whispers "nu" only while there is still time to hear it and get going. */
+export const whispers = (s: RoofSim) => !s.moving && dashIsSafe(s) && dashIsSafe(s, T.whisper / 2) && dashIsSafe(s, T.whisper);
 
 export interface RoofInput {
   tap: boolean;

@@ -271,7 +271,7 @@ export const CHAPTERS: Chapter[] = [
                 : "Koerier ongezien over de daken; drukkerij gewaarschuwd",
           body:
             (run === "telaat"
-              ? "Het sloeg acht uur toen je het dakraam bereikte. Hendrik kon alleen nog het zetsel in de kachel gooien. "
+              ? "Het sloeg acht uur toen je bij de drukkerij aankwam. Hendrik kon alleen nog het zetsel in de kachel gooien. "
               : run === "gezien"
                 ? "Iemand heeft een schim op het dak gezien. Toen de controle kwam, lag het lood al onder de vloer. "
                 : "Niemand keek omhoog. Toen de controle aanbelde, stond de pers stil en rook het naar soep. ") +
@@ -495,7 +495,7 @@ export const CHAPTERS: Chapter[] = [
                 ? "Vrouw levend onder het puin vandaan gehaald"
                 : run === "allen"
                   ? "Hele straat veilig in de schuilkelder"
-                  : "Schuilkelder vol; niet iedereen heeft de bel gehoord",
+                  : "Alarm bij het station; niet iedereen heeft de bel gehoord",
           body:
             (run === "telaat"
               ? "Het werd stil boven het spoor voordat je er was. Gerrit heeft de laatsten zelf naar binnen gebracht. "
@@ -503,8 +503,8 @@ export const CHAPTERS: Chapter[] = [
                 ? "Niemand bleef achter in de rook. "
                 : "In de rook raakte je mensen kwijt. Gerrit is ze later gaan zoeken. ") +
             (search
-              ? "Je liet de groep bij Gerrit en reed terug naar het ingestorte huis. De man groef met zijn handen. Jij ook."
-              : "Je bracht de groep eerst. De man bij het ingestorte huis heb je niet meer gezien."),
+              ? "Je liet de groep bij Gerrit en reed door naar het ingestorte huis. De man groef met zijn handen. Jij ook."
+              : "Je koos voor de groep. De man van het ingestorte huis heb je niet meer gezien."),
         };
       },
       scan: {

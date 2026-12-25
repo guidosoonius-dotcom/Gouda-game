@@ -35,7 +35,9 @@ export const STREET = {
 export type GroupState = "waiting" | "following" | "scared" | "gerrit" | "safe";
 export type BikeOutcome = "allen" | "enkelen" | "telaat";
 export type BikeEvent =
-  | { type: "bell" | "join" | "bump" | "whistle" | "impact" | "scatter" | "dilemma" }
+  | { type: "bell" | "bump" | "whistle" | "impact" | "scatter" | "dilemma" }
+  /** Someone heard the bell; `again` when they had scattered from a bomb. */
+  | { type: "join"; again: boolean }
   | { type: "done"; outcome: BikeOutcome };
 
 export interface Bomb {
@@ -52,7 +54,10 @@ export interface BikeSim {
   z: number;
   v: number;
   timeLeft: number;
-  groups: { state: GroupState; x: number; z: number }[];
+  /** `heard`: they came along at least once, so they are in the shelter thanks to your bell. */
+  groups: { state: GroupState; x: number; z: number; heard: boolean }[];
+  /** After a blast close by the courier stands still until this moment, ears ringing. */
+  dazedUntil: number;
   choice: "zoeken" | "groep" | null;
   bombs: Bomb[];
   nextBomb: number;
@@ -78,8 +83,9 @@ export function bikeDanger(s: BikeSim): number {
 export function createBike(): BikeSim {
   return {
     status: "ready", t: 0, x: 0, z: 0, v: 0, timeLeft: T.time,
-    groups: STREET.groups.map((g) => ({ state: "waiting" as GroupState, x: g.x, z: g.z })),
-    choice: null, bombs: [], nextBomb: 6, bombCount: 0, outcome: null,
+    groups: STREET.groups.map((g) => ({ state: "waiting" as GroupState, x: g.x, z: g.z, heard: false })),
+    dazedUntil: 0,
+    choice: null, bombs: [], nextBomb: T.firstBomb, bombCount: 0, outcome: null,
   };
 }
 
@@ -91,6 +97,27 @@ export const following = (s: BikeSim) => s.groups.filter((g) => g.state === "fol
 export const peopleSafe = (s: BikeSim) =>
   s.groups.reduce((sum, g, i) => sum + (g.state === "safe" || g.state === "gerrit" ? STREET.groups[i].n : 0), 0);
 export const peopleTotal = STREET.groups.reduce((sum, g) => sum + g.n, 0);
+/** People who came along with you, whoever brought them in at the end. */
+export const peopleBrought = (s: BikeSim) =>
+  s.groups.reduce((sum, g, i) => sum + (g.heard && (g.state === "safe" || g.state === "gerrit") ? STREET.groups[i].n : 0), 0);
+
+/** Can this group hear the bell now? Whoever has just run for cover knows it, and hears it from further off. */
+export function inEarshot(s: BikeSim, i: number): boolean {
+  const g = s.groups[i];
+  if (g.state !== "waiting" && g.state !== "scared") return false;
+  return Math.hypot(g.x - s.x, g.z - s.z) < T.bellRange * (g.state === "scared" ? T.callBack : 1);
+}
+/** Out of reach for good: you have ridden on, and the street behind you is full of smoke. */
+export const peopleMissed = (s: BikeSim) =>
+  s.groups.reduce((sum, g, i) => sum + ((g.state === "waiting" || g.state === "scared") && g.z > s.z + T.bellRange * T.callBack ? STREET.groups[i].n : 0), 0);
+
+/** Places beside and just ahead of the bike where people throw themselves down: off the rubble, in the picture. */
+const PLACES = [[-2.1, -1.2], [2.1, -1.2], [-2.1, -3.5], [2.1, -3.5], [0, -3.2], [0, -5.4], [-2.1, -5.8], [2.1, -5.8]] as const;
+function duckAt(s: BikeSim) {
+  return PLACES.map(([dx, dz]) => ({ x: s.x * 0.4 + dx, z: s.z + dz })).filter(
+    (p) => Math.hypot(p.x - s.x, p.z - s.z) > 1.6 && STREET.rubble.every((r) => Math.hypot(p.x - r.x, p.z - r.z) > r.r + 0.8),
+  );
+}
 
 /** The player's answer to the man by the collapsed house. */
 export function resolveDilemma(s: BikeSim, choice: "zoeken" | "groep") {
@@ -120,9 +147,11 @@ export function stepBike(s: BikeSim, input: BikeInput, dt: number): BikeEvent[] 
   };
   if (s.timeLeft <= 0) return finish(true), ev;
 
-  // Riding: walking pace with people behind you, both brakes to stop.
-  const brake = input.left && input.right;
-  const target = brake ? 0 : following(s) > 0 ? T.walkSpeed : T.rideSpeed;
+  // Riding: walking pace with people behind you, both brakes to stop. Where people stand along the
+  // street you coast a little slower, so there is time to reach for the bell.
+  const brake = (input.left && input.right) || s.t < s.dazedUntil;
+  const people = s.groups.some((g, i) => (g.state === "scared" ? inEarshot(s, i) : g.state === "waiting" && g.z < s.z + 1 && g.z > s.z - T.coastFrom));
+  const target = brake ? 0 : following(s) > 0 ? T.walkSpeed : people ? T.coastSpeed : T.rideSpeed;
   s.v += (target - s.v) * (1 - Math.exp(-3.2 * dt));
   const turn = brake ? 0 : (input.right ? 1 : 0) - (input.left ? 1 : 0);
   s.x += turn * T.steer * dt * Math.min(1, s.v / T.walkSpeed + 0.25);
@@ -143,11 +172,11 @@ export function stepBike(s: BikeSim, input: BikeInput, dt: number): BikeEvent[] 
   // The bell: whoever hears it close by falls in behind the bike.
   if (input.bell) {
     ev.push({ type: "bell" });
-    s.groups.forEach((g) => {
-      if ((g.state === "waiting" || g.state === "scared") && Math.hypot(g.x - s.x, g.z - s.z) < T.bellRange) {
-        g.state = "following";
-        ev.push({ type: "join" });
-      }
+    s.groups.forEach((g, i) => {
+      if (!inEarshot(s, i)) return;
+      ev.push({ type: "join", again: g.state === "scared" });
+      g.state = "following";
+      g.heard = true;
     });
   }
   s.groups.forEach((g, i) => {
@@ -167,18 +196,18 @@ export function stepBike(s: BikeSim, input: BikeInput, dt: number): BikeEvent[] 
   s.bombs = s.bombs.filter((b) => {
     if (s.t < b.at) return true;
     ev.push({ type: "impact" });
-    if (Math.hypot(b.x - s.x, b.z - s.z) < T.bombRadius + 1) {
-      // Too close: everyone behind you runs for cover and has to be called again.
-      let scattered = false;
-      s.groups.forEach((g, i) => {
+    // the red circle on the street is the rule: outside it, you are clear
+    if (Math.hypot(b.x - s.x, b.z - s.z) < T.bombRadius + 0.2) {
+      // Too close: everyone behind you throws themselves down around the bike and has to be called again.
+      const places = duckAt(s);
+      let n = 0;
+      s.groups.forEach((g) => {
         if (g.state !== "following") return;
-        g.state = "scared";
-        g.x = (i % 2 ? 1 : -1) * (STREET.halfWidth - 1.2);
-        g.z = s.z + 5 + i * 1.5;
-        scattered = true;
+        Object.assign(g, { state: "scared" }, places[n++] ?? { x: s.x * 0.4, z: s.z - 7 });
       });
       s.v = 0;
-      if (scattered) ev.push({ type: "scatter" });
+      s.dazedUntil = s.t + T.dazed;
+      if (n) ev.push({ type: "scatter" });
     }
     return false;
   });

@@ -8,13 +8,15 @@ export interface RideHudState {
   paper: number;
   tilt: number;
   fast: boolean;
+  /** How the horse goes; "hard": faster than this stretch of road allows. */
+  gait: "stil" | "stap" | "draf" | "hard";
   /** What lies ahead: shown as the caption. */
   ahead: "zand" | "keien" | "brug" | "post" | "molen";
   dist: number;
   creak: boolean;
 }
 
-export const RIDE_HUD_START: RideHudState = { onCart: TUNING.ride.sacks, paper: TUNING.ride.sacks, tilt: 0, fast: false, ahead: "zand", dist: 0, creak: false };
+export const RIDE_HUD_START: RideHudState = { onCart: TUNING.ride.sacks, paper: TUNING.ride.sacks, tilt: 0, fast: false, gait: "stil", ahead: "zand", dist: 0, creak: false };
 
 function caption(h: RideHudState): string {
   if (Math.abs(h.tilt) > 0.6) return "De zakken schuiven! Houd in, dan zakt de lading terug.";
@@ -24,6 +26,8 @@ function caption(h: RideHudState): string {
   if (h.ahead === "keien" && h.fast) return "Keien. In draf gaan de zakken schuiven.";
   return "Stuur om de kuilen heen. Wie kalm rijdt, valt niet op.";
 }
+
+const GAITS = { stil: "Staat stil", stap: "Stapvoets", draf: "In draf", hard: "Te hard" } as const;
 
 /** Pixels of finger travel for a full turn of the reins. */
 const RANGE = 72;
@@ -100,7 +104,10 @@ export function RideHud({ hud, oneButton, onSteer, onHold }: { hud: RideHudState
       </div>
 
       <div className="absolute inset-x-4 top-[calc(max(30px,env(safe-area-inset-top))+70px)] flex flex-col gap-1">
-        <span className="label text-[length:calc(11px*var(--ts,1))] text-parchment">Lading {hud.creak ? "· het touw kraakt" : ""}</span>
+        <div className="flex items-center justify-between gap-3 whitespace-nowrap">
+          <span className="label min-w-0 overflow-hidden text-ellipsis text-[length:calc(11px*var(--ts,1))] text-parchment">Lading {hud.creak ? "· het touw kraakt" : ""}</span>
+          <span className={`label flex-none px-1.5 text-[length:calc(11px*var(--ts,1))] ${hud.gait === "hard" ? "bg-wax text-parchment" : "text-parchment"}`}>{GAITS[hud.gait]}</span>
+        </div>
         <div className="relative h-2.5 bg-night/40" role="meter" aria-label="Hoe scheef de lading ligt" aria-valuemin={-100} aria-valuemax={100} aria-valuenow={Math.round(lean * 100)}>
           <span className="absolute left-1/2 top-[-3px] h-4 w-0.5 bg-parchment" />
           <span

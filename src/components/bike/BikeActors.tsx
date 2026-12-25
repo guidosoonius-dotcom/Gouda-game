@@ -9,17 +9,23 @@ import { useFigure, type AnyoneName } from "@/components/canal/Figure";
 import { cycle, PEDAL, usePanniers } from "@/components/canal/cycling";
 import { useModel } from "@/components/canal/Kit";
 import { MATERIALS } from "@/components/canal/materials";
-import { cower, stand } from "@/components/canal/poses";
+import { cower, duck, stand } from "@/components/canal/poses";
 import { TUNING } from "@/game/tuning";
 import { STREET, type BikeSim } from "./sim";
 
 /** Who stands where, waiting for someone to follow: two families, a couple of neighbours, people from an office. */
 const PEOPLE: AnyoneName[][] = [["vrouw", "man", "meisje"], ["oma", "heer"], ["hoofddoek", "winterjas", "jongen"], ["ambtenaar", "baret"]];
 
-/** One of the townspeople. Stands dazed, walks behind the bike, or cowers after a blast. */
+/** After a blast the young ones and grandmother squat with their arms over their heads; the others lie flat. */
+const SQUATS: AnyoneName[] = ["oma", "meisje", "jongen", "hoofddoek"];
+/** Nobody runs faster than this (m/s). */
+const SPRINT = 7;
+
+/** One of the townspeople. Stands dazed, walks behind the bike, or throws themselves down after a blast. */
 function Person({ sim, group, index }: { sim: React.RefObject<BikeSim>; group: number; index: number }) {
-  const fig = useFigure(PEOPLE[group][index]);
-  const st = useRef({ phase: index * 1.3, walk: 0, run: 0, cower: 0, yaw: STREET.groups[group].x < 0 ? 0.9 : -0.9 });
+  const who = PEOPLE[group][index];
+  const fig = useFigure(who);
+  const st = useRef({ phase: index * 1.3, walk: 0, run: 0, cower: 0, flat: 0, yaw: STREET.groups[group].x < 0 ? 0.9 : -0.9 });
   const pos = useRef(new THREE.Vector3(STREET.groups[group].x, 0, STREET.groups[group].z));
   const side = (index - 1) * 0.75;
   useFrame((_, delta) => {
@@ -32,9 +38,10 @@ function Person({ sim, group, index }: { sim: React.RefObject<BikeSim>; group: n
     const walking = dist > 0.15;
     const scared = g.state === "scared";
     const k = 1 - Math.exp(-(scared ? 5 : 2.2) * dt);
-    const moved = dist * k;
-    pos.current.x += (tx - pos.current.x) * k;
-    pos.current.z += (tz - pos.current.z) * k;
+    // (a dev start further along the street: be there at once)
+    const moved = dist > 15 ? dist : Math.min(dist * k, SPRINT * dt);
+    pos.current.x += dist > 1e-4 ? ((tx - pos.current.x) / dist) * moved : 0;
+    pos.current.z += dist > 1e-4 ? ((tz - pos.current.z) / dist) * moved : 0;
     // short legs run where long ones still walk
     const fast = moved / dt > 1.9;
     a.run += ((fast ? 1 : 0) - a.run) * (1 - Math.exp(-6 * dt));
@@ -44,17 +51,21 @@ function Person({ sim, group, index }: { sim: React.RefObject<BikeSim>; group: n
     }
     const ease = 1 - Math.exp(-8 * dt);
     a.walk += ((walking ? 1 : 0) - a.walk) * ease;
-    a.cower += ((scared && !walking ? 1 : 0) - a.cower) * ease;
+    const down = scared && !walking ? 1 : 0;
+    if (SQUATS.includes(who)) a.cower += (down - a.cower) * ease;
+    else a.flat += (down - a.flat) * ease;
     fig.root.position.copy(pos.current);
-    fig.root.rotation.y = a.yaw;
+    fig.root.position.y = a.flat * 0.13;
+    fig.root.rotation.set(a.flat * 1.55, a.yaw, 0, "YXZ");
     // inside the shelter or with Gerrit: out of the picture
     fig.root.visible = g.state !== "safe" && g.state !== "gerrit";
     if (!fig.root.visible) return;
     fig.begin();
     fig.clip("walk", fig.steps("walk", a.phase), a.walk);
     fig.clip("run", fig.steps("run", a.phase), a.walk * a.run);
-    fig.blend((1 - a.walk) * (1 - a.cower), stand);
+    fig.blend((1 - a.walk) * (1 - a.cower) * (1 - a.flat), stand);
     fig.blend((1 - a.walk) * a.cower, cower);
+    fig.blend((1 - a.walk) * a.flat, duck);
   });
   return <primitive object={fig.root} />;
 }
@@ -102,7 +113,29 @@ function useLens(camera: THREE.PerspectiveCamera, height: number) {
   }, [camera, height]);
 }
 
-export function BikeActors({ sim, kees, shake }: { sim: React.RefObject<BikeSim>; kees: boolean; shake: React.RefObject<number> }) {
+/** The bell on the street: a ring that runs out as far as people can hear it. */
+function BellRing({ sim, rung }: { sim: React.RefObject<BikeSim>; rung: React.RefObject<number> }) {
+  const mesh = useRef<THREE.Mesh>(null);
+  useFrame(() => {
+    const m = mesh.current;
+    if (!m) return;
+    const age = (performance.now() - rung.current) / 650;
+    m.visible = age < 1;
+    if (!m.visible) return;
+    const out = 1 - (1 - age) ** 3;
+    m.position.set(sim.current.x, 0.09, sim.current.z - 0.7);
+    m.scale.setScalar(0.6 + out * (TUNING.bike.bellRange - 0.6));
+    (m.material as THREE.MeshBasicMaterial).opacity = 0.75 * (1 - age);
+  });
+  return (
+    <mesh ref={mesh} rotation-x={-Math.PI / 2} visible={false} renderOrder={3}>
+      <ringGeometry args={[0.965, 1, 56]} />
+      <meshBasicMaterial color="#ffe2a0" transparent depthWrite={false} toneMapped={false} />
+    </mesh>
+  );
+}
+
+export function BikeActors({ sim, kees, shake, rung }: { sim: React.RefObject<BikeSim>; kees: boolean; shake: React.RefObject<number>; rung: React.RefObject<number> }) {
   const camera = useThree((st) => st.camera) as THREE.PerspectiveCamera;
   const height = useThree((st) => st.size.height);
   useLens(camera, height);
@@ -156,6 +189,7 @@ export function BikeActors({ sim, kees, shake }: { sim: React.RefObject<BikeSim>
 
   return (
     <>
+      <BellRing sim={sim} rung={rung} />
       <Rider follow={(o) => Object.assign(o, { x: sim.current.x, z: sim.current.z, v: sim.current.v, lean: lean.current })} />
       {kees && <Rider scale={0.88} follow={(o) => Object.assign(o, { x: sim.current.x * 0.8 + 1.5, z: sim.current.z + 3.4, v: sim.current.v, lean: lean.current * 0.7 })} />}
       {STREET.groups.map((g, gi) => Array.from({ length: g.n }, (_, i) => <Person key={`${gi}-${i}`} sim={sim} group={gi} index={i} />))}

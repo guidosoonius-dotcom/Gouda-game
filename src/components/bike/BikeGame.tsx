@@ -16,10 +16,12 @@ import { Dilemma } from "@/components/dossier/Dilemma";
 import { BikeActors } from "./BikeActors";
 import { BikeHud, BIKE_HUD_START, type BikeHudState } from "./BikeHud";
 import { BikeWorld } from "./BikeWorld";
-import { STREET, bikeDanger, createBike, peopleSafe, resolveDilemma, stepBike, type BikeOutcome, type BikeSim } from "./sim";
-import { craning, endCrane } from "@/components/canal/crane";
+import { bikeEnding } from "./endings";
+import { STREET, bikeDanger, createBike, inEarshot, peopleBrought, peopleMissed, peopleSafe, resolveDilemma, stepBike, type BikeOutcome, type BikeSim } from "./sim";
+import { craning, endCrane, wakeUp } from "@/components/canal/crane";
+import { buzz } from "@/lib/buzz";
 import { intensity } from "@/lib/music";
-import { isFrozen } from "@/lib/pause";
+import { isFrozen, useRelease } from "@/lib/pause";
 
 interface Input {
   L: boolean;
@@ -27,21 +29,17 @@ interface Input {
   bell: boolean;
 }
 
-const ENDINGS: Record<BikeOutcome, { title: string; body: string }> = {
-  allen: { title: "Iedereen is binnen", body: "De kelderdeur valt dicht. Iemand begint te tellen, en komt uit. Boven jullie wordt het langzaam stil." },
-  enkelen: { title: "Niet iedereen heeft je gehoord", body: "De kelder is vol, maar er ontbreken gezichten. Gerrit pakt zijn helm en gaat de rook weer in." },
-  telaat: { title: "Het wordt stil boven het spoor", body: "De aanval is voorbij voordat je er bent. Gerrit heeft de laatsten zelf naar binnen gebracht. Je hebt gedaan wat je kon." },
-};
-
 const CAMERA = { fov: 54, near: 0.5, far: 420, position: [0, 5.8, 11.4] as [number, number, number] };
 /** Split toning (warm highlights, cold shadows) used to be two blended CSS layers over the canvas. */
 const GRADE: Grade = { contrast: 1.08, saturate: 1.05, split: 1, lift: [0.01, 0.006, 0.006], air: { mist: 0.011, height: 4.5, mistColor: "#4b3634", sun: [0, 0.08, -1], glow: "#b0603c", scatter: 0.55, focus: 9 } };
 const MOON: [number, number, number] = [-5, 11, -30];
 
-function Loop({ sim, input, shake, onHud, onEvent }: {
+function Loop({ sim, input, shake, rung, onHud, onEvent }: {
   sim: React.RefObject<BikeSim>;
   input: React.RefObject<Input>;
   shake: React.RefObject<number>;
+  /** When the bell last rang (`performance.now()`), for the ring on the street. */
+  rung: React.RefObject<number>;
   onHud: (h: BikeHudState) => void;
   onEvent: (type: "dilemma" | "done" | "impact", outcome?: BikeOutcome) => void;
 }) {
@@ -53,11 +51,11 @@ function Loop({ sim, input, shake, onHud, onEvent }: {
     input.current.bell = false;
     intensity(bikeDanger(s));
     for (const e of stepBike(s, { left: input.current.L, right: input.current.R, bell }, dt)) {
-      if (e.type === "bell") sfx.ring();
+      if (e.type === "bell") (sfx.ring(), buzz(12), (rung.current = performance.now()));
       else if (e.type === "join") sfx.chime();
-      else if (e.type === "bump") sfx.settle();
+      else if (e.type === "bump") (sfx.settle(), buzz(30));
       else if (e.type === "whistle") sfx.fall();
-      else if (e.type === "impact") (sfx.rumble(), (shake.current = 1), onEvent("impact"));
+      else if (e.type === "impact") (sfx.rumble(), buzz([90, 40, 60]), (shake.current = 1), onEvent("impact"));
       else if (e.type === "scatter") sfx.reject();
       else if (e.type === "dilemma") onEvent("dilemma");
       else if (e.type === "done") onEvent("done", e.outcome);
@@ -71,7 +69,8 @@ function Loop({ sim, input, shake, onHud, onEvent }: {
         safe: peopleSafe(s),
         behind: s.groups.reduce((n, g, i) => n + (g.state === "following" ? STREET.groups[i].n : 0), 0),
         warning: s.bombs.some((b) => Math.hypot(b.x - s.x, b.z - s.z) < TUNING.bike.bombRadius + 6),
-        near: s.groups.some((g) => (g.state === "waiting" || g.state === "scared") && Math.hypot(g.x - s.x, g.z - s.z) < TUNING.bike.bellRange),
+        near: s.groups.some((g, i) => g.state === "scared" && inEarshot(s, i)) ? "schuilen" : s.groups.some((_, i) => inEarshot(s, i)) ? "wachten" : false,
+        missed: peopleMissed(s),
         searching: s.choice === "zoeken",
         dist: s.z - goal,
       });
@@ -88,14 +87,21 @@ export function BikeGame() {
   const sim = useRef<BikeSim>(createBike());
   const input = useRef<Input>({ L: false, R: false, bell: false });
   const shake = useRef(0);
+  const rung = useRef(-9999);
   const [phase, setPhase] = useState<"intro" | "play" | "dilemma" | "done">("intro");
   const oneButton = useGameStore((s) => s.settings.oneButton);
   const [hud, setHud] = useState<BikeHudState>(BIKE_HUD_START);
   const [outcome, setOutcome] = useState<BikeOutcome>("allen");
+  const [brought, setBrought] = useState(0);
   const [flash, setFlash] = useState(false);
 
-  const steer = useCallback((side: "L" | "R", down: boolean) => void (input.current[side] = down), []);
-  const bell = useCallback(() => void (input.current.bell = true), []);
+  const steer = useCallback((side: "L" | "R", down: boolean) => {
+    if (down) wakeUp();
+    input.current[side] = down;
+  }, []);
+  const bell = useCallback(() => (wakeUp(), void (input.current.bell = true)), []);
+  const release = useCallback(() => void (input.current = { L: false, R: false, bell: false }), []);
+  useRelease(release);
 
   useEffect(() => {
     const key = (e: KeyboardEvent, down: boolean) => {
@@ -124,7 +130,9 @@ export function BikeGame() {
     if (process.env.NODE_ENV !== "production" && new URLSearchParams(window.location.search).has("bomb")) {
       sim.current.nextBomb = 0.01;
     }
-    input.current = { L: false, R: false, bell: false };
+    // dev aid: scripts can pose the scene
+    if (process.env.NODE_ENV !== "production") Object.assign(window, { __sim: sim.current });
+    release();
     setHud(BIKE_HUD_START);
     setPhase("play");
   };
@@ -137,9 +145,11 @@ export function BikeGame() {
       }
       if (type === "dilemma") setPhase("dilemma");
       if (type === "done" && result) {
+        const along = peopleBrought(sim.current);
         setOutcome(result);
+        setBrought(along);
         finishTask("ch5.task", result);
-        scoreGame(5, bikeStars(result));
+        scoreGame(5, bikeStars(result, along));
         setPhase("done");
       }
     },
@@ -149,10 +159,11 @@ export function BikeGame() {
   const pick = (key: "A" | "B") => {
     decide("ch5.puin", key);
     resolveDilemma(sim.current, key === "A" ? "zoeken" : "groep");
-    input.current = { L: false, R: false, bell: false };
+    release();
     setPhase("play");
   };
 
+  const ending = bikeEnding(outcome, flags["ch5.puin"] === "zoeken", brought);
   // Memoised so the HUD (10 updates a second) never re-renders the 3D scene.
   const scene = useMemo(
     () => (
@@ -171,8 +182,8 @@ export function BikeGame() {
           skyEnv={false}
         />
         <BikeWorld sim={sim} />
-        <BikeActors sim={sim} kees={kees} shake={shake} />
-        <Loop sim={sim} input={input} shake={shake} onHud={setHud} onEvent={onEvent} />
+        <BikeActors sim={sim} kees={kees} shake={shake} rung={rung} />
+        <Loop sim={sim} input={input} shake={shake} rung={rung} onHud={setHud} onEvent={onEvent} />
       </>
     ),
     [kees, onEvent],
@@ -195,8 +206,8 @@ export function BikeGame() {
           <motion.div key="dilemma" className="absolute inset-0 flex flex-col justify-end text-parchment" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="scrim flex flex-col gap-4 px-[22px] pb-[calc(26px+env(safe-area-inset-bottom))]">
             <div className="-rotate-1 bg-parchment px-5 py-4 text-ink shadow-[0_14px_30px_rgba(0,0,0,.55)]">
-              <p className="m-0 font-type text-[length:calc(14.5px*var(--ts,1))] leading-[1.55]">Bij een ingestort huis grijpt een man je stuur. Zijn handen zijn grijs van het stof.</p>
-              <p className="m-0 mt-2 font-news text-[length:calc(17px*var(--ts,1))] italic leading-[1.4]">‘Mijn vrouw ligt eronder!’ Achter je roept Gerrit dat de groep nú de kelder in moet.</p>
+              <p className="m-0 font-type text-[length:calc(14.5px*var(--ts,1))] leading-[1.55]">Een man springt voor je wiel en grijpt je stuur. Zijn handen zijn grijs van het stof.</p>
+              <p className="m-0 mt-2 font-news text-[length:calc(17px*var(--ts,1))] italic leading-[1.4]">‘Verderop, ons huis. Mijn vrouw ligt eronder!’ Achter je roept Gerrit dat de groep nú de kelder in moet.</p>
             </div>
             <Dilemma id="ch5.puin" ready onPick={pick} />
             </div>
@@ -205,8 +216,9 @@ export function BikeGame() {
         {(phase === "intro" || phase === "done") && (
           <Briefing
             key={phase}
-            label={phase === "intro" ? "26 november 1944 · 16:44" : "Bij de schuilkelder"}
-            title={phase === "intro" ? <>Vluchtspoor <span className="italic text-ochre">bij het station</span></> : ENDINGS[outcome].title}
+            earned={phase === "done" ? { id: 5, got: bikeStars(outcome, brought) } : undefined}
+            label={phase === "intro" ? "26 november 1944 · 16:44" : ending.label}
+            title={phase === "intro" ? <>Vluchtspoor <span className="italic text-ochre">bij het station</span></> : ending.title}
             main={phase === "intro" ? { label: "OP DE FIETS", onClick: start } : { label: "LEES DE KRANT", onClick: () => (sfx.paper(), advance()) }}
             other={phase === "intro" ? { label: "TERUG NAAR HET DOSSIER", onClick: () => go("dossier") } : { label: "NOG EEN KEER", onClick: start }}
           >
@@ -221,7 +233,7 @@ export function BikeGame() {
                 ]}
               />
             ) : (
-              <Ending>{ENDINGS[outcome].body}</Ending>
+              <Ending>{ending.body}</Ending>
             )}
           </Briefing>
         )}

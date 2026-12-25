@@ -3,6 +3,8 @@
 import { motion } from "motion/react";
 import { Arrow } from "@/components/ui/icons";
 import { TUNING } from "@/game/tuning";
+import { Earned } from "@/components/ui/Earned";
+import { rideStars } from "@/game/stars";
 import type { RideHudState } from "./RideHud";
 import type { RideOutcome } from "./sim";
 
@@ -33,7 +35,7 @@ const secondary = "flex h-12 items-center justify-between border border-parchmen
 export function RideOverlay({ phase, hud, result, cast, onStart, onBack, onAnswer, onRideOn, onNext }: {
   phase: RidePhase;
   hud: RideHudState;
-  result: { outcome: RideOutcome; kept: number; onCart: number; given: number; fallen: number };
+  result: { outcome: RideOutcome; kept: number; counted: number; onCart: number; given: number; fallen: number };
   cast: string[];
   onStart: () => void;
   onBack: () => void;
@@ -53,7 +55,7 @@ export function RideOverlay({ phase, hud, result, cast, onStart, onBack, onAnswe
           </h1>
           <div className={card}>
             <ul className="m-0 flex list-none flex-col gap-2 p-0 font-type text-[length:calc(14px*var(--ts,1))] leading-[1.5]">
-              <li>Sleep om te sturen. Houd in om af te remmen: het paard is zwaar en stopt traag.</li>
+              <li>Sleep om te sturen, om de kuilen heen. Houd in om af te remmen: het paard is zwaar en stopt traag.</li>
               <li>Over keien en de brug stapvoets. Te hard, en de zakken schuiven tot er een valt.</li>
               <li>Bij de brug telt een soldaat de zakken. Op de vrachtbrief staan er {TUNING.ride.sacks}.</li>
               {cast.map((c) => (
@@ -82,13 +84,14 @@ export function RideOverlay({ phase, hud, result, cast, onStart, onBack, onAnswe
                 : `Het klopt niet. Hij schrijft iets in een boekje en wijst: ${result.kept} zakken blijven hier. Dan gaat de boom omhoog.`}
           </p>
           <p className="m-0 mt-2 font-type text-[length:calc(22px*var(--ts,1))] leading-none text-wax" aria-live="polite">
-            {phase === "control" ? "Hij telt …" : `${hud.paper} op papier · ${hud.onCart} geteld`}
+            {phase === "control" ? "Hij telt …" : `${hud.paper} op papier · ${result.counted} geteld`}
           </p>
         </div>
       )}
       {phase === "done" && (
         <>
           <h1 className="m-0 font-fell text-[length:calc(30px*var(--ts,1))] font-normal leading-[1.08]">{ENDINGS[result.outcome].title}</h1>
+          <Earned id={7} got={rideStars(result.fallen)} />
           <div className={card}>
             <p className="m-0 font-news text-[length:calc(16.5px*var(--ts,1))] leading-[1.5]">{ENDINGS[result.outcome].body}</p>
             <p className="m-0 mt-2 font-type text-[length:calc(13px*var(--ts,1))] leading-[1.5] text-ink/75">

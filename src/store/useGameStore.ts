@@ -21,9 +21,11 @@ export interface Settings {
   hifi: boolean;
   /** The music (`lib/music.ts`), separate from the sound effects. */
   music: boolean;
+  /** Short taps in the hand on phones that can (`lib/buzz.ts`). */
+  buzz: boolean;
 }
 /** High picture quality starts on everywhere; a player whose phone stutters turns it off (`SettingsSheet`). */
-export const DEFAULT_SETTINGS: Settings = { assist: false, oneButton: false, still: false, ambience: true, hifi: true, music: true };
+export const DEFAULT_SETTINGS: Settings = { assist: false, oneButton: false, still: false, ambience: true, hifi: true, music: true, buzz: true };
 
 /** Where a reload brings the player back: a minigame restarts from its dossier page. */
 const RESUME: Record<View, View> = { title: "title", map: "map", dossier: "dossier", task: "dossier", mirror: "mirror", epilogue: "epilogue", walk: "walk", walkstop: "walkstop" };

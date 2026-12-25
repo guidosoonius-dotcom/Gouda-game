@@ -6,12 +6,14 @@ import { AnimatePresence } from "motion/react";
 import type * as THREE from "three";
 import { echoesFor } from "@/game/choices";
 import { rideStars } from "@/game/stars";
+import { TUNING } from "@/game/tuning";
 import { useGameStore } from "@/store/useGameStore";
 import { sfx, unlockAudio } from "@/lib/sound";
 import { rideSfx } from "@/lib/rideSound";
-import { craning } from "@/components/canal/crane";
+import { craning, wakeUp } from "@/components/canal/crane";
+import { buzz } from "@/lib/buzz";
 import { intensity } from "@/lib/music";
-import { isFrozen } from "@/lib/pause";
+import { isFrozen, useRelease } from "@/lib/pause";
 import { Cinema, Night } from "@/components/canal/Night";
 import { PauseLayer } from "@/components/ui/PauseLayer";
 import { GameCanvas, type Grade } from "@/components/canal/GameCanvas";
@@ -61,8 +63,11 @@ function Loop({ sim, input, counting, running, oneButton, onHud, onEvent }: {
     // one-button setting: the horse keeps to the middle of the road by itself; you only rein in
     const steer = oneButton ? Math.max(-1, Math.min(1, -s.x * 0.9)) : keys || i.steer;
     for (const e of stepRide(s, { steer, hold: i.hold }, dt)) {
-      if (e.type === "knock") e.what === "kuil" ? rideSfx.pothole(e.strength) : rideSfx.bang(e.strength, e.what === "boom");
-      else if (e.type === "fall") (sfx.settle(), sfx.reject());
+      if (e.type === "knock") {
+        if (e.what === "kuil") rideSfx.pothole(e.strength);
+        else rideSfx.bang(e.strength, e.what === "boom");
+        buzz(Math.round(30 + e.strength * 60));
+      } else if (e.type === "fall") (sfx.settle(), sfx.reject(), buzz([40, 30, 40]));
       else if (e.type === "creak") (rideSfx.creak(e.lean), (creak.current = 0.9));
       else if (e.type === "ask") onEvent("ask");
       else if (e.type === "control") onEvent("control");
@@ -79,6 +84,7 @@ function Loop({ sim, input, counting, running, oneButton, onHud, onEvent }: {
         paper: s.paper,
         tilt: s.tilt,
         fast: s.v > Math.min(safeSpeed("keien"), safeSpeed("brug")) - 0.1,
+        gait: s.v < 0.3 ? "stil" : s.v > safeSpeed(surfaceAt(s.z)) + 0.1 ? "hard" : s.v > TUNING.ride.walk + 0.5 ? "draf" : "stap",
         ahead,
         dist: s.checked ? s.z - ROAD.millZ : toPost,
         creak: creak.current > 0,
@@ -100,13 +106,23 @@ export function RideGame() {
   const barrier = useRef<THREE.Group>(null);
   const [phase, setPhase] = useState<RidePhase>("intro");
   const [hud, setHud] = useState<RideHudState>(RIDE_HUD_START);
-  const [result, setResult] = useState({ outcome: "klopt" as RideOutcome, kept: 0, onCart: 0, given: 0, fallen: 0 });
+  const [result, setResult] = useState({ outcome: "klopt" as RideOutcome, kept: 0, counted: 0, onCart: 0, given: 0, fallen: 0 });
 
-  const steer = useCallback((v: number) => void (input.current.steer = v), []);
-  const hold = useCallback((on: boolean) => void (input.current.hold = on), []);
+  const steer = useCallback((v: number) => {
+    if (v) wakeUp();
+    input.current.steer = v;
+  }, []);
+  const hold = useCallback((on: boolean) => {
+    if (on) wakeUp();
+    input.current.hold = on;
+  }, []);
+
+  const release = useCallback(() => void (input.current = { steer: 0, hold: false, keys: { L: false, R: false } }), []);
+  useRelease(release);
 
   useEffect(() => {
     const key = (e: KeyboardEvent, down: boolean) => {
+      if (down) wakeUp();
       if (e.key === "ArrowLeft") input.current.keys.L = down;
       if (e.key === "ArrowRight") input.current.keys.R = down;
       if (e.code === "Space" || e.key === "ArrowDown") (e.preventDefault(), (input.current.hold = down));
@@ -126,8 +142,10 @@ export function RideGame() {
     // Dev aid: /?z=-150 starts further down the road (ignored in production builds).
     const z = process.env.NODE_ENV !== "production" ? Number(new URLSearchParams(window.location.search).get("z")) : 0;
     if (z < 0) (sim.current.z = z), (sim.current.asked = ROAD.askers.map((a) => a.z > z)), (sim.current.checked = z < ROAD.barrierZ);
+    // dev aid: scripts can pose the scene
+    if (process.env.NODE_ENV !== "production") Object.assign(window, { __sim: sim.current });
     counting.current = 0;
-    input.current = { steer: 0, hold: false, keys: { L: false, R: false } };
+    release();
     setHud(RIDE_HUD_START);
     running.current = true;
     setPhase("play");
@@ -136,21 +154,22 @@ export function RideGame() {
   const onEvent = useCallback(
     (type: "ask" | "control" | "counted" | "done", outcome?: RideOutcome) => {
       const s = sim.current;
-      input.current.hold = false;
+      // the HUD goes, and with it the finger's "up"
+      release();
       running.current = false;
       if (type === "ask") setPhase(s.asking === 0 ? "ask0" : "ask1");
       if (type === "control") (sfx.paper(), (counting.current = 0), setPhase("control"));
-      if (type === "counted") (sfx.stamp(), setResult((r) => ({ ...r, kept: s.kept, outcome: s.outcome ?? "klopt" })), setPhase("counted"));
+      if (type === "counted") (sfx.stamp(), setResult((r) => ({ ...r, kept: s.kept, counted: s.onCart + s.kept, outcome: s.outcome ?? "klopt" })), setPhase("counted"));
       if (type === "done" && outcome) {
         const gave = s.given === 0 ? "geen" : s.given === 1 ? "een" : "twee";
         finishTask("ch6.task", outcome);
         finishTask("ch6.gegeven", gave);
         scoreGame(7, rideStars(s.fallen.length));
-        setResult({ outcome, kept: s.kept, onCart: s.onCart, given: s.given, fallen: s.fallen.length });
+        setResult((r) => ({ ...r, outcome, kept: s.kept, onCart: s.onCart, given: s.given, fallen: s.fallen.length }));
         setPhase("done");
       }
     },
-    [finishTask, scoreGame],
+    [finishTask, scoreGame, release],
   );
 
   const answer = (give: boolean) => {

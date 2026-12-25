@@ -140,6 +140,11 @@
   0%, 100% { opacity: 0.25; transform: scale(0.9); }
   50% { opacity: 0.6; transform: scale(1.15); }
 }
+/* the bell, while someone is within earshot: a slow swell, well under 3 Hz */
+@keyframes call {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(226 169 58 / 0.55); }
+  55% { box-shadow: 0 0 0 14px rgb(226 169 58 / 0); }
+}
 @keyframes march { to { stroke-dashoffset: -22; } }
 @keyframes ping {
   0% { transform: scale(0.6); opacity: 0.8; }
@@ -175,6 +180,7 @@
 .anim-lantern-inv { animation: drift-inv 14s ease-in-out infinite; }
 .anim-seal { transform-box: fill-box; transform-origin: center; animation: breathe 3.2s ease-in-out infinite; }
 .anim-halo { transform-box: fill-box; transform-origin: center; animation: halo 3.2s ease-in-out infinite; }
+.anim-call { animation: call 0.9s ease-out infinite; }
 .anim-route { animation: march 1.6s linear infinite; }
 .anim-ping { transform-box: fill-box; transform-origin: center; animation: ping 2.4s ease-out infinite; }
 .anim-slam { animation: slam 0.55s 0.9s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
@@ -185,7 +191,7 @@
 @media (prefers-reduced-motion: reduce) {
   .anim-kenburns, .anim-sweep, .anim-fog, .anim-caret, .anim-grain, .anim-lantern,
   .anim-lantern-inv, .anim-seal, .anim-halo, .anim-route, .anim-ping, .anim-slam,
-  .anim-print, .anim-print-late, .anim-tremble {
+  .anim-print, .anim-print-late, .anim-tremble, .anim-call {
     animation: none;
   }
   .anim-slam { opacity: 0.88; transform: rotate(-9deg); }
@@ -193,7 +199,7 @@
 /* the same for the in-game setting "Minder beweging" (class on <html>) */
 .still :is(.anim-kenburns, .anim-sweep, .anim-fog, .anim-caret, .anim-grain, .anim-lantern,
   .anim-lantern-inv, .anim-seal, .anim-halo, .anim-route, .anim-ping, .anim-slam,
-  .anim-print, .anim-print-late, .anim-tremble) {
+  .anim-print, .anim-print-late, .anim-tremble, .anim-call) {
   animation: none;
 }
 .still .anim-slam { opacity: 0.88; transform: rotate(-9deg); }

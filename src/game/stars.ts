@@ -42,13 +42,14 @@ const S = () => TUNING.stars;
 export const packingStars = (helped: boolean, rumbles: number): Stars => (helped ? 1 : rumbles <= S().packingRumbles ? 3 : 2);
 export const roofStars = (o: "ongezien" | "gezien" | "telaat"): Stars => (o === "ongezien" ? 3 : o === "gezien" ? 2 : 1);
 export const canalStars = (o: "stil" | "gezien" | "omweg"): Stars => (o === "stil" ? 3 : o === "gezien" ? 2 : 1);
-export const bikeStars = (o: "allen" | "enkelen" | "telaat"): Stars => (o === "allen" ? 3 : o === "enkelen" ? 2 : 1);
+/** `brought`: people who came along with you; arriving alone is the first star, not the second. */
+export const bikeStars = (o: "allen" | "enkelen" | "telaat", brought = 1): Stars => (o === "allen" ? 3 : o === "enkelen" && brought > 0 ? 2 : 1);
 /** Only the sacks that fell off count: the ones you gave away never do. */
 export function rideStars(fallen: number): Stars {
   const [three, two] = S().rideFallen;
   return fallen <= three ? 3 : fallen <= two ? 2 : 1;
 }
-export const bureauStars =(o: "stil" | "lijstje" | "weg"): Stars => (o === "stil" ? 3 : o === "lijstje" ? 2 : 1);
+export const bureauStars = (o: "stil" | "lijstje" | "weg"): Stars => (o === "stil" ? 3 : o === "lijstje" ? 2 : 1);
 
 /** `moves`: placements over all rooms; `tokens`: children placed in all rooms. */
 export function roomsStars(moves: number, tokens: number): Stars {

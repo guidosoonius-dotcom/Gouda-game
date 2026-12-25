@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { STREET, createBike, peopleSafe, peopleTotal, resolveDilemma, stepBike, type BikeSim } from "@/components/bike/sim";
+import { STREET, createBike, inEarshot, peopleBrought, peopleMissed, peopleSafe, peopleTotal, resolveDilemma, stepBike, type BikeSim } from "@/components/bike/sim";
+import { bikeEnding } from "@/components/bike/endings";
 import { TUNING } from "@/game/tuning";
 
 const DT = 1 / 60;
@@ -59,17 +60,45 @@ describe("Vluchtspoor", () => {
     expect(s.outcome).toBe("telaat");
   });
 
-  it("a bomb too close scatters the people behind you; the bell brings them back", () => {
+  it("a bomb too close scatters everyone behind you, and one ring from where you stand brings them all back", () => {
     const s = started();
     s.nextBomb = 999;
-    s.groups[0].state = "following";
+    s.z = -60;
+    s.groups.forEach((g, i) => Object.assign(g, { state: "following", heard: true, x: 0, z: s.z + 2.6 + i * 2.2 }));
     s.bombs.push({ x: s.x, z: s.z - 1, at: s.t + 0.05 });
     for (let i = 0; i < 10; i++) stepBike(s, { left: false, right: false, bell: false }, DT);
-    expect(s.groups[0].state).toBe("scared");
-    s.x = s.groups[0].x;
-    s.z = s.groups[0].z;
-    stepBike(s, { left: true, right: true, bell: true }, DT);
-    expect(s.groups[0].state).toBe("following");
+    expect(s.groups.every((g) => g.state === "scared")).toBe(true);
+    // you must be able to see them on a narrow phone: ahead of the back wheel, near the middle of the picture, off the rubble
+    for (const g of s.groups) {
+      expect(g.z).toBeLessThan(s.z);
+      expect(Math.abs(g.x - s.x * 0.4)).toBeLessThan(2.3);
+      for (const r of STREET.rubble) expect(Math.hypot(g.x - r.x, g.z - r.z)).toBeGreaterThan(r.r + 0.5);
+    }
+    // the rider cannot turn round: whoever lies down must stay within reach of the bell, with time to use it
+    for (let i = 0; i < T.dazed * 60; i++) stepBike(s, { left: false, right: false, bell: false }, DT);
+    expect(s.groups.every((_, i) => inEarshot(s, i))).toBe(true);
+    expect(peopleMissed(s)).toBe(0);
+    stepBike(s, { left: false, right: false, bell: true }, DT);
+    expect(s.groups.every((g) => g.state === "following")).toBe(true);
+  });
+
+  it("outside the red circle you are clear", () => {
+    for (const [off, state] of [[T.bombRadius + 0.6, "following"], [T.bombRadius - 0.6, "scared"]] as const) {
+      const s = started();
+      s.nextBomb = 999;
+      s.z = -60;
+      Object.assign(s.groups[0], { state: "following", x: 0, z: s.z + 2.6 });
+      s.bombs.push({ x: s.x, z: s.z - off, at: s.t + DT / 2 });
+      stepBike(s, { left: true, right: true, bell: false }, DT);
+      expect(s.groups[0].state, String(off)).toBe(state);
+    }
+  });
+
+  it("the ending tells what happened: alone, with some, with all, or at the collapsed house", () => {
+    const alone = runBot("groep", false);
+    expect(peopleBrought(alone)).toBe(0);
+    const titles = [bikeEnding("enkelen", false, 0), bikeEnding("enkelen", false, 3), bikeEnding("allen", false, 10), bikeEnding("allen", true, 5), bikeEnding("telaat", false, 5)].map((e) => e.title);
+    expect(new Set(titles).size).toBe(titles.length);
   });
 
   it("rubble and people never overlap, and the dilemma comes before the collapsed house", () => {

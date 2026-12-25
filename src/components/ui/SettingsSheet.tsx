@@ -3,6 +3,7 @@
 import { heroOf } from "@/game/hero";
 import { motion } from "motion/react";
 import { useGameStore, type Settings } from "@/store/useGameStore";
+import { canBuzz } from "@/lib/buzz";
 import { TextSize } from "./TextSize";
 
 const t = (px: number) => `text-[length:calc(${px}px*var(--ts,1))]`;
@@ -92,6 +93,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           <section className="flex flex-col gap-1 border-t border-rule pt-4">
             <span className={`label ${t(11)} text-bone`}>Beweging</span>
             <Switch label="Minder beweging" note="Geen bewegende beelden, schuddende camera of typmachine-tekst. Staat je telefoon al op minder beweging, dan volgt het spel die." on={settings.still} onChange={flip("still")} />
+            {canBuzz() && <Switch label="Trillen" note="Je telefoon trilt kort mee bij een klap, een kuil of een fluit." on={settings.buzz} onChange={flip("buzz")} />}
           </section>
           <section className="flex flex-col gap-1 border-t border-rule pt-4">
             <span className={`label ${t(11)} text-bone`}>Beeld</span>

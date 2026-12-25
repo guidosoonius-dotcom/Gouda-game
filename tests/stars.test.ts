@@ -22,6 +22,11 @@ describe("stars", () => {
     expect([roofStars("telaat"), canalStars("omweg"), bikeStars("telaat"), bureauStars("weg")]).toEqual([1, 1, 1, 1]);
   });
 
+  it("reaching the cellar alone is one star: nobody was called along", () => {
+    expect(bikeStars("enkelen", 0)).toBe(1);
+    expect(bikeStars("enkelen", 2)).toBe(2);
+  });
+
   it("the packing, the rooms and the counter count skill", () => {
     expect(packingStars(true, 3)).toBe(1);
     expect(packingStars(false, 2)).toBe(2);

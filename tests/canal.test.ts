@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COURSE, bandSweep, beamSweep, createSim, reedAt, step, type Side, type Sim } from "@/components/canal/sim";
+import { COURSE, coastIsClear, createSim, nextCover, step, type Side, type Sim } from "@/components/canal/sim";
 import { TUNING } from "@/game/tuning";
 
 const DT = 1 / 60;
@@ -10,31 +10,12 @@ function started(crew: 2 | 3 = 2): Sim {
   return s;
 }
 
-/** Would a straight dash from the boat to (tx, tz) at `speed` stay out of both lights? */
-function dashIsSafe(s: Sim, tx: number, tz: number, speed: number): boolean {
-  const dist = Math.hypot(tx - s.x, tz - s.z);
-  const total = dist / speed + 0.8;
-  for (let tau = 0; tau <= total; tau += 0.1) {
-    const k = Math.min(1, (tau * speed) / dist);
-    const x = s.x + (tx - s.x) * k;
-    const z = s.z + (tz - s.z) * k;
-    if (Math.abs(z - COURSE.bridgeZ) < 2.2 || reedAt(x, z) >= 0) continue;
-    const beam = beamSweep(s.t + tau);
-    if (Math.hypot(x - beam.x, z - beam.z) < COURSE.beam.radius + 1.6) return false;
-    if (Math.abs(z - bandSweep(s.t + tau)) < COURSE.band.half + 1.6) return false;
-  }
-  return true;
-}
-
-/** A cautious player: waits in cover, dashes to the next cover when the lights are elsewhere. */
+/** A patient player: waits in cover until Marie says "nu", then rows steadily to the next cover. */
 function runBot(maxSeconds: number, crew: 2 | 3 = 2) {
   const s = started(crew);
   const perStroke = TUNING.canal.strokeNoise * (crew === 3 ? TUNING.canal.brother.noise : 1);
-  const stops = [...COURSE.reeds.map((r) => ({ x: Math.sign(r.x) * 1.9, z: r.z })), { x: 0, z: COURSE.bridgeZ }, { x: 0, z: COURSE.lockZ }].sort(
-    (a, b) => b.z - a.z,
-  );
-  let next = 0;
-  let going = false;
+  let target = nextCover(s.z);
+  let going = true;
   let lastStrokeAt = -9;
   let lastSide: Side = "R";
   let alerts = 0;
@@ -43,49 +24,37 @@ function runBot(maxSeconds: number, crew: 2 | 3 = 2) {
     const strokes: Side[] = [];
     let holdBoth = false;
     if (s.status === "play") {
-      while (next < stops.length - 1 && s.z < stops[next].z - 1) next++;
-      const target = stops[next];
-      const dist = Math.hypot(target.x - s.x, target.z - s.z);
-      const covered = s.hidden || s.underBridge || s.z > COURSE.beam.zNear + 6;
-      if (!going && covered && s.v < 0.4 && s.noise < 0.2 && dashIsSafe(s, target.x, target.z, 2.8)) going = true;
-      if (going) {
-        const last = next === stops.length - 1;
-        const arrived = !last && (dist < 1.2 || (s.hidden && Math.abs(s.z - target.z) < 2) || (s.underBridge && target.z === COURSE.bridgeZ));
-        if (arrived) {
-          going = false;
-          next = Math.min(stops.length - 1, next + 1);
-          holdBoth = true;
-        } else {
-          let desired = Math.max(-0.6, Math.min(0.6, Math.atan2(target.x - s.x, -(target.z - s.z))));
-          if (Math.abs(s.x) > 3.3) desired = -Math.sign(s.x) * 0.4;
-          const err = desired - (s.heading + s.yawRate / TUNING.canal.yawDamping);
-          const wantsSpeed = s.v < 3.0 && s.noise + perStroke < 0.56;
-          const wantsTurn = Math.abs(err) > 0.3 && s.noise + perStroke < 0.68;
-          if (s.t - lastStrokeAt >= 0.46 && (wantsSpeed || wantsTurn)) {
-            const side: Side = err > 0.07 ? "R" : err < -0.07 ? "L" : lastSide === "L" ? "R" : "L";
-            strokes.push(side);
-            lastSide = side;
-            lastStrokeAt = s.t;
-          }
-        }
-      } else if (s.v > 0.3) {
-        holdBoth = true;
+      const covered = s.hidden || s.underBridge;
+      if (!going && covered && s.v < 0.4 && s.noise < 0.2 && coastIsClear(s)) {
+        going = true;
+        target = nextCover(s.z);
       }
-    } else {
-      going = false;
-    }
+      if (going && covered && Math.abs(s.z - target.z) < 1.6) going = false;
+      if (going) {
+        let desired = Math.max(-0.6, Math.min(0.6, Math.atan2(target.x - s.x, Math.max(1.5, s.z - target.z))));
+        if (Math.abs(s.x) > 3.3) desired = -Math.sign(s.x) * 0.4;
+        const err = desired - (s.heading + s.yawRate / TUNING.canal.yawDamping);
+        const wantsSpeed = s.v < 2.6 && s.noise + perStroke < 0.62;
+        const wantsTurn = Math.abs(err) > 0.3 && s.noise + perStroke < 0.7;
+        if (s.t - lastStrokeAt >= 0.46 && (wantsSpeed || wantsTurn)) {
+          const side: Side = err > 0.07 ? "R" : err < -0.07 ? "L" : lastSide === "L" ? "R" : "L";
+          strokes.push(side);
+          lastSide = side;
+          lastStrokeAt = s.t;
+        }
+      } else holdBoth = s.v > 0.3;
+    } else going = false;
     for (const e of step(s, { strokes, holdBoth }, DT)) {
       if (e.type === "alert") alerts++;
       if (process.env.BOT_DEBUG && (e.type === "caught" || e.type === "alert" || e.type === "checkpoint"))
-        console.log(e.type, `t=${s.t.toFixed(1)} x=${s.x.toFixed(1)} z=${s.z.toFixed(1)} v=${s.v.toFixed(1)} noise=${s.noise.toFixed(2)} next=${next} beam=${s.beam.x.toFixed(1)},${s.beam.z.toFixed(1)} band=${s.bandZ.toFixed(1)} going=${going}`);
-      if (e.type === "respawn") next = Math.max(0, stops.findIndex((p) => p.z < s.z - 1));
+        console.log(e.type, `t=${s.t.toFixed(1)} x=${s.x.toFixed(1)} z=${s.z.toFixed(1)} v=${s.v.toFixed(1)} noise=${s.noise.toFixed(2)} beam=${s.beam.x.toFixed(1)},${s.beam.z.toFixed(1)} band=${s.bandZ.toFixed(1)} going=${going}`);
     }
   }
   return { time: s.t, outcome: s.outcome, caught: s.caught, alerts };
 }
 
 describe("Nachtvaart course", () => {
-  it("can be completed unseen by a patient player", () => {
+  it("whoever waits for Marie's \"nu\" gets through unseen", () => {
     const run = runBot(600);
     expect(run.outcome).toBe("stil");
     expect(run.time).toBeLessThan(300);
@@ -151,7 +120,7 @@ describe("Nachtvaart course", () => {
     s.bell.active = false;
     s.bell.next = 999;
     step(s, { strokes: ["R"], holdBoth: false }, DT);
-    expect(s.noise).toBeGreaterThan(0.15);
+    expect(s.noise).toBeGreaterThan(TUNING.canal.strokeNoise * 0.9);
   });
 });
 

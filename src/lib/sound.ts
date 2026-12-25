@@ -281,6 +281,12 @@ export const sfx = {
     tone({ freq: 2300, to: 2500, dur: 0.5, gain: 0.12, type: "square", attack: 0.02 });
     tone({ freq: 2380, dur: 0.5, gain: 0.08, type: "sine", attack: 0.02 });
   },
+  /** A star earned: the n-th of three, each a step higher. */
+  star(n: number) {
+    const f = [660, 880, 1108][n] ?? 1108;
+    tone({ freq: f, dur: 0.55, gain: 0.075 });
+    tone({ freq: f * 2.01, dur: 0.35, gain: 0.03 }, 0.02);
+  },
   /** Quiet confirmation when something goes right. */
   chime() {
     tone({ freq: 660, dur: 0.5, gain: 0.07 });

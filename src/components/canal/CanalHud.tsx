@@ -2,7 +2,7 @@
 
 import { TUNING } from "@/game/tuning";
 import { Bell } from "@/components/ui/icons";
-import type { Side } from "./sim";
+import { COURSE, type Cause, type Side } from "./sim";
 
 export interface HudState {
   noise: number;
@@ -17,19 +17,22 @@ export interface HudState {
   underBridge: boolean;
   z: number;
   caught: number;
+  cause: Cause;
+  /** In cover, and the way to the next cover is dark: Marie says "nu". */
+  clear: boolean;
 }
 
 export const HUD_START: HudState = {
   noise: 0, dist: TUNING.canal.length, clock: "19:45", bellActive: false, bellIn: 13, hidden: false,
-  lit: false, exposure: 0, alerted: false, underBridge: false, z: 0, caught: 0,
+  lit: false, exposure: 0, alerted: false, underBridge: false, z: 0, caught: 0, cause: "licht", clear: false,
 };
 
 function marieSays(h: HudState): string {
   if (h.lit && !h.hidden) return "‘We liggen in het licht! Naar het riet!’";
-  if (h.alerted) return "‘Te hard! Stil liggen, tot hij wegkijkt.’";
-  if (h.bellActive) return "‘De Sint-Jan slaat. Nu roeien, niemand hoort ons.’";
+  if (h.alerted) return h.hidden || h.underBridge ? "‘Te hard! Stil liggen, tot hij wegkijkt.’" : "‘Hij heeft ons gehoord. Snel, het riet in!’";
+  if (h.hidden) return h.clear ? (h.z < COURSE.beam.alertFrom ? "‘Nu! Naar het volgende riet.’" : "‘In het riet ziet niemand ons. Onthoud dat.’") : "‘Goed zo. Wacht tot het licht voorbij is.’";
   if (h.underBridge) return "‘Onder de brug ziet hij ons niet. Even ademhalen.’";
-  if (h.hidden) return "‘Goed zo. Wacht tot het licht voorbij is.’";
+  if (h.bellActive) return "‘De Sint-Jan slaat. Nu roeien, niemand hoort ons.’";
   if (h.z > -10) return "‘Links, rechts, om de beurt. Rustig, dan hoort niemand ons.’";
   if (h.z > -24) return "‘In het riet zijn we onzichtbaar. Onthoud dat.’";
   if (h.z > -68) return "‘Van riet naar riet, als het licht aan de overkant is.’";
@@ -130,6 +133,8 @@ export function CanalHud({
             </div>
           ) : hud.alerted ? (
             <span className="label border-l-2 border-alarm bg-night/65 px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] text-[#f2c1b8]">De wacht luistert</span>
+          ) : hud.clear && hud.z < COURSE.beam.alertFrom ? (
+            <span className="label border-l-2 border-slate bg-ochre px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] text-slate" style={{ textShadow: "none" }}>Nu! De kust is vrij</span>
           ) : hud.hidden || hud.underBridge ? (
             <span className="label border-l-2 border-ochre bg-night/65 px-2 py-1.5 text-[length:calc(11px*var(--ts,1))] text-ochre">Onzichtbaar</span>
           ) : null}

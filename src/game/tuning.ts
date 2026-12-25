@@ -137,12 +137,20 @@ export const TUNING = {
     walkSpeed: 2.7,
     /** Sideways steering speed (m/s). */
     steer: 3.4,
-    /** People within this distance come along when the bell rings (m). */
-    bellRange: 6.5,
-    /** Seconds between falling bombs, the warning before each, and how far people scatter from it. */
+    /** People within this distance come along when the bell rings (m); whoever has just run for cover
+     *  hears it from this many times as far. */
+    bellRange: 7.2,
+    callBack: 1.5,
+    /** Riding alone you coast (m/s) from this far (m) before people who are still waiting. */
+    coastFrom: 11,
+    coastSpeed: 3.6,
+    /** Seconds until the first bomb, between bombs, the warning before each, and how far people scatter from it. */
+    firstBomb: 9.5,
     bombEvery: 7.5,
     bombWarn: 2.6,
-    bombRadius: 4.6,
+    bombRadius: 5,
+    /** After a blast close by you stand still this long (s). */
+    dazed: 1.4,
     /** The picture slides up, as with a shift lens, until the wheels stand above the caption: pixels
      *  kept free at the bottom, where the wheels stand without a shift, and the largest shift (both as
      *  a fraction of the height). */
@@ -175,7 +183,7 @@ export const TUNING = {
     settle: 0.9,
     /** Knocks: a wheel in a pothole, a bridge ramp (per m/s above walking pace), the barrier (per m/s),
      *  and the wheel scraping the verge (per second per m/s). */
-    holeKick: 0.42,
+    holeKick: 0.5,
     rampKick: 0.45,
     barrierKick: 0.5,
     vergeKick: 0.25,
@@ -248,6 +256,8 @@ export const TUNING = {
     keesSpeed: 4.0,
     /** How far Kees trails behind (m): he must be out of the light as well. */
     keesGap: 2.0,
+    /** Kees whispers "nu" only if the dash is still safe this much later (s): time to hear it and tap. */
+    whisper: 0.45,
     /** Seconds in the light before the guard whistles. */
     exposureLimit: 0.3,
     /** Lying flat on the tiles, the light counts only this much. */
@@ -286,9 +296,9 @@ export const TUNING = {
     steerRate: 1.1,
     maxSpeed: 4.2,
     /** Noise added per stroke (0..1). */
-    strokeNoise: 0.17,
+    strokeNoise: 0.15,
     /** Multipliers when Marie's brother is aboard (chapter 4, choice "mee"). */
-    brother: { impulse: 0.88, rhythm: 2.4, noise: 1.25 },
+    brother: { impulse: 0.9, rhythm: 2.4, noise: 1.2 },
     /** Sideways speed (m/s) above which hitting the quay counts as a knock, and its noise. */
     bumpSpeed: 1.4,
     bumpNoise: 0.12,
@@ -296,10 +306,22 @@ export const TUNING = {
     noiseDecay: 0.14,
     /** Above this noise level the guard turns his light toward the boat. */
     noiseAlert: 0.72,
-    /** Seconds in the beam (unhidden) before the guard whistles. */
-    exposureLimit: 1.15,
+    /** The guard who hears you: seconds he holds his light still and listens, how fast he then swings it
+     *  to the sound (1/s), and how long he keeps searching (s). */
+    alertPause: 0.9,
+    alertSwing: 2.2,
+    alertSearch: 3,
+    /** Seconds in the beam (unhidden) before the guard whistles, and how much longer that gets each time
+     *  you were caught: whoever struggles gets a little more room, without a word about it. */
+    exposureLimit: 1.2,
+    mercy: 0.45,
     /** Guard light sweep: seconds per full left-right-left cycle. */
     sweepPeriod: 9,
+    /** How closely the lamps follow their sweep (1/s). */
+    sweepFollow: 3.5,
+    /** Marie says "nu" when a crossing at both these speeds (m/s), begun this much later (s), stays this far (m)
+     *  out of the light. */
+    crossing: { speeds: [2.2, 3.2], start: 0.6, margin: 0.9 },
     /** Bells of the Sint-Jan: seconds between tolls and how long they mask noise. */
     bellEvery: 24,
     bellDuration: 7,
