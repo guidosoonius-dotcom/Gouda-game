@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { Cards } from "@/components/canal/cards";
 import { TUNING } from "@/game/tuning";
+import { prefersStill } from "@/lib/still";
 import type { BikeSim } from "./sim";
 
 const SLOTS = 3;
@@ -113,6 +114,8 @@ export function BikeBombs({ sim }: { sim: React.RefObject<BikeSim> }) {
     const s = sim.current;
     const dt = Math.min(delta, 0.05);
     let flashT = -Infinity;
+    // no blinding flash for players who asked for less motion
+    const glare = prefersStill() ? 0.25 : 1;
     if (flash.current) flash.current.intensity = 0;
     for (let i = 0; i < SLOTS; i++) {
       const b = s.bombs[i];
@@ -164,13 +167,13 @@ export function BikeBombs({ sim }: { sim: React.RefObject<BikeSim> }) {
         dust.color(n, 0.1 + 2.2 * fire, 0.075 + 0.95 * fire, 0.06 + 0.25 * fire);
       }
       const ball = age >= 0 && age < 0.5 ? Math.pow(1 - age / 0.5, 2) : 0;
-      burst.set(i, L.x, 1.8, L.z, 26, 22, ball);
+      burst.set(i, L.x, 1.8, L.z, 26, 22, ball * glare);
       burst.color(i, 1, 0.62, 0.28);
       // one flash light for all bombs: the most recent impact takes it
       if (flash.current && age >= 0 && age < 0.6 && L.t >= flashT) {
         flashT = L.t;
         flash.current.position.set(L.x, 3, L.z);
-        flash.current.intensity = 900 * Math.pow(1 - age / 0.6, 2);
+        flash.current.intensity = 900 * glare * Math.pow(1 - age / 0.6, 2);
       }
       const mesh = chunks.current[i];
       if (mesh) {

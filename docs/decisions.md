@@ -665,6 +665,11 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
   achterkant van de boot.
 - **Een gestreepte luifel** aan het laatste huis bij de sluis leek tegen het water op een vlag. Daar staat nu een huis
   zonder winkel.
+- **De zwanen** zwommen zo dicht langs de boot dat een riem over hun rug ging. Vogels zien de boot nu op 12 meter
+  aankomen en maken ruimte, zo nodig naar de overkant (`canal/birds.ts`; `tests/birds.test.ts` vaart alle koersen na).
+- **Minder beweging** maakte de lichtflits van een inslag niet zachter. Nu blijft er een kwart van over.
+- **Bij het weggaan** rekende een 3D-spel nog door terwijl het vervaagde. Nu blijft het laatste beeld stilstaan
+  (`GameCanvas`): het oude scherm is op deze machine na 0,44 seconde weg in plaats van na 1,35 tot 1,65.
 
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.

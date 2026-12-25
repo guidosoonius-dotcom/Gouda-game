@@ -2,6 +2,7 @@
 
 import { memo, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Canvas, useFrame, useThree, type CanvasProps } from "@react-three/fiber";
+import { useIsPresent } from "motion/react";
 import * as THREE from "three";
 import { DetailMaps } from "./DetailMaps";
 import { applyAir, type Air } from "./air";
@@ -147,6 +148,8 @@ export const GameCanvas = memo(function GameCanvas({ camera, grade, children }: 
   useState(() => (applyGrade(grade), applyAir(grade.air)));
   // paused: keep the last picture, draw nothing (the clock and the battery both rest)
   const paused = usePaused();
+  // on the way out too: a still picture fades smoothly, also on a slow phone
+  const present = useIsPresent();
   // nothing is drawn until the shaders are there, or until it has taken too long
   const [built, setBuilt] = useState(false);
   const onBuilt = useCallback(() => setBuilt(true), []);
@@ -162,7 +165,7 @@ export const GameCanvas = memo(function GameCanvas({ camera, grade, children }: 
     <>
       <Canvas
         key={life}
-        frameloop={paused || !built ? "never" : "always"}
+        frameloop={paused || !present || !built ? "never" : "always"}
         shadows="percentage"
         dpr={typeof window === "undefined" ? 1 : Math.min(G.dprStart, window.devicePixelRatio || 1)}
         camera={camera}
