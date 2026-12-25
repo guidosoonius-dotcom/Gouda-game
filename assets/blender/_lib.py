@@ -26,6 +26,7 @@ MATERIALS = {
     "Wood": ("#7a5a3a", False),
     "WoodDark": ("#4a3624", False),
     "WoodWhite": ("#e4e0d2", False),
+    "WoodTar": ("#40382f", False),
     "Coat": ("#2b313a", False),
     "Skin": ("#b89478", False),
     "Metal": ("#3a3d42", False),

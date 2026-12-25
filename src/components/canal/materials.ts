@@ -23,7 +23,7 @@ export const glow = {
 /** Surface families for the detail shader, stored per vertex as `kind`, by the name of the material. */
 const { brick, roof, wood, stone, window: glass, soot, cobble, plaster, metal, bark, cloth, jute, paint, rubble } = KIND;
 export const SURFACE: Record<string, number> = {
-  Brick: brick, BrickDark: brick, Roof: roof, RoofRed: roof, Slate: roof, Wood: wood, WoodDark: wood, WoodWhite: paint, Shutter: paint,
+  Brick: brick, BrickDark: brick, Roof: roof, RoofRed: roof, Slate: roof, Wood: wood, WoodDark: wood, WoodTar: wood, WoodWhite: paint, Shutter: paint,
   Stone: stone, StonePale: stone, Sandstone: stone, Relief: stone, Cobble: cobble, Stucco: plaster, Lead: metal, Bark: bark,
   Awning: cloth, AwningPale: cloth, Jute: jute, JuteDark: jute, Sand: jute, Glass: glass, WindowDark: glass, Soot: soot, Rubble: rubble, Paper: plaster, Thatch: bark, Hay: bark,
 };

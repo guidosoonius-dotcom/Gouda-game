@@ -84,6 +84,8 @@ export interface RideSim {
   hit: boolean[];
   rampHit: boolean[];
   nextCreak: number;
+  /** After the finish (`arrive.ts`): seconds, where it began, how far along the bend, where the horse points, and when the text came. */
+  out: { t: number; x: number; z: number; u: number; front: number; text: number };
 }
 
 export function createRide(): RideSim {
@@ -93,6 +95,7 @@ export function createRide(): RideSim {
     asked: ROAD.askers.map(() => false), asking: -1,
     checked: false, kept: 0, outcome: null,
     hit: ROAD.holes.map(() => false), rampHit: ROAD.ramps.map(() => false), nextCreak: 0,
+    out: { t: 0, x: 0, z: ROAD.millZ, u: 0, front: 0, text: 0 },
   };
 }
 
@@ -249,6 +252,7 @@ export function stepRide(s: RideSim, input: RideInput, dt: number): RideEvent[] 
 
   if (s.checked && s.z <= ROAD.millZ) {
     s.status = "done";
+    s.out = { t: 0, x: s.x, z: s.z, u: 0, front: s.yaw, text: 0 };
     ev.push({ type: "done", outcome: s.outcome ?? "klopt" });
   }
   return ev;

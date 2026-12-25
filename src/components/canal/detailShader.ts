@@ -153,7 +153,8 @@ gGlass = 0.0;
   // roughness per material: joints stay matt, tiles are damp, glass and lead shine
   if (k == 1.0) dRough = 0.86 + 0.12 * low;
   else if (k == 2.0) dRough = mix(0.62 + 0.3 * low, 0.25 + 0.5 * low + 0.3 * smoothstep(0.35, 0.75, broad.y), uWet);
-  else if (k == 3.0) dRough = 0.74 + 0.2 * low;
+  // tarred boards (dark, and hardly brown) stay dull, whatever the angle of the sun
+  else if (k == 3.0) dRough = max(0.74 + 0.2 * low, 0.97 * step(vColor.r, 2.4 * vColor.b) * smoothstep(0.075, 0.06, vColor.r));
   else if (k == 4.0) dRough = 0.78 + 0.14 * low;
   else if (k == 6.0) dRough = 0.93;
   else if (k == 7.0) dRough = 0.62 + 0.3 * low;
@@ -165,8 +166,9 @@ gGlass = 0.0;
   if (uFrost > 0.0 && (k == 1.0 || k == 2.0 || k == 4.0 || k == 7.0 || k == 10.0 || k == 13.0)) {
     // what is left of the snow, on what lies flat or slopes a little: it shrinks back into the hollows
     float lies = smoothstep(0.35, 0.75, n.y);
-    float left = 0.62 * broad.w + 0.38 * mid.w + 0.10 * (fine.y - 0.5) + 0.16 * low;
-    float white = lies * smoothstep(0.0, 0.055, left - 1.0 + 0.62 * uFrost);
+    float close = 1.0 - smoothstep(16.0, 42.0, dist);                    // far off the hollows of single tiles run together
+    float left = 0.50 * broad.w + 0.34 * mid.w + 0.08 + 0.26 * (fine.y - 0.5) * (1.0 - smoothstep(45.0, 90.0, dist)) + 0.16 * mix(0.45, low, close);
+    float white = lies * smoothstep(0.0, mix(0.08, 0.055, close), left - 1.0 + 0.62 * uFrost);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.60, 0.64, 0.70) * (0.86 + 0.2 * fine.z), white);
     gSlope *= 1.0 - 0.8 * white;
     dRough = mix(dRough < 0.0 ? 0.86 : dRough, 0.72, white);

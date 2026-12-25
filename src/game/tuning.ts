@@ -209,7 +209,11 @@ export const TUNING = {
     creakEvery: 1.1,
     /** Someone at the roadside steps up when the horse is this close (m). */
     askAhead: 4,
-    /** The soldier keeps keepBase + keepPerMissing per sack missing; from heldFrom missing he writes it up as suspect. */
+    /** After the finish the horse walks into the yard of the mill by itself (`ride/arrive.ts`), in one bend to
+     *  `stop` (x, z): first `straight` m on, at the end `last` m straight at the doors, `turn` radians from the
+     *  road. At `walk` m/s, braking over the last metres (`brake`, 1/s). The camera comes down in `down` s; the
+     *  text comes `near` m before the wagon stands still, and the camera makes room for it in `back` s. */
+    arrive: { stop: [-4.8, -279.8], straight: 6.5, last: 4.5, turn: 1.08, walk: 1.9, brake: 0.9, down: 3.4, near: 1.2, back: 3.2 },
     /** Looks only. */
     look: {
       /** The ground's pictures (`assets/textures/ride.py`): metres per picture, and metres their heights span. */
@@ -227,6 +231,7 @@ export const TUNING = {
       /** Seconds a sack takes from the load to the road. */
       sackFall: 0.5,
     },
+    /** The soldier keeps keepBase + keepPerMissing per sack missing; from heldFrom missing he writes it up as suspect. */
     keepBase: 1,
     keepPerMissing: 2,
     heldFrom: 4,

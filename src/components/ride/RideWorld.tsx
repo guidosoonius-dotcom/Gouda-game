@@ -10,7 +10,8 @@ import { MATERIALS, setPlace } from "@/components/canal/materials";
 import { preloadMoves } from "@/components/canal/moves";
 import { Plants, type Plant } from "@/components/canal/Plants";
 import { Sky } from "@/components/canal/Sky";
-import { ROAD } from "./sim";
+import { MillYard } from "./MillYard";
+import { ROAD, type RideSim } from "./sim";
 import { BRIDGE, DITCHES, HW, preloadLand, TOWN, WALK } from "./land";
 import { Ground, usePlanks } from "./RideGround";
 
@@ -91,7 +92,7 @@ function Fence() {
   return <instancedMesh ref={ref} args={[geometry, MATERIALS.flat, at.length]} frustumCulled={false} castShadow receiveShadow />;
 }
 
-/** Pollard willows along the road and bare trees beyond, last year's reeds on the bank and in the ditches, a few farms; gables in town; the mill at the end. */
+/** Pollard willows along the road and bare trees beyond, last year's reeds on the bank and in the ditches, a few farms; gables in town. */
 function Scenery() {
   const p = useMemo(() => {
     const r = rng(1945);
@@ -143,7 +144,7 @@ function Scenery() {
         rows[kind].push(place(side > 0 ? HW + WALK.right : -(HW + WALK.left), WALK.high - 0.02, zc, { yaw: side > 0 ? 0 : Math.PI, sy: side > 0 ? 0.6 + r() * 0.2 : 0.92 + r() * 0.2 }));
       }
     }
-    return { trees, willows, reeds, farms, rows, lamps: [TOWN - 8, TOWN - 34].map((z, i) => place((i % 2 ? 1 : -1) * (HW + 0.5), WALK.high - 0.02, z)) };
+    return { trees, willows, reeds, farms, rows, lamps: [TOWN - 6, TOWN - 25].map((z, i) => place((i % 2 ? 1 : -1) * (HW + 0.5), WALK.high - 0.02, z)) };
   }, []);
   return (
     <>
@@ -156,23 +157,26 @@ function Scenery() {
         <Instanced key={name} name={name} placements={p.rows[i]} chunk={CHUNK} />
       ))}
       <Instanced name="lantaarn" placements={p.lamps} />
-      <Model name="molen" position={[-HW - 9, 0, ROAD.millZ - 8]} rotation-y={Math.PI / 2} />
     </>
   );
 }
 
-export function RideWorld({ barrier }: { barrier: React.RefObject<THREE.Group | null> }) {
+/** The painted sky: in the opening its sun hangs on the side the light comes from, behind the mill its clouds. */
+const SKY = { opening: -0.32, mill: 0.1 };
+
+export function RideWorld({ sim, barrier }: { sim: React.RefObject<RideSim>; barrier: React.RefObject<THREE.Group | null> }) {
   useLayoutEffect(() => {
     setPlace({ floor: 0, rooms: [0.5, 0.5, 0.5], frost: 0.6 });
     return () => setPlace();
   }, []);
   return (
     <group>
-      {/* the painting is seen in the opening only: its sun hangs on the side the light comes from */}
-      <Sky from="rit" turn={-0.32} dist={300} width={300} height={240} y={104} env={0.95} haze="#c6c2b4" hazeTop={0.16} />
+      {/* it turns halfway, where the camera only sees the road */}
+      <Sky from="rit" turn={() => (sim.current.z > BRIDGE.from ? SKY.opening : SKY.mill)} dist={300} width={300} height={240} y={104} env={0.95} haze="#c6c2b4" hazeTop={0.16} />
       <Ground />
       <Bridge barrier={barrier} />
       <Scenery />
+      <MillYard sim={sim} />
     </group>
   );
 }

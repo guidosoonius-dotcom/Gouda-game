@@ -588,7 +588,8 @@ omgevingsschaduw en een echte spiegel in, en die botsen met regel 4 (geen extra 
 - **De rit heeft lage winterzon** met resten sneeuw en dun ijs. Dat is sfeer, geen feit over een bepaalde dag.
 Gemeten (schaduwen inbegrepen): Nachtvaart 90–125 draw calls en 150–200k driehoeken (blokkenbouw houdt het onder
 265k), Vluchtspoor 121–150 en 190–211k, De rit 59–86 en 132–164k, Over de daken 77–116 en 108–150k. 3D per spel:
-1165, 1438, 1440 en 921 KB. Niet gemeten: de beeldsnelheid op een echte telefoon.
+1165, 1438, 1440 en 921 KB. Niet gemeten: de beeldsnelheid op een echte telefoon. Na de nieuwe molen: De rit 1468 KB, de
+hele kit 2896 KB (grens 3000); het slot op het erf 78–81 draw calls en 180–187k driehoeken.
 
 ## Achter de Havensluis ligt de rivier (25 december 2026)
 De maker vroeg of het klopt dat er huizen achter de sluis staan. Nee: de Haven kwam daar uit op de Hollandse
@@ -668,6 +669,13 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
 - **De zwanen** zwommen zo dicht langs de boot dat een riem over hun rug ging. Vogels zien de boot nu op 12 meter
   aankomen en maken ruimte, zo nodig naar de overkant (`canal/birds.ts`; `tests/birds.test.ts` vaart alle koersen na).
 - **Minder beweging** maakte de lichtflits van een inslag niet zachter. Nu blijft er een kwart van over.
+- **De rit hield midden op de weg op.** Je zag de molen, het doel van de hele rit, aan het eind niet eens: het beeld keek
+  recht op de keien. Nu loopt het paard na de finish vanzelf het erf op (`ride/arrive.ts`, getest), zakt de camera naar
+  ooghoogte, komt de molenaar naar buiten en gaan de zakken met de takel omhoog (`MillYard.tsx`). Daarna schuift de
+  camera naar achteren, zodat molen en wagen boven de tekst blijven. Zes tot acht seconden, tikken slaat het over, onder
+  ‘minder beweging’ staat de wagen er meteen. Niets hiervan telt mee. De molen (`build_molen.py`) heeft nu planken, een
+  stelling, ramen en een molenhuis, en nog steeds geen kap of wieken: of hij in 1945 draaide, weten we niet. Teer is
+  dof (anders glom de molen beige in de lage zon) en sneeuw op verre daken vormde een stippelraster; dat is nu weg.
 - **Bij het weggaan** rekende een 3D-spel nog door terwijl het vervaagde. Nu blijft het laatste beeld stilstaan
   (`GameCanvas`): het oude scherm is op deze machine na 0,44 seconde weg in plaats van na 1,35 tot 1,65.
 

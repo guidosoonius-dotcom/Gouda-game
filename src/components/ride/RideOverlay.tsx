@@ -8,7 +8,7 @@ import { rideStars } from "@/game/stars";
 import type { RideHudState } from "./RideHud";
 import type { RideOutcome } from "./sim";
 
-export type RidePhase = "intro" | "play" | "ask0" | "ask1" | "control" | "counted" | "done";
+export type RidePhase = "intro" | "play" | "ask0" | "ask1" | "control" | "counted" | "arrive" | "done";
 
 const ASKS = [
   {
@@ -72,7 +72,7 @@ export function RideOverlay({ phase, hud, result, cast, onStart, onBack, onAnswe
         other={{ label: "NOG EEN KEER", onClick: onStart }}
       >
         <Ending>{ENDINGS[result.outcome].body}</Ending>
-        <p className="m-0 mt-2 font-type text-[length:calc(13px*var(--ts,1))] leading-[1.5] text-ink/75">
+        <p className="m-0 mt-2 text-balance font-type text-[length:calc(13px*var(--ts,1))] leading-[1.5] text-ink/75">
           In de molen: {result.onCart} zakken · weggegeven: {result.given} · gevallen: {result.fallen}
         </p>
       </Briefing>

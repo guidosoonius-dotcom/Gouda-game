@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
@@ -9,10 +9,10 @@ import { useModel, url } from "@/components/canal/Kit";
 import { rng } from "@/components/canal/layout";
 import { useFigure } from "@/components/canal/Figure";
 import { sit } from "@/components/canal/poses";
-import { crane, endCrane } from "@/components/canal/crane";
 import { prefersStill } from "@/lib/still";
 import { TUNING } from "@/game/tuning";
-import { ROAD, surfaceAt, type RideSim } from "./sim";
+import { surfaceAt, type RideSim } from "./sim";
+import { lead } from "./arrive";
 import { coatMaterial, smoothed } from "./coat";
 import { Breath, Splash } from "./RideFx";
 import { Wheels } from "./Wheels";
@@ -73,20 +73,18 @@ function Horse({ sim }: { sim: React.RefObject<RideSim> }) {
   return <primitive object={root} position={[0, 0, HORSE_Z]} />;
 }
 
-/** Horse, wagon, the sacks on it (leaning with the load), the courier on the box, and the camera. */
+/** Horse, wagon, the sacks on it (leaning with the load) and the courier on the box. */
 export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
   const wagon = useModel("wagen");
   const zak = useModel("zak");
   const fig = useFigure("koerier");
-  const { camera } = useThree();
   const group = useRef<THREE.Group>(null);
   const load = useRef<THREE.Group>(null);
   const onCart = useRef<THREE.InstancedMesh>(null);
   const fallen = useRef<THREE.InstancedMesh>(null);
-  const look = useRef(new THREE.Vector3());
-  const eye = useRef(new THREE.Vector3(0, 0, 999));
-  const aim = useRef(new THREE.Vector3());
   const body = useRef<THREE.Group>(null);
+  const team = useRef<THREE.Group>(null);
+  const axle = useMemo(() => wagon.getObjectByName("steer-front"), [wagon]);
   // the wagon bed on its springs: rattle from the surface, a jolt (height and roll) from holes and ramps
   const ride = useRef({ dist: 0, y: 0, vy: 0, roll: 0, vroll: 0, hits: 0 });
   const tmp = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), e: new THREE.Euler(), one: new THREE.Vector3(1, 1, 1), at: new THREE.Vector3() }), []);
@@ -111,6 +109,9 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
     if (!g) return;
     g.position.set(s.x, 0, s.z);
     g.rotation.y = Math.PI + s.yaw;
+    const ahead = lead(s);
+    team.current!.rotation.y = ahead;
+    if (axle) axle.rotation.y = ahead;
 
     // springs: a new hole or ramp hit kicks the bed down and sideways; the surface makes it rattle
     const r = ride.current;
@@ -175,31 +176,6 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
       const pull = 0.82 + (s.v / TUNING.ride.trot) * 0.12 + rattle * 0.8;
       fig.reach("Arm", side, g.localToWorld(seat.hand.set(out * 0.18, 1.67 + bedY, pull)), fig.dir(out, -1, 0, seat.pole));
     }
-
-    // camera: high three-quarter view from behind and to the right, a little ahead of the cart
-    const cam = eye.current;
-    const far = Math.abs(cam.z - s.z) > 40; // first frame, or a dev start further on
-    const ease = far ? 1 : 1 - Math.exp(-2.6 * dt);
-    const sway = prefersStill() ? 0 : Math.sin(performance.now() / 900) * 0.04;
-    // near the guard post, frame a little to the right so the soldier and the barrier's post are in view
-    // ...and at the end turn toward the mill on the left
-    const mill = Math.max(0, 1 - Math.abs(s.z - ROAD.millZ) / 30);
-    const post = Math.max(0, 1 - Math.abs(s.z - ROAD.barrierZ) / 30) * 2.6 - mill * 2.5;
-    // between the houses it swings over the road, so the gables on the right stay out of the picture
-    const town = Math.min(1, Math.max(0, (ROAD.barrierZ - 2 - s.z) / 12));
-    cam.x += (s.x * 0.5 + 3.9 - town * 2.7 + post - cam.x) * ease;
-    cam.y = 16.2 + mill * 6.5 + sway;
-    cam.z += (s.z + 16 + mill * 3 - cam.z) * ease;
-    look.current.x += (s.x * 0.6 + post - look.current.x) * ease;
-    look.current.z += (s.z - 2.5 - mill * 3 - look.current.z) * ease;
-    // the opening: low behind the wagon, looking into the sun; up it goes once the horse walks
-    if (far && s.z < -9) endCrane();
-    const up = crane(s.status === "ready", dt);
-    const drift = Math.sin(performance.now() / 5200) * 0.35;
-    camera.position.set(s.x - 3.9 + drift, 1.5 + sway * 0.5, s.z + 6.6).lerp(cam, up);
-    camera.position.y += Math.sin(up * Math.PI) * 1.6;
-    aim.current.set(s.x + 3.1, 1.95, s.z - 6.8).lerp(look.current, up);
-    camera.lookAt(aim.current);
   });
 
   return (
@@ -212,7 +188,9 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
           </group>
         </group>
         <Wheels sim={sim} cart={group} />
-        <Horse sim={sim} />
+        <group ref={team}>
+          <Horse sim={sim} />
+        </group>
         <primitive object={fig.root} />
       </group>
       <instancedMesh ref={fallen} args={[sack.geometry, sack.material, FALLEN_MAX]} castShadow receiveShadow frustumCulled={false} />

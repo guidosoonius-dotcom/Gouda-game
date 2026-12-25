@@ -13,8 +13,9 @@ interface Props {
   from: string;
   /** Direction the camera looks, as a rotation about Y: 0 is down -Z, -PI/2 is along +X. */
   yaw?: number;
-  /** Turns the painting alone, for a camera that only looks past it (the reflections keep their sun). */
-  turn?: number;
+  /** Turns the painting alone, for a camera that only looks past it (the reflections keep their sun). A function
+   *  when another part of it comes into view later on. */
+  turn?: number | (() => number);
   /** Distance of the painting from the camera; keep it inside the camera's far plane. */
   dist: number;
   width: number;
@@ -105,10 +106,11 @@ export function Sky({ from, yaw = 0, turn = 0, dist, width, height, y, env = 1, 
     const side = camera.position.x * sx + camera.position.z * sz;
     const ahead = camera.position.x * -sz + camera.position.z * sx;
     g.position.set(sx * side * follow - sz * ahead, 0, sz * side * follow + sx * ahead);
+    g.rotation.y = yaw + (typeof turn === "function" ? turn() : turn);
   });
 
   return (
-    <group ref={rig} rotation-y={yaw + turn}>
+    <group ref={rig}>
       <mesh position={[0, y, -dist]} renderOrder={-10} material={material}>
         <planeGeometry args={[width, height]} />
       </mesh>

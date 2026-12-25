@@ -12,6 +12,10 @@ export const BRIDGE = ROAD.stretches.find((s) => s.kind === "brug")!;
 export const TOWN = BRIDGE.to - 10;
 /** Pavements in town: how wide on either side, how high, and where the left one stops (the yard of the mill). */
 export const WALK = { left: 2.5, right: 4.6, high: 0.11, kerb: 0.17, leftTo: ROAD.millZ + 12 };
+/** The middle of the mill, left of the road past the finish: the wagon stops at its doors (`arrive.ts`). */
+export const MILL = { x: -HW - 9.4, z: ROAD.millZ - 22 };
+/** The gable of the mill house: its loading doors look out on the road, with the hoist above them. */
+export const DOORS = { x: MILL.x + 3.5, z: MILL.z + 7.9 };
 /** Ditches between the fields, to the right of the road: where they run (z). */
 export const DITCHES = [-12, -64, -112, -164];
 /** A low winter sun after noon: ahead and 30° to the right (the road runs south to Gouda), 25° up. */

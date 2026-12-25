@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { AnimatePresence } from "motion/react";
-import type * as THREE from "three";
+import * as THREE from "three";
 import { echoesFor } from "@/game/choices";
 import { rideStars } from "@/game/stars";
 import { TUNING } from "@/game/tuning";
@@ -14,10 +14,14 @@ import { craning, wakeUp } from "@/components/canal/crane";
 import { buzz } from "@/lib/buzz";
 import { intensity } from "@/lib/music";
 import { isFrozen, useRelease } from "@/lib/pause";
+import { prefersStill } from "@/lib/still";
 import { Cinema, Night } from "@/components/canal/Night";
 import { PauseLayer } from "@/components/ui/PauseLayer";
 import { GameCanvas, type Grade } from "@/components/canal/GameCanvas";
+import { arrive, arrived, yardView } from "./arrive";
+import { DriveIn } from "./DriveIn";
 import { SUN } from "./land";
+import { RideCamera } from "./RideCamera";
 import { RideCart } from "./RideCart";
 import { RideHud, RIDE_HUD_START, type RideHudState } from "./RideHud";
 import { RidePeople } from "./RidePeople";
@@ -34,6 +38,8 @@ interface Input {
 const CAMERA = { fov: 42, near: 0.5, far: 460, position: [4.5, 15, 15] as [number, number, number] };
 /** Clear February weather with a low sun: warm light, blue shade, a little haze over the fields. */
 const GRADE: Grade = { contrast: 1.18, saturate: 1.04, split: 0.55, lift: [0.018, 0.020, 0.026], air: { mist: 0.0016, height: 2.2, mistColor: "#cfcac0", sun: SUN, glow: "#ffdca6", scatter: 0.55, focus: 4 } };
+/** The middle of the shadows once the camera is down in the yard of the mill. */
+const YARD = new THREE.Vector3(-6, 0, ROAD.millZ - 13);
 /** Seconds the soldier takes to count the load. */
 const COUNT_TIME = 4.2;
 
@@ -53,6 +59,7 @@ function Loop({ sim, input, counting, running, oneButton, onHud, onEvent }: {
     const s = sim.current;
     const dt = isFrozen() || craning() ? 0 : Math.min(delta, 0.05);
     if (!running.current && s.status === "play") return;
+    arrive(s, dt);
     intensity(rideDanger(s));
     if (s.status === "control") {
       counting.current += dt / COUNT_TIME;
@@ -166,7 +173,9 @@ export function RideGame() {
         finishTask("ch6.gegeven", gave);
         scoreGame(7, rideStars(s.fallen.length));
         setResult((r) => ({ ...r, outcome, kept: s.kept, onCart: s.onCart, given: s.given, fallen: s.fallen.length }));
-        setPhase("done");
+        // into the yard of the mill first; the story follows when the wagon stands at the doors
+        if (prefersStill()) (arrived(s), setPhase("done"));
+        else setPhase("arrive");
       }
     },
     [finishTask, scoreGame, release],
@@ -187,7 +196,7 @@ export function RideGame() {
         <fog attach="fog" args={["#bfc0ba", 40, 260]} />
         <Night
           moon={SUN}
-          focus={(out) => out.set(sim.current.x, 0, sim.current.z - 6)}
+          focus={(out) => out.set(sim.current.x, 0, sim.current.z - 6).lerp(YARD, yardView(sim.current))}
           extent={26}
           keyColor="#ffdcac"
           keyIntensity={5}
@@ -197,8 +206,9 @@ export function RideGame() {
           hemi={["#bfd1ea", "#8a7b63", 1.7]}
           skyEnv={false}
         />
-        <RideWorld barrier={barrier} />
+        <RideWorld sim={sim} barrier={barrier} />
         <RideCart sim={sim} />
+        <RideCamera sim={sim} />
         <RidePeople sim={sim} counting={counting} barrier={barrier} />
         <Loop sim={sim} input={input} counting={counting} running={running} oneButton={oneButton} onHud={setHud} onEvent={onEvent} />
       </>
@@ -214,9 +224,10 @@ export function RideGame() {
       <Cinema vignette={0.42} shade="30,24,18" grain={0.09} />
       {/* the HUD first: its drag area fills the screen, and the pause button must stay on top of it */}
       {phase === "play" && <RideHud hud={hud} oneButton={oneButton} onSteer={steer} onHold={hold} />}
-      <PauseLayer active={phase === "play"} title="De rit naar de molen" onRestart={start} />
+      <PauseLayer active={phase === "play" || phase === "arrive"} title="De rit naar de molen" onRestart={start} />
       <AnimatePresence>
-        {phase !== "play" && (
+        {phase === "arrive" && <DriveIn key="arrive" sim={sim} onDone={() => setPhase("done")} />}
+        {phase !== "play" && phase !== "arrive" && (
           <RideOverlay
             key={phase}
             phase={phase}

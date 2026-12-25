@@ -4,6 +4,7 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useModel } from "@/components/canal/Kit";
+import { lead } from "./arrive";
 import { ROAD, type RideSim } from "./sim";
 
 /** Axle ends of the wagon in its own frame (its front is +Z); the front wheels are the smaller ones. */
@@ -45,12 +46,15 @@ export function Wheels({ sim, cart }: { sim: React.RefObject<RideSim>; cart: Rea
     const dt = Math.min(delta, 0.05);
     run.current += sim.current.v * dt;
     const { m, q, t, at, s, x, y } = tmp;
+    const turn = lead(sim.current);
     WHEELS.forEach((w, i) => {
       const low = cart.current ? dip(cart.current.localToWorld(at.set(w.x, 0, w.z)).x, at.z) : 0;
       drop.current[i] += (low - drop.current[i]) * (1 - Math.exp(-22 * dt));
       q.setFromAxisAngle(x, run.current / w.r);
       if (w.x < 0) q.multiply(t.setFromAxisAngle(y, Math.PI)); // the hub cap points outward on both sides
-      ref.current!.setMatrixAt(i, m.compose(at.set(w.x, w.r - drop.current[i], w.z), q, s.setScalar(w.r)));
+      at.set(w.x, w.r - drop.current[i], w.z);
+      if (w.z > 0) (q.premultiply(t.setFromAxisAngle(y, turn)), at.applyAxisAngle(y, turn)); // the front axle turns with the horse
+      ref.current!.setMatrixAt(i, m.compose(at, q, s.setScalar(w.r)));
     });
     ref.current!.instanceMatrix.needsUpdate = true;
   });

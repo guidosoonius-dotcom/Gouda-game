@@ -7,10 +7,11 @@ import { NOISE, STOF } from "@/components/canal/surface";
 import { SLOPE } from "@/components/canal/library";
 import { TUNING } from "@/game/tuning";
 import { useGameStore } from "@/store/useGameStore";
-import { BRIDGE, DITCHES, HW, SHADOW, sunFlat, TOWN, useLand, WALK } from "./land";
+import { BRIDGE, DITCHES, DOORS, HW, SHADOW, sunFlat, TOWN, useLand, WALK } from "./land";
 import { ROAD } from "./sim";
 
 const paved = ROAD.stretches.filter((s) => s.kind === "keien");
+const f = (v: number) => v.toFixed(2);
 
 const PARS = /* glsl */ `
 varying vec3 vGround;
@@ -120,6 +121,10 @@ gWet = smoothstep(0.6, 1.0, slip);
 float wob = (vnoise(vec2(p.y * 1.3, side * 5.0)) - 0.5) * 0.34 + (rag - 0.5) * 0.22;
 float road = smoothstep(-0.16, 0.12, 0.16 + wob - out2);
 road = mix(road, step(out2, 0.0), town);
+// the yard of the mill is paved up to the doors: at its edges the setts sink away into the earth
+float apron = 0.0;
+if (p.y < uTown.y && side < 0.0) apron = smoothstep(0.0, 1.5, min(p.x - (${f(DOORS.x - 1)}), 7.0 - abs(p.y - (${f(DOORS.z - 1.5)}))) + (rag - 0.5) * 2.0 + (broad.x - 0.5) * 2.5);
+road = max(road, apron);
 float rut = 0.0;
 if (road > 0.001) {
   float dryer = broad.w;
@@ -138,7 +143,7 @@ if (road > 0.001) {
   if (pave > 0.001) {
     // setts: where the paved stretch begins the sand still covers them and only the heads show
     Stof k = setts(m, mdx, mdy);
-    float shows = smoothstep(0.0, 0.3, pave * 1.55 - (1.0 - k.h) * 0.85 - (1.0 - smoothstep(0.0, 0.5, -out2 + wob)) * 0.8 * (1.0 - town));
+    float shows = smoothstep(0.0, 0.3, pave * mix(step(out2, 0.3), 1.0, apron) * 1.55 - (1.0 - k.h) * 0.85 - (1.0 - smoothstep(0.0, 0.5, -out2 + wob)) * 0.8 * (1.0 - town) * (1.0 - apron));
     vec3 stone = k.col * vec3(0.150, 0.136, 0.120) * (0.72 + 0.5 * big);
     // earth in the joints, polished heads where the wheels run
     stone = mix(vec3(0.050, 0.040, 0.030), stone, smoothstep(0.12, 0.5, k.h));
@@ -193,7 +198,7 @@ if (town > 0.001 && out2 > 0.0) {
 // --- what is left of the snow: grubby and full of holes, along the road, in the lee of the kerb, in the fields
 float drift = 0.52 * far.y + 0.26 * broad.w + 0.22 * mid.w;
 float cover = smoothstep(0.58, 0.90, drift) * (1.0 - road) * (1.0 - town);
-float edge = exp(-sq((out2 - 0.42 - (mid.x - 0.5) * 1.1) * 1.9)) * 0.8 * smoothstep(0.50, 0.80, 0.55 * broad.x + 0.45 * mid.y) * (1.0 - town);
+float edge = exp(-sq((out2 - 0.42 - (mid.x - 0.5) * 1.1) * 1.9)) * 0.8 * smoothstep(0.50, 0.80, 0.55 * broad.x + 0.45 * mid.y) * (1.0 - town) * (1.0 - apron);
 // swept off the street against the kerb, and what slid off the roofs along the walls: heaps, not a line
 float along = p.y + (mid.y - 0.5) * 0.8;
 float heap = smoothstep(0.50, 0.78, 0.6 * vnoise(vec2(along * 0.34, side * 4.0 + 1.0)) + 0.4 * vnoise(vec2(along * 1.1, side * 9.0 + 3.0)));
@@ -237,7 +242,7 @@ export function useGroundMaterial() {
         uHoles: { value: ROAD.holes.map((h) => new THREE.Vector3(h.x, h.z, h.r)) },
         uPaved: { value: paved.map((s) => new THREE.Vector2(s.from, s.to)) },
         uDitches: { value: DITCHES },
-        uTown: { value: new THREE.Vector3(TOWN, WALK.leftTo, -HW) },
+        uTown: { value: new THREE.Vector3(TOWN, WALK.leftTo, 0) }, // left of the middle the kerb ends at the yard
         uSun: { value: new THREE.Vector3(sunFlat.x, sunFlat.y, SHADOW) },
       });
       shader.vertexShader = shader.vertexShader
