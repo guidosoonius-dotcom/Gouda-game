@@ -1,59 +1,25 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
-import { useTexture } from "@react-three/drei";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Instanced, Model, place, preload, useModel, type ModelName } from "@/components/canal/Kit";
 import { kitBox } from "@/components/canal/kitBox";
 import { rng } from "@/components/canal/layout";
 import { MATERIALS, setPlace } from "@/components/canal/materials";
+import { preloadMoves } from "@/components/canal/moves";
 import { Plants, type Plant } from "@/components/canal/Plants";
+import { Sky } from "@/components/canal/Sky";
 import { ROAD } from "./sim";
-import { BRIDGE, DITCHES, HW, TOWN } from "./groundMaterial";
+import { BRIDGE, DITCHES, HW, preloadLand, TOWN, WALK } from "./land";
 import { Ground, usePlanks } from "./RideGround";
 
 const GABLES: ModelName[] = ["gevel_trap", "gevel_klok", "gevel_tuit"];
-preload([...GABLES, "boom_kaal", "knotwilg", "dakhuis", "wachtpost", "molen", "zak", "wagen", "paard", "handkar", "lantaarn", "koerier", "man", "vrouw", "soldaat", "moves", "slagboom", "schilderhuis", "zandzakken", "prikkeldraad", "zijspan", "aanplakbord"]);
+preload([...GABLES, "boom_kaal", "knotwilg", "boerderij", "wachtpost", "molen", "zak", "wagen", "wiel", "paard", "handkar", "lantaarn", "koerier", "soldaat", "moves", "slagboom", "schilderhuis", "zandzakken", "prikkeldraad", "zijspan", "aanplakbord", "baret", "hoofddoek", "meisje", "winterjas", "oma", "schipper", "fiets", "tjalk"]);
+preloadMoves();
+preloadLand();
 
 const CHUNK = 48;
-
-/**
- * The sky of a grey February noon: a generated painting of a polder under low cloud, hung far behind
- * the road (it follows the camera), and the same picture as the environment map.
- */
-function RideSky() {
-  const { gl, scene, camera } = useThree();
-  const sky = useTexture("/img/rit/sky.webp");
-  const follow = useRef<THREE.Group>(null);
-  useMemo(() => void (sky.colorSpace = THREE.SRGBColorSpace), [sky]);
-  useEffect(() => {
-    const pmrem = new THREE.PMREMGenerator(gl);
-    const equirect = sky.clone();
-    equirect.mapping = THREE.EquirectangularReflectionMapping;
-    equirect.needsUpdate = true;
-    const env = pmrem.fromEquirectangular(equirect);
-    scene.environment = env.texture;
-    scene.environmentIntensity = 0.9;
-    if (process.env.NODE_ENV !== "production") Object.assign(window, { __gl: gl, __scene: scene });
-    return () => {
-      scene.environment = null;
-      env.dispose();
-      equirect.dispose();
-      pmrem.dispose();
-    };
-  }, [gl, scene, sky]);
-  useFrame(() => follow.current?.position.set(camera.position.x * 0.9, 0, camera.position.z));
-  return (
-    <group ref={follow}>
-      <mesh position={[0, 52, -230]} renderOrder={-10}>
-        <planeGeometry args={[620, 266]} />
-        <meshBasicMaterial map={sky} fog={false} depthWrite={false} toneMapped={false} />
-      </mesh>
-    </group>
-  );
-}
 
 /** The plank bridge over the ditch, with rails, and the guard post and barrier just past it. */
 function Bridge({ barrier }: { barrier: React.RefObject<THREE.Group | null> }) {
@@ -134,8 +100,13 @@ function Scenery() {
     const reeds: Plant[] = [];
     // last year's reed, bleached by the winter
     const reed = (x: number, y: number, z: number, s: number) => {
-      const tone = 0.85 + r() * 0.35;
+      const tone = 0.66 + r() * 0.3;
       reeds.push({ at: place(x, y, z, { yaw: r() * 6.28, s, sy: 0.85 + r() * 0.3 }), pick: Math.floor(r() * 4), tint: new THREE.Color(tone, tone * 0.95, tone * 0.86) });
+    };
+    // clumps of rush where nobody treads: round the willows, under the fence, on the bank
+    const rush = (x: number, z: number, s: number) => {
+      const tone = 0.42 + r() * 0.25;
+      reeds.push({ at: place(x, -0.08, z, { yaw: r() * 6.28, s, sy: 0.8 + r() * 0.4 }), pick: Math.floor(r() * 4), tint: new THREE.Color(tone, tone * (1.0 + r() * 0.12), tone * 0.72) });
     };
     const farms: THREE.Matrix4[] = [];
     const rows: THREE.Matrix4[][] = GABLES.map(() => []);
@@ -145,11 +116,22 @@ function Scenery() {
       if (r() < 0.55 && DITCHES.every((d) => Math.abs(d - z + 4) > 2.5)) trees.push(place(HW + 11 + r() * 18, 0, z - 4, { yaw: r() * 6.28, s: 0.8 + r() * 0.45 }));
     }
     // a willow now and then between the road and the water
-    for (let z = 2; z > BRIDGE.from + 6; z -= 19 + r() * 9) willows.push(place(-HW - 1.5, -0.05, z, { yaw: r() * 6.28, s: 0.72 + r() * 0.25 }));
+    for (let z = -13; z > BRIDGE.from + 6; z -= 19 + r() * 9) willows.push(place(-HW - 1.5, -0.05, z, { yaw: r() * 6.28, s: 0.72 + r() * 0.25 }));
     for (let z = 20; z > BRIDGE.from - 2; z -= 2.6 + r() * 2) reed(-HW - 1.6 - r() * 0.8, -0.1, z, 0.75 + r() * 0.45);
     // tufts along the ditches between the fields
     for (const d of DITCHES) for (let x = HW + 4.5; x < HW + 34; x += 1.6 + r() * 3.4) reed(x, -0.25, d + (r() < 0.5 ? 1 : -1) * 0.7, 0.4 + r() * 0.35);
-    for (const z of [-30, -95, -150]) farms.push(place(HW + 26 + r() * 10, 0, z, { yaw: Math.PI / 2 + (r() - 0.5) * 0.3 }));
+    for (const m of willows) for (let k = 0; k < 3; k++) rush(m.elements[12] + (r() - 0.5) * 1.6, m.elements[14] + (r() - 0.5) * 1.6, 0.26 + r() * 0.16);
+    for (let z = 22; z > BRIDGE.from + 3; z -= 1.3 + r() * 1.8) {
+      if (DITCHES.some((d) => Math.abs(d - z) < 1.9)) continue;
+      rush(HW + 5.9 + (r() - 0.5) * 0.9, z, 0.28 + r() * 0.2);
+      if (r() < 0.3) rush(HW + 1.3 + r() * 3, z, 0.22 + r() * 0.16);
+      if (r() < 0.3) rush(-HW - 1.7 - r() * 0.5, z, 0.22 + r() * 0.14);
+    }
+    // farms in the polder, with their trees; the living end looks toward the road
+    for (const [x, z, yaw] of [[36, -118, -0.55], [27, -176, -0.8]]) {
+      farms.push(place(HW + x, 0, z, { yaw }));
+      for (let k = 0; k < 5; k++) trees.push(place(HW + x - 13 + k * 7 + r() * 3, 0, z - 12 - r() * 7, { yaw: r() * 6.28, s: 1.1 + r() * 0.5 }));
+    }
     for (const side of [1, -1]) {
       for (let z = TOWN; z > ROAD.millZ - 40; ) {
         const kind = Math.floor(r() * 3);
@@ -157,19 +139,19 @@ function Scenery() {
         const zc = z - w / 2;
         z -= w + 0.03;
         if (side < 0 && zc < ROAD.millZ + 10) continue;
-        // the right row stands back: from the camera's side its gables would hide the road
-        rows[kind].push(place(side > 0 ? HW + 3.4 : -(HW + 2.4), 0, zc, { yaw: side > 0 ? 0 : Math.PI, sy: 0.92 + r() * 0.2 }));
+        // the right row stands back and is low: its gables draw their shadows on half of the street
+        rows[kind].push(place(side > 0 ? HW + WALK.right : -(HW + WALK.left), WALK.high - 0.02, zc, { yaw: side > 0 ? 0 : Math.PI, sy: side > 0 ? 0.6 + r() * 0.2 : 0.92 + r() * 0.2 }));
       }
     }
-    return { trees, willows, reeds, farms, rows, lamps: [TOWN - 8, TOWN - 34].map((z, i) => place((i % 2 ? 1 : -1) * (HW + 0.4), 0, z)) };
+    return { trees, willows, reeds, farms, rows, lamps: [TOWN - 8, TOWN - 34].map((z, i) => place((i % 2 ? 1 : -1) * (HW + 0.5), WALK.high - 0.02, z)) };
   }, []);
   return (
     <>
       <Instanced name="boom_kaal" placements={p.trees} chunk={CHUNK} />
       <Instanced name="knotwilg" placements={p.willows} chunk={CHUNK} />
       <Fence />
-      <Plants kind="reed" plants={p.reeds} chunk={CHUNK} />
-      <Instanced name="dakhuis" placements={p.farms} />
+      <Plants kind="reed" plants={p.reeds} chunk={CHUNK} shadow />
+      <Instanced name="boerderij" placements={p.farms} />
       {GABLES.map((name, i) => (
         <Instanced key={name} name={name} placements={p.rows[i]} chunk={CHUNK} />
       ))}
@@ -186,7 +168,8 @@ export function RideWorld({ barrier }: { barrier: React.RefObject<THREE.Group | 
   }, []);
   return (
     <group>
-      <RideSky />
+      {/* the painting is seen in the opening only: its sun hangs on the side the light comes from */}
+      <Sky from="rit" turn={-0.32} dist={300} width={300} height={240} y={104} env={0.95} haze="#c6c2b4" hazeTop={0.16} />
       <Ground />
       <Bridge barrier={barrier} />
       <Scenery />

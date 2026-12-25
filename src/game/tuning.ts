@@ -184,9 +184,18 @@ export const TUNING = {
     /** Someone at the roadside steps up when the horse is this close (m). */
     askAhead: 4,
     /** The soldier keeps keepBase + keepPerMissing per sack missing; from heldFrom missing he writes it up as suspect. */
-    /** Looks only: metres per repeat of the generated grass, sand and plank textures. */
+    /** Looks only. */
     look: {
-      grassTile: 3.6, sandTile: 3.2, plankTile: 1.8,
+      /** The ground's pictures (`assets/textures/ride.py`): metres per picture, and metres their heights span. */
+      ground: [
+        { name: "weg", size: [3.68, 3.4], rise: 0.0701 },
+        { name: "berm", size: [2.6, 2.6], rise: 0.0203 },
+        { name: "keien", size: [1.62, 1.8], rise: 0.013 },
+      ],
+      /** Metres per repeat of the planks of the bridge. */
+      plankTile: 1.8,
+      /** Seconds the opening shot takes to rise to the view you play from. */
+      crane: 3,
       /** The wagon bed on its springs: kick per hole or ramp, stiffness and damping, rattle per surface (m). */
       jolt: 0.9, spring: 70, springDamp: 7, rattleKeien: 0.035, rattleBrug: 0.022, rattleZand: 0.007,
       /** The horse's breath in the cold: seconds between puffs walking and trotting, and how long one lasts. */

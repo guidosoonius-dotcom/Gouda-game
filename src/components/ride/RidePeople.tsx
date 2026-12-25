@@ -1,44 +1,59 @@
 "use client";
 
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { useFigure, type FigureName } from "@/components/canal/Figure";
-import { Model, useModel } from "@/components/canal/Kit";
+import { useFigure, type CrowdName } from "@/components/canal/Figure";
+import { useModel } from "@/components/canal/Kit";
 import { stand } from "@/components/canal/poses";
+import { RidePassers, SUNLIT } from "./RidePassers";
 import { ROAD, type RideSim } from "./sim";
 
-/** Someone at the roadside: stands, turns to the cart when it comes close, and walks a few steps beside it while asking. */
-function Asker({ sim, index, name, scale, dx = 0 }: { sim: React.RefObject<RideSim>; index: number; name: FigureName; scale: number; dx?: number }) {
-  const fig = useFigure(name, scale);
+/** How close someone comes to the horse while asking, and how fast they walk there. */
+const BESIDE = { x: 1.55, z: -2.4 };
+const PACE = 1.35;
+
+/** Someone at the roadside: looks round, turns to the cart when it comes, and walks up to the horse to ask. */
+function Asker({ sim, index, name, scale = 1, dx = 0, dz = 0 }: { sim: React.RefObject<RideSim>; index: number; name: CrowdName; scale?: number; dx?: number; dz?: number }) {
+  const fig = useFigure(name, scale, SUNLIT);
   const a = ROAD.askers[index];
-  const st = useRef({ yaw: 0, phase: index * 2.1, walk: 0 });
-  useFrame((_, delta) => {
+  const st = useRef({ x: a.x + dx, z: a.z + dz, yaw: Math.PI, gone: 0, walk: 0 });
+  useFrame(({ clock }, delta) => {
     const s = sim.current;
+    const me = st.current;
     const dt = Math.min(delta, 0.05);
     const near = Math.abs(s.z - a.z) < 14;
     const asking = s.status === "ask" && s.asking === index;
-    // look at the horse while it is near, otherwise down the road toward town
-    const want = near ? Math.atan2(s.x - (a.x + dx), s.z - 3 - a.z) : Math.PI;
-    st.current.yaw += (want - st.current.yaw) * (1 - Math.exp(-3 * dt));
-    st.current.walk += ((asking ? 1 : 0) - st.current.walk) * (1 - Math.exp(-4 * dt));
-    st.current.phase += dt * 0.9 * st.current.walk;
-    fig.root.position.set(a.x + dx - Math.sign(a.x) * st.current.walk * 0.9, 0, a.z + dx * 0.6);
-    fig.root.rotation.y = st.current.yaw;
+    const side = Math.sign(a.x);
+    const tx = asking ? s.x + side * (BESIDE.x + Math.abs(dx) * 0.8) : a.x + dx;
+    const tz = asking ? s.z + BESIDE.z + dz : a.z + dz;
+    const far = Math.hypot(tx - me.x, tz - me.z);
+    const step = Math.min(far, PACE * dt);
+    if (far > 0.05) (me.x += ((tx - me.x) / far) * step), (me.z += ((tz - me.z) / far) * step), (me.gone += step);
+    me.walk += ((far > 0.12 ? 1 : 0) - me.walk) * (1 - Math.exp(-7 * dt));
+    // where they go, else at whoever holds the reins, else down the road
+    const want = far > 0.12 ? Math.atan2(tx - me.x, tz - me.z) : near ? Math.atan2(s.x - me.x, s.z - 0.6 - me.z) : Math.PI - side * 0.5;
+    me.yaw += Math.atan2(Math.sin(want - me.yaw), Math.cos(want - me.yaw)) * (1 - Math.exp(-4 * dt));
+    fig.root.visible = s.z - a.z < 50 && s.z - a.z > -14;
+    if (!fig.root.visible) return;
+    fig.root.position.set(me.x, 0, me.z);
+    fig.root.rotation.y = me.yaw;
     fig.begin();
-    fig.clip("walk", st.current.phase, st.current.walk * 0.5);
-    fig.blend(1 - st.current.walk * 0.5, stand);
+    fig.clip(asking && dx === 0 ? "talk" : "look", clock.elapsedTime + index * 2 + dx * 3);
+    fig.clip("walk", fig.steps("walk", me.gone), me.walk);
   });
   return <primitive object={fig.root} />;
 }
 
-/** The family from the city with an empty handcart, and a woman alone; whoever got a sack keeps it by them. */
+/** A man and a girl from the city with an empty handcart, and a woman alone; whoever got a sack keeps it by them. */
 function Askers({ sim }: { sim: React.RefObject<RideSim> }) {
+  const cart = useModel("handkar");
   const cartSack = useModel("zak");
   const footSack = useModel("zak");
   const given = useRef<THREE.Group>(null);
   const given2 = useRef<THREE.Group>(null);
   const before = useRef(0);
+  useLayoutEffect(() => void (cart.getObjectByName("Lading")!.visible = false), [cart]);
   useFrame(() => {
     const s = sim.current;
     // a sack shows up with whoever was asking when the count of given sacks went up
@@ -57,13 +72,15 @@ function Askers({ sim }: { sim: React.RefObject<RideSim> }) {
   const [g, w] = ROAD.askers;
   return (
     <>
-      <Asker sim={sim} index={0} name="man" scale={0.95} />
-      <Asker sim={sim} index={0} name="vrouw" scale={0.62} dx={-0.8} />
-      <Model name="handkar" position={[g.x + 0.1, 0, g.z - 2.6]} rotation-y={0.15} />
-      <group ref={given} position={[g.x + 0.1, 0.55, g.z - 2.4]} visible={false}>
-        <primitive object={cartSack} />
+      <Asker sim={sim} index={0} name="baret" />
+      <Asker sim={sim} index={0} name="meisje" dx={-0.75} dz={0.5} />
+      <group position={[g.x + 0.1, 0, g.z - 2.6]} rotation-y={0.15}>
+        <primitive object={cart} />
+        <group ref={given} position={[0, 0.69, -0.2]} visible={false}>
+          <primitive object={cartSack} />
+        </group>
       </group>
-      <Asker sim={sim} index={1} name="vrouw" scale={0.92} />
+      <Asker sim={sim} index={1} name="hoofddoek" />
       <group ref={given2} position={[w.x + 0.7, 0, w.z + 0.3]} rotation-y={1.2} visible={false}>
         <primitive object={footSack} />
       </group>
@@ -109,6 +126,7 @@ export function RidePeople({ sim, counting, barrier }: { sim: React.RefObject<Ri
     <>
       <Askers sim={sim} />
       <Soldier sim={sim} counting={counting} barrier={barrier} />
+      <RidePassers sim={sim} />
     </>
   );
 }

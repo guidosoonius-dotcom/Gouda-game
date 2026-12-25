@@ -64,6 +64,8 @@ MATERIALS = {
     "JuteDark": ("#7a6648", False),
     "Rubble": ("#6d5648", False),
     "Paper": ("#7f8a72", False),
+    "Thatch": ("#6e6453", False),
+    "Hay": ("#8f7c54", False),
 }
 
 

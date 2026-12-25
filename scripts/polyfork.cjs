@@ -13,12 +13,14 @@
 // `--quantize` stores positions, normals and colours as small integers (KHR_mesh_quantization, read by three
 // without a decoder): about half the size, for the flat-shaded props whose normals keep every face apart.
 // `--join` merges all parts into one mesh per material (for props that never move: one draw call each).
+// `--drop=wheel-` empties the meshes under every node whose name starts so (the nodes stay, to hang our own on).
 // Then add the model to `assets/polyfork.json`; `tests/polyfork.test.ts` checks that.
 const { spawnSync } = require("node:child_process");
 const { createRequire } = require("node:module");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
+const { slim } = require("./slim-glb.cjs");
 
 const ROOT = path.join(__dirname, "..");
 const [id, name, ...flags] = process.argv.slice(2);
@@ -90,6 +92,16 @@ async function paint(input, output, paints, lamps) {
   run("curl", ["-sSf", "-m", "120", "-o", raw, src]);
   let current = raw;
   if (opt("paint") || opt("lamp")) current = await paint(raw, path.join(tmp, "painted.glb"), opt("paint"), opt("lamp"));
+  if (opt("drop")) {
+    const root = spawnSync("npm", ["root", "-g"], { encoding: "utf8" }).stdout.trim();
+    const { NodeIO } = createRequire(path.join(root, "@gltf-transform", "cli", "package.json"))("@gltf-transform/core");
+    const io = new NodeIO();
+    const doc = await io.read(current);
+    const bare = (n) => (n.setMesh(null), n.listChildren().forEach(bare));
+    for (const n of doc.getRoot().listNodes()) if (n.getName().startsWith(opt("drop"))) bare(n);
+    current = path.join(tmp, "dropped.glb");
+    await io.write(current, doc);
+  }
   const clips = flag && flag.startsWith("--clips=") ? flag.slice(8).split(",") : null;
   if (clips) {
     const root = spawnSync("npm", ["root", "-g"], { encoding: "utf8" }).stdout.trim();
@@ -149,6 +161,7 @@ async function paint(input, output, paints, lamps) {
   run("gltf-transform", ["dedup", current, a]);
   run("gltf-transform", ["prune", a, out]);
   if (flags.includes("--quantize")) run("gltf-transform", ["quantize", out, out, "--quantize-position", "12", "--quantize-normal", "8", "--quantize-color", "8"]);
+  slim(out, !clips); // smaller numbers, and no motion clips on a still prop
   const kb = Math.round(fs.statSync(out).size / 1024);
   console.log(`${id} -> public/models/${name}.glb  ${kb} KB${kb > 250 ? "  OVER the 250 KB budget!" : ""}`);
   fs.rmSync(tmp, { recursive: true, force: true });

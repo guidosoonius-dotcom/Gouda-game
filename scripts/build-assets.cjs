@@ -89,7 +89,7 @@ for (const script of scripts) {
   run("gltf-transform", ["dedup", glb, glb]);
   // keep TEXCOORD_0: no model has image textures, but leaf cards get one in the game
   run("gltf-transform", ["prune", glb, glb, "--keep-leaves", "true", "--keep-attributes", glb.endsWith("boom.glb") ? "true" : "false"]);
-  if (!FIGURES.has(name)) slim(glb);
+  if (!FIGURES.has(name) || name === "moves") slim(glb);
   const kb = fs.statSync(glb).size / 1024;
   const info = inspect(glb);
   if (kb > MAX_KB) failed = true;

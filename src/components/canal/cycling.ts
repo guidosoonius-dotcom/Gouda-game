@@ -1,5 +1,8 @@
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Figure } from "./Figure";
+import { kitBox } from "./kitBox";
 import { sit } from "./poses";
 
 /** Where a rider touches the bicycle (`fiets.glb`), in the bicycle's own frame (it points toward -Z). */
@@ -46,4 +49,19 @@ export function pillion(fig: Figure, frame: THREE.Object3D) {
     const out = side === "Left" ? 1 : -1;
     fig.reach("Arm", side, frame.localToWorld(HAND.set(-out * 0.13, 1.12, 0.52)), fig.dir(out, -1, -0.3, POLE));
   }
+}
+
+/** Two canvas bags over the carrier, with their flaps. */
+export function usePanniers() {
+  const g = useMemo(() => {
+    const parts = [kitBox(0.3, 0.02, 0.34, "#5a4a34", "cloth").translate(0, 0.755, 0.7)];
+    for (const x of [-1, 1]) {
+      parts.push(kitBox(0.1, 0.27, 0.36, "#6b5a3f", "cloth").translate(x * 0.165, 0.6, 0.7));
+      parts.push(kitBox(0.025, 0.15, 0.37, "#54452f", "cloth").translate(x * 0.222, 0.67, 0.7));
+      for (const z of [-0.09, 0.09]) parts.push(kitBox(0.012, 0.13, 0.03, "#33271b", "cloth").translate(x * 0.238, 0.63, 0.7 + z));
+    }
+    return mergeGeometries(parts)!;
+  }, []);
+  useEffect(() => () => g.dispose(), [g]);
+  return g;
 }

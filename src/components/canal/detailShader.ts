@@ -49,6 +49,11 @@ gGlass = 0.0;
   // each face gets its own plane: u along the face, v up it (up the slope on a roof)
   vec3 t = abs(n.y) > 0.99 ? vec3(1.0, 0.0, 0.0) : normalize(cross(vec3(0.0, 1.0, 0.0), n));
   vec2 uv = vec2(dot(vPat, t), dot(vPat, cross(n, t)));
+  if (k == 10.0 || k == 12.0 || k == 13.0) {
+    // round and lumpy things: that plane would turn along with every curve and wring the picture out
+    vec3 a = abs(n);
+    uv = a.y > max(a.x, a.z) ? vPat.xz : a.x > a.z ? vPat.zy : vPat.xy;
+  }
   bool onPart = vPart.z > 0.0;
   bool loose = onPart && min(vPart.z, vPart.w) < 0.24;
   int layer = LAYER[int(k)];
@@ -157,12 +162,14 @@ gGlass = 0.0;
   else if (k == 14.0) dRough = 0.42 + 0.3 * mid.x;
   else if (k >= 10.0) dRough = 0.95;
   if (dWet > 0.0) dRough = mix(dRough < 0.0 ? 0.86 : dRough, 0.18, dWet);
-  if (uFrost > 0.0 && k != 5.0 && k != 15.0) {
-    // hoarfrost and remains of snow: on what lies flat, thicker in the hollows and joints
-    float lies = smoothstep(0.45, 0.9, n.y);
-    float white = uFrost * lies * smoothstep(0.5, 0.72, 0.5 * broad.w + 0.3 * mid.w + 0.2 * fine.y + 0.22 * low);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.76, 0.82), white * 0.85);
-    dRough = mix(dRough < 0.0 ? 0.86 : dRough, 0.8, white);
+  if (uFrost > 0.0 && (k == 1.0 || k == 2.0 || k == 4.0 || k == 7.0 || k == 10.0 || k == 13.0)) {
+    // what is left of the snow, on what lies flat or slopes a little: it shrinks back into the hollows
+    float lies = smoothstep(0.35, 0.75, n.y);
+    float left = 0.62 * broad.w + 0.38 * mid.w + 0.10 * (fine.y - 0.5) + 0.16 * low;
+    float white = lies * smoothstep(0.0, 0.055, left - 1.0 + 0.62 * uFrost);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.60, 0.64, 0.70) * (0.86 + 0.2 * fine.z), white);
+    gSlope *= 1.0 - 0.8 * white;
+    dRough = mix(dRough < 0.0 ? 0.86 : dRough, 0.72, white);
   }
   ${PANE}
 }`;

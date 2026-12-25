@@ -1,209 +1,268 @@
 "use client";
 
-import { useMemo } from "react";
-import { useThree } from "@react-three/fiber";
-import { useTexture } from "@react-three/drei";
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import { stof } from "@/components/canal/library";
+import { NOISE, STOF } from "@/components/canal/surface";
+import { SLOPE } from "@/components/canal/library";
 import { TUNING } from "@/game/tuning";
 import { useGameStore } from "@/store/useGameStore";
+import { BRIDGE, DITCHES, HW, SHADOW, sunFlat, TOWN, useLand, WALK } from "./land";
 import { ROAD } from "./sim";
 
-export const HW = ROAD.halfWidth;
-export const BRIDGE = ROAD.stretches.find((s) => s.kind === "brug")!;
-/** Where the town begins, just past the guard post. */
-export const TOWN = BRIDGE.to - 10;
-const NOISE = `
-  float rh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float rn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(rh(i), rh(i + vec2(1.0, 0.0)), f.x), mix(rh(i + vec2(0.0, 1.0)), rh(i + vec2(1.0, 1.0)), f.x), f.y); }`;
+const paved = ROAD.stretches.filter((s) => s.kind === "keien");
 
-export function tiled(t: THREE.Texture, gl: THREE.WebGLRenderer) {
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
-  t.needsUpdate = true;
-  return t;
+const PARS = /* glsl */ `
+varying vec3 vGround;
+varying float vUp;
+${NOISE}
+${STOF}
+uniform highp sampler2DArray uLand;
+#ifdef HIFI
+uniform highp sampler2DArray uLandRelief;
+#endif
+uniform vec2 uLandSize[3];
+uniform float uHW, uRut;
+uniform vec2 uBridge, uWalk;
+uniform vec3 uTown, uSun;
+uniform vec3 uHoles[${ROAD.holes.length}];
+uniform vec2 uPaved[${paved.length}];
+uniform float uDitches[${DITCHES.length}];
+float gPuddle, gWet, gSnow;
+vec2 gSlope;   // slopes along x and -z: of the material, and of holes and banks
+vec2 gTilt;
+float sq(float x) { return x * x; }
+
+// a picture of the ground at a place in metres; the coordinates may jump, their derivatives do not
+Stof landAt(int layer, vec2 q, vec2 dx, vec2 dy) {
+  Stof o;
+  o.col = textureGrad(uLand, vec3(q, float(layer)), dx, dy).rgb * 3.0;
+#ifdef HIFI
+  vec4 r = textureGrad(uLandRelief, vec3(q, float(layer)), dx, dy);
+  o.slope = (r.rg - 0.498) * ${(2 * SLOPE).toFixed(1)};
+  o.h = r.b;
+#else
+  o.slope = vec2(0.0);
+  o.h = clamp(dot(o.col, vec3(0.2126, 0.7152, 0.0722)) * 0.7, 0.0, 1.0);
+#endif
+  return o;
+}
+Stof blend(Stof a, Stof b, float k) { return Stof(mix(a.col, b.col, k), mix(a.slope, b.slope, k), mix(a.h, b.h, k)); }
+
+// loose ground: two pieces of the photo, the one that stands higher wins, so the repeat never shows
+Stof loose(int layer, vec2 m, vec2 mdx, vec2 mdy, vec2 other, float k) {
+  vec2 s = uLandSize[layer];
+  vec2 q = m / s + vec2(0.5, 0.0), dx = mdx / s * 0.8, dy = mdy / s * 0.8;
+  Stof a = landAt(layer, q, dx, dy), b = landAt(layer, q + other, dx, dy);
+  return blend(a, b, smoothstep(-0.12, 0.12, k * 1.6 - 0.8 + (b.h - a.h) * 0.7));
 }
 
-/** Ditches between the fields, to the right of the road: where they run (z) and how wide they are. */
-export const DITCHES = [-12, -64, -112, -164];
+// setts in running bond, 9 across and 12 courses: every stone is another one of the photo
+Stof setts(vec2 m, vec2 mdx, vec2 mdy) {
+  vec2 s = uLandSize[2];
+  vec2 q = m / s;
+  float row = floor(q.y * 12.0);
+  vec4 r = pick(vec2(q.x * 9.0 + 0.5 * mod(row + 1.0, 2.0), row));
+  return landAt(2, q + vec2(floor(r.x * 9.0) / 9.0, floor(r.y * 6.0) / 6.0), mdx / s * 0.8, mdy / s * 0.8);
+}
+`;
+
+const PAINT = /* glsl */ `
+vec2 p = vGround.xz;
+vec2 m = vec2(p.x, -p.y), mdx = dFdx(m), mdy = dFdy(m);
+vec4 far = vnoise4(p * 0.045), broad = vnoise4(p * 0.17 + 7.0), mid = vnoise4(p * 0.9 + 3.0), fine = vnoise4(p * 3.7);
+float big = far.x * 0.6 + broad.x * 0.4;
+float rag = fine.x * 0.6 + mid.x * 0.4;
+
+// water: the Gouwe on the left until the bridge, the ditch the bridge crosses, and the ditches between the fields
+float bank = uHW + 2.3 + (vnoise(vec2(p.y * 0.35, 3.0)) - 0.5) * 0.9 + (mid.y - 0.5) * 0.25;
+float river = p.y > uBridge.y ? -p.x - bank : -9.0;
+// the banks are straight under the bridge and ragged beside it
+vec2 nib = (vec2(vnoise(vec2(p.x * 0.42, 5.0)), vnoise(vec2(p.x * 0.42, 15.0))) - 0.5) * 1.7 + (mid.zw - 0.5) * 0.35;
+nib = (nib + 0.35) * smoothstep(0.35, 2.2, abs(p.x) - uHW);
+float ditch = min(p.y - uBridge.x - 1.2 + nib.x, uBridge.y - 1.2 - p.y + nib.y);
+float sloot = -9.0, beside = 1.0;
+for (int i = 0; i < ${DITCHES.length}; i++) {
+  float off = p.y - uDitches[i] - (vnoise(vec2(p.x * 0.05, 9.0)) - 0.5) * 3.0;
+  float w = 0.75 + (vnoise(vec2(p.x * 0.3, float(i) * 9.0)) - 0.5) * 0.5 - abs(off);
+  if (w > sloot) { sloot = w; beside = sign(off); }
+}
+sloot = min(sloot, p.x - uHW - 3.4);
+float shore = -max(max(river, ditch), sloot);
+if (shore < 0.0 && vUp > 0.5 && vGround.y < 0.05) discard;
+if (vGround.y > 0.05) shore = 9.0;
+
+float side = sign(p.x), walk = side > 0.0 ? uWalk.y : uWalk.x;
+float out2 = abs(p.x) - uHW;                                      // metres beyond the edge of the road
+float town = smoothstep(uTown.x + 2.6, uTown.x - 1.4, p.y + (rag - 0.5) * 2.0) * (1.0 - step(p.y, uTown.y) * step(p.x, uTown.z));
+gPuddle = 0.0;
+gWet = 0.0;
+gTilt = vec2(0.0);
+gSlope = vec2(0.0);
+
+// --- grass: each strip between two ditches was mown and grazed differently
+Stof g = loose(1, m, mdx, mdy, vec2(0.37, 0.61), broad.y);
+vec3 field = mix(vec3(0.150, 0.136, 0.062), vec3(0.186, 0.152, 0.080), vnoise(vec2(floor(p.y / 26.0) * 7.0, 3.0)));
+vec3 col = g.col * mix(field, vec3(0.112, 0.118, 0.048), smoothstep(0.55, 0.75, broad.z)) * (0.72 + 0.5 * big);
+gSlope = g.slope;
+float height = g.h * 0.35;
+// trodden and muddy toward the road, and wet clay where the bank goes down to the water
+float yard = step(p.y, uTown.y) * step(p.x, uTown.z) * smoothstep(0.30, 0.55, 0.5 * broad.y + 0.5 * mid.z + 0.12 * step(uTown.y - 24.0, p.y));   // carts turn in the yard of the mill
+float trod = max(smoothstep(1.1, 0.0, out2 + (mid.z - 0.5) * 1.1), yard);
+col = mix(col, g.col * vec3(0.150, 0.117, 0.080), trod * 0.75);
+float slip = clamp(1.0 - shore / 1.25, 0.0, 1.0);
+vec2 inland = river > max(ditch, sloot) ? vec2(1.0, 0.0) : vec2(0.0, ditch > sloot ? sign(uBridge.x + uBridge.y - 2.0 * p.y) : -beside);
+gTilt += inland * 0.7 * slip * smoothstep(0.0, 0.3, slip);
+col = mix(col, vec3(0.052, 0.041, 0.029) * (0.6 + 0.8 * g.h), smoothstep(0.62, 0.95, slip + (fine.y - 0.5) * 0.25));
+gWet = smoothstep(0.6, 1.0, slip);
+
+// --- the road
+float wob = (vnoise(vec2(p.y * 1.3, side * 5.0)) - 0.5) * 0.34 + (rag - 0.5) * 0.22;
+float road = smoothstep(-0.16, 0.12, 0.16 + wob - out2);
+road = mix(road, step(out2, 0.0), town);
+float rut = 0.0;
+if (road > 0.001) {
+  float dryer = broad.w;
+  Stof s = loose(0, m, mdx, mdy, vec2(0.0, 0.43), mid.w);
+  float along = 0.65 * vnoise(vec2(p.y * 0.23, side * 3.0 + 20.0)) + 0.35 * vnoise(vec2(p.y * 0.9, side * 7.0 + 40.0));
+  rut = exp(-sq((abs(p.x) - uRut) * 5.4));
+  s.slope *= 0.7;
+  vec3 sand = mix(vec3(1.0), s.col, 0.72) * vec3(0.226, 0.176, 0.126) * (0.76 + 0.46 * big);
+  float soak = clamp(rut * (0.55 + 0.6 * along) + smoothstep(0.62, 0.3, s.h) * 0.35 * (1.0 - dryer), 0.0, 1.0);
+  sand *= mix(1.0, 0.56, soak);
+  // here and there thaw water stands in a rut
+  float strip = smoothstep(0.0, 0.07, smoothstep(0.55, 0.85, along) * 0.8 - (1.0 - rut) * 0.75 - s.h * 0.4 - (fine.z - 0.5) * 0.25) * (1.0 - town);
+  Stof r = Stof(sand, s.slope, s.h);
+  float pave = 0.0;
+  for (int i = 0; i < ${paved.length}; i++) pave = max(pave, smoothstep(-1.4, 2.0, min(uPaved[i].x - p.y, p.y - uPaved[i].y) + (rag - 0.5) * 2.2));
+  if (pave > 0.001) {
+    // setts: where the paved stretch begins the sand still covers them and only the heads show
+    Stof k = setts(m, mdx, mdy);
+    float shows = smoothstep(0.0, 0.3, pave * 1.55 - (1.0 - k.h) * 0.85 - (1.0 - smoothstep(0.0, 0.5, -out2 + wob)) * 0.8 * (1.0 - town));
+    vec3 stone = k.col * vec3(0.150, 0.136, 0.120) * (0.72 + 0.5 * big);
+    // earth in the joints, polished heads where the wheels run
+    stone = mix(vec3(0.050, 0.040, 0.030), stone, smoothstep(0.12, 0.5, k.h));
+    r = blend(r, Stof(stone * (1.0 - 0.14 * rut), k.slope, k.h), shows);
+    soak = mix(soak, 0.34 + 0.3 * rut + 0.25 * (1.0 - k.h), shows);
+    strip *= 1.0 - shows;
+  }
+  // wet along the kerb
+  soak = max(soak, town * smoothstep(-0.5, -0.05, out2) * 0.8);
+  col = mix(col, r.col, road);
+  gSlope = mix(gSlope, r.slope, road);
+  height = mix(height, r.h, road);
+  gWet = mix(gWet, soak * 0.75, road);
+  gPuddle = strip * road;
+
+  // --- the potholes: broken edge, a wall that drops into the shade, mud, and at the bottom water with the sky in it
+  for (int i = 0; i < ${ROAD.holes.length}; i++) {
+    vec2 d = (p - uHoles[i].xy) / vec2(1.0, 0.76);
+    float l = length(d);
+    if (l > uHoles[i].z * 2.2) continue;
+    float R = uHoles[i].z * (0.9 + 0.3 * vnoise(d / (l + 1e-3) * 1.7 + float(i) * 13.0));
+    float crumbs = smoothstep(R * 1.95, R * 0.95, l + (rag - 0.5) * 0.35);
+    float inside = smoothstep(R * 1.03, R * 0.93, l);
+    float sun = dot(d, uSun.xy);
+    float rim = -sun + sqrt(max(R * R - l * l + sun * sun, 0.0));    // metres to the edge on the side of the sun
+    float shade = inside * smoothstep(0.46 * R, 0.22 * R, rim);
+    float pool = smoothstep(0.80 * R, 0.70 * R, l + (fine.w - 0.5) * 0.16 * R);
+    vec3 mud = vec3(0.092, 0.070, 0.049) * (0.55 + 0.7 * s.h);
+    col = mix(col, mud, crumbs * 0.72);
+    col = mix(col, mud * 0.62, inside);
+    col *= 1.0 - 0.6 * shade * (1.0 - pool);
+    gSlope = mix(gSlope, s.slope, crumbs * 0.8);
+    // the way up and down: over the pushed-up rim, down into the bowl
+    float t = clamp((l - R * 0.62) / (R * 0.4), 0.0, 1.0), e = (l - R * 1.1) / (0.16 * R);
+    gTilt += vec2(d.x, -d.y / 0.76) / max(l, 1e-3) * (1.6 * t * (1.0 - t) * 4.0 * (1.0 - pool) - 0.5 * e * exp(-e * e));
+    gWet = max(gWet, crumbs * 0.8);
+    gPuddle = max(gPuddle, pool);
+    height = mix(height, 0.2, crumbs);
+  }
+}
+
+// --- pavements in town: clinkers, dirty along the walls (the kerb in between is a real one)
+if (town > 0.001 && out2 > 0.0) {
+  Stof w = stofAt(4, m.yx * vec2(1.0, -1.0), vec2(0.0));
+  vec3 clinker = w.col * vec3(0.128, 0.100, 0.082) * (0.74 + 0.45 * big) * (1.0 - 0.5 * smoothstep(walk - 1.0, walk + 0.2, out2 + (mid.x - 0.5) * 0.5));
+  col = mix(col, clinker, town);
+  gSlope = mix(gSlope, vec2(-w.slope.y, w.slope.x), town);
+  height = mix(height, w.h, town);
+  gWet = mix(gWet, 0.25, town);
+}
+
+// --- what is left of the snow: grubby and full of holes, along the road, in the lee of the kerb, in the fields
+float drift = 0.52 * far.y + 0.26 * broad.w + 0.22 * mid.w;
+float cover = smoothstep(0.58, 0.90, drift) * (1.0 - road) * (1.0 - town);
+float edge = exp(-sq((out2 - 0.42 - (mid.x - 0.5) * 1.1) * 1.9)) * 0.8 * smoothstep(0.50, 0.80, 0.55 * broad.x + 0.45 * mid.y) * (1.0 - town);
+// swept off the street against the kerb, and what slid off the roofs along the walls: heaps, not a line
+float along = p.y + (mid.y - 0.5) * 0.8;
+float heap = smoothstep(0.50, 0.78, 0.6 * vnoise(vec2(along * 0.34, side * 4.0 + 1.0)) + 0.4 * vnoise(vec2(along * 1.1, side * 9.0 + 3.0)));
+float lee = town * heap * max(smoothstep(-0.75 - 0.5 * rag, -0.1, out2) * step(out2, 0.0), smoothstep(walk - 0.9 - 0.7 * rag, walk - 0.1, out2)) * 0.95;
+cover = max(max(cover, edge), lee) * (1.0 - smoothstep(0.35, 0.8, slip));
+float crumble = 0.5 * fine.x + 0.3 * vnoise(p * 9.0) + 0.2 * mid.z;
+float lies = cover * 1.05 - 0.75 * crumble - 0.40 * height + 0.06;
+gSnow = smoothstep(0.02, 0.16, lies) * (1.0 - gPuddle);
+// thin at the edge, where the earth shows through; trodden and dusty, whitest where it lies thick
+vec3 snow = mix(vec3(0.27, 0.26, 0.25), vec3(0.47, 0.50, 0.54), smoothstep(0.05, 0.42, lies)) * (0.72 + 0.5 * crumble);
+col = mix(col, snow, gSnow * mix(0.7, 1.0, smoothstep(0.1, 0.35, lies)));
+gSlope *= 1.0 - 0.94 * gSnow;
+gWet = max(gWet * (1.0 - gSnow), 0.6 * smoothstep(-0.12, 0.05, lies) * (1.0 - gSnow));
+
+gSlope *= 1.0 - gPuddle;
+gTilt *= 1.0 - gPuddle;
+col = mix(col * mix(1.0, 0.72, gWet), vec3(0.30, 0.32, 0.34), gPuddle);
+diffuseColor.rgb *= col;`;
 
 /**
- * One material paints the whole polder in world space, so nothing has a hard edge: winter grass with
- * frost in its hollows, the sandy road with two wheel ruts, cobbles whose stones stand out of the
- * sand where a paved stretch begins, brick pavements in town, the potholes (in sand and cobbles
- * alike), damp banks, and holes cut where the Gouwe and the ditches lie lower. With "Hoge
- * beeldkwaliteit" the brightness of the textures becomes relief.
+ * One material paints the whole polder in world space, so nothing has a hard edge: winter grass, the
+ * sand road with its two ruts, setts whose heads stand out of the sand where a paved stretch begins,
+ * clinkers on the pavements, the potholes, muddy banks, the last of the snow, and holes cut where the
+ * Gouwe and the ditches lie lower. The pictures are photographs with their own relief (`land.ts`).
  */
 export function useGroundMaterial() {
-  const { gl } = useThree();
   const hifi = useGameStore((s) => s.settings.hifi);
-  const [grass, sand, cobble] = useTexture(["/img/rit/gras.webp", "/img/rit/zand.webp", "/img/bike/cobble.webp"]);
-  return useMemo(() => {
-    const stone = tiled(cobble.clone(), gl);
-    tiled(grass, gl);
-    tiled(sand, gl);
-    const T = TUNING.ride.look;
-    const paved = ROAD.stretches.filter((s) => s.kind === "keien");
-    const m = new THREE.MeshStandardMaterial({ map: grass, roughness: 0.97, envMapIntensity: 0.6 });
-    if (hifi) m.defines = { RELIEF: "" };
+  const land = useLand(hifi);
+  const material = useMemo(() => {
+    const m = new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.75 });
+    m.defines = hifi ? { HIFI: "" } : {};
     m.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, {
-        uSand: { value: sand },
-        uCobble: { value: stone },
+      Object.assign(shader.uniforms, stof, {
+        uLand: { value: land.colour },
+        uLandRelief: { value: land.relief },
+        uLandSize: { value: TUNING.ride.look.ground.map((l) => new THREE.Vector2(l.size[0], l.size[1])) },
         uHW: { value: HW },
         uRut: { value: TUNING.ride.cartHalfWidth },
         uBridge: { value: new THREE.Vector2(BRIDGE.to, BRIDGE.from) },
-        uTile: { value: new THREE.Vector2(T.grassTile, T.sandTile) },
+        uWalk: { value: new THREE.Vector2(WALK.left, WALK.right) },
         uHoles: { value: ROAD.holes.map((h) => new THREE.Vector3(h.x, h.z, h.r)) },
         uPaved: { value: paved.map((s) => new THREE.Vector2(s.from, s.to)) },
         uDitches: { value: DITCHES },
-        uTown: { value: new THREE.Vector3(TOWN, ROAD.millZ + 12, -HW - 4) },
+        uTown: { value: new THREE.Vector3(TOWN, WALK.leftTo, -HW) },
+        uSun: { value: new THREE.Vector3(sunFlat.x, sunFlat.y, SHADOW) },
       });
       shader.vertexShader = shader.vertexShader
-        .replace("#include <common>", "#include <common>\nvarying vec3 vGround;")
-        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGround = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+        .replace("#include <common>", "#include <common>\nvarying vec3 vGround;\nvarying float vUp;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGround = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvUp = (modelMatrix * vec4(normal, 0.0)).y;");
       shader.fragmentShader = shader.fragmentShader
-        .replace(
-          "#include <common>",
-          `#include <common>
-          varying vec3 vGround;
-          uniform sampler2D uSand;
-          uniform sampler2D uCobble;
-          uniform float uHW, uRut;
-          uniform vec2 uBridge, uTile;
-          uniform vec3 uTown;
-          uniform vec3 uHoles[${ROAD.holes.length}];
-          uniform vec2 uPaved[${paved.length}];
-          uniform float uDitches[${DITCHES.length}];
-          float vPuddle;
-          float vDamp;
-          float vHeight;
-          vec3 gLift(vec3 pos, vec3 n, float h) {
-            vec3 sx = dFdx(pos), sy = dFdy(pos);
-            vec3 r1 = cross(sy, n), r2 = cross(n, sx);
-            float det = dot(sx, r1);
-            return normalize(abs(det) * n - sign(det) * (dFdx(h) * r1 + dFdy(h) * r2));
-          }
-          ${NOISE}`,
-        )
-        .replace(
-          "#include <map_fragment>",
-          `vec2 p = vGround.xz;
-          float big = rn(p * 0.045) * 0.6 + rn(p * 0.17 + 7.0) * 0.4;
-          float fine = rn(p * 2.3) * 0.6 + rn(p * 6.7) * 0.4;
-          // water: the Gouwe on the left until the bridge, the ditch the bridge crosses, and the ditches between the fields
-          float bank = uHW + 2.3 + (rn(vec2(p.y * 0.35, 3.0)) - 0.5) * 0.9;
-          float gouwe = -p.x - bank;
-          float ditch = min(p.y - uBridge.x - 1.2, uBridge.y - 1.2 - p.y);
-          float river = p.y > uBridge.y ? gouwe : -9.0;
-          float sloot = -9.0;
-          for (int i = 0; i < ${DITCHES.length}; i++) sloot = max(sloot, 0.75 + (rn(vec2(p.x * 0.3, float(i))) - 0.5) * 0.5 - abs(p.y - uDitches[i] - (rn(vec2(p.x * 0.05, 9.0)) - 0.5) * 3.0));
-          sloot = min(sloot, p.x - uHW - 3.4);
-          float wet = max(max(river, ditch), sloot);
-          if (wet > 0.0) discard;
-          vec3 g = texture2D(map, p / uTile.x).rgb;
-          vec3 g2 = texture2D(map, p.yx / (uTile.x * 3.1) + 0.37).rgb;
-          g = mix(g, g2, 0.4) * (0.72 + 0.48 * big);
-          // fields: each strip between two ditches was mown and grazed differently
-          g *= mix(vec3(0.92, 0.98, 0.86), vec3(1.08, 1.0, 0.88), rn(vec2(floor(p.y / 26.0), 3.0)));
-          // frost that the thin sun has not reached yet
-          float frost = smoothstep(0.5, 0.78, big * 0.75 + fine * 0.35) * smoothstep(0.02, 0.22, dot(g, vec3(0.333)));
-          g = mix(g, vec3(0.5, 0.54, 0.53), frost * 0.27);
-          vHeight = dot(g, vec3(0.333)) * 0.05;
-
-          // the road: sand with a ragged edge, two ruts where the wheels run, puddle-dark hollows
-          float side = sign(p.x) * 5.0;
-          float edge = uHW + 0.1 + (rn(vec2(p.y * 1.7, side)) - 0.5) * 0.3 + (rn(vec2(p.y * 6.0, side + 2.0)) - 0.5) * 0.16;
-          float road = 1.0 - smoothstep(edge - 0.25, edge + 0.12, abs(p.x));
-          vec3 sandTex = texture2D(uSand, p / uTile.y).rgb;
-          vec3 s = sandTex * vec3(0.78, 0.73, 0.66) * (0.84 + 0.28 * big);
-          float rut = exp(-pow(abs(p.x) - uRut, 2.0) * 34.0) * (0.6 + 0.4 * rn(p * vec2(1.5, 0.25)));
-          float crown = exp(-p.x * p.x * 1.4);
-          s *= (1.0 - 0.38 * rut) * (1.0 + 0.06 * crown);
-          float sandH = dot(sandTex, vec3(0.333)) * 0.06 - rut * 0.03;
-
-          // cobbles: the stones stand out of the sand; where a paved stretch begins or frays at the
-          // sides, sand still fills the joints and only the heads show
-          vec3 stoneTex = texture2D(uCobble, p / 3.1).rgb;
-          float head = smoothstep(0.015, 0.11, dot(stoneTex, vec3(0.333)));
-          float pave = 0.0;
-          for (int i = 0; i < ${paved.length}; i++) {
-            float along = min(uPaved[i].x - p.y, p.y - uPaved[i].y);
-            pave = max(pave, smoothstep(-1.6, 2.6, along + (fine - 0.5) * 1.6));
-          }
-          pave *= 1.0 - smoothstep(edge - 0.55, edge + 0.25, abs(p.x) + (fine - 0.5) * 0.4) * (1.0 - step(p.y, uTown.x + 1.0));
-          vec3 st = stoneTex * vec3(1.5, 1.44, 1.36) * (0.8 + 0.36 * big) * (1.0 - 0.16 * rut);
-          float shows = smoothstep(0.0, 0.32, pave * 1.5 - (1.0 - head) * 0.75);
-          float stones = shows * step(0.01, pave);
-          s = mix(s, st, stones);
-          float lay = mix(sandH, head * 0.05, stones);
-
-          // the holes: a ring of churned dark mud, a sharp wet lip, and a puddle that mirrors the sky
-          vPuddle = 0.0;
-          float mud = 0.0;
-          float lip = 0.0;
-          float sky = 1.0; // the far side of a puddle mirrors what stands behind it, the near side the sky
-          for (int i = 0; i < ${ROAD.holes.length}; i++) {
-            vec2 d = (p - uHoles[i].xy) / vec2(1.0, 0.72);
-            float l = length(d);
-            float r = uHoles[i].z * (0.92 + 0.26 * rn(d / (l + 1e-3) * 1.6 + float(i) * 3.1));
-            vPuddle = max(vPuddle, smoothstep(r, r * 0.84, l));
-            if (l < r) sky = smoothstep(-0.75, 0.15, d.y / r + 0.35 * (rn(vec2(p.x * 5.0, float(i))) - 0.5));
-            mud = max(mud, smoothstep(r * 1.8, r * 0.95, l) * (0.75 + 0.25 * rn(p * 5.0)));
-            lip = max(lip, exp(-pow((l - r) / (r * 0.1), 2.0)));
-          }
-          s = mix(s, mix(s, sandTex * 0.7, 0.6 * step(0.3, mud)) * vec3(0.54, 0.49, 0.43), mud * 0.9);
-          s *= 1.0 - (0.38 + 0.25 * stones) * lip;
-          s = mix(s, vec3(0.34, 0.35, 0.35) * mix(0.42, 1.1, sky), vPuddle);
-          lay = mix(lay, sandH - 0.05, mud) + lip * 0.03;
-
-          // the verge between road and grass is trodden and darker; the banks are damp mud
-          float verge = smoothstep(edge + 0.9, edge + 0.1, abs(p.x)) * (1.0 - road);
-          g = mix(g, g * vec3(0.78, 0.72, 0.62), verge * 0.7);
-          float damp = smoothstep(-0.9, 0.0, wet);
-          g = mix(g, vec3(0.13, 0.11, 0.085), damp * 0.8);
-          // in town the verges are cobbled up to the houses, dirty along the walls; the mill keeps its green
-          float town = smoothstep(uTown.x + 3.0, uTown.x - 2.0, p.y + (fine - 0.5) * 2.0) * (1.0 - step(p.y, uTown.y) * step(p.x, uTown.z));
-          // the pavement: a hardstone kerb with a joint every metre, then worn grey clinkers
-          float walkway = abs(p.x) - uHW;
-          float band = smoothstep(0.02, 0.05, walkway) * smoothstep(0.32, 0.29, walkway);
-          float kerbJoint = smoothstep(0.012, 0.03, abs(fract(p.y / 1.1) - 0.5) * 1.1 - 0.0);
-          vec3 kerb = vec3(0.3, 0.3, 0.285) * (0.75 + 0.5 * fine) * (0.8 + 0.3 * rn(vec2(floor(p.y / 1.1 + 0.5), side))) * mix(0.45, 1.0, kerbJoint);
-          vec3 slab = texture2D(uCobble, p.yx / 2.3).rgb;
-          float slabHead = smoothstep(0.015, 0.11, dot(slab, vec3(0.333)));
-          vec3 yard = mix(vec3(0.05, 0.047, 0.042), dot(slab, vec3(0.3, 0.59, 0.11)) * vec3(1.9, 1.84, 1.72), slabHead) * (0.72 + 0.4 * big);
-          yard *= mix(1.0, 0.6, smoothstep(1.6, 2.7, walkway)); // dirt gathers along the walls
-          yard *= mix(1.0, 0.45, smoothstep(0.42, 0.33, walkway));
-          yard = mix(yard, kerb, band);
-          head = mix(head, 1.0 + 0.6 * band, town * step(0.0, walkway));
-          g = mix(g, yard, town);
-          // the road ends sharp against the kerb, with a wet gutter; in the polder it frays
-          road = mix(road, 1.0 - smoothstep(0.02, 0.05, walkway), town);
-          s *= 1.0 - 0.4 * town * smoothstep(-0.45, -0.05, walkway);
-          vHeight = mix(mix(vHeight, head * 0.05, town), lay, road);
-          vDamp = max(damp, max(rut * 0.6, mud)) * 0.6 + 0.35 * stones * (1.0 - head);
-          diffuseColor.rgb *= mix(g, s, road);`,
-        )
+        .replace("#include <common>", `#include <common>\n${PARS}`)
+        .replace("#include <map_fragment>", PAINT)
         .replace(
           "#include <roughnessmap_fragment>",
-          `#include <roughnessmap_fragment>
-          roughnessFactor = mix(roughnessFactor, 0.42, clamp(vDamp, 0.0, 1.0));
-          roughnessFactor = mix(roughnessFactor, 0.04, vPuddle);`,
+          `float roughnessFactor = mix(mix(0.96, 0.46, clamp(gWet, 0.0, 1.0)), 0.7, gSnow);
+          roughnessFactor = mix(roughnessFactor, 0.035, gPuddle);`,
         )
-        .replace(
-          "#include <metalnessmap_fragment>",
-          `#include <metalnessmap_fragment>
-          metalnessFactor = mix(metalnessFactor, 0.8, vPuddle);`,
-        )
+        .replace("#include <metalnessmap_fragment>", "float metalnessFactor = 0.82 * gPuddle;")
         .replace(
           "#include <normal_fragment_maps>",
           `#include <normal_fragment_maps>
-          #ifdef RELIEF
-            normal = gLift(-vViewPosition, normal, vHeight * (1.0 - vPuddle) * smoothstep(60.0, 14.0, length(vViewPosition)));
-          #endif`,
+          if (vUp > 0.5) {
+            vec2 s = gSlope + gTilt;
+            normal = normalize((viewMatrix * vec4(-s.x, 1.0, s.y, 0.0)).xyz);
+          }`,
         );
     };
     return m;
-  }, [grass, sand, cobble, gl, hifi]);
+  }, [land, hifi]);
+  useEffect(() => () => material.dispose(), [material]);
+  return material;
 }

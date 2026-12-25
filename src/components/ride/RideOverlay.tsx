@@ -43,7 +43,8 @@ export function RideOverlay({ phase, hud, result, cast, onStart, onBack, onAnswe
 }) {
   const label = phase === "intro" ? "Februari 1945 · middag" : phase === "done" ? "Bij de molen" : phase === "control" || phase === "counted" ? "De brug · controle" : "Langs de weg";
   return (
-    <motion.div className="absolute inset-0 flex flex-col justify-end gap-4 bg-night/65 px-[22px] pb-[calc(26px+env(safe-area-inset-bottom))] text-parchment" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+    <motion.div className="absolute inset-0 flex flex-col justify-end text-parchment" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+      <div className="scrim flex flex-col gap-4 px-[22px] pb-[calc(26px+env(safe-area-inset-bottom))]">
       <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">{label}</span>
       {phase === "intro" && (
         <>
@@ -132,6 +133,7 @@ export function RideOverlay({ phase, hud, result, cast, onStart, onBack, onAnswe
             </button>
           </>
         )}
+      </div>
       </div>
     </motion.div>
   );

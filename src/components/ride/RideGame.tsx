@@ -14,6 +14,7 @@ import { isFrozen } from "@/lib/pause";
 import { Cinema, Night } from "@/components/canal/Night";
 import { PauseLayer } from "@/components/ui/PauseLayer";
 import { GameCanvas, type Grade } from "@/components/canal/GameCanvas";
+import { SUN } from "./land";
 import { RideCart } from "./RideCart";
 import { RideHud, RIDE_HUD_START, type RideHudState } from "./RideHud";
 import { RidePeople } from "./RidePeople";
@@ -28,10 +29,8 @@ interface Input {
 }
 
 const CAMERA = { fov: 42, near: 0.5, far: 460, position: [4.5, 15, 15] as [number, number, number] };
-/** A cold, slightly faded February day. */
-const GRADE: Grade = { contrast: 1.07, saturate: 0.88, split: 0.45, lift: [0.034, 0.029, 0.023], air: { mist: 0.0055, height: 2.6, mistColor: "#c3c4be", sun: [9, 6, -26], glow: "#f0dcb8", scatter: 0.6, focus: 4 } };
-/** A low winter sun at twenty past twelve: south (ahead, the road runs south to Gouda), a little west, about 25° up. */
-const SUN: [number, number, number] = [9, 13, -26];
+/** Clear February weather with a low sun: warm light, blue shade, a little haze over the fields. */
+const GRADE: Grade = { contrast: 1.18, saturate: 1.04, split: 0.55, lift: [0.018, 0.020, 0.026], air: { mist: 0.0016, height: 2.2, mistColor: "#cfcac0", sun: SUN, glow: "#ffdca6", scatter: 0.55, focus: 4 } };
 /** Seconds the soldier takes to count the load. */
 const COUNT_TIME = 4.2;
 
@@ -164,18 +163,18 @@ export function RideGame() {
   const scene = useMemo(
     () => (
       <>
-        <color attach="background" args={["#a9aaa6"]} />
-        <fog attach="fog" args={["#acaca6", 34, 230]} />
+        <color attach="background" args={["#b9bcbc"]} />
+        <fog attach="fog" args={["#bfc0ba", 40, 260]} />
         <Night
           moon={SUN}
           focus={(out) => out.set(sim.current.x, 0, sim.current.z - 6)}
           extent={26}
-          keyColor="#ffe6c2"
-          keyIntensity={2.7}
-          fillColor="#a9bccf"
-          fillIntensity={0.55}
-          ambient={["#c4ccd4", 0.32]}
-          hemi={["#d3dce6", "#857a62", 1.35]}
+          keyColor="#ffdcac"
+          keyIntensity={5}
+          fillColor="#9fb8d8"
+          fillIntensity={0.5}
+          ambient={["#b9c8dd", 0.38]}
+          hemi={["#bfd1ea", "#8a7b63", 1.7]}
           skyEnv={false}
         />
         <RideWorld barrier={barrier} />

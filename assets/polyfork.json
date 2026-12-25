@@ -63,7 +63,8 @@
       "file": "wagen.glb",
       "credit": "Polyfork (polyfork.dev), Four-Wheel Wagon; free for use in games, mesh files CC BY 4.0",
       "page": "https://polyfork.dev/asset/four-wheel-wagon-adb946",
-      "date": "2026-12-19"
+      "date": "2026-12-25",
+      "changes": "without its wheels (ours are wiel.glb)"
     },
     {
       "id": "checkpoint-barrier-pole-59c197",
@@ -107,14 +108,6 @@
       "file": "aanplakbord.glb",
       "credit": "Polyfork (polyfork.dev), Public Notice Board; free for use in games, mesh files CC BY 4.0",
       "page": "https://polyfork.dev/asset/public-notice-board-d21c89",
-      "date": "2026-12-20"
-    },
-    {
-      "id": "sandbag-wall-section-7075ee",
-      "name": "Sandbag Wall Section (zandzakken)",
-      "file": "zandzakken.glb",
-      "credit": "Polyfork (polyfork.dev), Sandbag Wall Section; free for use in games, mesh files CC BY 4.0",
-      "page": "https://polyfork.dev/asset/sandbag-wall-section-7075ee",
       "date": "2026-12-20"
     },
     {

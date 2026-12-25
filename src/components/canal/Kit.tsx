@@ -15,10 +15,10 @@ const NAMES = [
   "kade", "schouw", "ophaalbrug", "sluisdeur", "soldaat", "zoeklicht", "lantaarn", "boom", "fiets",
   "meerpaal", "wachtpost", "vracht", "gevel_trap", "gevel_klok", "gevel_tuit",
   "dakhuis", "schoorsteen", "koerier", "sintjan", "uitkijk", "man", "vrouw", "puin", "ruine", "schuilkelder",
-  "gevel_trap_schade", "gevel_klok_schade", "gevel_tuit_schade", "vliegtuig", "handkar", "eend", "duif", "moves", "dakhuis_steil", "dakhuis_plat", "boom_kaal", "knotwilg", "waag", "zalm", "zak", "molen",
+  "gevel_trap_schade", "gevel_klok_schade", "gevel_tuit_schade", "vliegtuig", "handkar", "eend", "duif", "moves", "dakhuis_steil", "dakhuis_plat", "boom_kaal", "knotwilg", "waag", "zalm", "zak", "molen", "zandzakken", "wiel", "boerderij",
   // from Polyfork (assets/polyfork.json), imported with scripts/polyfork.cjs
   "windvaan", "dakladder", "waslijn", "ton", "dakluik", "kat", "wagen", "paard",
-  "slagboom", "schilderhuis", "zijspan", "verduisterlamp", "aanplakbord", "zandzakken", "prikkeldraad",
+  "slagboom", "schilderhuis", "zijspan", "verduisterlamp", "aanplakbord", "prikkeldraad",
   // from the drone game (assets/dronegame.json): people (`usePerson`), boats and birds (`Things.tsx`)
   "heer", "ambtenaar", "winterjas", "schipper", "oma", "baret", "hoofddoek", "meisje", "jongen", "tjalk", "sloep", "zwaan", "eendin",
 ] as const;

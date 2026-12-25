@@ -12,6 +12,8 @@ interface Props {
   from: string;
   /** Direction the camera looks, as a rotation about Y: 0 is down -Z, -PI/2 is along +X. */
   yaw?: number;
+  /** Turns the painting alone, for a camera that only looks past it (the reflections keep their sun). */
+  turn?: number;
   /** Distance of the painting from the camera; keep it inside the camera's far plane. */
   dist: number;
   width: number;
@@ -35,7 +37,7 @@ interface Props {
  * shows an edge; the clouds slide and slowly change shape. The whole sky around it becomes the
  * environment map, so water, wet stones and glass reflect these clouds rather than a flat colour.
  */
-export function Sky({ from, yaw = 0, dist, width, height, y, env = 1, tint = "#ffffff", sat = 1, haze, hazeTop = 0.4, follow = 1 }: Props) {
+export function Sky({ from, yaw = 0, turn = 0, dist, width, height, y, env = 1, tint = "#ffffff", sat = 1, haze, hazeTop = 0.4, follow = 1 }: Props) {
   const { gl, scene, camera } = useThree();
   const [sky, around] = useTexture([`/img/${from}/sky.webp`, `/img/${from}/sky_env.webp`]);
   const rig = useRef<THREE.Group>(null);
@@ -103,7 +105,7 @@ export function Sky({ from, yaw = 0, dist, width, height, y, env = 1, tint = "#f
   });
 
   return (
-    <group ref={rig} rotation-y={yaw}>
+    <group ref={rig} rotation-y={yaw + turn}>
       <mesh position={[0, y, -dist]} renderOrder={-10} material={material}>
         <planeGeometry args={[width, height]} />
       </mesh>

@@ -94,7 +94,8 @@ function useWater(moonAt: [number, number, number]) {
               vec2 d = p - r.xy;
               float l = length(d) + 0.001;
               float R = 0.25 + r.z * (1.7 + 2.4 * r.w);
-              float w = exp(-pow((l - R) / 0.24, 2.0)) * (1.0 - r.z);
+              float near = (l - R) / 0.24;
+              float w = exp(-near * near) * (1.0 - r.z);
               slope += d / l * cos((l - R) * 15.0) * w * (0.28 + r.w);
             }
             // the wake: two arms trailing from the bow, with the churned water between them
@@ -109,7 +110,8 @@ function useWater(moonAt: [number, number, number]) {
             slope += vec2(sign(q.x), 0.45) * exp(-dArm * dArm) * sin(dArm * 3.0 + 0.7) * trail * 0.3;
             float inside = step(1.4, q.y) * smoothstep(0.75, 0.0, abs(q.x)) * exp(-(q.y - 1.4) * 0.42) * fast;
             slope += (s3 * 0.3 + s2 * 0.2) * inside;
-            wFoam = trail * exp(-pow(dArm * 1.5 - 0.5, 2.0)) * smoothstep(0.15, 0.65, s3.x * 0.6 + s2.y * 0.5 + 0.25) * exp(-aft * 0.25);
+            float crest = dArm * 1.5 - 0.5;
+            wFoam = trail * exp(-crest * crest) * smoothstep(0.15, 0.65, s3.x * 0.6 + s2.y * 0.5 + 0.25) * exp(-aft * 0.25);
             // where the hull lies close to the water, nothing but the dark hull is mirrored
             float hull = length(vec2(q.x / 0.86, (q.y - 0.2) / 2.1));
             wShade = 1.0 - 0.62 * smoothstep(1.3, 0.9, hull);

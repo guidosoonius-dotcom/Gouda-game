@@ -65,8 +65,15 @@ export async function loadPictures() {
   return true;
 }
 
+/** One material: the metres one picture covers, and how many metres its heights span. */
+interface Layer {
+  name: string;
+  size: readonly number[];
+  rise: number;
+}
+
 function array(data: Uint8Array, px: number, srgb: boolean) {
-  const tex = new THREE.DataArrayTexture(data, px, px, LAYERS.length);
+  const tex = new THREE.DataArrayTexture(data, px, px, data.length / (px * px * 4));
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.magFilter = THREE.LinearFilter;
@@ -90,14 +97,14 @@ async function pixels(url: string, w: number, h: number) {
   return ctx.getImageData(0, 0, w, h).data;
 }
 
-/** Slopes and height of every material, from the sheet of heights (3 x 3 cells, top row first). */
-function relief(sheet: Uint8ClampedArray, px: number) {
-  const out = new Uint8Array(px * px * 4 * LAYERS.length);
+/** Slopes and height of every material, from the sheet of heights (three cells wide, top row first). */
+function relief(sheet: Uint8ClampedArray, px: number, layers: readonly Layer[]) {
+  const out = new Uint8Array(px * px * 4 * layers.length);
   const wide = px * 3;
-  LAYERS.forEach((_, l) => {
+  const rows = Math.ceil(layers.length / 3);
+  layers.forEach(({ size, rise }, l) => {
     const x0 = (l % 3) * px;
-    const y0 = (2 - Math.floor(l / 3)) * px;
-    const { size, rise } = TUNING.gfx.library[l];
+    const y0 = (rows - 1 - Math.floor(l / 3)) * px;
     const at = (x: number, y: number) => sheet[((y0 + ((y + px) % px)) * wide + x0 + ((x + px) % px)) * 4];
     // metres per grey step, over the eight pixels of the Sobel kernel, into the range of a byte
     const gx = ((rise / 255) * (px / size[0]) * 127) / (8 * SLOPE);
@@ -116,13 +123,16 @@ function relief(sheet: Uint8ClampedArray, px: number) {
   return array(out, px, false);
 }
 
-/** Loads the materials: at full size with relief, or small and flat for a phone that needs the room. */
-export async function loadMaterials(hifi: boolean) {
+/** Loads a set of materials: at full size with relief, or small and flat for a phone that needs the room. */
+export async function loadLayers(url: (name: string) => string, layers: readonly Layer[], sheet: string, hifi: boolean) {
   const px = hifi ? 512 : 256;
-  const data = new Uint8Array(px * px * 4 * LAYERS.length);
+  const data = new Uint8Array(px * px * 4 * layers.length);
   const [heights] = await Promise.all([
-    hifi ? pixels(kit("height"), px * 3, px * 3) : null,
-    ...LAYERS.map(async (name, i) => data.set(await pixels(kit(name), px, px), i * px * px * 4)),
+    hifi ? pixels(url(sheet), px * 3, px * Math.ceil(layers.length / 3)) : null,
+    ...layers.map(async ({ name }, i) => data.set(await pixels(url(name), px, px), i * px * px * 4)),
   ]);
-  return { colour: array(data, px, true), relief: heights ? relief(heights as Uint8ClampedArray, px) : null };
+  return { colour: array(data, px, true), relief: heights ? relief(heights as Uint8ClampedArray, px, layers) : null };
 }
+
+/** The materials of the kit. */
+export const loadMaterials = (hifi: boolean) => loadLayers(kit, TUNING.gfx.library, "height", hifi);

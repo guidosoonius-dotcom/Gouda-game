@@ -1,14 +1,12 @@
 "use client";
 
 import { prefersStill } from "@/lib/still";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { useFigure, type AnyoneName } from "@/components/canal/Figure";
-import { cycle, PEDAL } from "@/components/canal/cycling";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { cycle, PEDAL, usePanniers } from "@/components/canal/cycling";
 import { useModel } from "@/components/canal/Kit";
-import { kitBox } from "@/components/canal/kitBox";
 import { MATERIALS } from "@/components/canal/materials";
 import { cower, stand } from "@/components/canal/poses";
 import { TUNING } from "@/game/tuning";
@@ -58,21 +56,6 @@ function Person({ sim, group, index }: { sim: React.RefObject<BikeSim>; group: n
     fig.blend((1 - a.walk) * a.cower, cower);
   });
   return <primitive object={fig.root} />;
-}
-
-/** Two canvas bags over the carrier, with their flaps. */
-function usePanniers() {
-  const g = useMemo(() => {
-    const parts = [kitBox(0.3, 0.02, 0.34, "#5a4a34", "cloth").translate(0, 0.755, 0.7)];
-    for (const x of [-1, 1]) {
-      parts.push(kitBox(0.1, 0.27, 0.36, "#6b5a3f", "cloth").translate(x * 0.165, 0.6, 0.7));
-      parts.push(kitBox(0.025, 0.15, 0.37, "#54452f", "cloth").translate(x * 0.222, 0.67, 0.7));
-      for (const z of [-0.09, 0.09]) parts.push(kitBox(0.012, 0.13, 0.03, "#33271b", "cloth").translate(x * 0.238, 0.63, 0.7 + z));
-    }
-    return mergeGeometries(parts)!;
-  }, []);
-  useEffect(() => () => g.dispose(), [g]);
-  return g;
 }
 
 /** A rider on an old Dutch bicycle: on the saddle, hands on the bars, feet going round on the pedals. */

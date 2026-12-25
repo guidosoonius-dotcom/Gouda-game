@@ -25,7 +25,7 @@ const { brick, roof, wood, stone, window: glass, soot, cobble, plaster, metal, b
 export const SURFACE: Record<string, number> = {
   Brick: brick, BrickDark: brick, Roof: roof, RoofRed: roof, Slate: roof, Wood: wood, WoodDark: wood, WoodWhite: paint, Shutter: paint,
   Stone: stone, StonePale: stone, Sandstone: stone, Relief: stone, Cobble: cobble, Stucco: plaster, Lead: metal, Bark: bark,
-  Awning: cloth, AwningPale: cloth, Jute: jute, JuteDark: jute, Glass: glass, WindowDark: glass, Soot: soot, Rubble: rubble, Paper: plaster,
+  Awning: cloth, AwningPale: cloth, Jute: jute, JuteDark: jute, Sand: jute, Glass: glass, WindowDark: glass, Soot: soot, Rubble: rubble, Paper: plaster, Thatch: bark, Hay: bark,
 };
 
 /** What the place and the season do to everything that stands in it. */
