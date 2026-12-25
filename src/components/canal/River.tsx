@@ -2,8 +2,8 @@
 
 /**
  * What lies beyond the lock: the Hollandse IJssel. Until the 1950s the harbour ended here in open water
- * (see `tip.havensluis` in `data/sources.ts`). The river itself is drawn by `Water`; this file has the far
- * bank, how it lies mirrored in the water, and the gates of the lock.
+ * (fact `sluis.rivier`). The river itself is drawn by `Water`; this file has the far bank, how it lies
+ * mirrored in the water, and the gates of the lock.
  */
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";

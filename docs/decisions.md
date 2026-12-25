@@ -80,7 +80,8 @@ Formaat: beslissing · waarom · alternatief.
 25. **De klok is de tweede tegenstander.** 80 seconden staan voor 19:52 tot 20:00. Te laat of drie
     keer gezien: je neemt de steeg en komt te laat; het verhaal gaat door (uitkomst `telaat`).
 26. **Kees is een ruil, geen bonus.** Hij zegt wanneer een sprint veilig is (dezelfde berekening
-    als de testbot), maar je bent trager en hij loopt twee meter achter je in het licht.
+    als de testbot), maar je bent trager en hij loopt twee meter achter je in het licht. Sinds december
+    2026 fluistert hij alleen als er ook nog tijd is om te gaan: wie op hem vertrouwt, wordt niet gezien.
 27. **De uitkijktorens met zoeklichten zijn decor bij de fictie**, net als de verduistering: niets
     daarvan staat als feit in het bronnenregister.
 
@@ -560,9 +561,72 @@ speelde de zeven zijspoorpuzzels uit via het scherm. Vaste keuzes die daaruit vo
 - namen met een streepje (Sint-Jan) blijven bij elkaar via `whitespace-nowrap`, niet met onzichtbare tekens: die
   maken de tekst onvindbaar voor zoeken en voor de tests.
 
+## Beeld op het niveau van de dronegame (25 december 2026)
+Wens van de maker: neem de eigen dronegame (`guidosoonius-dotcom/dronegame`) als maat, gebruik Higgsfield, en
+gebruik de modellen van dat spel opnieuw. Overgenomen is de aanpak, niet de techniek: daar staan bloom,
+omgevingsschaduw en een echte spiegel in, en die botsen met regel 4 (geen extra passes op een telefoon).
+- **Materiaalbibliotheek uit foto's** (`assets/textures/materials.py`, `canal/library.ts`, `canal/surface.ts`):
+  negen gegenereerde materiaalfoto's (`assets/textures/bron/`). Per materiaal een kleurverhouding tot het
+  gemiddelde (het model houdt zijn eigen tint) en een hoogte in meters, waar de shader reliëf van maakt.
+  Een foto bevat een heel aantal stenen of pannen; de shader geeft elke steen die hij tekent een andere uit de
+  foto, dus geen muur herhaalt zich.
+- **Ramen met iets erachter** (`canal/panes.ts`): kamers en winkels uit één plaat, op diepte achter het glas;
+  's nachts verduisteringspapier met hier en daar een kier.
+- **Groen uit uitsnedes** (`canal/Plants.tsx`, `canal/foliage.ts`): riet, gras, wilgentenen en lindeblad. Het
+  oude model `riet` is weg.
+- **Vuur en rook** (`canal/cards.ts`): 64 beelden uit een gegenereerd filmpje, door de shader op hitte gekleurd.
+- **Mensen, boten en vogels uit de dronegame** (`assets/dronegame.json`, `assets/dronegame/`): negen
+  voorbijgangers met elf bewegingen, een tjalk, een roeiboot, zwanen en eenden. `dress.py` kleedt ze aan voor
+  1940–1945: donkere wol, kousen, leren schoenen, geteerde romp. De fietsers rijden op onze eigen opoefiets: de
+  fiets van de dronegame is een Polyfork-model en veel te modern.
+- **Kleiner zonder decoder** (`scripts/slim-glb.cjs`): posities in 16 bits, normalen in 8 bits. De kit ging van
+  2964 naar 2834 KB terwijl er zeventien modellen bij kwamen.
+- **Eén openingsshot per spel** (`canal/crane.ts`): de camera staat laag of ver weg terwijl je de uitleg leest en
+  zwaait daarna naar het speelbeeld. Klok en gevaar wachten tot je iets kunt zien of zelf begint (`wakeUp`).
+  Onder ‘minder beweging’ is er geen zwaai.
+- **De rit heeft lage winterzon** met resten sneeuw en dun ijs. Dat is sfeer, geen feit over een bepaalde dag.
+Gemeten (schaduwen inbegrepen): Nachtvaart 90–125 draw calls en 150–200k driehoeken (blokkenbouw houdt het onder
+265k), Vluchtspoor 121–150 en 190–211k, De rit 59–86 en 132–164k, Over de daken 77–116 en 108–150k. 3D per spel:
+1165, 1438, 1440 en 921 KB. Niet gemeten: de beeldsnelheid op een echte telefoon.
+
+## Achter de Havensluis ligt de rivier (25 december 2026)
+De maker vroeg of het klopt dat er huizen achter de sluis staan. Nee: de Haven kwam daar uit op de Hollandse
+IJssel (feiten `sluis.rivier` en `sluis.dam`, met bron, nog niet gecontroleerd). Nu houdt de stad op bij de
+sluis en ligt erachter open water in het maanlicht.
+- **De overkant** (`canal/River.tsx`, `img/canal/oever.webp`) is één gegenereerde plaat, uitgesneden en 90 meter
+  verderop gezet: een dijk met boerderijen, geen bestaande plek.
+- **Het water** is één vlak in één draw call; `beyondLock` spiegelt daar de overkant en de deuren in plaats van
+  de grachtenhuizen.
+- **Wegvaren** (`canal/outro.ts`, getest): wie de sluis haalt, ziet de sluiswachter een deur op een kier duwen,
+  glijdt erdoor en roeit de rivier op. Zes tot tien seconden, tikken slaat het over; bij een omweg en onder
+  ‘minder beweging’ valt het weg. De sluiswachter is verzonnen; de krant beweert niets over hem.
+- De bronnen verschillen over het jaar van de dam (1954 of 1957). Dat staat bij het feit.
+
+## Moeilijkheid gemeten met gesimuleerde spelers (25 december 2026)
+`tests/players.ts` speelt elk 3D-spel als beginner, gemiddelde, goede speler en als iemand die niet oplet
+(reactietijd, ongelijk ritme, vergissingen). `tests/players.test.ts` legt de grenzen vast. Het zijn geen mensen: de
+speeltest blijft nodig. Per 200 pogingen, van voor naar na deze ronde:
+- **Nachtvaart**, beginner: omweg van 93% naar 24%. Een goede speler blijft in 71% ongezien (met Jaap 57%). De wacht
+  luistert eerst en zoekt dan, en op het rode scherm staat waardoor je gezien bent.
+- **Vluchtspoor**, beginner: van 0,9 naar 6,1 van de 10 mensen in de kelder. Na een inslag gooien mensen zich plat
+  naast de fiets in plaats van onbereikbaar achter je. Alleen zelf aankomen is één ster.
+- **De rit**, beginner: was te makkelijk (95% zonder fout), verliest nu gemiddeld één zak. Wie nooit inhoudt, 29.
+- **Over de daken** bleef gelijk: 96% van de beginners die wachten komt ongezien over.
+Sterren meten alleen vaardigheid, nooit een keuze. Na een zware avond biedt het eindscherm de hulpmodus aan.
+
+## Grote letters op een kleine telefoon (25 december 2026)
+Op 360×640 met de grootste letters viel de bovenkant weg van het titelscherm, de scènes thuis en de kaarten over
+de 3D-spellen, en lag aan het eind van het verhaal de tijdlijn over de knoppen van de kaart. Vaste regel: wat onder
+aan het scherm hangt, staat in een laag die scrollt zodra hij hoger is dan het scherm (`ui/OverScene.tsx` voor de
+3D-spellen). De kaart heeft een minimale hoogte voor zijn eigen knoppen. Op een laag scherm past de kop van de
+krant op één regel en scrollt de regel over de koerierstas mee.
+
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
 - Blaeu-kaart: pin-posities zijn op het oog geplaatst. Georefereren met controlepunten in M8.
-- Nachtvaart: lawaai per slag (0,17) en alarmgrens (0,72) zijn op de bot afgesteld, niet op mensen.
-- Nachtvaart: camera kijkt steil omlaag; een iets lagere hoek toont meer sfeer maar minder overzicht.
+- Alle vier de 3D-spellen zijn op gesimuleerde spelers afgesteld, niet op mensen. Speeltest.
+- Nachtvaart heet ‘bij het Verlaat’, maar de tocht gaat naar de Havensluis. Het Amsterdams Verlaat ligt ongeveer
+  780 m verderop (402 + 382 m volgens Wikipedia). Titel aanpassen?
+- Bloom, omgevingsschaduw en een echte spiegel (zoals in de dronegame): alleen met een instelling voor snelle
+  telefoons, en dan moet regel 4 mee veranderen.
 - Krant in productie: achterhouden (nu) of het hoofdstuk pas vrijgeven als alles geverifieerd is?

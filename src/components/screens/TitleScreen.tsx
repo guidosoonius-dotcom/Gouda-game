@@ -108,13 +108,16 @@ export function TitleScreen() {
         }}
       />
 
-      <div className="absolute inset-x-6 top-[max(54px,env(safe-area-inset-top))] flex items-center gap-3">
+      {/* hangs at the bottom; on a small phone with large text it is taller than the screen, and scrolls */}
+      <div className="absolute inset-0 overflow-y-auto overflow-x-hidden overscroll-contain [scrollbar-width:none]">
+      <div className="flex min-h-full flex-col px-6 pb-[max(30px,env(safe-area-inset-bottom))] pt-[max(54px,env(safe-area-inset-top))]">
+      <div className="mb-auto flex flex-none items-center gap-3">
         <span className="label text-[length:calc(11px*var(--ts,1))] tracking-[0.27em] text-bone">Zes dagen in Gouda</span>
         <span className="h-px flex-1 bg-bone/40" />
         <span className="label text-[length:calc(11px*var(--ts,1))] tracking-[0.27em] text-bone">1940—1945</span>
       </div>
 
-      <div className="absolute inset-x-6 bottom-[max(30px,env(safe-area-inset-bottom))] isolate flex flex-col gap-[22px] [@media(max-height:700px)]:gap-4">
+      <div className="relative isolate mt-9 flex flex-none flex-col gap-[22px] [@media(max-height:700px)]:gap-4">
         {/* belongs to the text, not to the picture: the words stay readable however high they reach */}
         <div
           aria-hidden="true"
@@ -136,12 +139,13 @@ export function TitleScreen() {
             mode="location"
             title={hasProgress && mode === "location" ? "Ga verder op locatie" : "Speel op locatie"}
             sub={hasProgress && mode === "location" ? resume : "Speel het verhaal ter plekke in de binnenstad"}
-            primary
+            primary={!hasProgress || mode === "location"}
           />
           <ModeButton
             mode="home"
             title={hasProgress && mode === "home" ? "Ga verder thuis" : "Speel thuis"}
             sub={hasProgress && mode === "home" ? resume : "Met de kaart, de beelden en een koptelefoon"}
+            primary={hasProgress && mode === "home"}
           />
           <ModeButton
             title={walked ? "Ga verder met de wandeling" : "Stadswandeling"}
@@ -169,6 +173,8 @@ export function TitleScreen() {
             </button>
           </span>
         </div>
+      </div>
+      </div>
       </div>
       <AnimatePresence>{about && <AboutSheet onClose={() => setAbout(false)} />}</AnimatePresence>
       <AnimatePresence>{settings && <SettingsSheet onClose={() => setSettings(false)} />}</AnimatePresence>

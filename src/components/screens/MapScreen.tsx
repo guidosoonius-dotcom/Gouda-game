@@ -132,8 +132,10 @@ export function MapScreen() {
   }
 
   return (
-    <div className="absolute inset-0 flex flex-col overflow-hidden bg-night text-parchment">
-      <div className="relative min-h-0 flex-1 overflow-hidden" style={{ containerType: "size" }}>
+    <div className="absolute inset-0 overflow-hidden bg-night text-parchment">
+      {/* the map keeps room for its own signs; a tall card on a small phone scrolls instead of covering them */}
+      <div className="absolute inset-0 flex flex-col overflow-y-auto overflow-x-hidden [scrollbar-width:none]">
+      <div className="relative min-h-[calc(246px+54px*var(--ts,1))] flex-1 overflow-hidden" style={{ containerType: "size" }}>
         <BlaeuMap
           selected={selected}
           current={current}
@@ -216,6 +218,7 @@ export function MapScreen() {
           secondary={secondary}
         />
       </AnimatePresence>
+      </div>
 
       <AnimatePresence>{satchelOpen && <SatchelSheet onClose={() => setSatchelOpen(false)} />}</AnimatePresence>
       <AnimatePresence>{sporenOpen !== false && <SporenSheet initial={sporenOpen} onClose={() => setSporenOpen(false)} />}</AnimatePresence>

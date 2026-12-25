@@ -1,9 +1,17 @@
 # Voortgang
 
-Laatste update: 21 december 2026 (zes hoofdstukken, zeven zijsporen en de epiloog speelbaar). Start: `npm install && npm run dev` → http://localhost:3000.
+Laatste update: 25 december 2026 (zes hoofdstukken, zeven zijsporen en de epiloog speelbaar). Start: `npm install && npm run dev` → http://localhost:3000.
 Kies "Speel thuis".
 
 ## Af
+- **Beeld op het niveau van de dronegame, en alles kritisch gespeeld (25 december 2026):** materialen uit
+  Higgsfield-foto's met echt reliëf, kamers achter de ramen, riet en bomen uit uitsnedes, vuur en rook uit een
+  filmpje; voorbijgangers, fietsers, boten en watervogels uit de eigen dronegame, aangekleed voor 1940–1945; een
+  openingsshot per spel; De rit in lage winterzon; achter de Havensluis de Hollandse IJssel, met sluisdeuren die op
+  een kier gaan en een boot die echt wegvaart. Moeilijkheid bijgesteld met gesimuleerde spelers, sterren en ‘Nog een
+  keer’ aan het eind van elk spel en elke puzzel, trillen (uit te zetten). Kleine telefoon met grote letters: alles
+  past of scrollt. Zie decisions.md. Nog te doen: speeltest met echte kinderen op een echte telefoon, en de
+  sluisfeiten laten controleren.
 - **Grafische ronde en nalooptocht (21 december 2026):** water met spiegelingen, vuur en rook uit shaders, natte
   daken en klinkers, lage mist, zachte zoeklichten, De rit in februari; daarna alle schermen, puzzels en
   spelschermen nagekeken op drie formaten (zie decisions.md). Nog te doen: speeltest met echte kinderen op een

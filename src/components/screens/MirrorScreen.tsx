@@ -25,6 +25,19 @@ const TS = {
   15: "text-[length:calc(15px*var(--ts,1))]",
 } as const;
 
+/** What this evening put in the satchel: above the button, or at the end of the paper on a low screen. */
+function Reward({ text, rereading, className }: { text: string; rereading: boolean; className: string }) {
+  return (
+    <div className={`flex items-center gap-3 border-t-[3px] border-double border-[#1c1c1a] pt-3 ${className}`}>
+      <Satchel color="#1c1c1a" size={30} />
+      <span className="flex flex-1 flex-col gap-px">
+        <span className={`${TS[11]} tracking-[0.14em] text-wax`}>{rereading ? "UIT JE KOERIERSTAS" : "NIEUW IN JE KOERIERSTAS"}</span>
+        <span className={`${TS[15]} leading-tight`}>{text}</span>
+      </span>
+    </div>
+  );
+}
+
 /**
  * De Koerier, an underground sheet on thin stencil paper: the player's night (stamped FICTIE) next
  * to what really happened (`newspapers.ts`). Every fact can be tapped for its source; unverified
@@ -57,7 +70,7 @@ export function MirrorScreen() {
         <div className="flex min-h-0 flex-1 flex-col gap-[18px] overflow-y-auto px-[22px] pb-10 [mask-image:linear-gradient(#000_calc(100%-32px),transparent)] pt-[max(44px,env(safe-area-inset-top))]">
           <header className="flex flex-col items-center gap-1.5 text-center">
             <span className={`${TS[11]} text-balance tracking-[0.06em]`}>LEES AANDACHTIG · GEEF DOOR · LAAT NIET SLINGEREN</span>
-            <span className="font-stamp text-[length:calc(56px*var(--ts,1))] font-bold leading-[0.95] tracking-[0.04em]">DE KOERIER</span>
+            <span className="font-stamp text-[length:calc(56px*var(--ts,1))] font-bold leading-[0.95] tracking-[0.04em] [@media(max-height:700px)]:text-[length:min(calc(56px*var(--ts,1)),12.4vw)]">DE KOERIER</span>
             <span aria-hidden="true" className={`${TS[12]} w-full overflow-hidden whitespace-nowrap`}>
               {"=".repeat(60)}
             </span>
@@ -137,6 +150,8 @@ export function MirrorScreen() {
 
           {unverified && <p className={`m-0 ${TS[11]} leading-[1.45] text-[#3a3935]`}>Potloodstreep met ? = nog niet gecontroleerd. Tik erop om te zien waar het vandaan komt.</p>}
 
+          {!walkReading && <Reward text={mirror.reward} rereading={rereading} className="[@media(min-height:701px)]:hidden" />}
+
           {!rereading && (
             // iOS can wipe a site's storage: the code (with this chapter in it) brings the game back
             <p className={`m-0 border border-dashed border-[#1c1c1a]/50 px-3 py-2 ${TS[13]} leading-snug text-[#3a3935]`}>
@@ -148,13 +163,7 @@ export function MirrorScreen() {
         </div>
 
         <div className="flex flex-none flex-col gap-3 px-[22px] pb-[calc(22px+env(safe-area-inset-bottom))] pt-1 [text-shadow:none]">
-          <div className={`flex items-center gap-3 border-t-[3px] border-double border-[#1c1c1a] pt-3 ${walkReading ? "hidden" : ""}`}>
-            <Satchel color="#1c1c1a" size={30} />
-            <span className="flex flex-1 flex-col gap-px">
-              <span className={`${TS[11]} tracking-[0.14em] text-wax`}>{rereading ? "UIT JE KOERIERSTAS" : "NIEUW IN JE KOERIERSTAS"}</span>
-              <span className={`${TS[15]} leading-tight`}>{mirror.reward}</span>
-            </span>
-          </div>
+          {!walkReading && <Reward text={mirror.reward} rereading={rereading} className="[@media(max-height:700px)]:hidden" />}
           <button
             type="button"
             onClick={() => (sfx.paper(), completeChapter())}

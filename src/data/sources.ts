@@ -131,6 +131,22 @@ export const FACTS = {
     todo: "bron voor mensen of voedsel over water via de Goudse sluizen in 1944–45 (niet gevonden)",
     verified: false,
   },
+  "sluis.rivier": {
+    claim:
+      "De Havensluis staat er sinds 1615, op de plek waar de Haven uitkwam op de Hollandse IJssel. Op die rivier was het eb en vloed. Ging de sluis open, dan voer je zo de rivier op.",
+    source: "Gouda Waterstad, ‘De Havensluis’; Gouds Virtueel Sluizenmuseum, ‘Havensluis’; Wikipedia, ‘Havensluis’",
+    refs: ["waterstad.havensluis", "sluizenmuseum.havensluis", "w.havensluis"],
+    todo: "stond de sluis in oktober 1944 open voor schepen, en wie bediende hem?",
+    verified: false,
+  },
+  "sluis.dam": {
+    claim:
+      "In 1954 is aan de rivierkant een dam voor de sluis gelegd, omdat het verkeer steeds drukker werd. Sindsdien vaart er geen schip meer door. De sluisdeuren zijn er nog.",
+    source: "Gouda Waterstad, ‘De Havensluis’; Gemaal De Hooge Boezem, ‘Fietsroute Watersnood 1953’",
+    refs: ["waterstad.havensluis", "hoogeboezem.1953"],
+    todo: "het jaar: Gouda Waterstad noemt 1954, Gemaal De Hooge Boezem noemt 1957 voor de weg langs het Tolhuis",
+    verified: false,
+  },
   // ---------- zijsporen (research Nov 2026; sources found, not yet checked by a historian) ----------
   "weeshuis.arrival": {
     claim:

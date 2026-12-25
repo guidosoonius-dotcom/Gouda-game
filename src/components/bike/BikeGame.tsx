@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import { TUNING } from "@/game/tuning";
 import { echoesFor } from "@/game/choices";
 import { bikeStars } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
 import { ambience, sfx, unlockAudio } from "@/lib/sound";
+import { OverScene } from "@/components/ui/OverScene";
 import { Briefing, Ending, Rules } from "@/components/ui/Briefing";
 import { Cinema, Night } from "@/components/canal/Night";
 import { PauseLayer } from "@/components/ui/PauseLayer";
@@ -203,15 +204,13 @@ export function BikeGame() {
 
       <AnimatePresence>
         {phase === "dilemma" && (
-          <motion.div key="dilemma" className="absolute inset-0 flex flex-col justify-end text-parchment" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <div className="scrim flex flex-col gap-4 px-[22px] pb-[calc(26px+env(safe-area-inset-bottom))]">
+          <OverScene key="dilemma">
             <div className="-rotate-1 bg-parchment px-5 py-4 text-ink shadow-[0_14px_30px_rgba(0,0,0,.55)]">
               <p className="m-0 font-type text-[length:calc(14.5px*var(--ts,1))] leading-[1.55]">Een man springt voor je wiel en grijpt je stuur. Zijn handen zijn grijs van het stof.</p>
               <p className="m-0 mt-2 font-news text-[length:calc(17px*var(--ts,1))] italic leading-[1.4]">‘Verderop, ons huis. Mijn vrouw ligt eronder!’ Achter je roept Gerrit dat de groep nú de kelder in moet.</p>
             </div>
             <Dilemma id="ch5.puin" ready onPick={pick} />
-            </div>
-          </motion.div>
+          </OverScene>
         )}
         {(phase === "intro" || phase === "done") && (
           <Briefing

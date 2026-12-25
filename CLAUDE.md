@@ -21,13 +21,16 @@ Read only the section you need; do not load whole documents by default.
    Take only the `.glb` from `/cdn/{id}.glb`, never the `.mjs` programs or the HD editions as files, and
    list every model used in `assets/polyfork.json` (id, name, file, credit line, date; `tests/polyfork.test.ts` checks it). A Polyfork model goes
    through `gltf-transform optimize` and obeys the same budgets and simple-material rule as our own; use it
-   for props and background where its flat low-poly look fits the scene, not for people. No other
+   for props and background where its flat low-poly look fits the scene, not for people. Models of our own
+   drone game (`guidosoonius-dotcom/dronegame`, made with Higgsfield: passers-by, boats, birds) may be reused:
+   dressed for 1940–1945 by `assets/dronegame/dress.py` and listed in `assets/dronegame.json` (tested). No other
    third-party model downloads. Budget: <= 250 KB per GLB after `gltf-transform optimize`,
-   <= 1.5 MB of 3D per minigame (the models that minigame loads; `npm run assets` checks the whole kit against 3 MB). Keep model materials simple (base color only): `canal/Kit.tsx` bakes them to vertex
-   colours and adds brick, tile, wood and stone detail procedurally in the shader. Image
-   textures are allowed only for generated backdrops, ground and the material detail maps of
-   "Hoge beeldkwaliteit" (`public/img/<minigame>/*.webp`, `public/img/kit/*.webp`,
-   <= 250 KB each, made with Higgsfield, never presented as archive photographs). Props use `build(bevel=...)` for rounded, smooth
+   <= 1.5 MB of 3D per minigame (the models that minigame loads; `npm run assets` checks the whole kit against 3 MB). Keep model materials simple (base color only): `canal/flatten.ts` bakes them to vertex
+   colours and the shader (`canal/surface.ts`) lays the material library over them. Image textures are
+   allowed only for what Higgsfield made: backdrops (also cut out, like the far bank of the river), ground, the
+   material library and its heights, plants and leaves, rooms behind the windows, flames and smoke
+   (`public/img/<minigame>/*.webp`, `public/img/kit/*.webp`, <= 250 KB each, made by `assets/textures/*.py`
+   from `assets/textures/bron/`, never presented as archive photographs). Props use `build(bevel=...)` for rounded, smooth
    edges; big architecture stays unbevelled. Lighting is designed in R3F, not in Blender.
    Exception, the people: each character starts from a sheet (`docs/characters/*.webp`), is lifted to a
    textured mesh and rigged with Higgsfield (originals in `assets/characters/`) and is then made
@@ -39,14 +42,15 @@ Read only the section you need; do not load whole documents by default.
    while the dossier is open. Resolution is adaptive (`TUNING.gfx.dpr*`: starts at 1.5, max 2).
    Keep the number of lights constant during play (a change recompiles every shader). Measured budget per frame (shadow pass included):
    about 200 draw calls and 270k triangles for the bicycle street, the heaviest scene; keep new
-   work inside that (the kit is at 2964 of 3000 KB), and keep architecture models unbevelled (bevels multiply triangles by ~8). Shadows: one 1024 moon map that follows the player
+   work inside that (the kit is at 2834 of 3000 KB; `scripts/slim-glb.cjs` packs every model), and keep architecture models unbevelled (bevels multiply triangles by ~8). Shadows: one 1024 moon map that follows the player
    plus one per searchlight, all switchable in `TUNING.gfx`; no post-processing passes. The film
    look: vignette and grain in CSS with plain alpha only (no CSS `filter` or blend modes over the
    canvas: each costs a full-screen compositing pass), colour grade and split toning in the tone
    mapping (`Grade` in `GameCanvas`). Shared effects, reuse them: `canal/mirror.ts` (reflections from one
    baked strip), `canal/cards.ts` (instanced flames, smoke, halos, drops), `canal/air.ts` (low mist in every
    kit material), `canal/looks.ts` (surfaces per model), `useBeam` in `canal/Beam.tsx` (searchlight cones;
-   pass `floor` above water).
+   pass `floor` above water). Every 3D game opens with one shot while the briefing is open (`canal/crane.ts`):
+   clocks and dangers wait for it (`craning()`), the first input ends it (`wakeUp()`).
 5. All movement and damping is frame-rate independent (`1 - Math.exp(-k * dt)`), never per-frame factors.
 6. Gameplay numbers live in `src/game/tuning.ts`, never inline.
 7. History: never present fiction as fact. Every factual claim and real name lives in
@@ -60,7 +64,8 @@ Read only the section you need; do not load whole documents by default.
 10. Accessibility: `prefers-reduced-motion`, no flashing above 3 Hz, contrast 4.5:1,
     text scalable (write font sizes as `text-[length:calc(Npx*var(--ts,1))]`, N >= 11; no
     `maximumScale`), every audio cue also visual. iOS has no `navigator.vibrate`. Every 3D
-    minigame has a `PauseLayer`; players never see placeholders (dev and preview only).
+    minigame has a `PauseLayer`; players never see placeholders (dev and preview only). Whatever hangs at the
+   bottom of a screen scrolls when large text makes it taller than the phone (`ui/OverScene.tsx` over 3D).
 
 ## Working style (token-efficient)
 - One milestone per session; finish its acceptance checks, commit, stop.
@@ -78,8 +83,13 @@ Read only the section you need; do not load whole documents by default.
   `src/components/bike/*`
   (each a pure `sim.ts` tested by a bot; shared model helpers in `canal/Kit.tsx`, lighting in
   `canal/Night.tsx`, generated sky plus environment map in `canal/Sky.tsx`).
+- Materials and pictures in 3D: `canal/library.ts` (load), `surface.ts` (shader), `panes.ts` (windows),
+  `Plants.tsx`, `foliage.ts`; people `Figure.ts`, `moves.ts`, `cycling.ts`; the river behind the lock
+  `canal/River.tsx`, `outro.ts`. Cards over 3D: `ui/Briefing.tsx`, `ui/Spotted.tsx`, `ui/Earned.tsx` (stars).
+- Difficulty: `tests/players.ts` plays every 3D game at four levels; run `tests/players.test.ts` after a change in
+  `tuning.ts`. Bots are not people.
 - State of the work: `docs/progress.md`; why things are the way they are: `docs/decisions.md`.
 
 ## Commands
 - `npm run dev` / `npm run build` / `npm test` / `npm run test:e2e` (needs a build first)
-- `npm run assets` — runs every `assets/blender/build_*.py` and optimizes the GLBs.
+- `npm run assets [-- name]` — runs every `assets/blender/build_*.py` (or one) and packs the GLBs.

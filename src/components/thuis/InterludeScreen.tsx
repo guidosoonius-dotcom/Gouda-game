@@ -36,18 +36,21 @@ export function InterludeScreen({ scene, onDone }: { scene: Interlude; onDone: (
 
   return (
     <motion.div className="absolute inset-0 z-20 overflow-hidden bg-dusk text-parchment" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <div className="absolute inset-x-0 top-0 h-[56%] overflow-hidden">
+      {/* hangs at the bottom; large text on a small phone makes it taller than the screen, and then it scrolls */}
+      <div className="absolute inset-0 overflow-y-auto overflow-x-hidden overscroll-contain [scrollbar-width:none]">
+      <div className="relative flex min-h-full flex-col px-[22px] pb-[calc(24px+env(safe-area-inset-bottom))] pt-[max(46px,env(safe-area-inset-top))]">
+      <div className="absolute inset-x-0 top-0 h-[56dvh] overflow-hidden">
         <div className="anim-kenburns absolute inset-0 bg-cover" style={{ backgroundImage: `url(${scene.image})`, backgroundPosition: "50% 40%" }} />
         <Grain id="thuis-grain" />
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(14,17,20,.94) 0%, rgba(14,17,20,.72) 14%, rgba(14,17,20,0) 34%, rgba(14,17,20,0) 50%, #0e1114 100%)" }} />
       </div>
 
-      <header className="absolute left-5 right-5 top-[max(46px,env(safe-area-inset-top))] flex items-center justify-between gap-3">
+      <header className="relative mb-auto flex flex-none items-center justify-between gap-3">
         <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">{frame ? scene.label : scene.label.replace("Thuis", "Thuis aan de Gouwe")}</span>
         <span className="rotate-3 border-[1.5px] border-wax bg-parchment px-1.5 pt-px font-stamp text-[length:calc(11px*var(--ts,1))] tracking-[0.16em] text-wax">FICTIE</span>
       </header>
 
-      <div className="absolute inset-x-[22px] bottom-[calc(24px+env(safe-area-inset-bottom))] flex flex-col gap-4">
+      <div className="relative mt-6 flex flex-none flex-col gap-4">
         <Slip lines={scene.lines(flags).map((l) => heroText(l, flags))} quote={scene.quote && heroText(scene.quote, flags)} onDone={() => setTyped(true)} />
 
         <motion.div className="flex flex-col gap-3" initial={false} animate={{ opacity: typed ? 1 : 0.2 }} style={{ pointerEvents: typed ? "auto" : "none" }}>
@@ -91,6 +94,8 @@ export function InterludeScreen({ scene, onDone }: { scene: Interlude; onDone: (
             </div>
           )}
         </motion.div>
+      </div>
+      </div>
       </div>
       <AnimatePresence>{reading && scene.letter && <LetterSheet id={scene.letter} onClose={() => setReading(false)} />}</AnimatePresence>
     </motion.div>

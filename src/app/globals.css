@@ -68,13 +68,19 @@
   }
 }
 
-/* Small-caps label used all over the archive UI */
 /* a briefing over a running scene: clear above, and always dark behind the text, however tall that gets */
 .scrim {
-  padding-top: 8rem;
-  background: linear-gradient(to top, rgb(10 13 17 / 0.92), rgb(10 13 17 / 0.84) calc(100% - 8rem), rgb(10 13 17 / 0.55) calc(100% - 4.5rem), transparent);
+  --fade: 8rem;
+  padding-top: var(--fade);
+  background: linear-gradient(to top, rgb(10 13 17 / 0.92), rgb(10 13 17 / 0.84) calc(100% - var(--fade)), rgb(10 13 17 / 0.55) calc(100% - var(--fade) * 0.56), transparent);
+}
+@media (max-height: 700px) {
+  .scrim {
+    --fade: 5rem;
+  }
 }
 
+/* Small-caps label used all over the archive UI */
 .label {
   font-family: var(--font-label);
   font-weight: 700;

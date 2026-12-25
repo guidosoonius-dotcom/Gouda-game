@@ -1,8 +1,8 @@
 # Asset-kit (Blender, headless)
 
 `npm run assets` draait elk `build_*.py` met `python3` (Blender als module, `bpy`), ruimt de GLB's op
-met `gltf-transform` (dedup + prune, geen compressie) en bewaakt het budget (≤ 250 KB per bestand,
-≤ 1,5 MB per minigame). Elke build schrijft ook één voorbeeldrender naar `previews/` (480×270, EEVEE,
+met `gltf-transform` (dedup + prune), maakt ze kleiner met `scripts/slim-glb.cjs` (16-bits posities, 8-bits
+normalen; three.js leest dat zonder decoder) en bewaakt het budget (≤ 250 KB per bestand, ≤ 1,5 MB per minigame). Elke build schrijft ook één voorbeeldrender naar `previews/` (480×270, EEVEE,
 8 samples): bekijk die voordat je een asset "klaar" noemt.
 
 Coördinaten in het spel (glTF): Y omhoog, meters, wateroppervlak op y = 0, de gracht loopt langs Z en
@@ -12,11 +12,10 @@ ontworpen. Materiaal `Lamp` krijgt in het spel een gloed.
 
 | Asset | Afmetingen | Oorsprong en richting | Nodes |
 |-------|------------|-----------------------|-------|
-| `schouw` | 4,2 × 1,4 m | waterlijn midscheeps; boeg naar −Z | `Hull`, `Rower`, `Passenger`, `OarL`, `OarR` (riemen draaien om hun dol) |
-| `riet` | ø 1,4 m, 2,2 m hoog | waterlijn, midden van de pol | `Riet` |
+| `schouw` | 4,2 × 1,4 m | waterlijn midscheeps; boeg naar −Z | `Hull`, `Zeil` (de man onder het zeil), `OarL`, `OarR` (riemen draaien om hun dol) |
 | `kade` | 10 m lang, 3 m diep, y −1 … 1,2 | waterlijn, midden van het segment; muur op x = 0, land naar +X | `Kade` |
 | `ophaalbrug` | overspanning 10,4 m, dek 3 m breed, dek op y = 1,3 | midden van de gracht, waterlijn; hameipoort op +X | `Ophaalbrug` |
-| `sluisdeur` | 10,4 m breed, y −1 … 2 | midden van de gracht, waterlijn; punt van de deuren naar −Z | `Sluisdeur` |
+| `sluisdeur` | 10,4 m breed, y −1 … 2 | midden van de gracht, waterlijn; punt van de deuren naar −Z | `LeafL`, `LeafR` (draaien om hun hielstijl op x = ±5,2), `Heads` (de sluishoofden) |
 | `gevel_trap`, `gevel_klok`, `gevel_tuit` | 5,0–6,2 m breed, 8 m diep, 11–13 m hoog | maaiveld, midden van de gevel; gevel kijkt naar −X | `Gevel` |
 | `soldaat` | 1,8 m; skelet, clips in `moves` | voeten; kijkt naar +Z | `Soldaat`, botten (`Hips`, `Spine`, `LeftArm` …) |
 | `zoeklicht` | 1,65 m | voet van het statief | `Zoeklicht`, `Head` (draaipunt op 1,35 m; lens kijkt naar +Z) |
@@ -39,12 +38,16 @@ ontworpen. Materiaal `Lamp` krijgt in het spel een gloed.
 | `lantaarn` | 3,4 m, gedoofd (verduistering) | voet | `Lantaarn`, `Light` |
 | `dakhuis`, `dakhuis_steil`, `dakhuis_plat` | 9 × 9 m; nok op 10,2 / 11,0 m, plat dak op 9,0 m (zie `_dakhuis.py`) | maaiveld, midden; nok langs X | `dakhuis…` |
 | `waag`, `zalm` | Waag 14 m breed en ± 17 m hoog; De Zalm 8 m breed, lager dan de Waag; alleen als silhouet in de verte | maaiveld, midden; voorgevel naar +Z | `Waag`, `Zalm` |
-| `eend` | 0,5 m, woerd | waterlijn; snavel naar +Z | `Eend` |
 | `duif` | 0,3 m, zittend | onder de poten; snavel naar +Z | `Duif` |
+| `boerderij` | boerderij met hooiberg, voor De rit | maaiveld, midden | `Boerderij` |
+| `wiel`, `zak`, `zandzakken` | spaakwiel van de wagen, graanzak, muurtje van zandzakken | naaf; onderkant; maaiveld | `Wiel`, `Zak`, `Zandzakken` |
+
+Boten, watervogels en voorbijgangers uit de dronegame staan in `assets/dronegame.json` en worden gemaakt met
+`assets/dronegame/unpack.mjs` en `dress.py`, niet in Blender.
 
 In het spel (`src/components/canal/Kit.tsx`) worden de materiaalkleuren naar vertexkleuren gebakken
 en de onderdelen per node samengevoegd: één draw call per model. Uitzonderingen op naam:
-`Lamp` gloeit, `Reed`/`ReedPlume` en `Leaf` wuiven in de wind.
+`Lamp` gloeit, `Leaf` wuift in de wind. Riet en gras zijn geen modellen maar uitsnedes (`canal/Plants.tsx`).
 
 Een nieuwe asset: kopieer een `build_*.py`, gebruik `Builder` uit `_lib.py` (dozen, cilinders,
 polygonen, loft), sluit af met `export(naam)` en `preview(naam)`.
