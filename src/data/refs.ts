@@ -82,6 +82,7 @@ export const REFS = {
   ngv: { title: "‘The Interior of St Janskerk at Gouda’", by: "National Gallery of Victoria", kind: "web", url: "https://www.ngv.vic.gov.au/essay/the-interior-of-st-janskerk-at-gouda-by-hendrick-cornelisz-van-der-vliet" },
   "canon.glazen": { title: "‘Goudse glazen in WOII’", by: "Canon van Nederland", kind: "web", url: "https://www.canonvannederland.nl/nl/page/105957/goudse-glazen-in-woii" },
   "canon.gouda": { title: "Canon van Gouda: ‘Tweede Wereldoorlog’", by: "Canon van Nederland", kind: "web", url: "https://www.canonvannederland.nl/nl/page/441133/tweede-wereldoorlog" },
+  "rce.klokken": { title: "‘Parels uit het depot: De klokkenvordering in Nederland (1942-1943)’", by: "Rijksdienst voor het Cultureel Erfgoed", kind: "web", url: "https://www.cultureelerfgoed.nl/actueel/weblogs/bibliotheek/2026/parels-uit-het-depot-klokkenvordering" },
   "diegoude.bommen": { title: "‘Bommen op Gouda’ (lezing Erik Kooistra, 2018)", by: "Historische Vereniging Die Goude", kind: "web", url: "https://www.diegoude.nl/2018-11-26-bommen-op-gouda" },
   "diegoude.kroniek": { title: "‘Gouda 1901–1965, Kroniek van Gouda’", by: "Historische Vereniging Die Goude", kind: "web", url: "https://www.diegoude.nl/historie-gouda/gouda-1901-1965" },
   "diegoude.bioscopen": { title: "‘Gouda, stad van bioscopen’", by: "Historische Vereniging Die Goude", kind: "web", url: "https://www.diegoude.nl/publicaties/oud-gouda/gouda-stad-van-bioscopen" },

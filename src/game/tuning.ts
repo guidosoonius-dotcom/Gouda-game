@@ -154,6 +154,8 @@ export const TUNING = {
     bombEvery: 7.5,
     bombWarn: 2.6,
     bombRadius: 5,
+    /** This far from a burning house (m) its fire sounds half as loud as right beside it. */
+    fireNear: 7,
     /** After a blast close by you stand still this long (s). */
     dazed: 1.4,
     /** Against a heap of rubble: the speed (m/s) at which you work your way around it, and how fast you slow down to it (1/s). */

@@ -16,8 +16,8 @@ const SWANS = [
   { x: -2.6, z: -112, n: 1 },
 ];
 const EDGE = COURSE.halfWidth - 0.5;
-/** This far from the middle of the boat (m) a bird is clear of the oars. */
-const CLEAR = 3.4;
+/** This far from the middle of the boat (m) a drake, a duck or a swan is clear of the oars, once it swims alongside. */
+const CLEAR = [3.25, 3.25, 3.45];
 /** They see the boat coming from this far (m), and come back when it is this far past. */
 const SIGHT = 12;
 const PAST = 3;
@@ -40,18 +40,17 @@ export function stepBirds(birds: Bird[], s: { x: number; z: number }, t: number,
     let ax = (d.hx + Math.sin(t * 0.13 + d.seed) * 0.9 - d.x) * 0.22;
     let az = (d.hz + Math.cos(t * 0.11 + d.seed * 1.7) * 1.3 - d.z) * 0.22;
     const ahead = s.z - d.z; // the boat goes toward -z
+    const clear = CLEAR[d.kind];
+    let short = 0;
     if (ahead < SIGHT && ahead > -PAST) {
       const near = Math.sign(d.x - s.x || d.hx);
       // to the nearest side, unless there is no room left between the oars and that quay
-      d.side ||= near * s.x > EDGE - CLEAR && ahead > 5 ? -near : near;
-      const goal = d.side * Math.min(EDGE, d.side * s.x + CLEAR);
-      const short = d.side * (goal - d.x);
-      if (short > 0) {
-        ax += d.side * 4 * Math.min(1, short / 0.8);
-        if (ahead > 0) az -= 1.2 * Math.min(1, short);
-      }
+      d.side ||= near * s.x > EDGE - clear && ahead > 5 ? -near : near;
+      short = Math.max(0, Math.min(EDGE, d.side * s.x + clear) - d.side * d.x);
+      ax = d.side * 4 * Math.min(1, short / 0.8); // home can wait
+      if (ahead > 0) az -= 1.2 * Math.min(1, short);
     } else d.side = 0;
-    const damp = Math.exp(-1.4 * dt);
+    const damp = Math.exp(-(d.side && !short ? 3 : 1.4) * dt); // (clear: it brakes)
     d.vx = (d.vx + ax * dt) * damp;
     d.vz = (d.vz + az * dt) * damp;
     const speed = Math.hypot(d.vx, d.vz);
@@ -59,9 +58,10 @@ export function stepBirds(birds: Bird[], s: { x: number; z: number }, t: number,
     if (speed > top) (d.vx *= top / speed), (d.vz *= top / speed);
     d.x = Math.max(-EDGE, Math.min(EDGE, d.x + d.vx * dt));
     d.z += d.vz * dt;
-    if (speed > 0.06) {
-      // the beak (model +Z) turns toward where the bird swims, the short way round
-      const want = Math.atan2(d.vx, d.vz);
+    if (d.side || speed > 0.06) {
+      // the beak (model +Z) turns toward where the bird swims, the short way round; clear of the boat it swims
+      // along with it, so that no tail lies under an oar and no beak in the quay
+      const want = d.side ? Math.atan2(d.side * Math.min(1, short / 0.8), -0.6) : Math.atan2(d.vx, d.vz);
       const diff = Math.atan2(Math.sin(want - d.yaw), Math.cos(want - d.yaw));
       d.yaw += diff * (1 - Math.exp(-3 * dt));
     }

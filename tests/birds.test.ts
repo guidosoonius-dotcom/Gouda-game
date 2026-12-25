@@ -2,7 +2,16 @@ import { describe, expect, it } from "vitest";
 import { createBirds, stepBirds } from "@/components/canal/birds";
 import { trail } from "@/components/canal/oars";
 
-/** Rows straight down the canal at `x` and counts the birds that end up under an oar or the hull. */
+/** Half the length and half the width (m) of a drake, a duck and a swan as they lie on the water. */
+const SIZE = [[0.39, 0.14], [0.39, 0.14], [0.66, 0.35]];
+/** Beak, tail, both wings and the middle of a bird. */
+const body = (b: { kind: number; x: number; z: number; yaw: number }) =>
+  [[1, 0], [-1, 0], [0, 1], [0, -1], [0, 0]].map(([along, across]) => {
+    const [l, w] = [SIZE[b.kind][0] * along, SIZE[b.kind][1] * across];
+    return { x: b.x + Math.sin(b.yaw) * l + Math.cos(b.yaw) * w, z: b.z + Math.cos(b.yaw) * l - Math.sin(b.yaw) * w };
+  });
+
+/** Rows straight down the canal at `x` and counts the birds of which any part ends up under an oar or the hull. */
 function hits(x: number, v: number, dt = 1 / 30) {
   const birds = createBirds();
   const s = { x, z: 0 };
@@ -13,7 +22,7 @@ function hits(x: number, v: number, dt = 1 / 30) {
     birds.forEach((b, i) => {
       const side = b.x > s.x ? 1 : -1;
       const reach = Math.max(0.75, 2.9 * Math.cos(trail(s, side)));
-      if (Math.abs(b.z - s.z) < 0.7 && Math.abs(b.x - s.x) < reach) hit.add(i);
+      if (body(b).some((p) => Math.abs(p.z - s.z) < 0.7 && Math.abs(p.x - s.x) < reach)) hit.add(i);
     });
   }
   return hit.size;

@@ -8,7 +8,7 @@ import { echoesFor } from "@/game/choices";
 import { rideStars } from "@/game/stars";
 import { TUNING } from "@/game/tuning";
 import { useGameStore } from "@/store/useGameStore";
-import { sfx, unlockAudio } from "@/lib/sound";
+import { ambience, sfx, unlockAudio } from "@/lib/sound";
 import { rideSfx } from "@/lib/rideSound";
 import { craning, wakeUp } from "@/components/canal/crane";
 import { buzz } from "@/lib/buzz";
@@ -138,12 +138,13 @@ export function RideGame() {
     const ku = (e: KeyboardEvent) => key(e, false);
     window.addEventListener("keydown", kd);
     window.addEventListener("keyup", ku);
-    return () => (window.removeEventListener("keydown", kd), window.removeEventListener("keyup", ku));
+    return () => (window.removeEventListener("keydown", kd), window.removeEventListener("keyup", ku), ambience.stop());
   }, []);
 
   const start = () => {
     unlockAudio();
     sfx.paper();
+    ambience.start(); // the road runs along the Gouwe
     sim.current = createRide();
     sim.current.status = "play";
     // Dev aid: /?z=-150 starts further down the road (ignored in production builds).

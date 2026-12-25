@@ -10,6 +10,7 @@ import { rng } from "@/components/canal/layout";
 import { useFigure } from "@/components/canal/Figure";
 import { sit } from "@/components/canal/poses";
 import { prefersStill } from "@/lib/still";
+import { HOOVES, wagonSound } from "@/lib/wagonSound";
 import { TUNING } from "@/game/tuning";
 import { surfaceAt, type RideSim } from "./sim";
 import { lead } from "./arrive";
@@ -65,10 +66,15 @@ function Horse({ sim }: { sim: React.RefObject<RideSim> }) {
   const walked = useRef(0);
   useFrame((_, delta) => {
     const s = sim.current;
+    const before = walked.current / STRIDE;
     walked.current += s.v * Math.min(delta, 0.05);
-    const d = action.getClip().duration;
+    const now = walked.current / STRIDE;
     // standing: the clip waits on its first frame; walking: one loop per stride
-    mixer.setTime(((walked.current / STRIDE) % 1) * d);
+    mixer.setTime((now % 1) * action.getClip().duration);
+    // every hoof is heard as it lands, on whatever lies under it: the front ones reach the planks first
+    HOOVES.forEach((at, leg) => {
+      if (Math.floor(now - at) > Math.floor(before - at)) wagonSound.step(leg, surfaceAt(s.z - HORSE_Z + (leg % 2 ? -0.2 : 1.1)), s.v);
+    });
   });
   return <primitive object={root} position={[0, 0, HORSE_Z]} />;
 }
@@ -97,6 +103,7 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
   }, [zak]);
   const seat = useMemo(() => ({ hip: new THREE.Vector3(), feet: [new THREE.Vector3(), new THREE.Vector3()] as [THREE.Vector3, THREE.Vector3], hand: new THREE.Vector3(), pole: new THREE.Vector3() }), []);
 
+  useEffect(() => () => wagonSound.stop(), []);
   useLayoutEffect(() => {
     SLOTS.forEach((s, i) => (onCart.current!.setColorAt(i, s.tint), i < FALLEN_MAX && fallen.current!.setColorAt(i, s.tint)));
     fallen.current!.count = 0;
@@ -125,6 +132,7 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
     }
     r.dist += s.v * dt;
     const ground = surfaceAt(s.z);
+    wagonSound.roll(s.v, ground);
     const amp = (ground === "keien" ? L.rattleKeien : ground === "brug" ? L.rattleBrug : L.rattleZand) * Math.min(1, s.v / TUNING.ride.walk) * (prefersStill() ? 0.3 : 1);
     const rattle = amp * (Math.sin(r.dist * 7.3) * 0.6 + Math.sin(r.dist * 13.1 + 1.7) * 0.4);
     const bedY = r.y + rattle;

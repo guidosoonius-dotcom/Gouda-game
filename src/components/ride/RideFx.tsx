@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { TUNING } from "@/game/tuning";
 import { prefersStill } from "@/lib/still";
+import { wagonSound } from "@/lib/wagonSound";
 import { Cards } from "@/components/canal/cards";
 import { ROAD, type RideSim } from "./sim";
 
@@ -27,18 +28,22 @@ export function Breath({ sim, cart }: { sim: React.RefObject<RideSim>; cart: Rea
   useEffect(() => () => cards.dispose(), [cards]);
   const next = useRef(0.6);
   const slot = useRef(0);
+  const trotted = useRef(false);
   useFrame(({ clock }, delta) => {
     const s = sim.current;
     const dt = Math.min(delta, 0.05);
     const L = TUNING.ride.look;
     next.current -= dt;
-    if (next.current <= 0 && cart.current && s.status !== "done" && !prefersStill()) {
+    if (next.current <= 0 && cart.current && !prefersStill()) {
       next.current = L.breathWalk + (L.breathTrot - L.breathWalk) * Math.min(1, s.v / TUNING.ride.trot);
       const p = puffs[slot.current++ % PUFFS];
       cart.current.localToWorld(p.at.copy(MUZZLE));
       // out and down from the nostrils, in the direction the horse looks
       p.v.set(0, -0.05, 0.55).applyQuaternion(cart.current.quaternion);
       p.age = 0;
+      // the first breath once it stands still is one you hear
+      if (s.v > 1) trotted.current = true;
+      else if (s.v < 0.1 && trotted.current) (wagonSound.snort(), (trotted.current = false));
     }
     puffs.forEach((p, i) => {
       p.age += dt;

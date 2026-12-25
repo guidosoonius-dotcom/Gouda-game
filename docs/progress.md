@@ -13,7 +13,7 @@ Kies "Speel thuis".
   rechtop te zetten en de klok wacht. Moeilijkheid bijgesteld met gesimuleerde spelers, sterren en ‘Nog een keer’
   aan het eind van elk spel en elke puzzel, trillen (uit te zetten). Kleine telefoon met grote letters: alles past of
   scrollt, ook de kolommen van de krant. Elk spel speelt op elke telefoon even snel (getest van 30 tot 144 beelden
-  per seconde). Zie decisions.md. Nog te doen: speeltest met echte kinderen op een echte
+  per seconde). Hoefslag, wielen, vuur, riemen en dakpannen klinken mee met het beeld. Zie decisions.md. Nog te doen: speeltest met echte kinderen op een echte
   telefoon, en de sluisfeiten laten controleren.
 - **Grafische ronde en nalooptocht (21 december 2026):** water met spiegelingen, vuur en rook uit shaders, natte
   daken en klinkers, lage mist, zachte zoeklichten, De rit in februari; daarna alle schermen, puzzels en

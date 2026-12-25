@@ -6,6 +6,7 @@ import { AnimatePresence } from "motion/react";
 import { TUNING } from "@/game/tuning";
 import { roofStars } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
+import { nightSfx } from "@/lib/nightSound";
 import { ambience, sfx, unlockAudio } from "@/lib/sound";
 import { Briefing, Ending, Rules } from "@/components/ui/Briefing";
 import { Spotted } from "@/components/ui/Spotted";
@@ -72,7 +73,7 @@ function Loop({ sim, input, onHud, onEvent }: {
       if (e.type === "arrive") sfx.settle();
       else if (e.type === "jumpCue") sfx.cue();
       else if (e.type === "jump") sfx.leap();
-      else if (e.type === "scramble") (sfx.scramble(), buzz([20, 40, 20]));
+      else if (e.type === "scramble") (nightSfx.scramble(), buzz([20, 40, 20]));
       else if (e.type === "caught") (sfx.whistle(), buzz([60, 50, 120]), (since.current = 1), onEvent("caught"));
       else if (e.type === "respawn") onEvent("respawn");
       else if (e.type === "done") ((e.outcome === "telaat" ? sfx.bell : sfx.chime)(), onEvent("done", e.outcome));

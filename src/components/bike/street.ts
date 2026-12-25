@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { place, type ModelName } from "@/components/canal/Kit";
 import { rng } from "@/components/canal/layout";
+import { TUNING } from "@/game/tuning";
 import { STREET } from "./sim";
 
 export const HW = STREET.halfWidth;
@@ -89,6 +90,21 @@ function ruin(): Fire {
 }
 
 export const FIRES: Fire[] = [ruin(), ...BURNING.map((b) => burning(b.side, b.z, b.s))];
+
+/** What the fires sound like at a place in the street: how near (0..1), and from which side (-1 left .. 1 right). */
+export function fireHeard(x: number, z: number) {
+  let near = 0;
+  let side = 0;
+  let all = 0;
+  for (const f of FIRES) {
+    const d = Math.hypot(f.x - x, f.z - z);
+    const loud = Math.min(1, f.s / (1 + (d / TUNING.bike.fireNear) ** 2));
+    near = Math.max(near, loud);
+    side += (loud * (f.x - x)) / Math.max(d, 1);
+    all += loud;
+  }
+  return { near, from: side / all };
+}
 
 /** Placements per model: whole houses first, then the damaged ones (near a fire, and one here and there). */
 export function houseRows() {

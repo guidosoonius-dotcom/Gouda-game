@@ -9,6 +9,7 @@ import { applyAir, type Air } from "./air";
 import { setCurtain, useCurtain, warmJobs } from "./curtain";
 import { TUNING } from "@/game/tuning";
 import { usePaused } from "@/lib/pause";
+import { letGo } from "@/lib/sound";
 
 const G = TUNING.gfx;
 
@@ -146,6 +147,8 @@ const BEHIND = 5;
 export const GameCanvas = memo(function GameCanvas({ camera, grade, children }: { camera: CanvasProps["camera"]; grade: Grade; children: ReactNode }) {
   // the grade must be in place before the first shader compiles
   useState(() => (applyGrade(grade), applyAir(grade.air)));
+  // a siren or an aircraft does not follow you to the map
+  useEffect(() => letGo, []);
   // paused: keep the last picture, draw nothing (the clock and the battery both rest)
   const paused = usePaused();
   // on the way out too: a still picture fades smoothly, also on a slow phone

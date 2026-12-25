@@ -8,6 +8,7 @@ import { echoesFor } from "@/game/choices";
 import { bikeStars } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
 import { ambience, sfx, unlockAudio } from "@/lib/sound";
+import { streetSound } from "@/lib/streetSound";
 import { OverScene } from "@/components/ui/OverScene";
 import { Briefing, Ending, Rules } from "@/components/ui/Briefing";
 import { Cinema, Night } from "@/components/canal/Night";
@@ -17,6 +18,7 @@ import { Dilemma } from "@/components/dossier/Dilemma";
 import { BikeActors } from "./BikeActors";
 import { BikeHud, BIKE_HUD_START, type BikeHudState } from "./BikeHud";
 import { BikeWorld } from "./BikeWorld";
+import { fireHeard } from "./street";
 import { bikeEnding } from "./endings";
 import { against, STREET, bikeDanger, createBike, inEarshot, peopleBrought, peopleMissed, peopleSafe, resolveDilemma, stepBike, type BikeOutcome, type BikeSim } from "./sim";
 import { craning, endCrane, wakeUp } from "@/components/canal/crane";
@@ -45,12 +47,15 @@ function Loop({ sim, input, shake, rung, onHud, onEvent }: {
   onEvent: (type: "dilemma" | "done" | "impact", outcome?: BikeOutcome) => void;
 }) {
   const since = useRef(0);
+  useEffect(() => () => streetSound.stop(), []);
   useFrame((_, delta) => {
     const s = sim.current;
     const dt = isFrozen() || craning() ? 0 : Math.min(delta, 0.05);
     const bell = input.current.bell;
     input.current.bell = false;
     intensity(bikeDanger(s));
+    const fire = fireHeard(s.x, s.z);
+    streetSound.hear(fire.near, fire.from, s.status === "play" ? s.v / TUNING.bike.rideSpeed : 0);
     for (const e of stepBike(s, { left: input.current.L, right: input.current.R, bell }, dt)) {
       if (e.type === "bell") (sfx.ring(), buzz(12), (rung.current = performance.now()));
       else if (e.type === "join") sfx.chime();

@@ -667,7 +667,8 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
 - **Een gestreepte luifel** aan het laatste huis bij de sluis leek tegen het water op een vlag. Daar staat nu een huis
   zonder winkel.
 - **De zwanen** zwommen zo dicht langs de boot dat een riem over hun rug ging. Vogels zien de boot nu op 12 meter
-  aankomen en maken ruimte, zo nodig naar de overkant (`canal/birds.ts`; `tests/birds.test.ts` vaart alle koersen na).
+  aankomen, maken ruimte, zo nodig naar de overkant, en zwemmen dan met de boot mee: dwars op de boot lag hun staart
+  nog steeds onder het blad (`canal/birds.ts`; `tests/birds.test.ts` vaart alle koersen na en telt het hele lijf).
 - **Minder beweging** maakte de lichtflits van een inslag niet zachter. Nu blijft er een kwart van over.
 - **De rit hield midden op de weg op.** Je zag de molen, het doel van de hele rit, aan het eind niet eens: het beeld keek
   recht op de keien. Nu loopt het paard na de finish vanzelf het erf op (`ride/arrive.ts`, getest), zakt de camera naar
@@ -679,7 +680,36 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
 - **Bij het weggaan** rekende een 3D-spel nog door terwijl het vervaagde. Nu blijft het laatste beeld stilstaan
   (`GameCanvas`): het oude scherm is op deze machine na 0,44 seconde weg in plaats van na 1,35 tot 1,65.
 
+## Geluid dat bij het beeld hoort (25 december 2026)
+- **Wat ontbrak.** Je zag een paard, een beslagen wagen en brandende huizen, maar je hoorde alleen de kuilen en de bel.
+  Roeien was één plons, lopen op het dak een zachte tik die op een telefoon wegviel.
+- **De rit:** elke hoef klinkt op het moment dat hij in beeld neerkomt (`HOOVES` in `lib/wagonSound.ts`; `tests/knocks.test.ts`
+  rekent dat na op de loopbeweging van `paard.glb`), op wat eronder ligt: dof op zand, klinkend op keien, hol op de planken
+  van de brug. De voorhoeven klinken dus eerder op de brug dan de wielen. De ijzeren banden ratelen mee, harder en sneller met de
+  vaart. Zo hoor je ook waar je langzaam moet: het geluid verandert op de plek waar de lading gaat schuiven. Staat het paard
+  stil, dan blaast het hoorbaar uit bij zijn eerste ademwolk. En de Gouwe kabbelt.
+- **Vluchtspoor:** de branden loeien en knetteren, harder naarmate je dichterbij bent en van de kant waar het brandt
+  (`fireHeard` in `bike/street.ts`), en de fiets rammelt over de keien (`lib/streetSound.ts`).
+- **Nachtvaart:** een riem tikt in de dol, bijt in het water en druipt na, links en rechts apart. Hoe meer lawaai de boot
+  maakt (het metertje), hoe harder en helderder; slaat de Sint-Jan, dan blijft er bijna niets van over. Zo hoor je de
+  regel van het spel. **Over de daken:** voetstappen op gebakken pannen, en gerinkel bij een harde landing of
+  een sprong die te vroeg kwam (beide in `lib/nightSound.ts`).
+- **Geen bestanden:** alles bestaat uit losse tikken die op de telefoon worden uitgerekend (`lib/knocks.ts`, afgespeeld door
+  `lib/voices.ts`). Wat doorklinkt, wordt gemaakt terwijl de uitleg openstaat, één stukje per beeld, zodat er niets hapert.
+- **Afgesteld op een telefoon.** Een telefoonspeaker geeft onder ongeveer 450 Hz bijna niets. De eerste planken klonken op
+  180 Hz: mooi op een koptelefoon, weg op een telefoon. Alles is daarom ook door zo'n filter gemeten, naast de muziek die er
+  dan speelt. Gemeten, niet beluisterd: of het prettig klinkt, moet een mens zeggen.
+- **Wat doorgaat, kan uit:** vuur, wielen en water zitten achter ‘Achtergrondgeluid’; hoeven, riemen, voetstappen, bel en
+  inslagen zijn effecten.
+- **De sirene ging mee naar de kaart** als je Vluchtspoor vroeg verliet, en klonk dubbel na ‘Opnieuw’. `letGo()` laat nu alles
+  wat van een spel nog klinkt in een halve seconde los.
+- **Kon de Sint-Jan in oktober 1944 nog slaan?** Het spel vertelde bij het stadhuis dat ‘de klokken’ uit de toren waren
+  gehaald, en liet ze in Nachtvaart toch slaan. Volgens Wikipedia gingen er in 1943 twee van de vier weg en bleven de twee
+  grootste hangen, omdat ze aan het carillon vastzaten. De regel van het spel blijft dus, de zin bij het stadhuis is
+  minder stellig, en de krant van Nachtvaart vertelt het (`sintjan.klokken`, nog niet nagekeken).
+
 ## Open vragen
+- Sloeg de Sint-Jan in oktober 1944 ’s avonds ook echt? Twee klokken hingen er nog, van het uurwerk weten we het niet.
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
 - Blaeu-kaart: pin-posities zijn op het oog geplaatst. Georefereren met controlepunten in M8.
 - Alle vier de 3D-spellen zijn op gesimuleerde spelers afgesteld, niet op mensen. Speeltest.

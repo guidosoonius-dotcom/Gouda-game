@@ -7,6 +7,8 @@
  */
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
+/** The effects on a bus of their own, so that a scene that ends can let go of what still sounds. */
+let effects: GainNode | null = null;
 /** The background beds (water, wind) on their own bus, so they can be off while effects stay on. */
 let beds: GainNode | null = null;
 let bedsOn = true;
@@ -26,6 +28,8 @@ function ac(): AudioContext | null {
     master = ctx.createGain();
     master.gain.value = muted ? 0 : 0.9;
     master.connect(ctx.destination);
+    effects = ctx.createGain();
+    effects.connect(master);
     beds = ctx.createGain();
     beds.gain.value = bedsOn ? 1 : 0;
     beds.connect(master);
@@ -88,7 +92,23 @@ export function setMuted(value: boolean) {
 /** The context and the effects output, for sounds built elsewhere (`lib/rideSound.ts`). */
 export function sfxOut(): { c: AudioContext; out: GainNode } | null {
   const c = ac();
-  return c && master ? { c, out: master } : null;
+  return c && effects ? { c, out: effects } : null;
+}
+
+/** A game is left or starts again: what still sounds of it (a siren, an aircraft) dies away, new sounds start afresh. */
+export function letGo() {
+  if (!ctx || !master || !effects) return;
+  const old = effects;
+  old.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
+  window.setTimeout(() => old.disconnect(), 2000);
+  effects = ctx.createGain();
+  effects.connect(master);
+}
+
+/** The same for what goes on sounding (wheels, fire): silent when "Achtergrondgeluid" is off. */
+export function bedOut(): { c: AudioContext; out: GainNode } | null {
+  const c = ac();
+  return c && beds ? { c, out: beds } : null;
 }
 
 function noiseBuffer(c: AudioContext, seconds: number) {
@@ -101,7 +121,7 @@ function noiseBuffer(c: AudioContext, seconds: number) {
 export interface NoiseOpts { dur: number; freq: number; q?: number; gain: number; type?: BiquadFilterType; attack?: number; sweepTo?: number }
 export function noise({ dur, freq, q = 1, gain, type = "bandpass", attack = 0.003, sweepTo }: NoiseOpts, delay = 0) {
   const c = ac();
-  if (!c || !master) return;
+  if (!c || !effects) return;
   const t = c.currentTime + delay;
   const src = c.createBufferSource();
   src.buffer = noiseBuffer(c, dur);
@@ -114,7 +134,7 @@ export function noise({ dur, freq, q = 1, gain, type = "bandpass", attack = 0.00
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(gain, t + attack);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(f).connect(g).connect(master);
+  src.connect(f).connect(g).connect(effects);
   src.start(t);
   src.stop(t + dur + 0.02);
 }
@@ -122,7 +142,7 @@ export function noise({ dur, freq, q = 1, gain, type = "bandpass", attack = 0.00
 export interface ToneOpts { freq: number; dur: number; gain: number; type?: OscillatorType; to?: number; attack?: number }
 export function tone({ freq, dur, gain, type = "sine", to, attack = 0.005 }: ToneOpts, delay = 0) {
   const c = ac();
-  if (!c || !master) return;
+  if (!c || !effects) return;
   const t = c.currentTime + delay;
   const o = c.createOscillator();
   o.type = type;
@@ -132,7 +152,7 @@ export function tone({ freq, dur, gain, type = "sine", to, attack = 0.005 }: Ton
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(gain, t + attack);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(master);
+  o.connect(g).connect(effects);
   o.start(t);
   o.stop(t + dur + 0.02);
 }
@@ -188,16 +208,6 @@ export const sfx = {
       tone({ freq: 196 * p, dur: 3.2 - i * 0.4, gain: 0.16 / (i + 1), attack: 0.004 }),
     );
   },
-  /** Oar stroke; `loud` 0..1 scales the splash. */
-  oar(loud = 0.6) {
-    noise({ dur: 0.34, freq: 900, q: 0.6, gain: 0.08 + loud * 0.2, sweepTo: 300, attack: 0.04 });
-    tone({ freq: 110, to: 70, dur: 0.14, gain: 0.08 });
-  },
-  /** A lock gate opening on a crack: old wood groans, then water runs through. */
-  gate() {
-    [0, 0.42, 0.95, 1.5].forEach((d, i) => tone({ freq: 96 + i * 9, to: 74 + i * 6, dur: 0.42, gain: 0.05, type: "sawtooth", attack: 0.09 }, d));
-    noise({ dur: 3.4, freq: 420, q: 0.5, gain: 0.07, sweepTo: 900, attack: 0.9 }, 0.5);
-  },
   /** Bicycle bell: two bright strikes. */
   ring() {
     for (const d of [0, 0.13]) {
@@ -214,7 +224,7 @@ export const sfx = {
   drone() {
     duckMusic(0.65, 4.5);
     const c = ac();
-    if (!c || !master) return;
+    if (!c || !effects) return;
     const t = c.currentTime;
     const g = c.createGain();
     g.gain.setValueAtTime(0.0001, t);
@@ -233,13 +243,13 @@ export const sfx = {
       o.start(t);
       o.stop(t + 5.5);
     }
-    f.connect(g).connect(master);
+    f.connect(g).connect(effects);
   },
   /** Air-raid siren: a slow wail, two rises. */
   siren() {
     duckMusic(0.55, 11);
     const c = ac();
-    if (!c || !master) return;
+    if (!c || !effects) return;
     const t = c.currentTime;
     const o = c.createOscillator();
     o.type = "sine";
@@ -252,21 +262,13 @@ export const sfx = {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(0.045, t + 1.5);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 14);
-    o.connect(g).connect(master);
+    o.connect(g).connect(effects);
     o.start(t);
     o.stop(t + 14.5);
   },
-  /** A footstep on roof tiles. */
-  step() {
-    noise({ dur: 0.05, freq: 1100 + Math.random() * 500, q: 1.4, gain: 0.07 });
-  },
   /** The jump: a rush of air. */
   leap() {
-    noise({ dur: 0.3, freq: 600, q: 0.7, gain: 0.07, sweepTo: 1800, attack: 0.02 });
-  },
-  /** Grabbing the far edge: tiles clatter and scrape. */
-  scramble() {
-    for (let i = 0; i < 4; i++) noise({ dur: 0.07, freq: 380 + Math.random() * 300, q: 1.2, gain: 0.09 - i * 0.015 }, i * 0.09);
+    noise({ dur: 0.34, freq: 600, q: 0.7, gain: 0.17, sweepTo: 1800, attack: 0.03 });
   },
   /** The alley is coming: a soft tick to say "now you can jump". */
   cue() {
@@ -301,7 +303,7 @@ export const sfx = {
 
 let bed: { src: AudioBufferSourceNode; lfo: OscillatorNode; gain: GainNode } | null = null;
 
-/** Night on the canal: water lapping against the quay, slowly swelling and fading. */
+/** Water lapping against the quay, or wind over the roofs: slowly swelling and fading. */
 export const ambience = {
   start() {
     const c = ac();

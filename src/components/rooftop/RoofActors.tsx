@@ -8,7 +8,7 @@ import { type Figure, useFigure } from "@/components/canal/Figure";
 import { crouch, hang, leap, prone, teeter } from "@/components/canal/poses";
 import { crane } from "@/components/canal/crane";
 import { TUNING } from "@/game/tuning";
-import { sfx } from "@/lib/sound";
+import { nightSfx } from "@/lib/nightSound";
 import { HOUSES, RIDGE_Z, hideAt, houseAt, ridgeAt, roofAt, stride } from "./layout";
 import { ROOF, type Leap, type RoofSim } from "./sim";
 
@@ -52,13 +52,13 @@ export function RoofActors({ sim }: { sim: React.RefObject<RoofSim> }) {
       const half = fig.duration("run") / 2;
       const before = Math.floor(r.phase / half);
       r.phase += dt * (TUNING.rooftop.runSpeed / 4.2);
-      if (steps && r.air < 0.05 && Math.floor(r.phase / half) !== before) sfx.step();
+      if (steps && r.air < 0.05 && Math.floor(r.phase / half) !== before) nightSfx.step();
     }
     const k = 1 - Math.exp(-12 * dt);
     r.run += ((running ? 1 : 0) - r.run) * k;
     r.flat += ((flat ? 1 : 0) - r.flat) * k;
     const st = stride(x);
-    if (steps && r.air > 0.3 && st.air === 0) sfx.step();
+    if (steps && r.air > 0.3 && st.air === 0) nightSfx.land();
     r.air = st.air;
     // waiting at a chimney: on the side the searchlight does not reach
     if (chimney === null) dark.x = dark.z = 0;

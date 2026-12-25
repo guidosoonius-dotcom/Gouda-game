@@ -9,7 +9,7 @@ import { noise, sfxOut, tone } from "./sound";
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 
 /** Wood under strain: a stick-slip squeal, a sawtooth whose pitch stutters through a narrow band. */
-function strain(pitch: number, dur: number, gain: number, delay = 0) {
+export function strain(pitch: number, dur: number, gain: number, delay = 0) {
   const g0 = sfxOut();
   if (!g0) return;
   const { c, out } = g0;

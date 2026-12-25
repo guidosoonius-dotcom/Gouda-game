@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useGameStore } from "@/store/useGameStore";
 import { setBackOverride, setPaused, usePaused } from "@/lib/pause";
-import { setSuspended, sfx, unlockAudio } from "@/lib/sound";
+import { letGo, setSuspended, sfx, unlockAudio } from "@/lib/sound";
 import { Arrow, Pause, Speaker } from "@/components/ui/icons";
 import { TextSize } from "@/components/ui/TextSize";
 import { SettingsSheet } from "@/components/ui/SettingsSheet";
@@ -104,7 +104,7 @@ export function PauseLayer({
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
-                onClick={() => (resume(), onRestart())}
+                onClick={() => (letGo(), resume(), onRestart())}
                 className="label h-12 border border-parchment/40 text-[length:calc(12px*var(--ts,1))]"
               >
                 Opnieuw

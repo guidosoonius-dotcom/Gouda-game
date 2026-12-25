@@ -82,6 +82,11 @@ export const PAPERS: Record<number, Article[]> = {
       paras: ["sluis.rivier", { say: "Ga er vandaag eens voor staan. Waar is de rivier gebleven?" }, "sluis.dam"],
     },
     {
+      headline: "Wat hangt er nog in de toren?",
+      deck: "Kon de Sint-Jan die herfst nog wel slaan?",
+      paras: ["sintjan.klokken"],
+    },
+    {
       headline: "Een bom voor de kaarsen\u00ADfabriek",
       paras: ["kaarsen.bom", { say: "Daarmee is het niet voorbij." }, "kaarsen.beslag"],
     },

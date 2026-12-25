@@ -147,6 +147,14 @@ export const FACTS = {
     todo: "het jaar: Gouda Waterstad noemt 1954, Gemaal De Hooge Boezem noemt 1957 voor de weg langs het Tolhuis",
     verified: false,
   },
+  "sintjan.klokken": {
+    claim:
+      "De bezetter wil brons voor zijn oorlogsindustrie. In 1943 worden de klokken van de Sint-Jan gevorderd. Twee van de vier luidklokken gaan uit de toren. De twee grootste blijven hangen, omdat ze aan het carillon vastzitten. Na de oorlog worden de andere twee teruggehaald uit Hamburg.",
+    source: "Wikipedia, ‘Sint-Janskerk (Gouda)’, onder ‘Klokken’; Rijksdienst voor het Cultureel Erfgoed, ‘De klokkenvordering in Nederland (1942-1943)’",
+    refs: ["w.sintjan", "rce.klokken"],
+    todo: "sloeg het uurwerk in oktober 1944 ook ’s\u00a0avonds nog? (de Canon van Gouda schrijft kortweg dat ‘de klokken’ zijn weggehaald)",
+    verified: false,
+  },
   // ---------- zijsporen (research Nov 2026; sources found, not yet checked by a historian) ----------
   "weeshuis.arrival": {
     claim:
@@ -202,7 +210,7 @@ export const FACTS = {
   },
   "stadhuis.liera": {
     claim:
-      "Later wordt de NSB’er E.A.A. Liera burgemeester van Gouda. Uit de toren van de Sint-Jan en uit het stadhuis worden de klokken weggehaald.",
+      "Later wordt de NSB’er E.A.A. Liera burgemeester van Gouda. Uit de toren van de Sint-Jan en uit het stadhuis worden klokken weggehaald.",
     source: "Canon van Gouda, ‘Tweede Wereldoorlog’ (canonvannederland.nl)",
     refs: ["canon.gouda"],
     todo: "datum van de benoeming en van het weghalen van de klokken",

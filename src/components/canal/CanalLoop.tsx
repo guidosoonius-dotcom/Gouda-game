@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { buzz } from "@/lib/buzz";
 import { intensity } from "@/lib/music";
 import { isFrozen } from "@/lib/pause";
+import { nightSfx } from "@/lib/nightSound";
 import { sfx } from "@/lib/sound";
 import type { Fx } from "./CanalActors";
 import type { HudState } from "./CanalHud";
@@ -42,9 +43,10 @@ export function CanalLoop({ sim, fx, input, onHud, onEvent }: {
     intensity(canalDanger(s));
     for (const e of step(s, { strokes: input.current.strokes.splice(0), holdBoth }, dt)) {
       if (e.type === "stroke") {
-        sfx.oar(e.masked ? 0.15 : 0.7);
         // Steering left means pulling the right oar, and the other way round.
         const oar: Side = e.side === "L" ? "R" : "L";
+        // the wilder you row, the further it carries; under the bells of the Sint-Jan hardly at all
+        nightSfx.oar(oar === "L" ? -1 : 1, e.masked ? 0.12 : 0.4 + 0.6 * s.noise);
         fx.current.oar[oar] = s.t;
         const sx = (oar === "L" ? -1 : 1) * 1.7;
         fx.current.rings.push({
@@ -60,9 +62,9 @@ export function CanalLoop({ sim, fx, input, onHud, onEvent }: {
       else if (e.type === "done") (sfx.chime(), onEvent("done", e.outcome));
     }
     const out = sail(s, dt);
-    if (out === "gate") sfx.gate();
+    if (out === "gate") nightSfx.gate();
     if (out === "stroke") {
-      sfx.oar(0.25);
+      for (const side of [-1, 1]) nightSfx.oar(side, 0.3);
       fx.current.oar = { L: s.t, R: s.t };
       for (const side of [-1.7, 1.7]) fx.current.rings.push({ x: s.x + side, z: s.z + 0.4, loud: 0.3 });
     }

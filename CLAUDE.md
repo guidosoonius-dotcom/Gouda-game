@@ -9,6 +9,9 @@ Read only the section you need; do not load whole documents by default.
 - 3D: three + @react-three/fiber + @react-three/drei, loaded with `dynamic(..., { ssr: false })`.
 - Audio: Web Audio API; short compressed files (m4a/mp3) are allowed for ambience and voice. Music: Suno
   tracks in `public/audio/*.m4a` (mono AAC, <= 1.2 MB each, `assets/music/build.sh`), played by `lib/music.ts`.
+  Hooves, wheels, fire, oars and roof tiles are worked out from small knocks (`lib/knocks.ts`, played by `voices.ts`;
+  `wagonSound.ts`, `streetSound.ts`, `nightSound.ts`); a phone speaker gives almost nothing under 450 Hz, so check
+  sounds above that too.
 
 ## Hard rules
 1. Player-facing text in Dutch. Code, identifiers, comments in English.
