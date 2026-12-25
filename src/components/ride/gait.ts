@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { Spot } from "@/components/canal/contact";
 import { bend, legsOf, type Foothold, type Leg } from "./legs";
 
 /**
@@ -92,6 +93,8 @@ export class Gait {
   private was: Place | null = null;
   /** The hooves that came down in this picture (left hind, left fore, right hind, right fore: 0..3). */
   readonly landed: number[] = [];
+  /** What darkens the road: the trunk, and every hoof as it comes down. */
+  readonly shade: Spot[] = [[0, 0.05, 1.5, 2.8, 0.45], ...LANDS.map((): Spot => [0, 0, 0.36, 0.46, 0])];
   /** How far the back is above where it is when the horse stands (m): what lies on it moves along. */
   rise = 0;
 
@@ -123,7 +126,10 @@ export class Gait {
     this.trunk(going);
     this.legs.forEach((leg, i) => {
       const drift = on > 1e-5 ? clamp(((aside + turn * leg.foot.z) / on) * long * standing(going.trot) * 0.5, -0.2, 0.2) : 0;
-      bend(leg, this.step(i, at, sin, cos, { dt, v, long, drift, on }, going));
+      const to = this.step(i, at, sin, cos, { dt, v, long, drift, on }, going);
+      bend(leg, to);
+      const high = leg.foot.y;
+      Object.assign(this.shade[i + 1], { 0: to.x, 1: to.z + (TOE / 2) * Math.cos(to.tip) - high * Math.sin(to.tip), 4: 0.85 * clamp(1 - (to.y - high) / 0.13, 0, 1) });
     });
   }
 

@@ -19,9 +19,9 @@ const holder = (mesh: THREE.Mesh) => (mesh.userData.q ? mesh : mesh.parent?.user
 function bake(mesh: THREE.Mesh, look: Look) {
   // Rebuild as plain float attributes: the loader's accessor types differ per primitive,
   // and geometries can only be merged when their attributes are of the same kind.
-  const { sat = 1, gain = 1 } = look;
   const src = mesh.geometry;
   const material = mesh.material as THREE.MeshStandardMaterial;
+  const { sat = 1, gain = 1, under = 0 } = { ...look, ...look.tone?.[material.name] };
   const leaf = kindOf(material.name) === "leaf";
   const count = src.attributes.position.count;
   let g = new THREE.BufferGeometry();
@@ -54,6 +54,13 @@ function bake(mesh: THREE.Mesh, look: Look) {
   if (src.index) g.setIndex(Array.from(src.index.array));
   if (!src.attributes.normal) g.computeVertexNormals();
   if (look.smooth) g = toCreasedNormals(g, look.smooth);
+  if (under) {
+    const [col, nor] = [g.attributes.color, g.attributes.normal];
+    for (let i = 0; i < col.count; i++) {
+      const k = 1 - under * (0.5 - 0.5 * nor.getY(i));
+      col.setXYZ(i, col.getX(i) * k, col.getY(i) * k, col.getZ(i) * k);
+    }
+  }
   if (leaf) return g;
   const surface = look.made?.[material.name] ? KIND[look.made[material.name]] : (SURFACE[material.name] ?? (look.kind ? KIND[look.kind] : 0));
   const n = g.attributes.position.count;

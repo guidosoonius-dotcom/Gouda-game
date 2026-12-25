@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import type { Spot } from "@/components/canal/contact";
+import { useContact } from "@/components/canal/Contact";
 import { useModel } from "@/components/canal/Kit";
 import { rng } from "@/components/canal/layout";
 import { useFigure } from "@/components/canal/Figure";
@@ -15,7 +17,7 @@ import { lead } from "./arrive";
 import { Horse, type HorseState } from "./Horse";
 import { Reins } from "./reins";
 import { Breath, Splash } from "./RideFx";
-import { Wheels } from "./Wheels";
+import { Wheels, WHEELS } from "./Wheels";
 
 /** The driver on the seat across the front of the box, feet on the board before it (`build_lamoen.py`): hips, ankles, wrists. */
 const SEAT = { hip: [1.97, 0.19], foot: [0.17, 1.533, 0.817], hand: [0.14, 2.14, 0.62] } as const;
@@ -40,6 +42,8 @@ const SLOTS = (() => {
   return out;
 })();
 const FALLEN_MAX = 24;
+/** What darkens the road under it: the box, and where each wheel stands. */
+const UNDER: Spot[] = [[0, -1.2, 2.6, 4.4, 0.62, 0.42], ...WHEELS.map((w): Spot => [w.x, w.z, 0.3, 0.85, 0.85])];
 
 /** Horse, wagon, the sacks on it (leaning with the load) and the courier on the box. */
 export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
@@ -61,6 +65,7 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
   const ride = useRef({ dist: 0, y: 0, vy: 0, roll: 0, vroll: 0, hits: 0 });
   const tmp = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), e: new THREE.Euler(), one: new THREE.Vector3(1, 1, 1), at: new THREE.Vector3() }), []);
   const drop = useRef<number[]>([]);
+  const landed = useMemo<Spot[]>(() => [], []);
   const lean = useRef(0);
   const sack = useMemo(() => {
     let mesh: THREE.Mesh | undefined;
@@ -70,6 +75,8 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
   const seat = useMemo(() => ({ hip: new THREE.Vector3(), feet: [new THREE.Vector3(), new THREE.Vector3()] as [THREE.Vector3, THREE.Vector3], hand: new THREE.Vector3(), at: new THREE.Vector3(), pole: new THREE.Vector3() }), []);
 
   useEffect(() => () => (wagonSound.stop(), reins.dispose()), [reins]);
+  useContact(group, UNDER);
+  useContact(fallen, landed);
   useLayoutEffect(() => {
     SLOTS.forEach((s, i) => (onCart.current!.setColorAt(i, s.tint), i < FALLEN_MAX && fallen.current!.setColorAt(i, s.tint)));
     fallen.current!.count = 0;
@@ -122,7 +129,7 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
     }
     if (fallen.current) {
       const list = s.fallen.slice(-FALLEN_MAX);
-      fallen.current.count = list.length;
+      fallen.current.count = landed.length = list.length;
       const first = s.fallen.length - list.length;
       list.forEach((f, i) => {
         // off the load, over the side board and down: it lands with a short bounce and stays put
@@ -130,6 +137,7 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
         const k = Math.min(1, age);
         const bounce = age > 1 && age < 1.6 ? Math.sin(((age - 1) / 0.6) * Math.PI) * 0.09 : 0;
         const side = Math.sign(f.x - s.x) || 1;
+        landed[i] = [f.x, f.z, 0.95, 0.95, 0.75 * k * k, 0.35];
         q.setFromEuler(e.set((1 - k) * 2.2, (first + i) * 1.7, 0.2 + (1 - k) * side * 2.6));
         fallen.current!.setMatrixAt(i, m.compose(tmp.at.set(f.x - (1 - k) * side * 0.9, 1.9 * (1 - k * k) + bounce, f.z), q, one));
       });

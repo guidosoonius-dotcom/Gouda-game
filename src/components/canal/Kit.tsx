@@ -5,6 +5,7 @@ import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { asset } from "@/lib/asset";
+import { FEET, goesOn, standsAt } from "./contact";
 import { flatten } from "./flatten";
 import { LOOKS } from "./looks";
 import { glow, MATERIALS } from "./materials";
@@ -54,8 +55,10 @@ export function useModel(name: ModelName) {
 
 export function Model({ name, ...props }: { name: ModelName } & React.ComponentProps<"group">) {
   const object = useModel(name);
+  const ref = useRef<THREE.Group>(null);
+  useEffect(() => (FEET[name] ? goesOn(ref.current!, FEET[name]) : undefined), [name]);
   return (
-    <group {...props}>
+    <group {...props} ref={ref}>
       <primitive object={object} />
     </group>
   );
@@ -125,6 +128,7 @@ export function Instanced({ name, placements, tints, only, live, spot, chunk, ax
     });
     return [...map.values()];
   }, [placements, tints, chunk, axis]);
+  useEffect(() => (FEET[name] && !live && !only ? standsAt(placements, FEET[name]) : undefined), [name, placements, live, only]);
   if (placements.length === 0) return null;
   return (
     <>

@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { useContact } from "@/components/canal/Contact";
 import { url } from "@/components/canal/Kit";
 import { TUNING } from "@/game/tuning";
 import { prefersStill } from "@/lib/still";
@@ -43,6 +44,7 @@ export function Horse({ sim, shafts, state }: { sim: React.RefObject<RideSim>; s
     return { root, gait: new Gait(root), skeleton: skeleton! };
   }, [gltf]);
   const st = useRef({ trot: 0, go: 0, rein: 0, v: 0 });
+  useContact(root, gait.shade);
 
   useFrame(({ clock }, delta) => {
     const s = sim.current;

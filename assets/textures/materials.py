@@ -25,7 +25,7 @@ OUTPX = 512          # size in the game: about 2 mm per pixel, finer than a phon
 LAYERS = ["brick", "tiles", "wood", "stone", "cobble", "plaster", "bark", "jute", "rubble"]
 # width and height of one picture in metres (also in tuning.ts, gfx.hifi.size)
 SIZE = {"brick": (1.10, 1.125), "tiles": (1.23, 1.25), "wood": (0.96, 0.9), "stone": (1.8, 1.8), "cobble": (0.849, 1.037),
-        "plaster": (1.6, 1.6), "bark": (0.8, 0.8), "jute": (0.42, 0.42), "rubble": (1.9, 1.9)}
+        "plaster": (1.6, 1.6), "bark": (0.8, 0.8), "jute": (0.21, 0.21), "rubble": (1.9, 1.9)}
 
 
 def read(name):

@@ -8,13 +8,17 @@ Kies "Speel thuis".
   Higgsfield-foto's met echt reliëf, kamers achter de ramen, riet en bomen uit uitsnedes, vuur en rook uit een
   filmpje; voorbijgangers, fietsers, boten en watervogels uit de eigen dronegame, aangekleed voor 1940–1945; een
   openingsshot per spel; De rit in lage winterzon; achter de Havensluis de Hollandse IJssel, met sluisdeuren die op
-  een kier gaan en een boot die echt wegvaart; De rit eindigt op het erf van de molen, met een paard dat in een lamoen
-  loopt en echt stapt en draaft. Bestand tegen slecht bereik, oude bestanden in het geheugen en een telefoon zonder 3D: er is altijd een Nederlandse uitweg. Een telefoon op zijn kant krijgt een verzoek om hem
-  rechtop te zetten en de klok wacht. Moeilijkheid bijgesteld met gesimuleerde spelers, sterren en ‘Nog een keer’
-  aan het eind van elk spel en elke puzzel, trillen (uit te zetten). Kleine telefoon met grote letters: alles past of
-  scrollt, ook de kolommen van de krant. Elk spel speelt op elke telefoon even snel (getest van 30 tot 144 beelden
-  per seconde). Hoefslag, wielen, vuur, riemen en dakpannen klinken mee met het beeld. Zie decisions.md. Nog te doen: speeltest met echte kinderen op een echte
-  telefoon, en de feiten over de sluis en de klokken laten controleren.
+  een kier gaan en een boot die echt wegvaart; De rit eindigt op het erf van de molen, met een paard dat in een
+  lamoen loopt en echt stapt en draaft. Onder wielen, hoeven en voeten ligt schaduw, ook in de schaduw van een
+  huis; de soldaat bij de brug telt echt langs de zakken. Hoefslag, wielen, vuur, riemen en dakpannen klinken mee
+  met het beeld.
+  Bestand tegen slecht bereik, oude bestanden in het geheugen en een telefoon zonder 3D: er is altijd een
+  Nederlandse uitweg. Een telefoon op zijn kant krijgt een verzoek om hem rechtop te zetten en de klok wacht.
+  Moeilijkheid bijgesteld met gesimuleerde spelers, sterren en ‘Nog een keer’ aan het eind van elk spel en elke
+  puzzel, trillen (uit te zetten). Kleine telefoon met grote letters: alles past of scrollt, ook de kolommen van de
+  krant. Elk spel speelt op elke telefoon even snel (getest van 30 tot 144 beelden per seconde). Zie decisions.md.
+  Nog te doen: speeltest met echte kinderen op een echte telefoon, en de feiten over de sluis en de klokken laten
+  controleren.
 - **Grafische ronde en nalooptocht (21 december 2026):** water met spiegelingen, vuur en rook uit shaders, natte
   daken en klinkers, lage mist, zachte zoeklichten, De rit in februari; daarna alle schermen, puzzels en
   spelschermen nagekeken op drie formaten (zie decisions.md). Nog te doen: speeltest met echte kinderen op een
@@ -450,7 +454,7 @@ Kies "Speel thuis".
   ("J. Blaeu, 1649") in "Over dit spel": herkomst van het kaartbestand en jaartal nog controleren.
 
 ## Controle
-- `npm run build` · `npm test` (178 tests) · `npm run test:e2e` (speelt hoofdstuk 1 door op 390×844,
+- `npm run build` · `npm test` (250 tests) · `npm run test:e2e` (speelt hoofdstuk 1 door op 390×844,
   speelt het dossier van hoofdstuk 4 tot in de vaart en zet screenshots in `test-results/`) · `npm run assets`.
 - Ontwikkelhulp (alleen in dev): `/?canal=1` opent de vaart direct, `&z=-60` start verderop;
   `/?roof=1` opent de daken, `&cover=8` start verderop; `/?bike=1` opent de fietstocht (`&bomb=1` laat direct een bom vallen, `&plane=1` toont een

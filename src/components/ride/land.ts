@@ -12,6 +12,9 @@ export const BRIDGE = ROAD.stretches.find((s) => s.kind === "brug")!;
 export const TOWN = BRIDGE.to - 10;
 /** Pavements in town: how wide on either side, how high, and where the left one stops (the yard of the mill). */
 export const WALK = { left: 2.5, right: 4.6, high: 0.11, kerb: 0.17, leftTo: ROAD.millZ + 12 };
+const smooth = (x: number, from: number, to: number) => THREE.MathUtils.smoothstep(x, from, to);
+/** How high the ground lies: someone who steps onto a pavement goes up with it. */
+export const level = (x: number, z: number) => WALK.high * smooth(Math.abs(x), HW - 0.25, HW + 0.05) * smooth(TOWN + 0.35 - z, 0, 0.35);
 /** The middle of the mill, left of the road past the finish: the wagon stops at its doors (`arrive.ts`). */
 export const MILL = { x: -HW - 9.4, z: ROAD.millZ - 22 };
 /** The gable of the mill house: its loading doors look out on the road, with the hoist above them. */

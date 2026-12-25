@@ -21,6 +21,8 @@ preloadMoves();
 preloadLand();
 
 const CHUNK = 48;
+/** The top of the planks lies this much above the road (m): wheels and hooves stay at the height of the road. */
+const DECK = 0.006;
 
 /** The plank bridge over the ditch, with rails, and the guard post and barrier just past it. */
 function Bridge({ barrier }: { barrier: React.RefObject<THREE.Group | null> }) {
@@ -39,19 +41,19 @@ function Bridge({ barrier }: { barrier: React.RefObject<THREE.Group | null> }) {
   }, [len, zc]);
   return (
     <>
-      <mesh position={[0, 0.06, zc]} receiveShadow castShadow material={deck}>
+      <mesh position={[0, DECK - 0.06, zc]} receiveShadow castShadow material={deck}>
         <boxGeometry args={[HW * 2 + 0.4, 0.12, len]} />
       </mesh>
       <mesh geometry={rails} material={MATERIALS.flat} castShadow receiveShadow />
-      <Model name="wachtpost" position={[HW + 2.4, 0, ROAD.barrierZ - 4.2]} rotation-y={Math.PI / 2} />
       <Checkpoint barrier={barrier} />
     </>
   );
 }
 
 /**
- * The check at the edge of town: the barrier (its boom is the `barrier` group the soldier lifts), a
- * sentry box with sandbags and wire on the other side of the road, a parked sidecar and a notice board.
+ * The check at the edge of town. The barrier turns on a post beside the kerb (its boom is the `barrier` group
+ * that goes up), with the hut of the guard next to it; on the other side of the road a sentry box behind
+ * sandbags, with wire along the verge. A sidecar is parked before it, by a notice board.
  */
 function Checkpoint({ barrier }: { barrier: React.RefObject<THREE.Group | null> }) {
   const pole = useModel("slagboom");
@@ -62,12 +64,13 @@ function Checkpoint({ barrier }: { barrier: React.RefObject<THREE.Group | null> 
   const z = ROAD.barrierZ;
   return (
     <>
-      <primitive object={pole} position={[HW + 0.6, 0, z - 4.15]} rotation-y={Math.PI} />
-      <Model name="schilderhuis" position={[-(HW + 0.9), 0, z - 2.2]} rotation-y={Math.PI / 2} />
-      <Model name="zandzakken" position={[-(HW + 2.2), 0, z - 0.6]} rotation-y={0.15} />
-      <Model name="prikkeldraad" position={[-(HW + 3.6), 0, z - 4.35]} />
+      <primitive object={pole} position={[HW - 1.05, WALK.high, z - 4.15]} rotation-y={Math.PI} />
+      <Model name="wachtpost" position={[HW + 2.95, WALK.high, z - 4.2]} rotation-y={Math.PI / 2} />
+      <Model name="schilderhuis" position={[-(HW + 0.95), WALK.high, z - 3.05]} rotation-y={Math.PI / 2} />
+      <Model name="zandzakken" position={[-(HW + 2.2), 0, z - 0.8]} rotation-y={0.15} />
+      <Model name="prikkeldraad" position={[-(HW + 3.5), 0, z + 3.4]} rotation-y={0.12} />
       <Model name="zijspan" position={[HW + 1.8, 0, z + 7]} rotation-y={0.3} />
-      <Model name="aanplakbord" position={[HW + 1.0, 0, z + 2.5]} rotation-y={-Math.PI / 2 + 0.6} />
+      <Model name="aanplakbord" position={[HW + 1.9, 0, z + 2.5]} rotation-y={-Math.PI / 2 + 0.6} />
     </>
   );
 }

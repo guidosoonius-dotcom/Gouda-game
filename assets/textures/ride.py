@@ -14,6 +14,7 @@ import sys
 import numpy as np
 from PIL import Image
 
+from horizon import whole
 from materials import OUT, OUTPX, SRC, T, around, band, best_cut, even, lin, lum, ratio, read, resize, roll, seam, srgb, step, wrap
 
 LAYERS = ["weg", "berm", "keien"]
@@ -86,7 +87,7 @@ def main():
     sheet.save(f"{OUT}/grond.webp", quality=66, method=6)
     print("grond", os.path.getsize(f"{OUT}/grond.webp") // 1024, "KB; rise:", rise)
     sky = Image.open(f"{SRC}/sky_winter.webp").convert("RGB")
-    sky.resize((512, 256), Image.LANCZOS).save(f"{OUT}/sky_env.webp", quality=84, method=6)
+    whole(sky).save(f"{OUT}/sky_env.webp", quality=84, method=6)
     # the opening looks into a veiled winter sun (sky_noon): it hangs at 73% of the width, 42% above the lower edge
     c = Image.open(f"{SRC}/sky_noon.webp").convert("RGB").crop((0, 584, 1752, 1986))
     c.resize((1280, 1024), Image.LANCZOS).save(f"{OUT}/sky.webp", quality=84, method=6)

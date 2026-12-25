@@ -727,6 +727,31 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
 - **Vroeg iemand om een zak,** dan stond de wagen in één beeld stil, ook uit volle draf. Nu rolt hij uit en blijft hij naast de
   vrager staan (`halt` in `ride/sim.ts`, `TUNING.ride.halt`).
 
+## Alles met beide benen op de grond (25 december 2026)
+- **Contactschaduwen** (`canal/contact.ts`, `canal/Contact.tsx`). De zon geeft één schaduw, maar in de schaduw van een huis had
+  een wiel er geen: wielen, hoeven, voeten, fietsen en zakken leken een vingerbreed te zweven. Onder alles wat de grond raakt
+  ligt nu een zachte donkere vlek die meebeweegt en vervaagt als een hoef of voet omhoog gaat. Dit is de goedkope vervanger van
+  de omgevingsschaduw van de dronegame: ongeveer tachtig vlekken in één tekenopdracht, zonder extra beeldpas (regel 4). In De rit
+  en Vluchtspoor; op het water en de daken voegt het niets toe.
+- **Wat daarbij boven water kwam.** Op de brug zakten wielen en hoeven twaalf centimeter in de planken. De zakken bij de
+  molendeur zweefden. In de lucht die de plassen weerspiegelen zat een harde naad (`assets/textures/horizon.py` maakt de randen
+  gelijk). De jute was van dichtbij een visnet: het weefsel is nu twee keer zo fijn. De zandzakken van de wachtpost waren geel als
+  stro: per model en per materiaal is de kleur bij te stellen (`tone` en `under` in `canal/looks.ts`).
+- **De controlepost.** De slagboom ging dwars door het dak van het wachthuisje, het prikkeldraad stak in een gevel, en de soldaat
+  schoof zijwaarts langs het paard terwijl de tekst zei dat hij telde. Nu staat de boom naast de stoeprand
+  (`ride/RideWorld.tsx`). De soldaat (`ride/Soldier.tsx`) steekt zijn hand op als de wagen komt, loopt erheen, telt met zijn
+  vinger langs de zakken en tikt tegen zijn helm, of wijst aan wat hier blijft. Die zakken liggen daarna naast de post.
+- **Figuren zonder binnenwerk** (`_figure.py`). De generator had onder elke lange jas ook een lijf, een broek en een zwarte
+  voering verzonnen. Bij het lopen kwamen die als donkere vlekken door de stof, en ze kostten een derde van de driehoeken.
+  `hollow` haalt weg wat van geen enkele kant licht ziet, `tuck` maakt de benen dunner waar de jas ze verbergt, en `legs` geeft de
+  vrouw de benen die onder haar rok ontbraken: bij het rennen liepen haar laarzen los van haar mee. De driehoeken die vrijkwamen,
+  zitten nu in de buitenkant.
+- **Omlopen.** Wie in Vluchtspoor achter je aan loopt, gaat om het puin heen in plaats van erdoor (`around` in `bike/course.ts`,
+  getest). In De rit blijven drie voorbijgangers staan voor de brug en voor de vrouw met de lege tas: bij een trage speler liepen
+  ze anders door de leuning of door haar heen.
+- **Gemeten na deze ronde** (schaduwlaag inbegrepen; grens ongeveer 200 en 270k): vaart 96–170 draw calls en 152–252k driehoeken,
+  bombardement 155 en 213k, De rit 68–93 en 143–181k (op het erf tot 193k), daken 112 en 153k. De modellen samen: 2860 KB.
+
 ## Open vragen
 - Sloeg de Sint-Jan in oktober 1944 ’s avonds ook echt? Twee klokken hingen er nog, van het uurwerk weten we het niet.
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
@@ -734,6 +759,6 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
 - Alle vier de 3D-spellen zijn op gesimuleerde spelers afgesteld, niet op mensen. Speeltest.
 - Nachtvaart heet ‘bij het Verlaat’, maar de tocht gaat naar de Havensluis. Het Amsterdams Verlaat ligt ongeveer
   780 m verderop (402 + 382 m volgens Wikipedia). Titel aanpassen?
-- Bloom, omgevingsschaduw en een echte spiegel (zoals in de dronegame): alleen met een instelling voor snelle
+- Bloom, omgevingsschaduw over het hele beeld en een echte spiegel (zoals in de dronegame): alleen met een instelling voor snelle
   telefoons, en dan moet regel 4 mee veranderen.
 - Krant in productie: achterhouden (nu) of het hoofdstuk pas vrijgeven als alles geverifieerd is?

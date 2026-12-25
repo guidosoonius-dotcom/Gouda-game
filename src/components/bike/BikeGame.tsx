@@ -13,6 +13,7 @@ import { OverScene } from "@/components/ui/OverScene";
 import { Briefing, Ending, Rules } from "@/components/ui/Briefing";
 import { Cinema, Night } from "@/components/canal/Night";
 import { PauseLayer } from "@/components/ui/PauseLayer";
+import { Contact } from "@/components/canal/Contact";
 import { GameCanvas, type Grade } from "@/components/canal/GameCanvas";
 import { Dilemma } from "@/components/dossier/Dilemma";
 import { BikeActors } from "./BikeActors";
@@ -190,6 +191,7 @@ export function BikeGame() {
         />
         <BikeWorld sim={sim} />
         <BikeActors sim={sim} kees={kees} shake={shake} rung={rung} />
+        <Contact />
         <Loop sim={sim} input={input} shake={shake} rung={rung} onHud={setHud} onEvent={onEvent} />
       </>
     ),

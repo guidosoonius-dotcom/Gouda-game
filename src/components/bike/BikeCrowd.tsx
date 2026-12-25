@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { FEET, walks } from "@/components/canal/contact";
+import { useContact, useWalker } from "@/components/canal/Contact";
 import { cycle, PEDAL, pillion } from "@/components/canal/cycling";
 import { useFigure, type AnyoneName, type Figure, type Side } from "@/components/canal/Figure";
 import { useModel } from "@/components/canal/Kit";
@@ -104,6 +106,7 @@ const NOWHERE = new THREE.Matrix4().makeScale(0, 0, 0);
 
 function Adult({ sim, i, run, bags, slot }: { sim: SimRef; i: number; run: Runner; bags: Bags; slot: number }) {
   const fig = useFigure(run.who, 0.97 + (i % 4) * 0.02);
+  useWalker(fig.root);
   const child = run.child;
   const { step } = useRun(i, run.speed, run.back);
   const kid = useRef<Figure>(null);
@@ -146,8 +149,9 @@ function Adult({ sim, i, run, bags, slot }: { sim: SimRef; i: number; run: Runne
 }
 const M = new THREE.Matrix4();
 
-function Child({ who, into }: { who: AnyoneName; into: React.RefObject<Figure | null> }) {
+function Child({ who, into, rides }: { who: AnyoneName; into: React.RefObject<Figure | null>; rides?: boolean }) {
   const fig = useFigure(who);
+  useEffect(() => (rides ? undefined : walks(fig.root)), [rides, fig]);
   useEffect(() => {
     into.current = fig;
     return () => void (into.current = null);
@@ -161,6 +165,7 @@ function Cyclist({ sim, i, ride }: { sim: SimRef; i: number; ride: (typeof CYCLI
   const frame = useRef<THREE.Group>(null);
   const kid = useRef<Figure>(null);
   const { step } = useRun(i + 20, ride.speed, ride.back);
+  useContact(frame, FEET.fiets!);
   useFrame((_, delta) => {
     const g = frame.current!;
     const s = step(sim.current, Math.min(delta, 0.05));
@@ -176,7 +181,7 @@ function Cyclist({ sim, i, ride }: { sim: SimRef; i: number; ride: (typeof CYCLI
       <primitive object={bike} />
       <group rotation-y={Math.PI}>
         <primitive object={fig.root} />
-        {ride.behind && <Child who={ride.behind} into={kid} />}
+        {ride.behind && <Child who={ride.behind} into={kid} rides />}
       </group>
     </group>
   );

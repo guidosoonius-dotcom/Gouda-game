@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { STREET, createBike, inEarshot, peopleBrought, peopleMissed, peopleSafe, peopleTotal, resolveDilemma, stepBike, type BikeSim } from "@/components/bike/sim";
+import { around } from "@/components/bike/course";
 import { bikeEnding } from "@/components/bike/endings";
 import { TUNING } from "@/game/tuning";
 
@@ -120,6 +121,22 @@ describe("Vluchtspoor", () => {
     expect(peopleBrought(alone)).toBe(0);
     const titles = [bikeEnding("enkelen", false, 0), bikeEnding("enkelen", false, 3), bikeEnding("allen", false, 10), bikeEnding("allen", true, 5), bikeEnding("telaat", false, 5)].map((e) => e.title);
     expect(new Set(titles).size).toBe(titles.length);
+  });
+
+  it("whoever walks behind you goes around the rubble in one easy bend, and past the carts", () => {
+    for (const h of STREET.rubble) {
+      for (let start = -4.8; start <= 4.8; start += 0.4) {
+        let x = start;
+        for (let z = h.z + 5; z > h.z - 5; z -= 0.05) {
+          const next = around(start, z, x);
+          expect(Math.hypot(next - h.x, z - h.z)).toBeGreaterThan(h.r - 0.05);
+          expect(Math.abs(next)).toBeLessThan(STREET.halfWidth);
+          if (z < h.z + 5) expect(Math.abs(next - x)).toBeLessThan(0.08);
+          x = next;
+        }
+      }
+    }
+    for (const o of STREET.things) expect(Math.abs(around(Math.sign(o.x) * 4.4, o.z, o.x))).toBeLessThan(o.edge);
   });
 
   it("rubble and people never overlap, and the dilemma comes before the collapsed house", () => {

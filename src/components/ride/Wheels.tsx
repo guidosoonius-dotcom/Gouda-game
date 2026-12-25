@@ -8,7 +8,7 @@ import { lead } from "./arrive";
 import { ROAD, type RideSim } from "./sim";
 
 /** Axle ends of the wagon in its own frame (its front is +Z); the front wheels are the smaller ones. */
-const WHEELS = [
+export const WHEELS = [
   { x: 0.88, z: -2.42, r: 0.52 },
   { x: -0.88, z: -2.42, r: 0.52 },
   { x: 0.88, z: 0.04, r: 0.451 },

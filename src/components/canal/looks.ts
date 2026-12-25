@@ -1,10 +1,17 @@
 /** How single models are finished when the kit bakes them (`flatten` in Kit.tsx). */
 import type { KIND } from "./detailShader";
 
-export interface Look {
+interface Tone {
   /** How much colour is kept and how bright it stays. Polyfork models are bright and saturated, the kit is dark and dusty. */
   sat?: number;
   gain?: number;
+  /** How much darker what faces down is (0..1): bags in a heap stay apart, also where the sun does not come. */
+  under?: number;
+}
+
+export interface Look extends Tone {
+  /** The same for a single material of the model. */
+  tone?: Record<string, Tone>;
   /** Surface for a model whose materials have no name (Polyfork): what the detail shader draws on it. */
   kind?: keyof typeof KIND;
   /** Smooth shading, except over edges sharper than this angle (radians). */
@@ -28,12 +35,12 @@ export const LOOKS: Record<string, Look> = {
   wiel: { sat: 0.5, gain: 0.8, own: true, smooth: 0.6 },
   lamoen: { sat: 0.6, gain: 0.95, own: true, smooth: 0.8 },
   aanplakbord: { sat: 0.6, gain: 0.8, kind: "wood" },
-  zandzakken: { smooth: 1.1, sat: 0.7, gain: 0.66 },
-  wachtpost: { smooth: 0.8 },
+  zandzakken: { smooth: 1.1, sat: 0.7, gain: 0.72, under: 0.75 },
+  wachtpost: { smooth: 0.8, tone: { Sand: { sat: 0.7, gain: 0.72, under: 0.75 } } },
   prikkeldraad: { sat: 0.5, gain: 0.8 },
   slagboom: { kind: "wood" },
   schilderhuis: { kind: "wood" },
-  zak: { own: true, smooth: 1.3, sat: 0.72, gain: 0.92 },
+  zak: { own: true, smooth: 1.3, sat: 0.72, gain: 0.98, under: 0.6 },
   knotwilg: { gain: 5, sat: 0.8 },
   boom_kaal: { gain: 4, sat: 0.8 },
   schouw: { own: true },

@@ -37,7 +37,7 @@ Read only the section you need; do not load whole documents by default.
    edges; big architecture stays unbevelled. Lighting is designed in R3F, not in Blender.
    Exception, the people: each character starts from a sheet (`docs/characters/*.webp`), is lifted to a
    textured mesh and rigged with Higgsfield (originals in `assets/characters/`) and is then made
-   phone-sized by `assets/blender/_figure.py` (decimate, 512 px WebP texture, shared skeleton and
+   phone-sized by `assets/blender/_figure.py` (hidden layers under a coat out, decimate, 512 px WebP texture, shared skeleton and
    clips). Original characters only, never a real person. In the game they are `canal/Figure.ts`
    (skinned mesh, clips, two-bone reach) with hand-made poses in `canal/poses.ts`.
 4. Mount the canvas only in the minigame view (always through `canal/GameCanvas.tsx`, with memoised
@@ -45,14 +45,15 @@ Read only the section you need; do not load whole documents by default.
    while the dossier is open. Resolution is adaptive (`TUNING.gfx.dpr*`: starts at 1.5, max 2).
    Keep the number of lights constant during play (a change recompiles every shader). Measured budget per frame (shadow pass included):
    about 200 draw calls and 270k triangles for the bicycle street, the heaviest scene; keep new
-   work inside that (the kit is at 2866 of 3000 KB; `scripts/slim-glb.cjs` packs every model), and keep architecture models unbevelled (bevels multiply triangles by ~8). Shadows: one 1024 moon map that follows the player
+   work inside that (the kit is at 2860 of 3000 KB; `scripts/slim-glb.cjs` packs every model), and keep architecture models unbevelled (bevels multiply triangles by ~8). Shadows: one 1024 moon map that follows the player
    plus one per searchlight, all switchable in `TUNING.gfx`; no post-processing passes. The film
    look: vignette and grain in CSS with plain alpha only (no CSS `filter` or blend modes over the
    canvas: each costs a full-screen compositing pass), colour grade and split toning in the tone
    mapping (`Grade` in `GameCanvas`). Shared effects, reuse them: `canal/mirror.ts` (reflections from one
    baked strip), `canal/cards.ts` (instanced flames, smoke, halos, drops), `canal/air.ts` (low mist in every
    kit material), `canal/looks.ts` (surfaces per model), `useBeam` in `canal/Beam.tsx` (searchlight cones;
-   pass `floor` above water). Every 3D game opens with one shot while the briefing is open (`canal/crane.ts`):
+   pass `floor` above water), `canal/Contact.tsx` (the dark spot where wheels, hooves, feet and things touch the
+   ground, all in one draw call: `<Contact />` last in the scene; footprints per model in `canal/contact.ts`). Every 3D game opens with one shot while the briefing is open (`canal/crane.ts`):
    clocks and dangers wait for it (`craning()`), the first input ends it (`wakeUp()`).
 5. All movement and damping is frame-rate independent (`1 - Math.exp(-k * dt)`), never per-frame factors.
 6. Gameplay numbers live in `src/game/tuning.ts`, never inline.

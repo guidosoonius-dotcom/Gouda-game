@@ -30,7 +30,7 @@ export const TUNING = {
       { name: "cobble", size: [0.849, 1.037], rise: 0.0078 },
       { name: "plaster", size: [1.6, 1.6], rise: 0.009 },
       { name: "bark", size: [0.8, 0.8], rise: 0.0121 },
-      { name: "jute", size: [0.42, 0.42], rise: 0.0028 },
+      { name: "jute", size: [0.21, 0.21], rise: 0.0014 },
       { name: "rubble", size: [1.9, 1.9], rise: 0.0297 },
     ],
     /** Ambient life in the bicycle chapter: extra people, aircraft, debris, embers and ash. */

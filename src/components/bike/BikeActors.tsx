@@ -4,6 +4,8 @@ import { prefersStill } from "@/lib/still";
 import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { FEET } from "@/components/canal/contact";
+import { useContact, useWalker } from "@/components/canal/Contact";
 import { crane } from "@/components/canal/crane";
 import { useFigure, type AnyoneName } from "@/components/canal/Figure";
 import { cycle, PEDAL, usePanniers } from "@/components/canal/cycling";
@@ -12,6 +14,7 @@ import { MATERIALS } from "@/components/canal/materials";
 import { cower, duck, stand } from "@/components/canal/poses";
 import { TUNING } from "@/game/tuning";
 import { cameraX, createKees, followKees } from "./framing";
+import { around } from "./course";
 import { STREET, type BikeSim } from "./sim";
 import { groundAt, KERB } from "./street";
 
@@ -28,6 +31,7 @@ const SPRINT = 7;
 function Person({ sim, group, index }: { sim: React.RefObject<BikeSim>; group: number; index: number }) {
   const who = PEOPLE[group][index];
   const fig = useFigure(who);
+  useWalker(fig.root);
   const st = useRef({ phase: index * 1.3, walk: 0, run: 0, cower: 0, flat: 0, yaw: STREET.groups[group].x < 0 ? 0.9 : -0.9 });
   const pos = useRef(new THREE.Vector3(STREET.groups[group].x, 0, STREET.groups[group].z));
   const side = (index - 1) * 0.75;
@@ -38,6 +42,8 @@ function Person({ sim, group, index }: { sim: React.RefObject<BikeSim>; group: n
     const { x: rx, z: rz } = sim.current;
     let tx = g.x + side;
     const tz = g.z + index * 0.7;
+    // around the rubble, not through it
+    if (g.state === "following") tx = around(tx, tz, pos.current.x);
     // whoever stands waiting steps aside for a bicycle that comes too close
     if (g.state === "waiting") tx += (tx < rx ? -1 : 1) * 1.1 * near(1.2 - Math.abs(tx - rx), 0, 0.6) * near(6 - Math.abs(rz - 2.5 - tz), 0, 2);
     const dist = Math.hypot(tx - pos.current.x, tz - pos.current.z);
@@ -46,14 +52,17 @@ function Person({ sim, group, index }: { sim: React.RefObject<BikeSim>; group: n
     const k = 1 - Math.exp(-(scared ? 5 : 2.2) * dt);
     // (a dev start further along the street: be there at once)
     const moved = dist > 15 ? dist : Math.min(dist * k, SPRINT * dt);
-    pos.current.x += dist > 1e-4 ? ((tx - pos.current.x) / dist) * moved : 0;
-    pos.current.z += dist > 1e-4 ? ((tz - pos.current.z) / dist) * moved : 0;
+    const was = { x: pos.current.x, z: pos.current.z };
+    pos.current.x += dist > 1e-4 ? ((tx - was.x) / dist) * moved : 0;
+    pos.current.z += dist > 1e-4 ? ((tz - was.z) / dist) * moved : 0;
+    if (g.state === "following") pos.current.x = around(pos.current.x, pos.current.z, was.x);
+    const went = Math.hypot(pos.current.x - was.x, pos.current.z - was.z);
     // short legs run where long ones still walk
-    const fast = moved / dt > 1.9;
+    const fast = went / dt > 1.9;
     a.run += ((fast ? 1 : 0) - a.run) * (1 - Math.exp(-6 * dt));
     if (walking) {
-      a.phase += moved;
-      a.yaw = Math.atan2(tx - pos.current.x, tz - pos.current.z);
+      a.phase += went;
+      if (went > 1e-3) a.yaw = Math.atan2(pos.current.x - was.x, pos.current.z - was.z);
     }
     const ease = 1 - Math.exp(-8 * dt);
     a.walk += ((walking ? 1 : 0) - a.walk) * ease;
@@ -84,6 +93,7 @@ function Rider({ follow, scale = 1 }: { follow: (out: { x: number; z: number; v:
   const group = useRef<THREE.Group>(null);
   const state = useRef({ x: 0, z: 0, v: 0, lean: 0 });
   const pedal = useRef(0);
+  useContact(group, FEET.fiets!);
   useFrame((_, delta) => {
     const g = group.current;
     if (!g) return;

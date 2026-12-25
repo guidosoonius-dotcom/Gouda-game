@@ -2,12 +2,14 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import * as THREE from "three";
+import type * as THREE from "three";
+import { FEET } from "@/components/canal/contact";
+import { useContact, useWalker } from "@/components/canal/Contact";
 import { useFigure, type CrowdName } from "@/components/canal/Figure";
 import { useModel } from "@/components/canal/Kit";
-import { stand } from "@/components/canal/poses";
 import { RidePassers, SUNLIT } from "./RidePassers";
 import { ROAD, type RideSim } from "./sim";
+import { Kept, Soldier } from "./Soldier";
 
 /** How close someone comes to the horse while asking, and how fast they walk there. */
 const BESIDE = { x: 1.55, z: -2.9 };
@@ -16,6 +18,7 @@ const PACE = 1.35;
 /** Someone at the roadside: looks round, turns to the cart when it comes, and walks up to the horse to ask. */
 function Asker({ sim, index, name, scale = 1, dx = 0, dz = 0 }: { sim: React.RefObject<RideSim>; index: number; name: CrowdName; scale?: number; dx?: number; dz?: number }) {
   const fig = useFigure(name, scale, SUNLIT);
+  useWalker(fig.root);
   const a = ROAD.askers[index];
   const st = useRef({ x: a.x + dx, z: a.z + dz, yaw: Math.PI, gone: 0, walk: 0 });
   useFrame(({ clock }, delta) => {
@@ -53,6 +56,8 @@ function Askers({ sim }: { sim: React.RefObject<RideSim> }) {
   const given = useRef<THREE.Group>(null);
   const given2 = useRef<THREE.Group>(null);
   const before = useRef(0);
+  useContact(cart, FEET.handkar!);
+  useContact(given2, FEET.zak!);
   useLayoutEffect(() => void (cart.getObjectByName("Lading")!.visible = false), [cart]);
   useFrame(() => {
     const s = sim.current;
@@ -88,44 +93,12 @@ function Askers({ sim }: { sim: React.RefObject<RideSim> }) {
   );
 }
 
-/**
- * The soldier at the barrier. During the count (`counting` runs 0..1) he walks down the side of the
- * cart and back; afterwards the barrier swings up.
- */
-function Soldier({ sim, counting, barrier }: { sim: React.RefObject<RideSim>; counting: React.RefObject<number>; barrier: React.RefObject<THREE.Group | null> }) {
-  const fig = useFigure("soldaat");
-  const st = useRef({ phase: 0, lift: 0, x: ROAD.halfWidth + 1.2, z: ROAD.barrierZ - 2.4 });
-  useFrame((_, delta) => {
-    const s = sim.current;
-    const dt = Math.min(delta, 0.05);
-    const c = counting.current;
-    const along = s.status === "control" ? Math.sin(Math.min(1, c) * Math.PI) : 0;
-    const tx = s.status === "control" ? s.x + 1.7 : ROAD.halfWidth + 1.2;
-    const tz = ROAD.barrierZ - 2.4 + along * 6.2;
-    const k = 1 - Math.exp(-2.2 * dt);
-    const dx = (tx - st.current.x) * k;
-    const dz = (tz - st.current.z) * k;
-    st.current.x += dx;
-    st.current.z += dz;
-    const moving = Math.hypot(dx, dz) / Math.max(dt, 1e-4) > 0.15;
-    st.current.phase += moving ? dt * 0.9 : 0;
-    fig.root.position.set(st.current.x, 0, st.current.z);
-    // faces the cart while he counts, the road otherwise
-    fig.root.rotation.y = s.status === "control" ? -Math.PI / 2 : Math.PI / 2 + 0.6;
-    fig.begin();
-    fig.clip("walk", st.current.phase, moving ? 1 : 0);
-    fig.blend(moving ? 0 : 1, stand);
-    st.current.lift += ((s.checked ? 1 : 0) - st.current.lift) * (1 - Math.exp(-1.6 * dt));
-    if (barrier.current) barrier.current.rotation.z = st.current.lift * 1.35;
-  });
-  return <primitive object={fig.root} />;
-}
-
-export function RidePeople({ sim, counting, barrier }: { sim: React.RefObject<RideSim>; counting: React.RefObject<number>; barrier: React.RefObject<THREE.Group | null> }) {
+export function RidePeople({ sim, barrier }: { sim: React.RefObject<RideSim>; barrier: React.RefObject<THREE.Group | null> }) {
   return (
     <>
       <Askers sim={sim} />
-      <Soldier sim={sim} counting={counting} barrier={barrier} />
+      <Soldier sim={sim} barrier={barrier} />
+      <Kept sim={sim} />
       <RidePassers sim={sim} />
     </>
   );

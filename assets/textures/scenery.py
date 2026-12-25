@@ -19,6 +19,8 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 
+from horizon import whole
+
 SRC, OUT = sys.argv[1], sys.argv[2]
 KIT = f"{OUT}/kit"
 size = lambda p: f"{os.path.basename(os.path.dirname(p))}/{os.path.basename(p)} {os.path.getsize(p) // 1024} KB"
@@ -210,7 +212,7 @@ def skies():
             c.save(f"{OUT}/{game}/sky.webp", quality=q, method=6)
             if os.path.getsize(f"{OUT}/{game}/sky.webp") < 200 * 1024:
                 break
-        im.resize((512, 256), Image.LANCZOS).save(f"{OUT}/{game}/sky_env.webp", quality=80, method=6)
+        whole(im).save(f"{OUT}/{game}/sky_env.webp", quality=80, method=6)
         print(size(f"{OUT}/{game}/sky.webp"), c.size, size(f"{OUT}/{game}/sky_env.webp"))
 
 

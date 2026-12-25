@@ -3,6 +3,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { useWalker } from "@/components/canal/Contact";
 import { useFigure } from "@/components/canal/Figure";
 import { Instanced, Model, place, useModel, type ModelName } from "@/components/canal/Kit";
 import { kitBox } from "@/components/canal/kitBox";
@@ -37,7 +38,7 @@ function Surroundings() {
     row(-9, MILL.z - 46, Math.PI / 2 - 0.12, 52);
     const trees = [[-9, -13, 1.15], [-11.5, -21, 1.3], [-17, -9, 1.0], [7.9, -13.5, 1.05], [-21, -24, 1.4]].map(([x, z, s]) => place(MILL.x + x, 0, MILL.z + z, { yaw: r() * 6.28, s }));
     // stacked against the gable, beside the doors
-    const sacks = [[0.45, 0.13, 1.75, 0], [0.45, 0.13, 2.62, 0.08], [0.42, 0.38, 2.15, -0.06], [0.48, 0.38, 2.95, 1.5], [0.44, 0.13, 3.42, -0.1]].map(([x, y, z, yaw]) => place(DOORS.x + x, y, DOORS.z + z, { yaw: Math.PI / 2 + yaw }));
+    const sacks = [[0.45, 0, 1.75, 0], [0.45, 0, 2.62, 0.08], [0.42, 0.25, 2.15, -0.06], [0.48, 0.25, 2.95, 1.5], [0.44, 0, 3.42, -0.1]].map(([x, y, z, yaw]) => place(DOORS.x + x, y, DOORS.z + z, { yaw: Math.PI / 2 + yaw }));
     // grass where nobody treads: along the walls of the mill and of its house
     const grass: Plant[] = [];
     const tuft = (x: number, z: number) => {
@@ -66,6 +67,7 @@ function Surroundings() {
 /** The miller looks up when the wagon turns into the yard, and comes to meet it. */
 function Miller({ sim }: { sim: SimRef }) {
   const fig = useFigure("schipper", 1, "#d8d2c6");
+  useWalker(fig.root);
   const st = useRef({ gone: 0, walk: 0, yaw: Math.PI / 2 - 0.5 });
   useFrame(({ clock }, delta) => {
     const s = sim.current;

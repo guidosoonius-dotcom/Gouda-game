@@ -4,8 +4,10 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { usePanniers } from "@/components/canal/cycling";
+import { FEET } from "@/components/canal/contact";
+import { useContact, useWalker } from "@/components/canal/Contact";
 import { useFigure, type CrowdName, type Figure } from "@/components/canal/Figure";
-import { Instanced, place, useModel } from "@/components/canal/Kit";
+import { Instanced, Model, place, useModel } from "@/components/canal/Kit";
 import { MATERIALS } from "@/components/canal/materials";
 import { Things } from "@/components/canal/Things";
 import { WALK } from "./land";
@@ -25,15 +27,18 @@ interface Passer {
   way: 1 | -1;
   /** Metres a second. */
   speed: number;
+  /** Walks no further than this: there he stands and looks around (someone dawdling on the box would otherwise
+   *  meet him in the reeds beside the bridge, or in the middle of the woman who asks for a sack). */
+  to?: number;
   with?: "bicycle" | "sack" | "cart";
 }
 const PASSERS: Passer[] = [
   { who: "winterjas", x: -3.75, z: -24, way: 1, speed: 1.05, with: "bicycle" },
-  { who: "schipper", x: 4.0, z: -38, way: -1, speed: 0.95, with: "sack" },
+  { who: "schipper", x: 4.0, z: -38, way: -1, speed: 0.95, with: "sack", to: -156 },
   { who: "oma", x: -3.9, z: -56, way: 1, speed: 0.75 },
-  { who: "hoofddoek", x: -3.75, z: -109, way: -1, speed: 0.9, with: "bicycle" },
+  { who: "hoofddoek", x: -3.75, z: -109, way: -1, speed: 0.9, with: "bicycle", to: -180 },
   { who: "schipper", x: -4.0, z: -138, way: 1, speed: 0.95, with: "cart" },
-  { who: "winterjas", x: 4.0, z: -140, way: -1, speed: 1.0, with: "sack" },
+  { who: "winterjas", x: 4.0, z: -140, way: -1, speed: 1.0, with: "sack", to: -166 },
 ];
 /** Faces and hands were painted for softer light than a winter sun gives. */
 export const SUNLIT = "#b7aa9d";
@@ -81,6 +86,7 @@ function push(fig: Figure, cart: THREE.Object3D) {
 function Bicycle({ into }: { into: React.RefObject<THREE.Group | null> }) {
   const bike = useModel("fiets");
   const bags = usePanniers();
+  useContact(into, FEET.fiets!);
   return (
     <group ref={into}>
       <primitive object={bike} />
@@ -91,24 +97,29 @@ function Bicycle({ into }: { into: React.RefObject<THREE.Group | null> }) {
 
 function Walker({ sim, p, i }: { sim: SimRef; p: Passer; i: number }) {
   const fig = useFigure(p.who, 0.97 + (i % 3) * 0.025, SUNLIT);
+  useWalker(fig.root);
   const sack = useModel("zak");
-  const cart = useModel("handkar");
   const group = useRef<THREE.Group>(null);
   const prop = useRef<THREE.Group>(null);
   const gone = useRef(0);
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     const g = group.current!;
     const s = sim.current;
     const z = p.z + p.way * gone.current;
     const ahead = s.z - z;
     g.visible = ahead < SEEN.ahead && ahead > -SEEN.behind;
     if (!g.visible) return;
-    if (s.status === "play") gone.current += p.speed * Math.min(delta, 0.05);
+    const dt = Math.min(delta, 0.05);
+    const left = p.to === undefined ? Infinity : Math.max(0, Math.abs(p.to - p.z) - gone.current);
+    const pace = Math.min(1, left / 1.2);
+    if (s.status === "play") gone.current += p.speed * pace * dt;
+    const still = 1 - THREE.MathUtils.smoothstep(pace, 0.05, 0.6);
     g.position.set(p.x + Math.sin(gone.current * 0.35 + i) * 0.12, 0, z);
     g.rotation.y = p.way < 0 ? Math.PI : 0;
     g.updateMatrixWorld(true);
     fig.begin();
     fig.clip("walk", fig.steps("walk", gone.current) + i * 0.3);
+    fig.clip("look", clock.elapsedTime + i * 2.7, still);
     if (p.with === "bicycle") lead(fig, prop.current!);
     if (p.with === "cart") push(fig, prop.current!);
     if (p.with === "sack") {
@@ -131,7 +142,7 @@ function Walker({ sim, p, i }: { sim: SimRef; p: Passer; i: number }) {
       {p.with === "cart" && (
         <group position={[0, 0, 2.2]} rotation-y={Math.PI}>
           <group ref={prop}>
-            <primitive object={cart} />
+            <Model name="handkar" />
           </group>
         </group>
       )}
@@ -147,6 +158,7 @@ function Walker({ sim, p, i }: { sim: SimRef; p: Passer; i: number }) {
 /** Someone waiting: looks round, shifts from one leg to the other, follows the cart with the whole body. */
 function Waiting({ sim, who, x, z, turn, i }: { sim: SimRef; who: CrowdName; x: number; z: number; turn: number; i: number }) {
   const fig = useFigure(who, 1, SUNLIT);
+  useWalker(fig.root);
   const yaw = useRef(Math.PI + turn);
   useFrame(({ clock }, delta) => {
     const s = sim.current;

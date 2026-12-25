@@ -34,7 +34,7 @@ export function RideCamera({ sim }: { sim: React.RefObject<RideSim> }) {
     const ease = far ? 1 : 1 - Math.exp(-2.6 * dt);
     const sway = prefersStill() ? 0 : Math.sin(now / 900) * 0.04;
     // near the guard post, frame a little to the right so the soldier and the barrier's post are in view
-    const post = Math.max(0, 1 - Math.abs(s.z - ROAD.barrierZ) / 30) * 2.6;
+    const post = Math.max(0, 1 - Math.abs(s.z - ROAD.barrierZ) / 30) * 1.5;
     // between the houses it swings over the road, so the gables on the right stay out of the picture
     const town = Math.min(1, Math.max(0, (ROAD.barrierZ - 2 - s.z) / 12));
     cam.x += (s.x * 0.5 + 3.9 - town * 2.7 + post - cam.x) * ease;

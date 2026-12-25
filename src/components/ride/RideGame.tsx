@@ -17,6 +17,7 @@ import { isFrozen, useRelease } from "@/lib/pause";
 import { prefersStill } from "@/lib/still";
 import { Cinema, Night } from "@/components/canal/Night";
 import { PauseLayer } from "@/components/ui/PauseLayer";
+import { Contact } from "@/components/canal/Contact";
 import { GameCanvas, type Grade } from "@/components/canal/GameCanvas";
 import { arrive, arrived, yardView } from "./arrive";
 import { DriveIn } from "./DriveIn";
@@ -210,7 +211,8 @@ export function RideGame() {
         <RideWorld sim={sim} barrier={barrier} />
         <RideCart sim={sim} />
         <RideCamera sim={sim} />
-        <RidePeople sim={sim} counting={counting} barrier={barrier} />
+        <RidePeople sim={sim} barrier={barrier} />
+        <Contact />
         <Loop sim={sim} input={input} counting={counting} running={running} oneButton={oneButton} onHud={setHud} onEvent={onEvent} />
       </>
     ),

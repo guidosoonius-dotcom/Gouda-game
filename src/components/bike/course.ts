@@ -34,6 +34,18 @@ export const STREET = {
   ],
 } as const;
 
+/** Where somebody on foot who would like to walk at `x` really walks: around the rubble, on the side where they
+ *  already are (`from`), and past what stands on the pavement. */
+export function around(x: number, z: number, from: number): number {
+  for (const h of STREET.rubble) {
+    const t = Math.max(0, Math.min(1, (h.r + 1.6 - Math.abs(z - h.z)) / (1.6 + 0.5 * h.r)));
+    const wide = (h.r + 0.15) * t * t * (3 - 2 * t);
+    if (Math.abs(x - h.x) < wide) x = h.x + (from < h.x ? -wide : wide);
+  }
+  const side = x < 0 ? -1 : 1;
+  return side * Math.min(Math.abs(x), room(side, z, 5.2, 0.3));
+}
+
 /** How far from the middle somebody can go at this point of the street, `gap` metres clear of what stands there. */
 export function room(side: number, z: number, out: number, gap: number): number {
   let x = out;

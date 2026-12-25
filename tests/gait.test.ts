@@ -34,6 +34,8 @@ interface Shot {
   toe: THREE.Vector3[];
   heel: THREE.Vector3[];
   joint: THREE.Vector3[];
+  /** Where each hoof darkens the road, and how much. */
+  shade: { at: THREE.Vector3; dark: number }[];
   landed: number[];
   t: number;
 }
@@ -55,7 +57,7 @@ function follow(way: Way[], fps = 60) {
     root.rotation.y = at.yaw;
     root.updateMatrixWorld(true);
     const spot = (n: string, y: number, z: number) => root.getObjectByName(n)!.localToWorld(new THREE.Vector3(0, y, z));
-    return { down: FEET.map((_, l) => gait.down(l)), toe: FEET.map((n, l) => spot(n, -rest[l].y, 0.2)), heel: FEET.map((n, l) => spot(n, -rest[l].y, -0.09)), joint: FEET.map((n) => spot(n, 0, 0)), landed: [...gait.landed], t: i / fps };
+    return { down: FEET.map((_, l) => gait.down(l)), toe: FEET.map((n, l) => spot(n, -rest[l].y, 0.2)), heel: FEET.map((n, l) => spot(n, -rest[l].y, -0.09)), joint: FEET.map((n) => spot(n, 0, 0)), shade: gait.shade.slice(1).map(([x, z, , , dark]) => ({ at: root.localToWorld(new THREE.Vector3(x, 0, z)), dark })), landed: [...gait.landed], t: i / fps };
   });
 }
 /** `seconds` at the speed that is asked for, turning (radians a second) and going sideways (m/s) as asked. */
@@ -146,6 +148,17 @@ describe("De rit: how the horse moves", () => {
         expect(Math.max(...shots.map((s) => s.joint[leg].y))).toBeGreaterThan(leg % 2 ? 0.3 : 0.26);
       }
     }
+  });
+
+  it("darkens the road under a hoof that stands, and not under one that is lifted", () => {
+    for (const v of [0, T.walk, T.trot])
+      for (const s of road(v ? from0(v) : () => 0, 8).filter((s) => s.t > 5))
+        s.shade.forEach(({ at, dark }, leg) => {
+          const under = s.toe[leg].clone().lerp(s.heel[leg], 0.4);
+          if (dark > 0.2) expect(Math.hypot(at.x - under.x, at.z - under.z), `leg ${leg} at ${v} m/s, ${s.t.toFixed(2)} s`).toBeLessThan(0.12);
+          if (s.down[leg] && s.heel[leg].y < 0.02) expect(dark).toBeGreaterThan(0.6);
+          if (Math.min(s.toe[leg].y, s.heel[leg].y) > 0.14) expect(dark).toBe(0);
+        });
   });
 
   it("walks in four beats and trots in two, with a moment in the air; and each beat is heard", () => {

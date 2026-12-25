@@ -94,9 +94,9 @@ export function RideOverlay({ phase, hud, result, cast, onStart, onBack, onAnswe
         <div className={card}>
           <p className="m-0 font-type text-[length:calc(14.5px*var(--ts,1))] leading-[1.55]">
             {phase === "control"
-              ? "De soldaat pakt de vrachtbrief en loopt langzaam om de wagen. Hij telt hardop."
+              ? "De soldaat pakt de vrachtbrief en loopt langzaam langs de zakken. Hij telt hardop."
               : result.outcome === "klopt"
-                ? "Hij geeft de brief terug en tikt tegen zijn pet. De boom gaat omhoog."
+                ? "Hij geeft de brief terug en tikt tegen zijn helm. De boom gaat omhoog."
                 : `Het klopt niet. Hij schrijft iets in een boekje en wijst: ${result.kept} zakken blijven hier. Dan gaat de boom omhoog.`}
           </p>
           <p className="m-0 mt-2 font-type text-[length:calc(22px*var(--ts,1))] leading-none text-wax" aria-live="polite">
