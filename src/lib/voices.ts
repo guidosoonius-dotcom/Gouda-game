@@ -17,14 +17,27 @@ export interface How {
   dull?: number;
 }
 
-/** One sound of a few strikes, `seconds` long at most. The first times it is worked out afresh, then the takes take turns. */
+/** The takes there are, with one more worked out as long as there are too few. */
+function workOut(c: BaseAudioContext, make: () => Strike[], seconds: number) {
+  const list = takes.get(make) ?? [];
+  takes.set(make, list);
+  if (list.length < TAKES) list.push(toBuffer(c, level(shot(c.sampleRate, seconds, make()))));
+  return list;
+}
+
+/** Every frame, from the moment the scene is there: one take of what will be needed, so the first of them does not stutter. */
+export function ahead(sounds: [make: () => Strike[], seconds: number][]) {
+  const next = sounds.find(([make]) => (takes.get(make)?.length ?? 0) < TAKES);
+  const fx = next && sfxOut();
+  if (fx) workOut(fx.c, ...next);
+}
+
+/** One sound of a few strikes, `seconds` long at most; the takes take turns. */
 export function play(make: () => Strike[], seconds: number, { gain, rate = 1, pan = 0, dull }: How) {
   const fx = sfxOut();
   if (!fx) return;
   const { c, out } = fx;
-  const list = takes.get(make) ?? [];
-  takes.set(make, list);
-  if (list.length < TAKES) list.push(toBuffer(c, level(shot(c.sampleRate, seconds, make()))));
+  const list = workOut(c, make, seconds);
   const src = c.createBufferSource();
   src.buffer = list[list.length < TAKES ? list.length - 1 : Math.floor(Math.random() * TAKES)];
   src.playbackRate.value = rate * between(0.97, 1.03);

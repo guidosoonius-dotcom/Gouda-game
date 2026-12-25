@@ -79,6 +79,7 @@ function Loop({ sim, input, onHud, onEvent }: {
       else if (e.type === "done") ((e.outcome === "telaat" ? sfx.bell : sfx.chime)(), onEvent("done", e.outcome));
     }
     intensity(roofDanger(s));
+    nightSfx.ready("roof");
     since.current += dt;
     // the jump bar must move smoothly: refresh the HUD every frame while it shows
     if (since.current > 0.1 || s.leap === "open") {

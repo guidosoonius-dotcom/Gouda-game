@@ -695,7 +695,7 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
   regel van het spel. **Over de daken:** voetstappen op gebakken pannen, en gerinkel bij een harde landing of
   een sprong die te vroeg kwam (beide in `lib/nightSound.ts`).
 - **Geen bestanden:** alles bestaat uit losse tikken die op de telefoon worden uitgerekend (`lib/knocks.ts`, afgespeeld door
-  `lib/voices.ts`). Wat doorklinkt, wordt gemaakt terwijl de uitleg openstaat, één stukje per beeld, zodat er niets hapert.
+  `lib/voices.ts`). Dat gebeurt terwijl de uitleg openstaat, één stukje per beeld, zodat er niets hapert.
 - **Afgesteld op een telefoon.** Een telefoonspeaker geeft onder ongeveer 450 Hz bijna niets. De eerste planken klonken op
   180 Hz: mooi op een koptelefoon, weg op een telefoon. Alles is daarom ook door zo'n filter gemeten, naast de muziek die er
   dan speelt. Gemeten, niet beluisterd: of het prettig klinkt, moet een mens zeggen.

@@ -41,6 +41,7 @@ export function CanalLoop({ sim, fx, input, onHud, onEvent }: {
     const { L, R } = input.current.held;
     const holdBoth = !!input.current.still || (L > 0 && R > 0 && now - Math.max(L, R) > 220);
     intensity(canalDanger(s));
+    nightSfx.ready("water");
     for (const e of step(s, { strokes: input.current.strokes.splice(0), holdBoth }, dt)) {
       if (e.type === "stroke") {
         // Steering left means pulling the right oar, and the other way round.

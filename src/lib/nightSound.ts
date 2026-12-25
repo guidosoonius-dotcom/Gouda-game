@@ -6,7 +6,7 @@
 import { between, type Strike } from "./knocks";
 import { strain } from "./rideSound";
 import { noise } from "./sound";
-import { play } from "./voices";
+import { ahead, play } from "./voices";
 
 const many = <T>(n: number, make: (i: number) => T): T[] => Array.from({ length: n }, (_, i) => make(i));
 
@@ -38,7 +38,14 @@ export const CLATTER = (): Strike[] => [
   ...many(7, (i) => TILE().map((k) => ({ ...k, body: k.body * (1 - i * 0.1), hiss: k.hiss * (1 - i * 0.1), after: (k.after ?? 0) + i * between(0.03, 0.055) }))).flat(),
 ];
 
+/** What each game needs, and how long it lasts at most (s). */
+const READY: Record<"water" | "roof", [() => Strike[], number][]> = { water: [[OAR, 1.1]], roof: [[TILE, 0.2], [CLATTER, 0.6]] };
+
 export const nightSfx = {
+  /** Every frame: works the sounds of this game out while the briefing is open, a piece at a time. */
+  ready(game: keyof typeof READY) {
+    ahead(READY[game]);
+  },
   /** One oar, left (-1) or right (1); `loud` (0..1) is how far it carries over the water. */
   oar(side: number, loud: number) {
     play(OAR, 1.1, { gain: 0.14 + 0.34 * loud, pan: side * 0.4, dull: 700 * 14 ** loud });
