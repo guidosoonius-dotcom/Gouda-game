@@ -88,7 +88,8 @@ export function RideHud({ hud, oneButton, onSteer, onHold }: { hud: RideHudState
   );
   return (
     <div className="pointer-events-none absolute inset-0 font-label text-parchment" style={{ textShadow: "0 1px 2px rgba(10,13,17,.85)" }}>
-      <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-night/75 to-transparent" />
+      {/* daylight behind white letters: the bottom of the picture falls into shadow */}
+      <div className="absolute inset-x-0 bottom-0 h-[250px]" style={{ background: "linear-gradient(to top, rgba(10,13,17,.86), rgba(10,13,17,.62) 52%, rgba(10,13,17,.42) 74%, rgba(10,13,17,0))" }} />
       {!oneButton && (
         <div {...pad} role="slider" aria-label="Sturen: sleep naar links of rechts, waar je wilt op het scherm" aria-valuemin={-1} aria-valuemax={1} aria-valuenow={0} className="pointer-events-auto absolute inset-0 touch-none select-none">
           <div ref={ring} className="pointer-events-none absolute flex h-[88px] w-[88px] -translate-x-1/2 -translate-y-1/2 items-center justify-between rounded-full border border-parchment/45 bg-night/30 px-2.5 opacity-0 transition-opacity duration-150">
@@ -103,16 +104,16 @@ export function RideHud({ hud, oneButton, onSteer, onHold }: { hud: RideHudState
         {count("Vrachtbrief", hud.paper)}
       </div>
 
-      <div className="absolute inset-x-4 top-[calc(max(30px,env(safe-area-inset-top))+70px)] flex flex-col gap-1">
+      <div className="absolute inset-x-4 top-[calc(max(30px,env(safe-area-inset-top))+68px)] flex flex-col gap-1.5 bg-night/65 px-2.5 pb-2 pt-1.5">
         <div className="flex items-center justify-between gap-3 whitespace-nowrap">
           <span className="label min-w-0 overflow-hidden text-ellipsis text-[length:calc(11px*var(--ts,1))] text-parchment">Lading {hud.creak ? "· het touw kraakt" : ""}</span>
           <span className={`label flex-none px-1.5 text-[length:calc(11px*var(--ts,1))] ${hud.gait === "hard" ? "bg-wax text-parchment" : "text-parchment"}`}>{GAITS[hud.gait]}</span>
         </div>
-        <div className="relative h-2.5 bg-night/40" role="meter" aria-label="Hoe scheef de lading ligt" aria-valuemin={-100} aria-valuemax={100} aria-valuenow={Math.round(lean * 100)}>
-          <span className="absolute left-1/2 top-[-3px] h-4 w-0.5 bg-parchment" />
+        <div className="relative h-2 bg-parchment/25" role="meter" aria-label="Hoe scheef de lading ligt" aria-valuemin={-100} aria-valuemax={100} aria-valuenow={Math.round(lean * 100)}>
+          <span className="absolute left-1/2 top-[-3px] h-3.5 w-0.5 -translate-x-1/2 bg-parchment" />
           <span
-            className="absolute top-0 h-2.5"
-            style={{ left: lean < 0 ? `${50 + lean * 50}%` : "50%", width: `${Math.abs(lean) * 50}%`, background: Math.abs(lean) > 0.6 ? "#9e2a2b" : "#d99b26" }}
+            className="absolute top-0 h-2"
+            style={{ left: lean < 0 ? `${50 + lean * 50}%` : "50%", width: `${Math.abs(lean) * 50}%`, background: Math.abs(lean) > 0.6 ? "#d8483a" : "#e2a93a" }}
           />
         </div>
       </div>

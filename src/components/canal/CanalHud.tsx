@@ -36,8 +36,8 @@ function marieSays(h: HudState): string {
   if (h.z > -10) return "‘Links, rechts, om de beurt. Rustig, dan hoort niemand ons.’";
   if (h.z > -24) return "‘In het riet zijn we onzichtbaar. Onthoud dat.’";
   if (h.z > -68) return "‘Van riet naar riet, als het licht aan de overkant is.’";
-  if (h.z > -131) return "‘Dit licht veegt over de hele breedte. Alleen het riet helpt.’";
-  return "‘Daar is de sluis. We zijn er bijna.’";
+  if (h.z > -126) return "‘Dit licht veegt over de hele breedte. Alleen het riet helpt.’";
+  return "‘Daar is de sluis. Erachter ligt de IJssel.’";
 }
 
 function Thumb({ side, onDown, onUp }: { side: Side; onDown: (s: Side) => void; onUp: (s: Side) => void }) {

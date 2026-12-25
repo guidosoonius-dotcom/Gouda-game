@@ -102,12 +102,13 @@ if (k == 5.0 || k == 15.0) {
   room *= 1.0 - tape;
   float lit = step(1.0 - 0.15 * uWindowGlow, s) * step(abs(n.y), 0.3);
   if (lit > 0.0) {
-    // a lamp behind the curtain, and a bright chink where the paper does not reach the frame
+    // the blackout holds: a lamp is no more than a breath of warmth through the paper, and a bright chink
+    // where it does not reach the frame
     float gap = r.y > 0.5 ? h.x - g.x : h.x + g.x;
     float ragged = 0.012 + 0.03 * vnoise(vec2(g.y * 3.0, s * 60.0));
     float chink = smoothstep(ragged, ragged * 0.4, gap) + 0.8 * smoothstep(0.03, 0.01, h.y - g.y) * step(0.4, r.z);
     float bulb = exp(-dot(g - vec2(h.x * (r.z - 0.5), h.y * 0.25), g - vec2(h.x * (r.z - 0.5), h.y * 0.25)) * 2.2);
-    room += (vec3(1.0, 0.56, 0.2) * (0.1 + 0.5 * bulb) * (0.35 + 0.65 * fold) + vec3(1.0, 0.72, 0.38) * chink * 2.4) * uWindowGlow * (1.0 - tape * 0.8);
+    room += (vec3(1.0, 0.56, 0.2) * (0.008 + 0.045 * bulb) * (0.35 + 0.65 * fold) + vec3(1.0, 0.72, 0.38) * chink * 2.4) * uWindowGlow * (1.0 - tape * 0.8);
   }
   diffuseColor.rgb = base;
   dRough = mix(1.0, 0.07 + 0.55 * tape, glass);

@@ -1,19 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useFrame } from "@react-three/fiber";
 import { AnimatePresence } from "motion/react";
 import { TUNING } from "@/game/tuning";
 import { canalStars } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
 import { ambience, sfx, unlockAudio } from "@/lib/sound";
+import { prefersStill } from "@/lib/still";
 import { Briefing, Ending, Rules } from "@/components/ui/Briefing";
 import { Spotted } from "@/components/ui/Spotted";
-import { buzz } from "@/lib/buzz";
-import { CAMERA_HEIGHT, CanalActors, type Fx } from "./CanalActors";
+import { CanalActors, type Fx } from "./CanalActors";
+import { CAMERA_HEIGHT, CanalCamera } from "./CanalCamera";
 import { CanalHud, HUD_START, type HudState } from "./CanalHud";
 import { CanalGuards } from "./CanalGuards";
 import { CanalLife } from "./CanalLife";
+import { CanalLoop, type Input } from "./CanalLoop";
 import { CanalWorld } from "./CanalWorld";
 import { CAUSES, ENDINGS } from "./endings";
 import { Cinema, Night } from "./Night";
@@ -21,86 +22,17 @@ import { Sky } from "./Sky";
 import { PauseLayer } from "@/components/ui/PauseLayer";
 import { GameCanvas, type Grade } from "./GameCanvas";
 import { useWindowGlow } from "./Kit";
-import { COURSE, canalDanger, coastIsClear, createSim, patience, step, type Outcome, type Side, type Sim } from "./sim";
-import { craning, endCrane, wakeUp } from "./crane";
-import { intensity } from "@/lib/music";
-import { isFrozen, useRelease } from "@/lib/pause";
+import { sailed } from "./outro";
+import { Lock } from "./River";
+import { SailOut } from "./SailOut";
+import { COURSE, createSim, type Outcome, type Side, type Sim } from "./sim";
+import { endCrane, wakeUp } from "./crane";
+import { useRelease } from "@/lib/pause";
 
-interface Input {
-  strokes: Side[];
-  held: Record<Side, number>;
-  /** The single "lie still" button of the one-button setting: the same as holding both oars. */
-  still?: boolean;
-}
-
-function clock(t: number) {
-  const minutes = 19 * 60 + 45 + Math.floor(t / 10);
-  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
-}
-
-const CAMERA = { fov: 64, near: 0.5, far: 130, position: [0, CAMERA_HEIGHT, 13] as [number, number, number] };
+const CAMERA = { fov: 64, near: 0.5, far: 175, position: [0, CAMERA_HEIGHT, 13] as [number, number, number] };
 const GRADE: Grade = { contrast: 1.07, saturate: 1.1, night: 0.3, lift: [0.012, 0.016, 0.026], air: { mist: 0.05, height: 1.1, mistColor: "#40566e", sun: [-13, 12, -30], glow: "#7f9cc0", scatter: 0.55, focus: 5 } };
 /** Ahead and to the left, where the painted sky has it: its light comes over the water to the boat. */
 const MOON: [number, number, number] = [-5, 23, -24];
-
-/** Runs the simulation inside the render loop and reports to the DOM at 10 Hz. */
-function Loop({ sim, fx, input, onHud, onEvent }: {
-  sim: React.RefObject<Sim>;
-  fx: React.RefObject<Fx>;
-  input: React.RefObject<Input>;
-  onHud: (h: HudState) => void;
-  onEvent: (type: "caught" | "respawn" | "done", outcome?: Outcome) => void;
-}) {
-  const sinceHud = useRef(0);
-  useFrame((_, delta) => {
-    const s = sim.current;
-    const dt = isFrozen() || craning() ? 0 : Math.min(delta, 0.05);
-    const now = performance.now();
-    const { L, R } = input.current.held;
-    const holdBoth = !!input.current.still || (L > 0 && R > 0 && now - Math.max(L, R) > 220);
-    intensity(canalDanger(s));
-    for (const e of step(s, { strokes: input.current.strokes.splice(0), holdBoth }, dt)) {
-      if (e.type === "stroke") {
-        sfx.oar(e.masked ? 0.15 : 0.7);
-        // Steering left means pulling the right oar, and the other way round.
-        const oar: Side = e.side === "L" ? "R" : "L";
-        fx.current.oar[oar] = s.t;
-        const sx = (oar === "L" ? -1 : 1) * 1.7;
-        fx.current.rings.push({
-          x: s.x + Math.cos(s.heading) * sx,
-          z: s.z + Math.sin(s.heading) * sx + 0.4,
-          loud: e.masked ? 0.1 : 0.6,
-        });
-      } else if (e.type === "bump") (sfx.settle(), buzz(25));
-      else if (e.type === "toll") sfx.bell();
-      else if (e.type === "alert") sfx.reject();
-      else if (e.type === "caught") (sfx.whistle(), buzz([60, 50, 120]), (sinceHud.current = 1), onEvent("caught"));
-      else if (e.type === "respawn") onEvent("respawn");
-      else if (e.type === "done") (sfx.chime(), onEvent("done", e.outcome));
-    }
-    sinceHud.current += dt;
-    if (sinceHud.current > 0.1) {
-      sinceHud.current = 0;
-      onHud({
-        noise: s.noise,
-        dist: s.z - COURSE.lockZ - 4,
-        clock: clock(s.t),
-        bellActive: s.bell.active,
-        bellIn: Math.max(0, s.bell.next - s.t),
-        hidden: s.hidden,
-        lit: s.lit,
-        exposure: s.exposure / patience(s),
-        alerted: s.t < s.alertUntil,
-        underBridge: s.underBridge,
-        z: s.z,
-        caught: s.caught,
-        cause: s.cause,
-        clear: s.hidden && coastIsClear(s),
-      });
-    }
-  });
-  return null;
-}
 
 export function CanalGame() {
   const { go, finishTask, advance, scoreGame } = useGameStore();
@@ -110,7 +42,7 @@ export function CanalGame() {
   useWindowGlow(0.55);
   const fx = useRef<Fx>({ rings: [], oar: { L: -9, R: -9 } });
   const input = useRef<Input>({ strokes: [], held: { L: 0, R: 0 } });
-  const [phase, setPhase] = useState<"intro" | "play" | "caught" | "done">("intro");
+  const [phase, setPhase] = useState<"intro" | "play" | "caught" | "sail" | "done">("intro");
   const oneButton = useGameStore((s) => s.settings.oneButton);
   const [hud, setHud] = useState<HudState>(HUD_START);
   const [outcome, setOutcome] = useState<Outcome>("stil");
@@ -167,7 +99,9 @@ export function CanalGame() {
         setOutcome(result);
         finishTask("ch4.task", result);
         scoreGame(4, canalStars(result));
-        setPhase("done");
+        // through the lock and out onto the river first; the story follows when the boat is out
+        if (result === "omweg" || prefersStill()) (sailed(sim.current), setPhase("done"));
+        else setPhase("sail");
       }
     },
     [finishTask, scoreGame],
@@ -179,13 +113,15 @@ export function CanalGame() {
       <>
         <color attach="background" args={["#0f2232"]} />
         <fogExp2 attach="fog" args={["#0f2232", 0.013]} />
-        <Night moon={MOON} focus={(out) => out.set(sim.current.x * 0.3, 0, sim.current.z - 12)} extent={32} skyEnv={false} />
+        <Night moon={MOON} focus={(out) => out.set(sim.current.x * 0.3, 0, Math.max(sim.current.z - 12, COURSE.lockZ - 14))} extent={32} skyEnv={false} />
         <Sky from="canal" turn={0.08} dist={122} width={130} height={126} y={30} env={0.95} tint="#7f9cc6" sat={0.35} haze="#22384c" hazeFrom={0.16} hazeTop={0.5} follow={0.9} />
         <CanalWorld moon={MOON} />
         <CanalLife sim={sim} />
         <CanalGuards sim={sim} />
+        <Lock sim={sim} />
         <CanalActors sim={sim} fx={fx} />
-        <Loop sim={sim} fx={fx} input={input} onHud={setHud} onEvent={onEvent} />
+        <CanalCamera sim={sim} />
+        <CanalLoop sim={sim} fx={fx} input={input} onHud={setHud} onEvent={onEvent} />
       </>
     ),
     [onEvent],
@@ -198,18 +134,19 @@ export function CanalGame() {
       </GameCanvas>
 
       <Cinema grain={0.1} />
-      <PauseLayer active={phase === "play" || phase === "caught"} title="Nachtvaart bij het Verlaat" onRestart={start} />
-      {phase !== "intro" && phase !== "done" && (
+      <PauseLayer active={phase === "play" || phase === "caught" || phase === "sail"} title="Nachtvaart bij het Verlaat" onRestart={start} />
+      {(phase === "play" || phase === "caught") && (
         <CanalHud hud={hud} onDown={down} onUp={up} onStill={oneButton ? (on) => void (input.current.still = on) : undefined} />
       )}
 
       <AnimatePresence>
+        {phase === "sail" && <SailOut key="sail" sim={sim} onDone={() => setPhase("done")} />}
         {phase === "caught" && <Spotted key="caught" why={CAUSES[hud.cause]} then={hud.caught >= TUNING.canal.maxCaught ? "‘Zo lukt het niet,’ fluistert Marie." : "Terug naar het laatste riet."} />}
         {(phase === "intro" || phase === "done") && (
           <Briefing
             key={phase}
             earned={phase === "done" ? { id: 4, got: canalStars(outcome) } : undefined}
-            label={phase === "intro" ? "Oktober 1944 · 19:45" : "Bij de sluis"}
+            label={phase === "intro" ? "Oktober 1944 · 19:45" : outcome === "omweg" ? "Bij de sluis" : "Op de Hollandse IJssel"}
             title={phase === "intro" ? <>Nachtvaart <span className="italic text-ochre">bij het Verlaat</span></> : ENDINGS[outcome].title}
             main={phase === "intro" ? { label: "AFVAREN", onClick: start } : { label: "LEES DE KRANT", onClick: () => (sfx.paper(), advance()) }}
             other={phase === "intro" ? { label: "TERUG NAAR HET DOSSIER", onClick: () => go("dossier") } : { label: "NOG EEN KEER VAREN", onClick: start }}

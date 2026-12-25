@@ -329,5 +329,10 @@ export const TUNING = {
     maxCaught: 3,
     /** Seconds without input before the boat counts as "lying still" in reeds. */
     stillSpeed: 0.35,
+    /** After the finish the boat sails on by itself (`canal/outro.ts`): the gate opens after `wait` s, in `open` s;
+     *  the boat lines up at `across` m/s, slips through at `through` m/s and rows out onto the river at `row` m/s,
+     *  to `far` m beyond the lock. The camera lets go of it between the metres `view` beyond the lock, and
+     *  the text comes at `text` metres. */
+    outro: { wait: 0.2, open: 1.9, across: 2.5, through: 2.1, row: 2.4, far: 50, stroke: 1.7, view: [-2, 9], text: 13 },
   },
 } as const;

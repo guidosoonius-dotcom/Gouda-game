@@ -8,6 +8,10 @@ export const HW = COURSE.halfWidth;
 export const LEN = COURSE.length + 40;
 /** Top of the quay above the water. */
 export const QUAY = 1.26;
+/** Here the town ends: beyond the lock the harbour opens into the Hollandse IJssel. */
+export const RIVER = COURSE.lockZ - 10;
+/** The far bank, a picture (`img/canal/oever.webp`, 2048 x 351) that stands across the river. */
+export const BANK = { z: RIVER - 88, x: -2.8, width: 96, height: (96 * 351) / 2048 };
 
 export function rng(seed: number) {
   let s = seed >>> 0;
@@ -48,9 +52,11 @@ function build() {
       const sy = 0.92 + r() * 0.22;
       // by moonlight brick has hardly any red left
       const shade = 1.15 + r() * 0.75;
-      houses.push({ kind, side, z: zc, sy, tint: [shade * (0.7 + r() * 0.22), shade, shade * (0.98 + r() * 0.16)] });
+      const tint: House["tint"] = [shade * (0.7 + r() * 0.22), shade, shade * (0.98 + r() * 0.16)];
+      const inTown = zc - w / 2 > RIVER + 2.4;
+      if (inTown) houses.push({ kind, side, z: zc, sy, tint });
       // Blackout: only now and then a sliver of light escapes past a curtain.
-      if (r() < 0.42 && zc < -4) {
+      if (r() < 0.42 && zc < -4 && inTown) {
         // Either past the shutters on the ground floor, or past a curtain upstairs.
         const ground = r() < 0.6;
         slivers.push({

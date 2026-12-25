@@ -3,12 +3,14 @@
 import { useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { COURSE } from "./sim";
-import { HW, LAYOUT, LEN, QUAY } from "./layout";
+import { BANK, HW, LAYOUT, QUAY, RIVER } from "./layout";
 import { sway } from "./materials";
 import { MIRROR_GLSL, rippleTexture, useMirror, type MirrorSpec } from "./mirror";
+import { BANK_GLSL, openWater, useBank } from "./River";
 
-const MIRROR: MirrorSpec = { half: HW, depth: 2.8, from: -LEN + 20, to: 20, height: 13, quay: QUAY, crossZ: COURSE.bridgeZ };
+const MIRROR: MirrorSpec = { half: HW, depth: 2.8, from: RIVER, to: 20, height: 13, quay: QUAY, crossZ: COURSE.bridgeZ };
 /** Lights that draw a broken path over the water, at most this many at once (the nearest ones). */
 const GLINTS = 10;
 const RINGS = 10;
@@ -41,12 +43,14 @@ export function dropRing(x: number, z: number, strength: number) {
  */
 function useWater(moonAt: [number, number, number]) {
   const mirror = useMirror(MIRROR);
+  const bank = useBank();
   return useMemo(() => {
     const moon = new THREE.Vector3(...moonAt).normalize();
     const glints = { value: Array.from({ length: GLINTS }, () => new THREE.Vector4(0, 0, 0, 0)) };
     const m = new THREE.MeshStandardMaterial({ color: "#12262b", metalness: 0, roughness: 0.13 });
     m.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, mirror, surface, {
+      Object.assign(shader.uniforms, mirror, surface, openWater, {
+        uBank: { value: bank },
         uTime: sway.uTime,
         uBoat: sway.uBoat,
         uRipple: { value: rippleTexture() },
@@ -74,7 +78,8 @@ function useWater(moonAt: [number, number, number]) {
           vec3 wSpark;
           float wFoam;
           float wShade;
-          ${MIRROR_GLSL}`,
+          ${MIRROR_GLSL}
+          ${BANK_GLSL}`,
         )
         .replace(
           "#include <normal_fragment_maps>",
@@ -138,8 +143,10 @@ function useWater(moonAt: [number, number, number]) {
             #else
               vec3 sky = vec3(0.02, 0.035, 0.06);
             #endif
-            vec4 rows = mirrorAt(vWater, r, 0.75);
+            float river = smoothstep(${(COURSE.lockZ - 1).toFixed(1)}, ${(COURSE.lockZ - 9).toFixed(1)}, vWater.z);
+            vec4 rows = vWater.z < ${RIVER.toFixed(1)} ? vec4(0.0) : mirrorAt(vWater, r, 0.75);
             vec3 seen = mix(sky, rows.rgb * 1.7, rows.a);
+            seen = beyondLock(seen, vWater, r, rows.a);
             // the reeds stand in the water: their dark stems lie over the reflection, toward the viewer
             for (int i = 0; i < ${COURSE.reeds.length}; i++) {
               vec2 d = (vWater.xz - uReeds[i].xy - vec2(0.0, 0.9)) / vec2(uReeds[i].z * 0.85, uReeds[i].z * 1.05);
@@ -159,8 +166,8 @@ function useWater(moonAt: [number, number, number]) {
             }
             // the moon breaks into sparks on the crests, in a path that runs from it to the viewer
             vec3 rs = reflect(-v, wSpark);
-            float moon = max(dot(normalize(vec3(rs.x, abs(rs.y) + 0.02, rs.z)), uMoon), 0.0);
-            light += vec3(0.72, 0.85, 1.0) * (pow(moon, 1600.0) * 0.32 + pow(moon, 240.0) * 0.03 + pow(moon, 22.0) * 0.014);
+            float moon = max(dot(normalize(vec3(rs.x, abs(rs.y) + 0.02, rs.z)), normalize(mix(uMoon, uLowMoon, river))), 0.0);
+            light += vec3(0.72, 0.85, 1.0) * (pow(moon, 1600.0) * 0.32 + pow(moon, 240.0) * 0.03 + pow(moon, 22.0) * 0.014) * (1.0 + river * uPath);
             totalEmissiveRadiance += light * wShade + vec3(0.32, 0.4, 0.46) * wFoam * 0.5;
             radiance = vec3(0.0);
             irradiance *= wShade;
@@ -172,12 +179,19 @@ function useWater(moonAt: [number, number, number]) {
         );
     };
     return { material: m, glints };
-  }, [mirror, moonAt]);
+  }, [mirror, moonAt, bank]);
+}
+
+/** One sheet of water: the canal between its quays, and the river across the harbour mouth. */
+function sheet() {
+  const flat = (x: number, from: number, to: number) => new THREE.PlaneGeometry(x * 2, from - to).rotateX(-Math.PI / 2).translate(0, 0, (from + to) / 2);
+  return mergeGeometries([flat(HW + 0.5, 20, RIVER), flat(130, RIVER, BANK.z - 4)]);
 }
 
 export function Water({ moon }: { moon: [number, number, number] }) {
   const { material, glints } = useWater(moon);
   const order = useMemo(() => LIGHTS.map((_, i) => i), []);
+  const geometry = useMemo(sheet, []);
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
     for (const r of surface.uRings.value) if (r.z < 1) r.z = Math.min(1, r.z + dt / 2.4);
@@ -191,9 +205,6 @@ export function Water({ moon }: { moon: [number, number, number] }) {
     });
   });
   return (
-    <mesh rotation-x={-Math.PI / 2} position={[0, 0, -LEN / 2 + 16]} receiveShadow userData={{ noMirror: true }}>
-      <planeGeometry args={[HW * 2 + 1, LEN + 8]} />
-      <primitive object={material} attach="material" />
-    </mesh>
+    <mesh geometry={geometry} material={material} receiveShadow userData={{ noMirror: true }} />
   );
 }

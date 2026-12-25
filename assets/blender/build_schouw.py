@@ -1,6 +1,6 @@
-"""Schouw: flat-bottomed Dutch rowboat with `Rower`, `Passenger` and two separately animated oars.
+"""Schouw: flat-bottomed Dutch rowboat with two separately animated oars and `Zeil`, a man under a tarpaulin.
 4.2 m long, 1.4 m beam, bow toward +Y (game -Z), origin at the waterline amidships."""
-import os, sys
+import math, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from _lib import Builder, export, preview, reset
 
@@ -15,15 +15,44 @@ def ring(z, sx=1.0, sy=1.0):
     return right + left
 
 
-def figure(b, y, lean, facing):
-    """Seated figure in a dark coat and cap; `facing` is +1 toward the bow, -1 toward the stern."""
-    b.box((0.44, 0.3, 0.52), (0, y + lean * 0.5, 0.56), "Coat", rot=(lean * facing * -1, 0, 0))
-    b.box((0.5, 0.42, 0.2), (0, y - facing * 0.12, 0.3), "Coat")
-    b.ico(0.115, (0, y + lean, 0.93), "Skin")
-    b.cyl(0.145, 0.13, 0.06, (0, y + lean, 1.04), "WoodDark", segs=14)
-    b.box((0.16, 0.12, 0.03), (0, y + lean + facing * 0.14, 1.02), "WoodDark")
-    for side in (-1, 1):
-        b.box((0.12, 0.42, 0.12), (side * 0.3, y + facing * 0.18, 0.62), "Coat", rot=(-0.5 * facing, 0, 0))
+def tarpaulin():
+    """A man on the floor behind the rower, under a tarpaulin: his head, his shoulders and his knees push it up.
+    Its origin is on the floor boards, so that the game can let it slide down."""
+    b = Builder("Zeil")
+    nx, ny, y0 = 18, 18, 0.3
+    #         x      y      top   radius: head, both shoulders, back, both knees
+    humps = [(0.02, -0.07, 0.80, 0.125), (-0.17, -0.12, 0.60, 0.13), (0.18, -0.12, 0.59, 0.13), (0.0, -0.2, 0.62, 0.17), (-0.12, 0.17, 0.50, 0.1), (0.14, 0.14, 0.46, 0.1)]
+    xs = [(i / nx * 2 - 1) * 0.5 for i in range(nx + 1)]
+    ys = [(j / ny * 2 - 1) * 0.42 for j in range(ny + 1)]
+    rim = lambda i, j: i in (0, nx) or j in (0, ny)
+    # what lies under it
+    solid = [[0.02 for _ in xs] for _ in ys]
+    for j, y in enumerate(ys):
+        for i, x in enumerate(xs):
+            for hx, hy, top, r in humps:
+                d = math.hypot(x - hx, y - hy) / r
+                if d < 1:
+                    solid[j][i] = max(solid[j][i], top - r + r * math.sqrt(1 - d * d))
+    # the cloth sinks until it rests on that, its edge on the boards
+    z = [[0.02 if rim(i, j) else max(0.45, solid[j][i]) for i in range(nx + 1)] for j in range(ny + 1)]
+    for _ in range(160):
+        z = [[z[j][i] if rim(i, j) else max(solid[j][i], (z[j - 1][i] + z[j + 1][i] + z[j][i - 1] + z[j][i + 1]) / 4 - 0.0016) for i in range(nx + 1)] for j in range(ny + 1)]
+    rows = []
+    for j, y in enumerate(ys):
+        row = []
+        for i, x in enumerate(xs):
+            # folds run down from the head, deepest where the cloth hangs free
+            a, r = math.atan2(y + 0.07, x - 0.02), math.hypot(x, y)
+            free = min(1, max(0, z[j][i] - solid[j][i]) * 8)
+            fold = (0.02 * math.sin(a * 8 + 1.0) + 0.012 * math.sin(a * 15 + 4 * r)) * free * (0 if rim(i, j) else 1)
+            row.append(b.bm.verts.new((x, y, z[j][i] + fold)))
+        rows.append(row)
+    idx = b._index("JuteDark")
+    for a0, a1 in zip(rows, rows[1:]):
+        for i in range(nx):
+            b.bm.faces.new([a0[i], a0[i + 1], a1[i + 1], a1[i]]).material_index = idx
+    obj = b.build(smooth=True)
+    obj.location = (0, y0, FLOOR + 0.02)
 
 
 def oar(name, side):
@@ -45,13 +74,7 @@ for y in (-1.35, -0.4, 0.95):
     hull.box((1.18, 0.24, 0.04), (0, y, 0.26), "Wood")
 hull.build(bevel=0.015)
 
-# Two separate figures so the game can make the rower pull and the passenger duck.
-# Each has its origin at the seat, so it can lean from the hips.
-for name, seat, lean, facing in (("Rower", -0.4, 0.08, -1), ("Passenger", 0.95, 0.2, 1)):
-    fig = Builder(name)
-    figure(fig, 0.0, lean, facing)
-    obj = fig.build(bevel=0.035)
-    obj.location = (0, seat, 0.0)
+tarpaulin()
 oar("OarL", -1)
 oar("OarR", 1)
 

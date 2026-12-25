@@ -6,16 +6,11 @@ import { Instanced, Model, place, preload, type ModelName } from "./Kit";
 import { useRim } from "./Figure";
 import { setPlace } from "./materials";
 import { Plants, type Plant } from "./Plants";
-import { HW, LAYOUT, LEN, QUAY, rng } from "./layout";
+import { HW, LAYOUT, LEN, QUAY, RIVER, rng } from "./layout";
+import { FarBank } from "./River";
 import { COURSE } from "./sim";
 import { LANTERNS, Water } from "./Water";
 import { useWetStreet } from "./WetStreet";
-
-/** Beyond the lock the canal meets another one: a quay across, with houses that close the view. */
-const CROSS = -LEN + 14;
-const FAR_HOUSES = [
-  { kind: 1, x: -14.6, sy: 0.96 }, { kind: 0, x: -8.6, sy: 1.08 }, { kind: 2, x: -3.2, sy: 1.0 }, { kind: 0, x: 2.2, sy: 0.93 }, { kind: 1, x: 8.2, sy: 1.1 }, { kind: 2, x: 13.9, sy: 0.98 },
-];
 
 /** Cobbled streets behind the quay strips, under the houses: the same wet clinkers as the bicycle street. */
 function Quays() {
@@ -23,15 +18,11 @@ function Quays() {
   return (
     <>
       {[-1, 1].map((side) => (
-        <mesh key={side} rotation-x={-Math.PI / 2} position={[side * (HW + 9), QUAY - 0.02, -LEN / 2 + 20]} receiveShadow>
-          <planeGeometry args={[12.2, LEN]} />
+        <mesh key={side} rotation-x={-Math.PI / 2} position={[side * (HW + 11.5), QUAY - 0.02, (22 + RIVER) / 2]} receiveShadow>
+          <planeGeometry args={[17.2, 20 - RIVER]} />
           <primitive object={street} attach="material" />
         </mesh>
       ))}
-      <mesh rotation-x={-Math.PI / 2} position={[0, QUAY - 0.02, CROSS - 3]} receiveShadow>
-        <planeGeometry args={[36, 6]} />
-        <primitive object={street} attach="material" />
-      </mesh>
     </>
   );
 }
@@ -39,7 +30,7 @@ function Quays() {
 const HOUSES: ModelName[] = ["gevel_trap", "gevel_klok", "gevel_tuit"];
 /** Metres per culled block of the long rows along the canal. */
 const CHUNK = 26;
-preload([...HOUSES, "kade", "schouw", "ophaalbrug", "sluisdeur", "soldaat", "zoeklicht", "lantaarn", "boom", "fiets", "meerpaal", "wachtpost", "vracht", "eend", "eendin", "zwaan", "tjalk", "sloep", "koerier", "man", "moves", "zandzakken", "prikkeldraad", "schilderhuis", "aanplakbord"]);
+preload([...HOUSES, "kade", "schouw", "ophaalbrug", "sluisdeur", "soldaat", "zoeklicht", "lantaarn", "boom", "fiets", "meerpaal", "wachtpost", "vracht", "eend", "eendin", "zwaan", "tjalk", "sloep", "koerier", "man", "vrouw", "moves", "zandzakken", "prikkeldraad", "schilderhuis", "aanplakbord"]);
 
 /** Three gable types, stretched and tinted per house so the street never repeats. */
 function Houses() {
@@ -47,13 +38,9 @@ function Houses() {
     () =>
       HOUSES.map((_, kind) => {
         const list = LAYOUT.houses.filter((h) => h.kind === kind);
-        const far = FAR_HOUSES.filter((h) => h.kind === kind);
         return {
-          placements: [
-            ...list.map((h) => place(h.side * (HW + 3.05), QUAY, h.z, { yaw: h.side > 0 ? 0 : Math.PI, sy: h.sy })),
-            ...far.map((h) => place(h.x, QUAY, CROSS - 3.05, { yaw: Math.PI / 2, sy: h.sy })),
-          ],
-          tints: [...list.map((h) => new THREE.Color(...h.tint)), ...far.map((h) => new THREE.Color(1.1, 1.3, 1.36).multiplyScalar(h.sy))],
+          placements: list.map((h) => place(h.side * (HW + 3.05), QUAY, h.z, { yaw: h.side > 0 ? 0 : Math.PI, sy: h.sy })),
+          tints: list.map((h) => new THREE.Color(...h.tint)),
         };
       }),
     [],
@@ -71,8 +58,9 @@ function Props() {
   const p = useMemo(() => {
     const r = rng(5);
     const quays: THREE.Matrix4[] = [];
-    for (let z = 15; z > -LEN + 20; z -= 10) quays.push(place(HW, 0, z), place(-HW, 0, z, { yaw: Math.PI }));
-    for (const x of [-15, -5, 5, 15]) quays.push(place(x, 0, CROSS, { yaw: Math.PI / 2 }));
+    for (let z = 15; z > RIVER; z -= 10) quays.push(place(HW, 0, z), place(-HW, 0, z, { yaw: Math.PI }));
+    // the quay along the river, on both sides of the harbour mouth
+    for (const x of [5, 15]) for (const side of [1, -1]) quays.push(place(side * (HW + x), -0.012, RIVER, { yaw: -Math.PI / 2 }));
     const reeds: Plant[] = [];
     const reed = (x: number, z: number, s: number) => {
       // October: half of it has turned to straw, no two clumps alike
@@ -94,7 +82,7 @@ function Props() {
     return {
       quays,
       reeds,
-      trees: [...LAYOUT.trees.map((t) => place(t.x, QUAY, t.z, { yaw: t.yaw, s: t.s })), place(-5.6, QUAY, CROSS - 1.8, { yaw: 2, s: 0.9 }), place(5.4, QUAY, CROSS - 1.7, { yaw: 4, s: 0.8 })],
+      trees: LAYOUT.trees.map((t) => place(t.x, QUAY, t.z, { yaw: t.yaw, s: t.s })),
       posts: LAYOUT.posts.map((q) => place(q.x, 0, q.z, { yaw: r() * 6.28, roll: (r() - 0.5) * 0.08 })),
       lanterns: LANTERNS.map((l) => place(l.x, QUAY, l.z)),
       bikes: [
@@ -118,7 +106,7 @@ function Props() {
   );
 }
 
-/** Everything that does not move: water, quays, houses, trees, bridge, lock and street furniture. */
+/** Everything that does not move: water, quays, houses, trees, bridge, street furniture and the far bank. */
 export function CanalWorld({ moon }: { moon: [number, number, number] }) {
   useRim("#a9c6f2", 1.3, moon);
   useLayoutEffect(() => {
@@ -138,7 +126,7 @@ export function CanalWorld({ moon }: { moon: [number, number, number] }) {
       <Model name="prikkeldraad" position={[-(HW + 1.5), QUAY, COURSE.bridgeZ - 4.5]} rotation-y={Math.PI / 2} />
       <Model name="schilderhuis" position={[HW + 1.1, QUAY, COURSE.bridgeZ + 3.4]} rotation-y={-Math.PI / 2} />
       <Model name="aanplakbord" position={[HW + 2.55, QUAY, -31]} rotation-y={-Math.PI / 2} />
-      <Model name="sluisdeur" position={[0, 0, COURSE.lockZ]} />
+      <FarBank />
     </group>
   );
 }

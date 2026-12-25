@@ -193,6 +193,11 @@ export const sfx = {
     noise({ dur: 0.34, freq: 900, q: 0.6, gain: 0.08 + loud * 0.2, sweepTo: 300, attack: 0.04 });
     tone({ freq: 110, to: 70, dur: 0.14, gain: 0.08 });
   },
+  /** A lock gate opening on a crack: old wood groans, then water runs through. */
+  gate() {
+    [0, 0.42, 0.95, 1.5].forEach((d, i) => tone({ freq: 96 + i * 9, to: 74 + i * 6, dur: 0.42, gain: 0.05, type: "sawtooth", attack: 0.09 }, d));
+    noise({ dur: 3.4, freq: 420, q: 0.5, gain: 0.07, sweepTo: 900, attack: 0.9 }, 0.5);
+  },
   /** Bicycle bell: two bright strikes. */
   ring() {
     for (const d of [0, 0.13]) {

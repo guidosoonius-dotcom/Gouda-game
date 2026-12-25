@@ -93,6 +93,8 @@ export interface Sim {
   caughtUntil: number;
   bell: { active: boolean; next: number; until: number; nextToll: number };
   outcome: Outcome | null;
+  /** The way out, once the lock is reached (see `outro.ts`): seconds, how far the gate is open, the next stroke. */
+  out: { t: number; gate: number; stroke: number };
 }
 
 export interface SimInput {
@@ -131,6 +133,7 @@ export function createSim(crew: 2 | 3 = 2): Sim {
     caughtUntil: 0,
     bell: { active: false, next: T.bellEvery * 0.55, until: 0, nextToll: 0 },
     outcome: null,
+    out: { t: 0, gate: 0, stroke: 0 },
   };
 }
 
