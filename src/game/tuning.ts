@@ -314,6 +314,9 @@ export const TUNING = {
     strokeNoise: 0.15,
     /** Multipliers when Marie's brother is aboard (chapter 4, choice "mee"). */
     brother: { impulse: 0.9, rhythm: 2.4, noise: 1.2 },
+    /** The middle of the boat stays this far (m) off the quay; sliding along it the bow turns back this fast (1/s). */
+    berth: 0.95,
+    quayDamping: 21,
     /** Sideways speed (m/s) above which hitting the quay counts as a knock, and its noise. */
     bumpSpeed: 1.4,
     bumpNoise: 0.12,

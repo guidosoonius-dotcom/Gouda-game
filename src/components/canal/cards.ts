@@ -22,6 +22,7 @@ varying vec2 vUv;
 varying vec4 vCard;
 varying vec3 vTint;
 varying float vDist;
+varying float vUp;
 #include <common>
 #include <fog_pars_vertex>
 void main() {
@@ -34,6 +35,7 @@ void main() {
   vCard = vec4(aPos.w, aShape.zw, 0.0);
   vTint = aTint;
   vDist = -mvPosition.z;
+  vUp = p.y;
   #include <fog_vertex>
 }`;
 
@@ -92,7 +94,8 @@ export class Cards {
   private readonly shape: THREE.InstancedBufferAttribute;
   private readonly tint: THREE.InstancedBufferAttribute;
 
-  constructor(readonly count: number, look: CardLook, { upright = false, haze = 0.012 }: { upright?: boolean; haze?: number } = {}) {
+  /** `floor`: the height of the ground, where dust that rolls over it thins out instead of ending in a straight line. */
+  constructor(readonly count: number, look: CardLook, { upright = false, haze = 0.012, floor = -1000 }: { upright?: boolean; haze?: number; floor?: number } = {}) {
     const g = new THREE.InstancedBufferGeometry();
     const plane = new THREE.PlaneGeometry(1, 1);
     g.index = plane.index;
@@ -106,11 +109,13 @@ export class Cards {
     const additive = look === "halo";
     const flame = look === "flame";
     const m = new THREE.ShaderMaterial({
-      uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 }, uUpright: { value: upright ? 1 : 0 }, uHaze: { value: haze } }]),
+      uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 }, uUpright: { value: upright ? 1 : 0 }, uHaze: { value: haze }, uFloor: { value: floor } }]),
       vertexShader: vert,
       fragmentShader: `
         uniform float uTime;
         uniform float uHaze;
+        uniform float uFloor;
+        varying float vUp;
         varying vec2 vUv;
         varying vec4 vCard;
         varying vec3 vTint;
@@ -124,7 +129,7 @@ export class Cards {
           vec3 col = vec3(1.0);
           float a = 0.0;
           ${LOOKS[look]}
-          ${flame ? "" : "a *= vCard.x;"}
+          ${flame ? "" : "a *= vCard.x * smoothstep(uFloor, uFloor + 1.4, vUp);"}
           ${additive || flame ? "a *= exp(-vDist * uHaze);" : ""}
           // dither: a wide faint glow would otherwise show its 8-bit steps as rings
           a += (ch(gl_FragCoord.xy * 0.37) - 0.5) / 255.0 * step(0.002, a);

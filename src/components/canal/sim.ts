@@ -278,7 +278,7 @@ export function step(s: Sim, input: SimInput, dt: number): SimEvent[] {
   s.heading = Math.max(-1.2, Math.min(1.2, s.heading));
   s.x += Math.sin(s.heading) * s.v * dt;
   s.z -= Math.cos(s.heading) * s.v * dt;
-  const limit = COURSE.halfWidth - 0.8;
+  const limit = COURSE.halfWidth - T.berth;
   if (Math.abs(s.x) > limit) {
     s.x = Math.sign(s.x) * limit;
     // Only a real knock against the quay is heard; sliding along it is not.
@@ -287,7 +287,7 @@ export function step(s: Sim, input: SimInput, dt: number): SimEvent[] {
       s.v *= 0.45;
       ev.push({ type: "bump" });
     }
-    s.heading *= 0.5;
+    s.heading *= damp(T.quayDamping, dt);
     s.yawRate = 0;
   }
   for (const m of COURSE.moored) {

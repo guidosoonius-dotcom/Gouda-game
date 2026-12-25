@@ -79,7 +79,7 @@ function build() {
   }
 
   // Mooring posts stand on the bank opposite each reed bed, where the water is open.
-  const posts = COURSE.reeds.map((reed) => ({ x: -Math.sign(reed.x) * (HW - 0.55), z: reed.z + 1.5 - r() * 3 }));
+  const posts = COURSE.reeds.map((reed) => ({ x: -Math.sign(reed.x) * (HW - 0.24), z: reed.z + 1.5 - r() * 3 }));
   COURSE.moored.forEach((m) => posts.push({ x: Math.sign(m.x) * (HW - 0.5), z: m.z + m.half + 1.4 }, { x: Math.sign(m.x) * (HW - 0.5), z: m.z - m.half - 1.4 }));
 
   const leaves = Array.from({ length: 70 }, () => ({ x: (r() * 2 - 1) * (HW - 0.4), z: r() * 80, yaw: r() * 6.28, s: 0.09 + r() * 0.08, drift: 0.03 + r() * 0.05 }));

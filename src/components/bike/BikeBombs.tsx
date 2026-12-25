@@ -8,18 +8,63 @@ import { TUNING } from "@/game/tuning";
 import type { BikeSim } from "./sim";
 
 const SLOTS = 3;
-const PIECES = 34;
+const PIECES = 48;
+/** Scorched places that stay behind on the street. */
+const SCARS = 8;
 /** Billows of dust per impact. */
 const PUFFS = 8;
 const GRAVITY = 24;
-const TONES = ["#7a4a3a", "#5a3a30", "#8a8579", "#4a3028", "#6b5d52"];
+const TONES = ["#4f2a1f", "#3a211a", "#57524a", "#33201a", "#453a33"];
+const hash = (n: number) => {
+  const x = Math.sin(n * 91.7 + 4.1) * 43758.5453;
+  return x - Math.floor(x);
+};
+/** Every third piece is a splinter of a beam, the rest are lumps of brick and mortar, mostly small ones. */
+const isWood = (n: number) => n % 3 === 0;
+
+/** A broken lump: a ball of twenty faces, every corner pushed in or out. */
+function lump() {
+  const g = new THREE.IcosahedronGeometry(0.5, 0);
+  const at = g.attributes.position;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < at.count; i++) {
+    v.fromBufferAttribute(at, i);
+    v.multiplyScalar(0.6 + 0.62 * hash(Math.round(v.x * 40) + Math.round(v.y * 40) * 3.1 + Math.round(v.z * 40) * 7.7));
+    at.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Soot around the point of impact, with streaks thrown outward; `alphaMap`, so only the green counts. */
+function soot() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#000";
+  g.fillRect(0, 0, 128, 128);
+  g.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 150; i++) {
+    const a = hash(i) * 6.283;
+    const far = 48 * hash(i + 200);
+    const r = 4 + 12 * hash(i + 400);
+    const x = 64 + Math.cos(a) * far;
+    const y = 64 + Math.sin(a) * far;
+    const f = g.createRadialGradient(x, y, 0, x, y, r);
+    f.addColorStop(0, `rgba(255,255,255,${0.26 - far * 0.0046})`);
+    f.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = f;
+    g.fillRect(0, 0, 128, 128);
+  }
+  return new THREE.CanvasTexture(c);
+}
 
 interface Piece {
   p: THREE.Vector3;
   v: THREE.Vector3;
   spin: THREE.Vector3;
   rot: THREE.Euler;
-  scale: number;
+  size: THREE.Vector3;
 }
 
 /**
@@ -29,16 +74,24 @@ interface Piece {
  */
 export function BikeBombs({ sim }: { sim: React.RefObject<BikeSim> }) {
   const marks = useRef<(THREE.Group | null)[]>([]);
-  const dust = useMemo(() => new Cards(SLOTS * PUFFS, "smoke"), []);
-  const burst = useMemo(() => new Cards(SLOTS, "halo", { haze: 0.004 }), []);
-  useEffect(() => () => (dust.dispose(), burst.dispose()), [dust, burst]);
+  const dust = useMemo(() => new Cards(SLOTS * PUFFS, "smoke", { floor: 0 }), []);
+  const burst = useMemo(() => {
+    const c = new Cards(SLOTS, "halo", { haze: 0.004 });
+    c.mesh.material.depthTest = false; // a glare in the lens, so the street does not cut it off
+    return c;
+  }, []);
+  const chunk = useMemo(lump, []);
+  const black = useMemo(soot, []);
+  useEffect(() => () => (dust.dispose(), burst.dispose(), chunk.dispose(), black.dispose()), [dust, burst, chunk, black]);
+  const scars = useRef<THREE.InstancedMesh>(null);
+  const scarred = useRef(0);
   const flash = useRef<THREE.PointLight>(null);
   const chunks = useRef<(THREE.InstancedMesh | null)[]>([]);
   const last = useRef(Array.from({ length: SLOTS }, () => ({ x: 0, z: 0, t: -99, fired: true })));
   const pieces = useMemo(
     () =>
       Array.from({ length: SLOTS }, () =>
-        Array.from({ length: PIECES }, (): Piece => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), spin: new THREE.Vector3(), rot: new THREE.Euler(), scale: 0.2 })),
+        Array.from({ length: PIECES }, (): Piece => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), spin: new THREE.Vector3(), rot: new THREE.Euler(), size: new THREE.Vector3() })),
       ),
     [],
   );
@@ -49,9 +102,11 @@ export function BikeBombs({ sim }: { sim: React.RefObject<BikeSim> }) {
   useLayoutEffect(() => {
     chunks.current.forEach((mesh) => {
       if (!mesh) return;
-      for (let i = 0; i < PIECES; i++) mesh.setColorAt(i, new THREE.Color(TONES[i % TONES.length]));
+      for (let i = 0; i < PIECES; i++) mesh.setColorAt(i, new THREE.Color(isWood(i) ? "#2c2018" : TONES[i % TONES.length]));
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     });
+    const none = new THREE.Matrix4().makeScale(0, 0, 0);
+    for (let i = 0; i < SCARS; i++) scars.current?.setMatrixAt(i, none);
   }, []);
 
   useFrame((_, delta) => {
@@ -76,15 +131,23 @@ export function BikeBombs({ sim }: { sim: React.RefObject<BikeSim> }) {
       const age = s.t - L.t;
       if (age >= 0 && !L.fired) {
         L.fired = true;
+        // a black patch stays behind
+        if (scars.current) {
+          const n = scarred.current++;
+          scars.current.setMatrixAt(n % SCARS, m4.makeRotationX(-Math.PI / 2).multiply(new THREE.Matrix4().makeRotationZ(n * 2.1)).setPosition(L.x, 0.035 + (n % SCARS) * 0.001, L.z));
+          scars.current.instanceMatrix.needsUpdate = true;
+        }
         // spray bricks outward and up from the point of impact
         pieces[i].forEach((pc, n) => {
           const a = (n / PIECES) * Math.PI * 2 + n * 0.7;
-          const out = 3 + ((n * 37) % 11);
+          const out = 2 + ((n * 37) % 11);
           pc.p.set(L.x, 0.4, L.z);
           pc.v.set(Math.cos(a) * out, 8 + ((n * 53) % 12), Math.sin(a) * out);
           pc.spin.set(((n * 7) % 9) - 4, ((n * 5) % 7) - 3, ((n * 3) % 9) - 4);
           pc.rot.set(n, n * 2, n * 3);
-          pc.scale = 0.14 + ((n * 13) % 7) * 0.05;
+          const big = 0.07 + 0.3 * hash(n + 17) ** 2.4;
+          if (isWood(n)) pc.size.set(0.05 + big * 0.12, 0.04 + big * 0.1, 0.35 + big * 2.6);
+          else pc.size.set(big, big * 0.75, big * 1.2);
         });
       }
       // a ring of dust that rolls outward and a column that shoots up, brown and lit by the blast at first
@@ -111,20 +174,25 @@ export function BikeBombs({ sim }: { sim: React.RefObject<BikeSim> }) {
       }
       const mesh = chunks.current[i];
       if (mesh) {
-        mesh.visible = age >= 0 && age < 2.6;
+        mesh.visible = age >= 0 && age < 4.8;
         if (mesh.visible) {
           pieces[i].forEach((pc, n) => {
-            pc.v.y -= GRAVITY * dt;
-            pc.p.addScaledVector(pc.v, dt);
-            if (pc.p.y < 0.1) {
-              pc.p.y = 0.1;
-              pc.v.set(pc.v.x * 0.4, Math.abs(pc.v.y) * 0.25, pc.v.z * 0.4);
+            const low = pc.size.y * 0.4 + 0.02;
+            if (pc.p.y > low || pc.v.y > 0) {
+              pc.v.y -= GRAVITY * dt;
+              pc.p.addScaledVector(pc.v, dt);
+              if (pc.p.y <= low) {
+                // it bounces once or twice, and then it lies where it fell
+                pc.p.y = low;
+                const up = pc.v.y < -3 ? -pc.v.y * 0.25 : 0;
+                pc.v.set(pc.v.x * 0.4, up, pc.v.z * 0.4);
+                pc.spin.multiplyScalar(up ? 0.5 : 0);
+              }
             }
             pc.rot.x += pc.spin.x * dt;
             pc.rot.y += pc.spin.y * dt;
             pc.rot.z += pc.spin.z * dt;
-            const sc = pc.scale * (age > 2 ? Math.max(0, 1 - (age - 2) / 0.6) : 1);
-            mesh.setMatrixAt(n, m4.compose(pc.p, q.setFromEuler(pc.rot), one.set(sc, sc * 0.6, sc * 1.4)));
+            mesh.setMatrixAt(n, m4.compose(pc.p, q.setFromEuler(pc.rot), one.copy(pc.size).multiplyScalar(age > 4.2 ? Math.max(0, 1 - (age - 4.2) / 0.6) : 1)));
           });
           mesh.instanceMatrix.needsUpdate = true;
         }
@@ -136,6 +204,10 @@ export function BikeBombs({ sim }: { sim: React.RefObject<BikeSim> }) {
 
   return (
     <>
+      <instancedMesh ref={scars} args={[undefined, undefined, SCARS]} frustumCulled={false} userData={{ noMirror: true }}>
+        <planeGeometry args={[7.5, 7.5]} />
+        <meshBasicMaterial color="#0d0907" alphaMap={black} transparent opacity={0.62} depthWrite={false} />
+      </instancedMesh>
       <primitive object={dust.mesh} />
       <primitive object={burst.mesh} />
       <pointLight ref={flash} color="#ffd9a0" intensity={0} distance={40} decay={1.6} />
@@ -156,9 +228,8 @@ export function BikeBombs({ sim }: { sim: React.RefObject<BikeSim> }) {
             </mesh>
           </group>
           {TUNING.gfx.life && (
-            <instancedMesh ref={(m) => void (chunks.current[i] = m)} args={[undefined, undefined, PIECES]} frustumCulled={false} visible={false} castShadow>
-              <boxGeometry />
-              <meshStandardMaterial roughness={0.95} />
+            <instancedMesh ref={(m) => void (chunks.current[i] = m)} args={[chunk, undefined, PIECES]} frustumCulled={false} visible={false} castShadow>
+              <meshStandardMaterial roughness={1} />
             </instancedMesh>
           )}
         </group>

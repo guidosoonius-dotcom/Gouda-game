@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { type Figure, useFigure } from "./Figure";
 import { spotCaster, useModel } from "./Kit";
+import { swing, trail } from "./oars";
 import { sailing, shipped } from "./outro";
 import { sit } from "./poses";
 import { dropRing, surface } from "./Water";
@@ -67,6 +68,7 @@ export function CanalActors({ sim, fx }: { sim: React.RefObject<Sim>; fx: React.
   const wake = useRef(0);
   const duck = useRef(0);
   const ship = useRef(0);
+  const tucked = useRef({ L: 0, R: 0 });
   const bare = useRef(0);
 
   useFrame((_, delta) => {
@@ -86,7 +88,10 @@ export function CanalActors({ sim, fx }: { sim: React.RefObject<Sim>; fx: React.
       const sign = side === "L" ? -1 : 1;
       const p = (t - fx.current.oar[side]) / STROKE;
       const sweep = p < 1 ? 0.55 * Math.cos(p * Math.PI) : p < 1.8 ? -0.55 * (1 - (p - 1) / 0.8) : 0;
-      part[side].rotation.set(0, sign * THREE.MathUtils.lerp(sweep, -1.42, ship.current), sign * (p < 1 ? -0.1 : 0.16));
+      // along the quay or a moored boat there is no room for a whole stroke
+      const back = sailing(s) ? 0 : trail(s, sign);
+      tucked.current[side] = Math.max(ship.current, THREE.MathUtils.smoothstep(back, 1.1, 1.4));
+      part[side].rotation.set(0, sign * THREE.MathUtils.lerp(swing(sweep, back), -1.42, ship.current), sign * (p < 1 ? -0.1 : 0.16));
       if (p < 1.8) lean = sweep * 0.55;
       if (p < 1) heel += sign * Math.sin(p * Math.PI) * 0.045;
     }
@@ -105,7 +110,7 @@ export function CanalActors({ sim, fx }: { sim: React.RefObject<Sim>; fx: React.
         const oar = side === "Left" ? part.R : part.L;
         const out = side === "Left" ? 1 : -1;
         inFront(rower, out, 0.2, KNEE);
-        rower.reach("Arm", side, oar.localToWorld(HAND.set(-out * 0.36, 0.07, 0)).lerp(KNEE, ship.current), rower.dir(out, -0.9, -0.2, POLE));
+        rower.reach("Arm", side, oar.localToWorld(HAND.set(-out * 0.36, 0.07, 0)).lerp(KNEE, tucked.current[side === "Left" ? "R" : "L"]), rower.dir(out, -0.9, -0.2, POLE));
       }
       seat(marie, hull, -0.95, -1, 0.22 + low * 0.75 + Math.sin(t * 0.9) * 0.02);
       hands(marie, 0.2);
