@@ -156,10 +156,20 @@ export const TUNING = {
     bombRadius: 5,
     /** After a blast close by you stand still this long (s). */
     dazed: 1.4,
+    /** Against a heap of rubble: the speed (m/s) at which you work your way around it, and how fast you slow down to it (1/s). */
+    scrape: 0.9,
+    scrapeRate: 14,
+    /** From this far off (m) you swing out around a cart or crates on the pavement. */
+    swerve: 2.5,
     /** The picture slides up, as with a shift lens, until the wheels stand above the caption: pixels
      *  kept free at the bottom, where the wheels stand without a shift, and the largest shift (both as
      *  a fraction of the height). */
     lens: { clear: 238, wheels: 0.835, max: 0.17 },
+    /** How far the camera follows sideways in the middle of the street (0..1), how far off the rider is (m), the room
+     *  it keeps between the rider and the edge of the picture (m), and how fast it follows (1/s). */
+    frame: { follow: 0.4, dist: 12, margin: 1.3, rate: 4.5 },
+    /** Kees rides this far beside and behind you (m); he changes sides when you are this far (m) from the middle. */
+    kees: { beside: 1.5, behind: 3.4, swap: 1, rate: 1.8 },
   },
   /** De rit (chapter 6): horse and cart from Boskoop to the mill, by day (`components/ride/sim.ts`). */
   ride: {

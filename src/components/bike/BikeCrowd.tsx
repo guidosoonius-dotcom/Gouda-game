@@ -10,7 +10,7 @@ import { useModel } from "@/components/canal/Kit";
 import { kitBox } from "@/components/canal/kitBox";
 import { rng } from "@/components/canal/layout";
 import { MATERIALS } from "@/components/canal/materials";
-import { STREET, type BikeSim } from "./sim";
+import { room, STREET, type BikeSim } from "./sim";
 import { HW } from "./street";
 
 type SimRef = React.RefObject<BikeSim>;
@@ -46,15 +46,12 @@ const CYCLISTS: { who: AnyoneName; behind?: AnyoneName; speed: number; back?: bo
   { who: "heer", behind: "jongen", speed: 3.8 },
 ];
 
-/** Things that stand on the pavement (carts, crates): walk around them on the side of the street. */
-const IN_THE_WAY = [
-  { side: -1, z: -17 }, { side: 1, z: -66 }, { side: 1, z: -29 }, { side: -1, z: -86 }, { side: 1, z: -133 }, { side: -1, z: -61 },
-];
+/** Along the pavement, around the carts and crates that stand there. */
 function lane(side: number, z: number, base: number, rider: { x: number; z: number }) {
-  let x = base;
-  for (const o of IN_THE_WAY) if (o.side === side) x += (3.35 - x) * THREE.MathUtils.smoothstep(2.9 - Math.abs(z - o.z), 0, 1.5);
-  // and give way to the player
-  if (rider.x * side > 2.6) x += (5.15 - x) * THREE.MathUtils.smoothstep(4.5 - Math.abs(z - rider.z), 0, 2);
+  let x = room(side, z, base, 0.35);
+  // and give way to the player: close to the houses, or into the street when the bicycle is on the pavement
+  const at = rider.x * side;
+  if (at > 2.6) x += ((at > 4 ? 3.2 : 5.15) - x) * THREE.MathUtils.smoothstep(7 - Math.abs(z - rider.z), 0, 2.5);
   return side * x;
 }
 

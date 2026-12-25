@@ -6,6 +6,11 @@ import { STREET } from "./sim";
 export const HW = STREET.halfWidth;
 /** The house fronts stand this far from the middle of the street. */
 export const FRONT = HW + 0.3;
+export const SIDEWALK = 1.7;
+/** The pavement lies this much higher than the street. */
+export const KERB = 0.14;
+/** How high the ground lies at `x`: up the kerb within a hand's breadth. */
+export const groundAt = (x: number) => KERB * THREE.MathUtils.smoothstep(Math.abs(x), FRONT - SIDEWALK - 0.16, FRONT - SIDEWALK + 0.06);
 export const GABLES: ModelName[] = ["gevel_trap", "gevel_klok", "gevel_tuit", "gevel_trap_schade", "gevel_klok_schade", "gevel_tuit_schade"];
 const WIDTHS = [5.6, 6.2, 5.0];
 /** Brick comes in dark red, purple brown, yellow grey and soot: no two neighbours the same. */

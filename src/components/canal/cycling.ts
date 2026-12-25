@@ -6,9 +6,10 @@ import { kitBox } from "./kitBox";
 import { sit } from "./poses";
 
 /** Where a rider touches the bicycle (`fiets.glb`), in the bicycle's own frame (it points toward -Z). */
-const SADDLE = new THREE.Vector3(0, 1.04, 0.4);
+const SADDLE = new THREE.Vector3(0, 1.05, 0.46);
 const CRANK = { y: 0.31, z: 0.2, r: 0.165, x: 0.11 };
-const GRIP = { x: 0.24, y: 1.08, z: -0.33 };
+/** The wrist: a palm's length behind the grip (which is at y 1.08, z -0.33) and just above it. */
+const GRIP = { x: 0.25, y: 1.135, z: -0.25 };
 const FEET: [THREE.Vector3, THREE.Vector3] = [new THREE.Vector3(), new THREE.Vector3()];
 const SEAT = new THREE.Vector3();
 const HAND = new THREE.Vector3();
@@ -35,8 +36,8 @@ export function cycle(fig: Figure, frame: THREE.Object3D, turn: number, lean = 0
     const out = side === "Left" ? 1 : -1;
     // the figure faces -Z, so its left hand is on the bar at -X
     fig.reach("Arm", side, frame.localToWorld(HAND.set(-out * GRIP.x, GRIP.y, GRIP.z)), fig.dir(out, -1, -0.3, POLE));
-    // knuckles over the grip
-    fig.turn(`${side}Hand`, fig.dir(1, 0, 0, POLE), 1.1);
+    // the palm on the grip: the hand goes on where the sleeve points, a little down over the bar
+    fig.turn(`${side}Hand`, fig.dir(1, 0, 0, POLE), 0.42);
   }
 }
 

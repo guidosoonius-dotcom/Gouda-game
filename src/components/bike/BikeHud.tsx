@@ -10,16 +10,19 @@ export interface BikeHudState {
   warning: boolean;
   /** People within reach of the bell: still waiting, or run for cover after a blast. */
   near: false | "wachten" | "schuilen";
+  /** Up against a heap of rubble. */
+  stuck: boolean;
   /** Left behind for good. */
   missed: number;
   searching: boolean;
   dist: number;
 }
 
-export const BIKE_HUD_START: BikeHudState = { timeLeft: TUNING.bike.time, safe: 0, behind: 0, warning: false, near: false, missed: 0, searching: false, dist: 150 };
+export const BIKE_HUD_START: BikeHudState = { timeLeft: TUNING.bike.time, safe: 0, behind: 0, warning: false, near: false, stuck: false, missed: 0, searching: false, dist: 150 };
 
 function caption(h: BikeHudState): string {
   if (h.warning) return "Het fluit! Weg van het rode vlak, of rem.";
+  if (h.stuck) return "Puin op straat. Stuur eromheen!";
   if (h.near === "schuilen") return "Ze liggen plat op straat. Bel ze overeind!";
   if (h.near) return "Daar staan mensen. Bel!";
   if (h.searching) return "Naar het ingestorte huis. Gerrit heeft de groep.";

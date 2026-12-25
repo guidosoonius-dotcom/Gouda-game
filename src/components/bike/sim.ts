@@ -6,31 +6,11 @@
  * and there is no game over: when the raid ends, the story records who reached the shelter.
  */
 import { TUNING } from "@/game/tuning";
+import { room, STREET } from "./course";
+
+export { room, STREET };
 
 const T = TUNING.bike;
-
-export const STREET = {
-  halfWidth: 5.4,
-  shelterZ: -150,
-  /** Where the man calls out: the dilemma. */
-  dilemmaZ: -72,
-  /** The collapsed house on the left side of the street. */
-  ruin: { x: -4.2, z: -131 },
-  groups: [
-    { x: -3.6, z: -22, n: 3 },
-    { x: 3.7, z: -48, n: 2 },
-    { x: -3.3, z: -98, n: 3 },
-    { x: 3.6, z: -122, n: 2 },
-  ],
-  rubble: [
-    { x: -1.5, z: -13, r: 1.6 },
-    { x: 2.4, z: -33, r: 1.8 },
-    { x: -2.6, z: -59, r: 1.7 },
-    { x: 1.3, z: -84, r: 1.9 },
-    { x: -0.8, z: -110, r: 1.6 },
-    { x: 2.8, z: -139, r: 1.5 },
-  ],
-} as const;
 
 export type GroupState = "waiting" | "following" | "scared" | "gerrit" | "safe";
 export type BikeOutcome = "allen" | "enkelen" | "telaat";
@@ -58,6 +38,8 @@ export interface BikeSim {
   groups: { state: GroupState; x: number; z: number; heard: boolean }[];
   /** After a blast close by the courier stands still until this moment, ears ringing. */
   dazedUntil: number;
+  /** When the bicycle last touched a heap of rubble. */
+  touchedAt: number;
   choice: "zoeken" | "groep" | null;
   bombs: Bomb[];
   nextBomb: number;
@@ -84,7 +66,7 @@ export function createBike(): BikeSim {
   return {
     status: "ready", t: 0, x: 0, z: 0, v: 0, timeLeft: T.time,
     groups: STREET.groups.map((g) => ({ state: "waiting" as GroupState, x: g.x, z: g.z, heard: false })),
-    dazedUntil: 0,
+    dazedUntil: 0, touchedAt: -9,
     choice: null, bombs: [], nextBomb: T.firstBomb, bombCount: 0, outcome: null,
   };
 }
@@ -100,6 +82,9 @@ export const peopleTotal = STREET.groups.reduce((sum, g) => sum + g.n, 0);
 /** People who came along with you, whoever brought them in at the end. */
 export const peopleBrought = (s: BikeSim) =>
   s.groups.reduce((sum, g, i) => sum + (g.heard && (g.state === "safe" || g.state === "gerrit") ? STREET.groups[i].n : 0), 0);
+
+/** Up against a heap of rubble. */
+export const against = (s: BikeSim) => s.status === "play" && s.t - s.touchedAt < 0.35;
 
 /** Can this group hear the bell now? Whoever has just run for cover knows it, and hears it from further off. */
 export function inEarshot(s: BikeSim, i: number): boolean {
@@ -155,7 +140,8 @@ export function stepBike(s: BikeSim, input: BikeInput, dt: number): BikeEvent[] 
   s.v += (target - s.v) * (1 - Math.exp(-3.2 * dt));
   const turn = brake ? 0 : (input.right ? 1 : 0) - (input.left ? 1 : 0);
   s.x += turn * T.steer * dt * Math.min(1, s.v / T.walkSpeed + 0.25);
-  s.x = Math.max(-STREET.halfWidth + 0.6, Math.min(STREET.halfWidth - 0.6, s.x));
+  const out = STREET.halfWidth - 0.6;
+  s.x = Math.max(-room(-1, s.z, out, 0.4), Math.min(room(1, s.z, out, 0.4), s.x));
   s.z -= s.v * dt;
   for (const r of STREET.rubble) {
     const dx = s.x - r.x;
@@ -164,8 +150,10 @@ export function stepBike(s: BikeSim, input: BikeInput, dt: number): BikeEvent[] 
     if (d < r.r + 0.5 && d > 0.001) {
       s.x += (dx / d) * (r.r + 0.5 - d);
       s.z += (dz / d) * (r.r + 0.5 - d);
-      if (s.v > 1.5) ev.push({ type: "bump" });
-      s.v *= 0.5;
+      if (s.v > 1.5 && !against(s)) ev.push({ type: "bump" });
+      s.touchedAt = s.t;
+      // on foot, one leg on either side, you work your way around it
+      s.v -= Math.max(0, s.v - T.scrape) * (1 - Math.exp(-T.scrapeRate * dt));
     }
   }
 

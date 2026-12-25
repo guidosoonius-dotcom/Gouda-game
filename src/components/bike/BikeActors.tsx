@@ -11,13 +11,16 @@ import { useModel } from "@/components/canal/Kit";
 import { MATERIALS } from "@/components/canal/materials";
 import { cower, duck, stand } from "@/components/canal/poses";
 import { TUNING } from "@/game/tuning";
+import { cameraX, keesX } from "./framing";
 import { STREET, type BikeSim } from "./sim";
+import { groundAt, KERB } from "./street";
 
 /** Who stands where, waiting for someone to follow: two families, a couple of neighbours, people from an office. */
 const PEOPLE: AnyoneName[][] = [["vrouw", "man", "meisje"], ["oma", "heer"], ["hoofddoek", "winterjas", "jongen"], ["ambtenaar", "baret"]];
 
 /** After a blast the young ones and grandmother squat with their arms over their heads; the others lie flat. */
 const SQUATS: AnyoneName[] = ["oma", "meisje", "jongen", "hoofddoek"];
+const near = THREE.MathUtils.smoothstep;
 /** Nobody runs faster than this (m/s). */
 const SPRINT = 7;
 
@@ -32,8 +35,11 @@ function Person({ sim, group, index }: { sim: React.RefObject<BikeSim>; group: n
     const dt = Math.min(delta, 0.05);
     const a = st.current;
     const g = sim.current.groups[group];
-    const tx = g.x + side;
+    const { x: rx, z: rz } = sim.current;
+    let tx = g.x + side;
     const tz = g.z + index * 0.7;
+    // whoever stands waiting steps aside for a bicycle that comes too close
+    if (g.state === "waiting") tx += (tx < rx ? -1 : 1) * 1.1 * near(1.2 - Math.abs(tx - rx), 0, 0.6) * near(6 - Math.abs(rz - 2.5 - tz), 0, 2);
     const dist = Math.hypot(tx - pos.current.x, tz - pos.current.z);
     const walking = dist > 0.15;
     const scared = g.state === "scared";
@@ -55,7 +61,7 @@ function Person({ sim, group, index }: { sim: React.RefObject<BikeSim>; group: n
     if (SQUATS.includes(who)) a.cower += (down - a.cower) * ease;
     else a.flat += (down - a.flat) * ease;
     fig.root.position.copy(pos.current);
-    fig.root.position.y = a.flat * 0.13;
+    fig.root.position.y = groundAt(pos.current.x) + a.flat * 0.13;
     fig.root.rotation.set(a.flat * 1.55, a.yaw, 0, "YXZ");
     // inside the shelter or with Gerrit: out of the picture
     fig.root.visible = g.state !== "safe" && g.state !== "gerrit";
@@ -84,7 +90,7 @@ function Rider({ follow, scale = 1 }: { follow: (out: { x: number; z: number; v:
     follow(state.current);
     const s = state.current;
     pedal.current += Math.min(delta, 0.05) * s.v * PEDAL;
-    g.position.set(s.x, 0, s.z);
+    g.position.set(s.x, groundAt(s.x), s.z);
     g.rotation.set(0, -s.lean * 0.5, -s.lean * 0.22);
     cycle(fig, g, pedal.current);
   });
@@ -123,7 +129,7 @@ function BellRing({ sim, rung }: { sim: React.RefObject<BikeSim>; rung: React.Re
     m.visible = age < 1;
     if (!m.visible) return;
     const out = 1 - (1 - age) ** 3;
-    m.position.set(sim.current.x, 0.09, sim.current.z - 0.7);
+    m.position.set(sim.current.x, KERB + 0.02, sim.current.z - 0.7);
     m.scale.setScalar(0.6 + out * (TUNING.bike.bellRange - 0.6));
     (m.material as THREE.MeshBasicMaterial).opacity = 0.75 * (1 - age);
   });
@@ -145,12 +151,15 @@ export function BikeActors({ sim, kees, shake, rung }: { sim: React.RefObject<Bi
   const baseX = useRef(0);
   const eye = useRef(new THREE.Vector3(0, 5.8, 11.4));
   const aim = useRef(new THREE.Vector3());
+  const beside = useRef({ side: 1, at: TUNING.bike.kees.beside });
+  const friend = useRef(0);
 
   useFrame((_, delta) => {
     const s = sim.current;
     const dt = Math.min(delta, 0.05);
     lean.current += (Math.max(-1, Math.min(1, (s.x - prevX.current) / dt / 3)) - lean.current) * (1 - Math.exp(-8 * dt));
     prevX.current = s.x;
+    if (kees) friend.current = keesX(s, beside.current, dt);
     // Camera behind and above the bike; it shakes when a bomb lands.
     shake.current = Math.max(0, shake.current - dt * 1.6);
     // trauma squared: a near miss shakes hard, the tail dies away gently; smooth sines rather than a
@@ -162,7 +171,9 @@ export function BikeActors({ sim, kees, shake, rung }: { sim: React.RefObject<Bi
     const shakeY = j * (Math.sin(now * 31 + 0.7) * 0.6 + Math.sin(now * 19 + 2.1) * 0.4);
     const ease = 1 - Math.exp(-3.2 * dt);
     // the shake is added on top of a separate base, so it never builds up into a drift
-    baseX.current += (s.x * 0.4 - baseX.current) * ease;
+    const middle = cameraX(s.x, camera);
+    const aside = 1 - Math.exp(-TUNING.bike.frame.rate * dt);
+    baseX.current += (middle - baseX.current) * aside;
     const cam = eye.current;
     // a dev start further along: be there at once instead of gliding down the street
     if (cam.z - s.z > 40) ((cam.z = s.z + 11.4), (look.current.z = s.z - 14));
@@ -171,7 +182,7 @@ export function BikeActors({ sim, kees, shake, rung }: { sim: React.RefObject<Bi
     cam.x = baseX.current;
     cam.y = 5.8 - Math.min(1, s.v / 5) * 0.5 + sway;
     cam.z += (s.z + 11.4 - cam.z) * ease;
-    look.current.x += (s.x * 0.4 - look.current.x) * ease;
+    look.current.x += (middle - look.current.x) * aside;
     look.current.y = 3.6;
     look.current.z += (s.z - 14 - look.current.z) * ease;
     // the opening: low behind the back wheel, looking up the burning street
@@ -191,7 +202,7 @@ export function BikeActors({ sim, kees, shake, rung }: { sim: React.RefObject<Bi
     <>
       <BellRing sim={sim} rung={rung} />
       <Rider follow={(o) => Object.assign(o, { x: sim.current.x, z: sim.current.z, v: sim.current.v, lean: lean.current })} />
-      {kees && <Rider scale={0.88} follow={(o) => Object.assign(o, { x: sim.current.x * 0.8 + 1.5, z: sim.current.z + 3.4, v: sim.current.v, lean: lean.current * 0.7 })} />}
+      {kees && <Rider scale={0.88} follow={(o) => Object.assign(o, { x: friend.current, z: sim.current.z + TUNING.bike.kees.behind, v: sim.current.v, lean: lean.current * 0.7 })} />}
       {STREET.groups.map((g, gi) => Array.from({ length: g.n }, (_, i) => <Person key={`${gi}-${i}`} sim={sim} group={gi} index={i} />))}
     </>
   );

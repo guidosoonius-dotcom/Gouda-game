@@ -18,7 +18,7 @@ import { BikeActors } from "./BikeActors";
 import { BikeHud, BIKE_HUD_START, type BikeHudState } from "./BikeHud";
 import { BikeWorld } from "./BikeWorld";
 import { bikeEnding } from "./endings";
-import { STREET, bikeDanger, createBike, inEarshot, peopleBrought, peopleMissed, peopleSafe, resolveDilemma, stepBike, type BikeOutcome, type BikeSim } from "./sim";
+import { against, STREET, bikeDanger, createBike, inEarshot, peopleBrought, peopleMissed, peopleSafe, resolveDilemma, stepBike, type BikeOutcome, type BikeSim } from "./sim";
 import { craning, endCrane, wakeUp } from "@/components/canal/crane";
 import { buzz } from "@/lib/buzz";
 import { intensity } from "@/lib/music";
@@ -71,6 +71,7 @@ function Loop({ sim, input, shake, rung, onHud, onEvent }: {
         behind: s.groups.reduce((n, g, i) => n + (g.state === "following" ? STREET.groups[i].n : 0), 0),
         warning: s.bombs.some((b) => Math.hypot(b.x - s.x, b.z - s.z) < TUNING.bike.bombRadius + 6),
         near: s.groups.some((g, i) => g.state === "scared" && inEarshot(s, i)) ? "schuilen" : s.groups.some((_, i) => inEarshot(s, i)) ? "wachten" : false,
+        stuck: against(s),
         missed: peopleMissed(s),
         searching: s.choice === "zoeken",
         dist: s.z - goal,

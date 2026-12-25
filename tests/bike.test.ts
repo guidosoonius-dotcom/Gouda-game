@@ -35,6 +35,27 @@ function runBot(choice: "zoeken" | "groep", careful = true) {
 }
 
 describe("Vluchtspoor", () => {
+  it("along the kerb you ride around carts, crates and rubble, and never get wedged between them", () => {
+    for (const side of ["left", "right"] as const) {
+      const s = started();
+      let still = 0;
+      let longest = 0;
+      while (s.status !== "done" && s.t < 300) {
+        if (s.status === "dilemma") resolveDilemma(s, "groep");
+        const z = s.z;
+        stepBike(s, { left: side === "left", right: side === "right", bell: false }, DT);
+        for (const o of STREET.things) {
+          if (o.x * s.x > 0 && s.z < o.from && s.z > o.to) expect(Math.abs(s.x), `${o.kind} at ${o.z}`).toBeLessThanOrEqual(o.edge - 0.35);
+        }
+        // (standing dazed after a bomb close by is part of the game)
+        still = s.t >= s.dazedUntil && z - s.z < 0.3 * DT ? still + DT : 0;
+        longest = Math.max(longest, still);
+      }
+      expect(s.z, side).toBeLessThan(STREET.shelterZ + 4);
+      expect(longest, side).toBeLessThan(1);
+    }
+  });
+
   it("everyone can be brought to the shelter in time when you escort the group", () => {
     const s = runBot("groep");
     expect(s.outcome).toBe("allen");

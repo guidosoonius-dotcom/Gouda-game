@@ -17,14 +17,15 @@ import { Fires } from "./BikeFires";
 import { BikeLife } from "./BikeLife";
 import { BikeSky } from "./BikeSky";
 import { STREET, type BikeSim } from "./sim";
-import { houseRows, HW } from "./street";
+import { houseRows, HW, KERB, SIDEWALK } from "./street";
 
 const GABLES: ModelName[] = ["gevel_trap", "gevel_klok", "gevel_tuit", "gevel_trap_schade", "gevel_klok_schade", "gevel_tuit_schade"]; // as in `street.ts`
 preload([...GABLES, "puin", "ruine", "schuilkelder", "man", "vrouw", ...CROWD, "fiets", "koerier", "verduisterlamp", "vliegtuig", "handkar", "vracht", "moves", "aanplakbord", "zandzakken", "zijspan"]);
 preloadMoves();
 /** Blocks of this many metres down the street are culled on their own (camera and shadow maps). */
 const CHUNK = 48;
-const SIDEWALK = 1.7;
+
+const things = (kind: string) => STREET.things.filter((o) => o.kind === kind).map((o) => place(o.x, KERB, o.z, { yaw: o.yaw }));
 
 /** The houses as the puddles mirror them, photographed once (`mirror.ts`). */
 const MIRROR: MirrorSpec = { half: HW + 0.3, depth: 0.2, from: -160, to: 18, height: 15 };
@@ -50,8 +51,9 @@ function Street() {
       rubble: STREET.rubble.map((q) => place(q.x, 0, q.z, { yaw: r() * 6.28, s: q.r / 1.45 })),
       lamps: [-30, -90, -146].map((z, i) => place((i % 2 ? 1 : -1) * (HW - 0.3), 0.14, z)),
       bikes: [lean(1, -6, 0), lean(-1, -25, 0), lean(1, -52, 0), lean(-1, -91, 0), lean(1, -119, 0)],
-      carts: [place(HW - 1.15, 0.14, -15, { yaw: Math.PI - 0.22 }), place(HW - 1.1, 0.14, -66, { yaw: Math.PI - 0.3 })],
-      crates: [place(HW - 0.9, 0.14, -29, { yaw: 0.6 }), place(-(HW - 0.9), 0.14, -86, { yaw: 2.2 }), place(HW - 0.9, 0.14, -133, { yaw: 1.1 })],
+      carts: things("handkar"),
+      crates: things("vracht"),
+      sidecar: things("zijspan"),
       // notices on the house fronts, and sandbags either side of the shelter door
       boards: [place(-(HW + 0.05), 0.14, -44, { yaw: Math.PI / 2 }), place(HW + 0.05, 0.14, -104, { yaw: -Math.PI / 2 })],
       sandbags: [place(HW - 0.25, 0.14, STREET.shelterZ + 2.2, { yaw: Math.PI / 2 }), place(HW - 0.25, 0.14, STREET.shelterZ - 4.2, { yaw: Math.PI / 2 })],
@@ -79,7 +81,7 @@ function Street() {
       <Instanced name="verduisterlamp" placements={p.lamps} chunk={CHUNK} />
       <Instanced name="aanplakbord" placements={p.boards} chunk={CHUNK} />
       <Instanced name="zandzakken" placements={p.sandbags} />
-      <Model name="zijspan" position={[-(HW - 0.65), 0.14, -61]} rotation-y={0.08} />
+      <Instanced name="zijspan" placements={p.sidecar} />
       <Instanced name="fiets" placements={p.bikes} chunk={CHUNK} />
       <Instanced name="handkar" placements={p.carts} chunk={CHUNK} />
       <Instanced name="vracht" placements={p.crates} chunk={CHUNK} />
