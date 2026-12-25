@@ -89,7 +89,7 @@ Read only the section you need; do not load whole documents by default.
   `Plants.tsx`, `foliage.ts`; people `Figure.ts`, `moves.ts`, `cycling.ts`; the river behind the lock
   `canal/River.tsx`, `outro.ts`. Cards over 3D: `ui/Briefing.tsx`, `ui/Spotted.tsx`, `ui/Earned.tsx` (stars).
 - Difficulty: `tests/players.ts` plays every 3D game at four levels; run `tests/players.test.ts` after a change in
-  `tuning.ts`. Bots are not people.
+  `tuning.ts`. Bots are not people. `tests/rate.test.ts` checks that a ride is the same at 30 and at 144 pictures a second.
 - State of the work: `docs/progress.md`; why things are the way they are: `docs/decisions.md`.
 
 ## Commands

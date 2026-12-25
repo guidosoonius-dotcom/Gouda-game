@@ -168,8 +168,9 @@ export const TUNING = {
     /** How far the camera follows sideways in the middle of the street (0..1), how far off the rider is (m), the room
      *  it keeps between the rider and the edge of the picture (m), and how fast it follows (1/s). */
     frame: { follow: 0.4, dist: 12, margin: 1.3, rate: 4.5 },
-    /** Kees rides this far beside and behind you (m); he changes sides when you are this far (m) from the middle. */
-    kees: { beside: 1.5, behind: 3.4, swap: 1, rate: 1.8 },
+    /** Kees rides this far beside and behind you (m); he changes sides when you are this far (m) from the middle, and
+     *  how fast (1/s). At the start he waits this far ahead (m) and then falls in behind you (1/s). */
+    kees: { beside: 1.5, behind: 3.4, swap: 1, rate: 1.8, ahead: 2.6, pull: 2.5 },
   },
   /** De rit (chapter 6): horse and cart from Boskoop to the mill, by day (`components/ride/sim.ts`). */
   ride: {

@@ -19,6 +19,8 @@ export function rng(seed: number) {
 }
 
 const HOUSE_WIDTHS = [5.6, 6.2, 5.0];
+/** The one with a shop front and a striped awning. */
+const SHOP = 1;
 
 export interface House {
   kind: number;
@@ -68,6 +70,11 @@ function build() {
         });
       }
     }
+  }
+  // the last house stands alone against the river, where a striped awning looks like a flag
+  for (const side of [1, -1]) {
+    const last = houses.filter((h) => h.side === side).reduce((a, b) => (b.z < a.z ? b : a));
+    if (last.kind === SHOP) Object.assign(last, { kind: 0, z: last.z + (HOUSE_WIDTHS[SHOP] - HOUSE_WIDTHS[0]) / 2 });
   }
 
   const trees: { x: number; z: number; yaw: number; s: number }[] = [];

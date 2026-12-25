@@ -30,9 +30,9 @@ const THWART = 0.36;
 const FLOOR = 0.1;
 
 /** Sits a figure on a thwart at `z` in the boat, facing the stern (+1) or the bow (-1). */
-function seat(f: Figure, hull: THREE.Object3D, z: number, facing: 1 | -1, lean: number, height = THWART) {
+function seat(f: Figure, hull: THREE.Object3D, z: number, facing: 1 | -1, lean: number, height = THWART, legs = 0.52) {
   f.begin();
-  FEET.forEach((foot, i) => hull.localToWorld(foot.set((i ? -1 : 1) * facing * 0.13, FLOOR + 0.08, z + facing * 0.52)));
+  FEET.forEach((foot, i) => hull.localToWorld(foot.set((i ? -1 : 1) * facing * 0.13, FLOOR + 0.08, z + facing * legs)));
   sit(f, hull.localToWorld(SEAT.set(0, height + 0.08, z)), FEET, lean);
 }
 
@@ -127,7 +127,8 @@ export function CanalActors({ sim, fx }: { sim: React.RefObject<Sim>; fx: React.
       }
       jaap.root.visible = s.crew === 3;
       if (jaap.root.visible) {
-        seat(jaap, hull, 1.35, 1, 0.12 + lean * 0.75 + low * 0.5);
+        // (his feet against the stern board, not through it)
+        seat(jaap, hull, 1.32, 1, 0.12 + lean * 0.75 + low * 0.5, THWART, 0.32);
         hands(jaap, 0.34 - lean * 0.3);
       }
     }

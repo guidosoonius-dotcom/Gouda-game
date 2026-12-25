@@ -11,7 +11,7 @@ import { useModel } from "@/components/canal/Kit";
 import { MATERIALS } from "@/components/canal/materials";
 import { cower, duck, stand } from "@/components/canal/poses";
 import { TUNING } from "@/game/tuning";
-import { cameraX, keesX } from "./framing";
+import { cameraX, createKees, followKees } from "./framing";
 import { STREET, type BikeSim } from "./sim";
 import { groundAt, KERB } from "./street";
 
@@ -151,15 +151,14 @@ export function BikeActors({ sim, kees, shake, rung }: { sim: React.RefObject<Bi
   const baseX = useRef(0);
   const eye = useRef(new THREE.Vector3(0, 5.8, 11.4));
   const aim = useRef(new THREE.Vector3());
-  const beside = useRef({ side: 1, at: TUNING.bike.kees.beside });
-  const friend = useRef(0);
+  const friend = useRef(createKees());
 
   useFrame((_, delta) => {
     const s = sim.current;
     const dt = Math.min(delta, 0.05);
     lean.current += (Math.max(-1, Math.min(1, (s.x - prevX.current) / dt / 3)) - lean.current) * (1 - Math.exp(-8 * dt));
     prevX.current = s.x;
-    if (kees) friend.current = keesX(s, beside.current, dt);
+    if (kees) followKees(friend.current, s, dt);
     // Camera behind and above the bike; it shakes when a bomb lands.
     shake.current = Math.max(0, shake.current - dt * 1.6);
     // trauma squared: a near miss shakes hard, the tail dies away gently; smooth sines rather than a
@@ -202,7 +201,7 @@ export function BikeActors({ sim, kees, shake, rung }: { sim: React.RefObject<Bi
     <>
       <BellRing sim={sim} rung={rung} />
       <Rider follow={(o) => Object.assign(o, { x: sim.current.x, z: sim.current.z, v: sim.current.v, lean: lean.current })} />
-      {kees && <Rider scale={0.88} follow={(o) => Object.assign(o, { x: friend.current, z: sim.current.z + TUNING.bike.kees.behind, v: sim.current.v, lean: lean.current * 0.7 })} />}
+      {kees && <Rider scale={0.88} follow={(o) => Object.assign(o, { x: friend.current.x, z: friend.current.z, v: friend.current.v, lean: lean.current * 0.7 })} />}
       {STREET.groups.map((g, gi) => Array.from({ length: g.n }, (_, i) => <Person key={`${gi}-${i}`} sim={sim} group={gi} index={i} />))}
     </>
   );

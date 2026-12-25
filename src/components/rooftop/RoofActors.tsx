@@ -116,7 +116,8 @@ export function RoofActors({ sim }: { sim: React.RefObject<RoofSim> }) {
     const drift = Math.sin(performance.now() / 4600) * 0.3;
     camera.position.set(s.x - 6.6 + drift, ridge + 1.2, RIDGE_Z + 0.95 - drift * 0.5).lerp(cam, up);
     camera.position.y += Math.sin(up * Math.PI) * 1.2;
-    camera.lookAt(aim.current.set(s.x + 8, ridge - 1.9, RIDGE_Z - 1.25).lerp(look.current, up));
+    // (a little to the left when Kees is there, or he is cut off by the edge)
+    camera.lookAt(aim.current.set(s.x + 8, ridge - 1.9, RIDGE_Z - (s.kees ? 2.2 : 1.25)).lerp(look.current, up));
     // Dev aid: /?roof=1&cam=wide looks at the row from the street (ignored in production builds).
     if (WIDE) {
       camera.position.set(s.x, 13, 13);

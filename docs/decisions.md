@@ -609,7 +609,7 @@ sluis en ligt erachter open water in het maanlicht.
 speeltest blijft nodig. Per 200 pogingen, van voor naar na deze ronde:
 - **Nachtvaart**, beginner: omweg van 93% naar 24%. Een goede speler blijft in 71% ongezien (met Jaap 57%). De wacht
   luistert eerst en zoekt dan, en op het rode scherm staat waardoor je gezien bent.
-- **Vluchtspoor**, beginner: van 0,9 naar 6,1 van de 10 mensen in de kelder. Na een inslag gooien mensen zich plat
+- **Vluchtspoor**, beginner: van 0,9 naar 6,3 van de 10 mensen in de kelder. Na een inslag gooien mensen zich plat
   naast de fiets in plaats van onbereikbaar achter je. Alleen zelf aankomen is één ster.
 - **De rit**, beginner: was te makkelijk (95% zonder fout), verliest nu gemiddeld één zak. Wie nooit inhoudt, 29.
 - **Over de daken** bleef gelijk: 96% van de beginners die wachten komt ongezien over.
@@ -644,6 +644,27 @@ Dit spel wordt buiten gespeeld, op mobiele data. Vijf dingen bleken mis te kunne
   panelen.
 - **Grote letters in de krant**: lange woorden liepen van de pagina af (‘kaarsenfabriek’ zelfs met gewone letters).
   De twee kolommen worden er nu één zodra de letters er te groot voor zijn.
+
+## Wat een filmpje van het spel liet zien (25 december 2026)
+Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend filmpje kwamen deze fouten boven:
+- **Per beeldje in plaats van per seconde.** Tegen een puinhoop halveerde de snelheid bij elk beeld. Op een telefoon met
+  120 beelden per seconde hing je daar 13 seconden, met 30 beelden 6. De bots draaien op 30 en merkten niets. Nu is het
+  overal ruim 4 seconden als je niet stuurt, met één klap en de regel ‘Puin op straat. Stuur eromheen!’.
+  `tests/rate.test.ts` speelt alle vier de spellen op 30, 60, 120 en 144 beelden per seconde en vergelijkt de ritten.
+- **De fietser viel uit beeld** langs de stoep: op een smal scherm volgde de camera te weinig opzij. Nu volgt hij los in
+  het midden en strak aan de kant (`bike/framing.ts`). Kees rijdt altijd aan de straatkant, om het puin heen.
+- **De stoep is 14 cm hoog**, maar de wielen zakten erin. De fiets gaat nu de stoeprand op. Alles wat op de stoep staat
+  staat in één lijst (`bike/course.ts`): daar rijden jij en de voorbijgangers omheen. Wie staat te wachten, stapt opzij.
+- **Een inslag** gooide gladde blokjes rond en het stof eindigde in een rechte streep op straat. Nu zijn het ruwe brokken
+  en splinters die blijven liggen, dunt het stof uit boven de grond en blijft er een zwartgeblakerde plek achter.
+- **De riemen** staken door de kademuur. Langs de kade en langs een aangemeerd schip sleept de riem aan die kant nu
+  langszij (`canal/oars.ts`), en de boot raakt de meerpalen niet meer.
+- **De handen** van alle fietsers hingen achter het stuur. Ze houden het nu vast.
+- **Wie meegaat** paste niet in de openingsshots. Kees' arm hing pal voor de camera: hij wacht nu iets verderop, laat je
+  voorbij en sluit achter je aan (`followKees`). Op het dak viel hij van het beeld af. Jaaps voeten staken door de
+  achterkant van de boot.
+- **Een gestreepte luifel** aan het laatste huis bij de sluis leek tegen het water op een vlag. Daar staat nu een huis
+  zonder winkel.
 
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
