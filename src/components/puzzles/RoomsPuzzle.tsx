@@ -7,8 +7,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { emptyPlacement, evaluate, place, remove, type Placement } from "@/game/rooms";
 import { ROOM_LEVELS } from "@/data/rooms";
 import { sfx } from "@/lib/sound";
-import { roomsStars } from "@/game/stars";
-import { useGameStore } from "@/store/useGameStore";
+import { roomsStars, type Stars } from "@/game/stars";
 import { MaxLetter } from "./MaxLetter";
 import { RoomBoard } from "./RoomBoard";
 
@@ -17,7 +16,7 @@ import { RoomBoard } from "./RoomBoard";
  * dormitories), each with one new kind of rule. Tap a name, then a place. Between the rooms a letter
  * from Max. No clock and no way to fail: a broken rule turns red and says so.
  */
-export function RoomsPuzzle({ onSolved }: { onSolved: () => void }) {
+export function RoomsPuzzle({ onSolved }: { onSolved: (stars: Stars) => void }) {
   const [li, setLi] = useState(0);
   const level = ROOM_LEVELS[li];
   const [p, setP] = useState<Placement>(() => emptyPlacement(level));
@@ -26,7 +25,6 @@ export function RoomsPuzzle({ onSolved }: { onSolved: () => void }) {
   const { rules, bad, solved } = useMemo(() => evaluate(level, p), [level, p]);
   const last = li === ROOM_LEVELS.length - 1;
   const root = useRef<HTMLDivElement>(null);
-  const scoreGame = useGameStore((s) => s.scoreGame);
   // every placement over all rooms, for the stars (there are no hints to count)
   const moves = useRef(0);
   // a new room starts at its picture, not wherever the last one was scrolled to
@@ -37,10 +35,7 @@ export function RoomsPuzzle({ onSolved }: { onSolved: () => void }) {
   useEffect(() => {
     if (!solved) return;
     sfx.chime();
-    if (last) {
-      scoreGame(11, roomsStars(moves.current, ROOM_LEVELS.reduce((n, l) => n + l.tokens.length, 0)));
-      onSolved();
-    }
+    if (last) onSolved(roomsStars(moves.current, ROOM_LEVELS.reduce((n, l) => n + l.tokens.length, 0)));
   }, [solved]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const put = (next: Placement) => {
@@ -101,7 +96,8 @@ export function RoomsPuzzle({ onSolved }: { onSolved: () => void }) {
 
       {!solved && (
         <>
-          <div className="flex min-h-[50px] flex-wrap gap-1.5">
+          {/* the names stay in reach while the beds and the rules scroll underneath */}
+          <div className="sticky bottom-0 z-10 -mx-5 flex min-h-[62px] flex-wrap gap-1.5 bg-dusk px-5 py-2 shadow-[0_-10px_14px_-4px_rgba(14,17,20,.95)] after:absolute after:inset-x-0 after:top-full after:h-[calc(24px+env(safe-area-inset-bottom))] after:bg-dusk after:content-['']">
             {tray.map((t) => (
               <button
                 key={t.id}
@@ -120,7 +116,7 @@ export function RoomsPuzzle({ onSolved }: { onSolved: () => void }) {
               </button>
             )}
           </div>
-          <div className="flex gap-2">
+          <div className="relative z-20 -mt-1 flex gap-2">
             <button type="button" disabled={!hist.length} onClick={() => (setP(hist[hist.length - 1]), setHist(hist.slice(0, -1)), setSel(""))} className="h-12 flex-1 border border-rule font-label text-[length:calc(13px*var(--ts,1))] font-bold tracking-[0.12em] disabled:opacity-40">
               STAP TERUG
             </button>

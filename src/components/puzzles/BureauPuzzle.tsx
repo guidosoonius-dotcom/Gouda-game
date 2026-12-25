@@ -6,7 +6,7 @@ import { useStill } from "@/lib/still";
 import { decide, messenger, nextDay, START, toolsOn, type DeskState, type Result, type Tool, type Verdict } from "@/game/bureau";
 import { FRIDAY_FACT, ORDERS, OUTCOME_TEXT } from "@/data/bureau";
 import { TUNING } from "@/game/tuning";
-import { bureauStars } from "@/game/stars";
+import { bureauStars, type Stars } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
 import { sfx } from "@/lib/sound";
 import { FactText } from "@/components/ui/Fact";
@@ -25,9 +25,8 @@ const STAMP: Record<Verdict, { label: string; color: string }> = {
  * back, leave it lying, or sign it. Suspicion and days won carry through the week; on Friday the
  * mayor is taken away and the week's suspicion decides what becomes of the messenger.
  */
-export function BureauPuzzle({ onSolved }: { onSolved: () => void }) {
+export function BureauPuzzle({ onSolved }: { onSolved: (stars: Stars) => void }) {
   const finishTask = useGameStore((s) => s.finishTask);
-  const scoreGame = useGameStore((s) => s.scoreGame);
   const still = useStill();
   const [desk, setDesk] = useState<DeskState>(START);
   const [line, setLine] = useState(-1);
@@ -41,8 +40,7 @@ export function BureauPuzzle({ onSolved }: { onSolved: () => void }) {
   useEffect(() => {
     if (!friday) return;
     finishTask("side12.bode", outcome);
-    scoreGame(12, bureauStars(outcome));
-    onSolved();
+    onSolved(bureauStars(outcome));
   }, [friday]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const act = (verdict: Verdict) => {
@@ -105,7 +103,7 @@ export function BureauPuzzle({ onSolved }: { onSolved: () => void }) {
             <span className="label text-[length:calc(11px*var(--ts,1))] text-ash">dag {desk.day + 1} van {ORDERS.length}</span>
           </div>
           <div className="relative bg-paper px-3.5 pb-3 pt-4 font-type text-[length:calc(13.5px*var(--ts,1))] leading-[1.45] text-ink shadow-[0_6px_18px_rgba(0,0,0,0.45)]">
-            <div className="flex justify-between px-1.5 pb-2 text-[length:calc(11.5px*var(--ts,1))] tracking-[0.06em]">
+            <div className="flex flex-wrap justify-between gap-x-3 px-1.5 pb-2 text-[length:calc(11.5px*var(--ts,1))] tracking-[0.06em]">
               <span>ORTSKOMMANDANTUR GOUDA</span>
               <span>{order.date}</span>
             </div>
@@ -136,19 +134,6 @@ export function BureauPuzzle({ onSolved }: { onSolved: () => void }) {
             )}
           </div>
 
-          {miss && (
-            <motion.p
-              key={miss.n}
-              role="status"
-              initial={false}
-              animate={still ? {} : { x: [0, -6, 6, -3, 0] }}
-              transition={{ duration: 0.28 }}
-              className="m-0 border border-alarm bg-[#3a1a1b] px-3 py-2.5 font-news text-[length:calc(14.5px*var(--ts,1))] leading-snug"
-            >
-              {miss.text}
-            </motion.p>
-          )}
-
           {result ? (
             <Reveal className="flex flex-col gap-3">
               <p className="m-0 font-news text-[length:calc(16px*var(--ts,1))] leading-snug">{result.text}</p>
@@ -159,9 +144,25 @@ export function BureauPuzzle({ onSolved }: { onSolved: () => void }) {
           ) : (
             <>
               <BureauTools tools={toolsOn(ORDERS, desk.day)} open={tool} onOpen={setTool} fresh={order.tool} />
-              <p className="m-0 font-news text-[length:calc(14px*var(--ts,1))] italic leading-snug text-bone">
-                Vind de fout en stuur het bevel zonder gevaar terug. Gok je mis, dan stijgt de argwaan.
-              </p>
+              {/* a miss takes the place of the hint, so the buttons do not move under the finger */}
+              <div className="flex min-h-[calc(58px*var(--ts,1))] flex-col justify-center">
+                {miss ? (
+                  <motion.p
+                    key={miss.n}
+                    role="status"
+                    initial={false}
+                    animate={still ? {} : { x: [0, -6, 6, -3, 0] }}
+                    transition={{ duration: 0.28 }}
+                    className="m-0 border border-alarm bg-[#3a1a1b] px-3 py-2 font-news text-[length:calc(14.5px*var(--ts,1))] leading-snug"
+                  >
+                    {miss.text}
+                  </motion.p>
+                ) : (
+                  <p className="m-0 font-news text-[length:calc(14px*var(--ts,1))] italic leading-snug text-bone">
+                    Vind de fout en stuur het bevel zonder gevaar terug. Gok je mis, dan stijgt de argwaan.
+                  </p>
+                )}
+              </div>
               <div className="grid grid-cols-3 gap-1.5">
                 {(["terug", "liggen", "tekenen"] as Verdict[]).map((v) => (
                   <button

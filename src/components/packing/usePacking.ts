@@ -112,6 +112,7 @@ export function usePacking(cell: number, stage: React.RefObject<HTMLDivElement |
       };
 
       const onMove = (ev: PointerEvent) => {
+        if (live.current.phase !== "play") return; // Willem has taken over: the pane is out of your hands
         if (!moved && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < T.dragThreshold) return;
         if (!moved) {
           moved = true;
@@ -120,7 +121,7 @@ export function usePacking(cell: number, stage: React.RefObject<HTMLDivElement |
         }
         // The floating element mounts on the next frame; position it then as well.
         place(ev);
-        requestAnimationFrame(() => place(ev));
+        requestAnimationFrame(() => live.current.phase === "play" && place(ev));
       };
 
       const onUp = () => {
@@ -129,6 +130,7 @@ export function usePacking(cell: number, stage: React.RefObject<HTMLDivElement |
         window.removeEventListener("pointercancel", onUp);
         setDragId(null);
         setHover(null);
+        if (live.current.phase !== "play") return;
         let next: Piece[];
         const ps = live.current.pieces;
         if (!moved) {

@@ -1,19 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { canSail, DIRS, finished, H, inIrons, isTack, LAKE, MARKS, sail, start, W, zeilStars, type Boat, type Pos } from "@/game/zeil";
+import { canSail, DIRS, fastest, finished, H, inIrons, isTack, LAKE, MARKS, sail, start, W, zeilStars, type Boat, type Pos } from "@/game/zeil";
 import { sfx } from "@/lib/sound";
-import { useGameStore } from "@/store/useGameStore";
+import type { Stars } from "@/game/stars";
 import { BoatMark, Lake } from "./Lake";
 
 const CELL = 44;
+const BEST = fastest();
 
 /**
  * Zeilweek 1942 (side story 17): tap a square next to the boat to sail there. Straight into the wind
  * is not possible; going about costs an extra move. Round buoy 1, then buoy 2, then back to the start.
  */
-export function ZeilPuzzle({ onSolved }: { onSolved: () => void }) {
-  const scoreGame = useGameStore((s) => s.scoreGame);
+export function ZeilPuzzle({ onSolved }: { onSolved: (stars: Stars) => void }) {
   const [boat, setBoat] = useState<Boat>(start);
   const [note, setNote] = useState<string | null>(null);
   const [track, setTrack] = useState<Pos[]>(() => [start()]);
@@ -21,8 +21,7 @@ export function ZeilPuzzle({ onSolved }: { onSolved: () => void }) {
 
   useEffect(() => {
     if (!done) return;
-    scoreGame(17, zeilStars(boat.cost));
-    onSolved();
+    onSolved(zeilStars(boat.cost));
   }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onCell = (x: number, y: number) => {
@@ -48,7 +47,7 @@ export function ZeilPuzzle({ onSolved }: { onSolved: () => void }) {
     <div className="flex flex-col items-center gap-3">
       <div className="flex w-full items-center justify-between">
         <span className="label text-[length:calc(11px*var(--ts,1))] text-ochre">
-          {done ? "Binnen" : boat.next < 2 ? `Naar boei ${boat.next + 1}` : "Terug naar de start"} · {boat.cost} slagen
+          {done ? "Binnen" : boat.next < 2 ? `Naar boei ${boat.next + 1}` : "Terug naar de start"} · {boat.cost} {boat.cost === 1 ? "slag" : "slagen"}
         </span>
         <span className="label flex items-center gap-1 text-[length:calc(11px*var(--ts,1))] text-bone">
           Wind
@@ -90,7 +89,7 @@ export function ZeilPuzzle({ onSolved }: { onSolved: () => void }) {
         )}
       </div>
       <p aria-live="polite" className="m-0 min-h-[2.6em] w-full font-news text-[length:calc(15px*var(--ts,1))] italic leading-snug text-bone">
-        {note ?? (boat.cost === 0 ? "Je boot ligt aan de start. Het lichte vak ernaast kun je bezeilen." : "")}
+        {done ? (boat.cost > BEST ? `Binnen in ${boat.cost} slagen. Het kan in ${BEST}.` : `Binnen in ${boat.cost} slagen. Sneller kan niet.`) : note ?? (boat.cost === 0 ? "Je boot ligt aan de start. Het lichte vak ernaast kun je bezeilen." : "")}
       </p>
       {!done && boat.cost > 0 && (
         <button type="button" onClick={again} className="label h-11 self-start text-[length:calc(11px*var(--ts,1))] text-ash">

@@ -7,6 +7,7 @@ import { TUNING } from "@/game/tuning";
 import { packingStars } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
 import { sfx } from "@/lib/sound";
+import { Earned } from "@/components/ui/Earned";
 import { Arrow, Back } from "@/components/ui/icons";
 import { Crate, CRATE_FRAME } from "./Crate";
 import { GlassPanel } from "./GlassPanel";
@@ -58,10 +59,11 @@ export function PackingGame() {
     return () => window.clearTimeout(id);
   }, [g.rumbles]);
 
+  const got = packingStars(g.helped, g.rumbles);
   const finish = () => {
     sfx.paper();
     finishTask("ch1.task", g.helped ? "willem" : "alleen");
-    scoreGame(1, packingStars(g.helped, g.rumbles));
+    scoreGame(1, got);
     advance();
   };
 
@@ -123,6 +125,11 @@ export function PackingGame() {
                 </div>
               );
             })}
+          {g.phase === "done" && (
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="w-full">
+              <Earned id={1} got={got} />
+            </motion.div>
+          )}
           {g.phase === "done" && (
             <motion.button
               type="button"

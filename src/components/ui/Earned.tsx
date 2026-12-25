@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { motion } from "motion/react";
+import { ASSISTED } from "@/game/assist";
 import { STAR_RULES, type Stars } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
 import { sfx } from "@/lib/sound";
@@ -11,7 +12,7 @@ const NTH = ["", "Tweede ster", "Derde ster"];
 
 /**
  * What this attempt earned, one star at a time, and what the next star asks for: a reason to go again.
- * After a hard evening it also offers the help mode, once, in the same place.
+ * After a hard evening it also offers the help mode, in the games where that changes something.
  */
 export function Earned({ id, got }: { id: number; got: Stars }) {
   const assist = useGameStore((s) => s.settings.assist);
@@ -46,7 +47,7 @@ export function Earned({ id, got }: { id: number; got: Stars }) {
           )}
         </span>
       </div>
-      {got === 1 && (
+      {got === 1 && ASSISTED.includes(id) && (
         <button
           type="button"
           disabled={assist}

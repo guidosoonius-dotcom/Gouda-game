@@ -10,6 +10,9 @@ const live = TUNING as unknown as Table;
 const factors = TUNING.assist as unknown as Table;
 const BASE: Table = Object.fromEntries(Object.keys(factors).map((game) => [game, { ...live[game] }]));
 
+/** The games the help mode makes gentler, by chapter or side-story id. */
+export const ASSISTED: readonly number[] = [1, 2, 4, 5, 7, 14];
+
 let on = false;
 export const assistOn = () => on;
 

@@ -8,7 +8,7 @@ import { TUNING } from "@/game/tuning";
 import { isFrozen } from "@/lib/pause";
 import { sfx } from "@/lib/sound";
 import { useStill } from "@/lib/still";
-import { toonbankStars } from "@/game/stars";
+import { toonbankStars, type Stars } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
 import { CounterBread } from "./toonbank/CounterBread";
 import { CounterCard, CounterChoice } from "./toonbank/CounterCard";
@@ -23,9 +23,8 @@ const TICK = 0.25;
  * board allows, weigh out margarine, hand over the bread; an expired coupon and a man in a hurry
  * ask for more than the rules give. Whatever is given away is missing when it is your turn.
  */
-export function ToonbankPuzzle({ onSolved }: { onSolved: () => void }) {
+export function ToonbankPuzzle({ onSolved }: { onSolved: (stars: Stars) => void }) {
   const finishTask = useGameStore((s) => s.finishTask);
-  const scoreGame = useGameStore((s) => s.scoreGame);
   const still = useStill();
   const [shop, setShop] = useState<Shop>(start);
   const waited = useRef(0);
@@ -54,8 +53,7 @@ export function ToonbankPuzzle({ onSolved }: { onSolved: () => void }) {
   useEffect(() => {
     if (!done) return;
     finishTask("side14.brood", outcome(shop));
-    scoreGame(14, toonbankStars(shop.wrong, shop.over));
-    onSolved();
+    onSolved(toonbankStars(shop.wrong, shop.over));
   }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const say = (text: string, warn = false) => setNote({ text, warn });

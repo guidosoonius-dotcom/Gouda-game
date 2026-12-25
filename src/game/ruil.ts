@@ -21,6 +21,19 @@ export const ITEM_NAMES: Record<Item, string> = {
   plaatje: "een voetbalplaatje",
 };
 
+/** For the note on a trader's card, once you have heard them. */
+export const ITEM_SHORT: Record<Item, string> = {
+  knikkers: "knikkers",
+  appels: "appels",
+  kranten: "kranten",
+  eieren: "eieren",
+  garen: "garen",
+  veter: "een veter",
+  sigarenbandjes: "sigarenbandjes",
+  karnemelk: "karnemelk",
+  plaatje: "een plaatje",
+};
+
 export interface Trader {
   id: string;
   name: string;

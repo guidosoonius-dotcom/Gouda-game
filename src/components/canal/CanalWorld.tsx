@@ -38,7 +38,7 @@ function Quays() {
 
 const HOUSES: ModelName[] = ["gevel_trap", "gevel_klok", "gevel_tuit"];
 /** Metres per culled block of the long rows along the canal. */
-const CHUNK = 50;
+const CHUNK = 26;
 preload([...HOUSES, "kade", "schouw", "ophaalbrug", "sluisdeur", "soldaat", "zoeklicht", "lantaarn", "boom", "fiets", "meerpaal", "wachtpost", "vracht", "eend", "eendin", "zwaan", "tjalk", "sloep", "koerier", "man", "moves", "zandzakken", "prikkeldraad", "schilderhuis", "aanplakbord"]);
 
 /** Three gable types, stretched and tinted per house so the street never repeats. */
