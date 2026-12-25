@@ -738,14 +738,15 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
   gelijk). De jute was van dichtbij een visnet: het weefsel is nu twee keer zo fijn. De zandzakken van de wachtpost waren geel als
   stro: per model en per materiaal is de kleur bij te stellen (`tone` en `under` in `canal/looks.ts`).
 - **De controlepost.** De slagboom ging dwars door het dak van het wachthuisje, het prikkeldraad stak in een gevel, en de soldaat
-  schoof zijwaarts langs het paard terwijl de tekst zei dat hij telde. Nu staat de boom naast de stoeprand
-  (`ride/RideWorld.tsx`). De soldaat (`ride/Soldier.tsx`) steekt zijn hand op als de wagen komt en stapt naar voren, zodat hij ook
-  bij een vroege stop op tijd bij de lading is. Hij loopt erheen, telt met zijn vinger langs de zakken en tikt tegen zijn helm, of wijst aan wat hier blijft. Die zakken liggen daarna naast de post.
+  schoof zijwaarts langs het paard terwijl de tekst zei dat hij telde. Nu staat de boom naast de stoeprand (`ride/RideWorld.tsx`).
+  De soldaat (`ride/Soldier.tsx`) steekt zijn hand op als de wagen komt en stapt naar voren, zodat hij ook bij een vroege stop op
+  tijd bij de lading is. Hij loopt erheen, telt met zijn vinger langs de zakken en tikt tegen zijn helm, of wijst aan wat hier
+  blijft. Die zakken liggen daarna naast de post.
 - **Figuren zonder binnenwerk** (`_figure.py`). De generator had onder elke lange jas ook een lijf, een broek en een zwarte
-  voering verzonnen. Bij het lopen kwamen die als donkere vlekken door de stof, en ze kostten een derde van de driehoeken.
-  `hollow` haalt weg wat van geen enkele kant licht ziet, `tuck` maakt de benen dunner waar de jas ze verbergt, en `legs` geeft de
-  vrouw de benen die onder haar rok ontbraken: bij het rennen liepen haar laarzen los van haar mee. De driehoeken die vrijkwamen,
-  zitten nu in de buitenkant.
+  voering verzonnen. Bij het lopen kwamen die als donkere vlekken door de stof, en bij de soldaat en de man waren ze bijna de
+  helft van alle vlakjes. `hollow` haalt weg wat van geen enkele kant licht ziet, `tuck` maakt de benen dunner waar de jas ze
+  verbergt, en `legs` geeft de vrouw de benen die onder haar rok ontbraken: bij het rennen liepen haar laarzen los van haar mee.
+  De driehoeken die vrijkwamen, zitten nu in de buitenkant.
 - **Omlopen.** Wie in Vluchtspoor achter je aan loopt, gaat om het puin heen in plaats van erdoor (`around` in `bike/course.ts`,
   getest). In De rit blijven drie voorbijgangers staan voor de brug en voor de vrouw met de lege tas: bij een trage speler liepen
   ze anders door de leuning of door haar heen.

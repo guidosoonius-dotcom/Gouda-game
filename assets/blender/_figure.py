@@ -137,7 +137,7 @@ def apply_scale(arm, mesh):
 
 def hollow(bm, high, rim=0.07):
     """The generator also made up what no picture showed: a body and trousers under a long coat, and a black lining
-    just behind the cloth. In a walk they come through the coat, and they ate a third of the triangles. Takes out
+    just behind the cloth. In a walk they come through the coat, and they were nearly half of the soldier. Takes out
     every lining (dark, with the outside of the same cloth right behind it) and every face that sees no daylight from
     any side, but of those it keeps a strip behind each edge: `rim` is its width as a part of the height."""
     bm.faces.ensure_lookup_table()
