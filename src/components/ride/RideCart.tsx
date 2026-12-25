@@ -9,6 +9,7 @@ import { useModel, url } from "@/components/canal/Kit";
 import { rng } from "@/components/canal/layout";
 import { useFigure } from "@/components/canal/Figure";
 import { sit } from "@/components/canal/poses";
+import { crane, endCrane } from "@/components/canal/crane";
 import { prefersStill } from "@/lib/still";
 import { TUNING } from "@/game/tuning";
 import { ROAD, surfaceAt, type RideSim } from "./sim";
@@ -85,8 +86,6 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
   const look = useRef(new THREE.Vector3());
   const eye = useRef(new THREE.Vector3(0, 0, 999));
   const aim = useRef(new THREE.Vector3());
-  /** 0: the low shot of the opening, 1: the view the ride is played from. */
-  const crane = useRef(0);
   const body = useRef<THREE.Group>(null);
   // the wagon bed on its springs: rattle from the surface, a jolt (height and roll) from holes and ramps
   const ride = useRef({ dist: 0, y: 0, vy: 0, roll: 0, vroll: 0, hits: 0 });
@@ -194,9 +193,8 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
     look.current.x += (s.x * 0.6 + post - look.current.x) * ease;
     look.current.z += (s.z - 2.5 - mill * 3 - look.current.z) * ease;
     // the opening: low behind the wagon, looking into the sun; up it goes once the horse walks
-    if (s.status === "ready") crane.current = prefersStill() ? 1 : 0;
-    else crane.current = far && s.z < -9 ? 1 : Math.min(1, crane.current + dt / L.crane);
-    const up = THREE.MathUtils.smootherstep(crane.current, 0, 1);
+    if (far && s.z < -9) endCrane();
+    const up = crane(s.status === "ready", dt);
     const drift = Math.sin(performance.now() / 5200) * 0.35;
     camera.position.set(s.x - 3.9 + drift, 1.5 + sway * 0.5, s.z + 6.6).lerp(cam, up);
     camera.position.y += Math.sin(up * Math.PI) * 1.6;

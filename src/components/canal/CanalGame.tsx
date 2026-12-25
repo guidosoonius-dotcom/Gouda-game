@@ -7,8 +7,8 @@ import { TUNING } from "@/game/tuning";
 import { canalStars } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
 import { ambience, sfx, unlockAudio } from "@/lib/sound";
-import { Arrow } from "@/components/ui/icons";
-import { CanalActors, type Fx } from "./CanalActors";
+import { Briefing, Ending, Rules } from "@/components/ui/Briefing";
+import { CAMERA_HEIGHT, CanalActors, type Fx } from "./CanalActors";
 import { CanalHud, HUD_START, type HudState } from "./CanalHud";
 import { CanalGuards } from "./CanalGuards";
 import { CanalLife } from "./CanalLife";
@@ -19,6 +19,7 @@ import { PauseLayer } from "@/components/ui/PauseLayer";
 import { GameCanvas, type Grade } from "./GameCanvas";
 import { useWindowGlow } from "./Kit";
 import { COURSE, canalDanger, createSim, step, type Outcome, type Side, type Sim } from "./sim";
+import { craning, endCrane } from "./crane";
 import { intensity } from "@/lib/music";
 import { isFrozen } from "@/lib/pause";
 
@@ -49,8 +50,8 @@ function clock(t: number) {
   return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
-const CAMERA = { fov: 64, near: 0.5, far: 130, position: [0, 11.5, 13] as [number, number, number] };
-const GRADE: Grade = { contrast: 1.07, saturate: 1.1, lift: [0.012, 0.016, 0.026], air: { mist: 0.05, height: 1.1, mistColor: "#40566e", sun: [-13, 12, -30], glow: "#7f9cc0", scatter: 0.55, focus: 5 } };
+const CAMERA = { fov: 64, near: 0.5, far: 130, position: [0, CAMERA_HEIGHT, 13] as [number, number, number] };
+const GRADE: Grade = { contrast: 1.07, saturate: 1.1, night: 0.3, lift: [0.012, 0.016, 0.026], air: { mist: 0.05, height: 1.1, mistColor: "#40566e", sun: [-13, 12, -30], glow: "#7f9cc0", scatter: 0.55, focus: 5 } };
 /** Ahead and to the left, where the painted sky has it: its light comes over the water to the boat. */
 const MOON: [number, number, number] = [-5, 23, -24];
 
@@ -65,7 +66,7 @@ function Loop({ sim, fx, input, onHud, onEvent }: {
   const sinceHud = useRef(0);
   useFrame((_, delta) => {
     const s = sim.current;
-    const dt = isFrozen() ? 0 : Math.min(delta, 0.05);
+    const dt = isFrozen() || craning() ? 0 : Math.min(delta, 0.05);
     const now = performance.now();
     const { L, R } = input.current.held;
     const holdBoth = !!input.current.still || (L > 0 && R > 0 && now - Math.max(L, R) > 220);
@@ -157,7 +158,7 @@ export function CanalGame() {
     // Dev aid: /?z=-60&x=3 starts further down the canal (ignored in production builds).
     const q = process.env.NODE_ENV !== "production" ? new URLSearchParams(window.location.search) : null;
     const [z, x] = [Number(q?.get("z")), Number(q?.get("x"))];
-    if (z < 0) Object.assign(sim.current, { z, x, graceUntil: 4, checkpoint: { x, z, reed: -1 } });
+    if (z < 0) (Object.assign(sim.current, { z, x, graceUntil: 4, checkpoint: { x, z, reed: -1 } }), endCrane());
     setHud(HUD_START);
     setPhase("play");
   };
@@ -183,7 +184,7 @@ export function CanalGame() {
         <color attach="background" args={["#0f2232"]} />
         <fogExp2 attach="fog" args={["#0f2232", 0.013]} />
         <Night moon={MOON} focus={(out) => out.set(sim.current.x * 0.3, 0, sim.current.z - 12)} extent={32} skyEnv={false} />
-        <Sky from="canal" dist={122} width={118} height={114} y={45} env={0.95} tint="#7f9cc6" sat={0.35} haze="#22384c" hazeTop={0.34} follow={0.9} />
+        <Sky from="canal" turn={0.08} dist={122} width={130} height={126} y={30} env={0.95} tint="#7f9cc6" sat={0.35} haze="#22384c" hazeFrom={0.16} hazeTop={0.5} follow={0.9} />
         <CanalWorld moon={MOON} />
         <CanalLife sim={sim} />
         <CanalGuards sim={sim} />
@@ -225,49 +226,27 @@ export function CanalGame() {
           </motion.div>
         )}
         {(phase === "intro" || phase === "done") && (
-          <motion.div
+          <Briefing
             key={phase}
-            className="absolute inset-0 flex flex-col justify-end gap-5 bg-night/70 px-[22px] pb-[calc(26px+env(safe-area-inset-bottom))]"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            label={phase === "intro" ? "Oktober 1944 · 19:45" : "Bij de sluis"}
+            title={phase === "intro" ? <>Nachtvaart <span className="italic text-ochre">bij het Verlaat</span></> : ENDINGS[outcome].title}
+            main={phase === "intro" ? { label: "AFVAREN", onClick: start } : { label: "LEES DE KRANT", onClick: () => (sfx.paper(), advance()) }}
+            other={phase === "intro" ? { label: "TERUG NAAR HET DOSSIER", onClick: () => go("dossier") } : { label: "NOG EEN KEER VAREN", onClick: start }}
           >
-            <div className="flex flex-col gap-2">
-              <span className="label text-[length:calc(11px*var(--ts,1))] text-bone">{phase === "intro" ? "Oktober 1944 · 19:45" : "Bij de sluis"}</span>
-              <h1 className="m-0 font-fell text-[length:calc(32px*var(--ts,1))] font-normal leading-[1.06] text-parchment">
-                {phase === "intro" ? (
-                  <>
-                    Nachtvaart <span className="italic text-ochre">bij het Verlaat</span>
-                  </>
-                ) : (
-                  ENDINGS[outcome].title
-                )}
-              </h1>
-            </div>
-            <div className="-rotate-1 bg-parchment px-5 py-4 text-ink shadow-[0_14px_30px_rgba(0,0,0,.55)]">
-              {phase === "intro" ? (
-                <ul className="m-0 flex list-none flex-col gap-2 p-0 font-type text-[length:calc(14px*var(--ts,1))] leading-[1.5]">
-                  <li>Tik links en rechts om de beurt om te roeien.</li>
-                  <li>Elke slag maakt lawaai. Wordt de meter rood, dan komt het licht naar je toe.</li>
-                  <li>In het riet en onder de brug ben je onzichtbaar.</li>
-                  <li>Slaat de Sint-Jan, dan hoort niemand je riemen.</li>
-                  {crew === 3 && <li>Jaap roeit mee: zwaarder en luider, maar in de maat gaat het hard.</li>}
-                </ul>
-              ) : (
-                <p className="m-0 font-news text-[length:calc(16.5px*var(--ts,1))] leading-[1.5]">{ENDINGS[outcome].body}</p>
-              )}
-            </div>
-            <div className="flex flex-col gap-2.5">
-              <button type="button" onClick={phase === "intro" ? start : () => (sfx.paper(), advance())} className="flex h-[54px] items-center justify-between bg-ochre px-[18px] font-label text-[length:calc(14px*var(--ts,1))] font-bold tracking-[0.17em] text-slate">
-                {phase === "intro" ? "AFVAREN" : "LEES DE KRANT"}
-                <Arrow color="#14181d" />
-              </button>
-              <button type="button" onClick={phase === "intro" ? () => go("dossier") : start} className="flex h-12 items-center justify-between border border-parchment/45 px-[18px] font-label text-[length:calc(13px*var(--ts,1))] font-bold tracking-[0.17em] text-parchment">
-                {phase === "intro" ? "TERUG NAAR HET DOSSIER" : "NOG EEN KEER VAREN"}
-                <Arrow color="#ede6d6" />
-              </button>
-            </div>
-          </motion.div>
+            {phase === "intro" ? (
+              <Rules
+                lines={[
+                  "Tik links en rechts om de beurt om te roeien.",
+                  "Elke slag maakt lawaai. Wordt de meter rood, dan komt het licht naar je toe.",
+                  "In het riet en onder de brug ben je onzichtbaar.",
+                  "Slaat de Sint-Jan, dan hoort niemand je riemen.",
+                  crew === 3 && "Jaap roeit mee: zwaarder en luider, maar in de maat gaat het hard.",
+                ]}
+              />
+            ) : (
+              <Ending>{ENDINGS[outcome].body}</Ending>
+            )}
+          </Briefing>
         )}
       </AnimatePresence>
     </div>

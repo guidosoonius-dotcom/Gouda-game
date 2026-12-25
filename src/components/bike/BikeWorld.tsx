@@ -50,7 +50,7 @@ function Street() {
       rubble: STREET.rubble.map((q) => place(q.x, 0, q.z, { yaw: r() * 6.28, s: q.r / 1.45 })),
       lamps: [-30, -90, -146].map((z, i) => place((i % 2 ? 1 : -1) * (HW - 0.3), 0.14, z)),
       bikes: [lean(1, -6, 0), lean(-1, -25, 0), lean(1, -52, 0), lean(-1, -91, 0), lean(1, -119, 0)],
-      carts: [place(-(HW - 1.2), 0.14, -17, { yaw: 0.25 }), place(HW - 1.1, 0.14, -66, { yaw: Math.PI - 0.3 })],
+      carts: [place(HW - 1.15, 0.14, -15, { yaw: Math.PI - 0.22 }), place(HW - 1.1, 0.14, -66, { yaw: Math.PI - 0.3 })],
       crates: [place(HW - 0.9, 0.14, -29, { yaw: 0.6 }), place(-(HW - 0.9), 0.14, -86, { yaw: 2.2 }), place(HW - 0.9, 0.14, -133, { yaw: 1.1 })],
       // notices on the house fronts, and sandbags either side of the shelter door
       boards: [place(-(HW + 0.05), 0.14, -44, { yaw: Math.PI / 2 }), place(HW + 0.05, 0.14, -104, { yaw: -Math.PI / 2 })],

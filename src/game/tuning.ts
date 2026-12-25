@@ -2,6 +2,8 @@
 export const TUNING = {
   /** Graphics switches: turn these off first if a phone cannot hold 60 fps. */
   gfx: {
+    /** Seconds the opening shot of a game takes to swing to the view you play from. */
+    crane: 2.8,
     /** Moonlight casts soft shadows (one 1024 map that follows the player). */
     shadows: true,
     /** Searchlights cast shadows too (one extra map per light). */
@@ -194,8 +196,6 @@ export const TUNING = {
       ],
       /** Metres per repeat of the planks of the bridge. */
       plankTile: 1.8,
-      /** Seconds the opening shot takes to rise to the view you play from. */
-      crane: 3,
       /** The wagon bed on its springs: kick per hole or ramp, stiffness and damping, rattle per surface (m). */
       jolt: 0.9, spring: 70, springDamp: 7, rattleKeien: 0.035, rattleBrug: 0.022, rattleZand: 0.007,
       /** The horse's breath in the cold: seconds between puffs walking and trotting, and how long one lasts. */

@@ -152,7 +152,7 @@ gGlass = 0.0;
   diffuseColor.rgb *= detail;
   // roughness per material: joints stay matt, tiles are damp, glass and lead shine
   if (k == 1.0) dRough = 0.86 + 0.12 * low;
-  else if (k == 2.0) dRough = mix(0.62 + 0.3 * low, 0.34 + 0.4 * low + 0.24 * broad.y, uWet);
+  else if (k == 2.0) dRough = mix(0.62 + 0.3 * low, 0.25 + 0.5 * low + 0.3 * smoothstep(0.35, 0.75, broad.y), uWet);
   else if (k == 3.0) dRough = 0.74 + 0.2 * low;
   else if (k == 4.0) dRough = 0.78 + 0.14 * low;
   else if (k == 6.0) dRough = 0.93;

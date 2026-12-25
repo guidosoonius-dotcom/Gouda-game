@@ -35,7 +35,7 @@ function Smoke() {
         const age = run % 1;
         // rises, then bends away downwind (-x, toward the back of the town)
         const w = 0.55 + age * 3.6;
-        cards.set(i, c.x - age * age * 6.5 + Math.sin(t * 0.7 + i) * 0.2 * age, c.y + age * 4.4, c.z - age * 2.4, w, w, Math.min(1, age * 7) * Math.pow(1 - age, 1.25) * 0.62, (i * 0.37 + Math.floor(run) * 0.21) % 7, age);
+        cards.set(i, c.x - age * age * 6.5 + Math.sin(t * 0.7 + i) * 0.2 * age, c.y + age * 4.4, c.z - age * 2.4, w, w, Math.min(1, age * 7) * Math.pow(1 - age, 1.4) * 0.36, (i * 0.37 + Math.floor(run) * 0.21) % 7, age);
       }
     });
     cards.commit(t);

@@ -20,6 +20,11 @@ const ROUND = `#include <normal_fragment_begin>
 normal = normalize(vNormal);
 nonPerturbedNormal = normal;`;
 
+/** Leaves and stalks hardly shine: without this a crown against the moon gets a white rim. */
+const MATT = `#include <lights_physical_fragment>
+material.specularColor *= 0.35;
+material.specularF90 = 0.12;`;
+
 const IPOS = `
 #ifdef USE_INSTANCING
   vec3 ipos = instanceMatrix[3].xyz;
@@ -70,7 +75,8 @@ export function leafMaterial() {
         vec3 flat3 = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
         diffuseColor.a *= smoothstep(0.12, 0.42, abs(dot(flat3, normalize(vViewPosition))));`,
       )
-      .replace("#include <normal_fragment_begin>", ROUND);
+      .replace("#include <normal_fragment_begin>", ROUND)
+      .replace("#include <lights_physical_fragment>", MATT);
   };
   m.customProgramCacheKey = () => "leaf";
   return m;
@@ -111,7 +117,8 @@ export function plantMaterial() {
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", "#include <common>\nvarying float vUp;")
       .replace("#include <map_fragment>", `${FULL}\ndiffuseColor.rgb *= mix(0.32, 1.08, smoothstep(0.0, 0.55, vUp));`)
-      .replace("#include <normal_fragment_begin>", ROUND);
+      .replace("#include <normal_fragment_begin>", ROUND)
+      .replace("#include <lights_physical_fragment>", MATT);
   };
   m.customProgramCacheKey = () => "plant";
   return m;

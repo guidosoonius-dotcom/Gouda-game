@@ -9,6 +9,7 @@ import { rideStars } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
 import { sfx, unlockAudio } from "@/lib/sound";
 import { rideSfx } from "@/lib/rideSound";
+import { craning } from "@/components/canal/crane";
 import { intensity } from "@/lib/music";
 import { isFrozen } from "@/lib/pause";
 import { Cinema, Night } from "@/components/canal/Night";
@@ -48,7 +49,7 @@ function Loop({ sim, input, counting, running, oneButton, onHud, onEvent }: {
   const creak = useRef(0);
   useFrame((_, delta) => {
     const s = sim.current;
-    const dt = isFrozen() ? 0 : Math.min(delta, 0.05);
+    const dt = isFrozen() || craning() ? 0 : Math.min(delta, 0.05);
     if (!running.current && s.status === "play") return;
     intensity(rideDanger(s));
     if (s.status === "control") {

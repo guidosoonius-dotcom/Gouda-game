@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { Instanced, place, sway } from "./Kit";
-import { LAYOUT, QUAY } from "./layout";
+import { HW, LAYOUT, QUAY, rng } from "./layout";
 import { COURSE, type Sim } from "./sim";
 import { Cards } from "./cards";
 import { LENS, POST_A, POST_B } from "./CanalGuards";
@@ -31,6 +31,34 @@ function leafGeometry() {
   return g;
 }
 
+const TONES = ["#8a6a26", "#6e4a20", "#97772e", "#54391c"].map((c) => new THREE.Color(c));
+
+/** What has come down already: leaves on the quays, thick under the trees, a few blown against the houses. */
+function Fallen() {
+  const mesh = useMemo(() => {
+    const r = rng(1031);
+    const all = LAYOUT.trees.flatMap((t) =>
+      Array.from({ length: 16 }, () => {
+        const a = r() * 6.28;
+        const d = 0.4 + 3.4 * r() * r();
+        const x = Math.sign(t.x) * THREE.MathUtils.clamp(Math.abs(t.x) + Math.cos(a) * d, HW + 0.12, HW + 2.9);
+        return new THREE.Matrix4().compose(
+          new THREE.Vector3(x, QUAY + 0.012, t.z + Math.sin(a) * d * 1.5),
+          new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2 + (r() - 0.5) * 0.5, (r() - 0.5) * 0.5, r() * 6.28)),
+          new THREE.Vector3().setScalar(0.06 + r() * 0.055),
+        );
+      }),
+    );
+    const m = new THREE.InstancedMesh(leafGeometry(), new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide }), all.length);
+    all.forEach((at, i) => (m.setMatrixAt(i, at), m.setColorAt(i, TONES[i % TONES.length])));
+    m.receiveShadow = true;
+    m.userData.noMirror = true;
+    return m;
+  }, []);
+  useEffect(() => () => (mesh.geometry.dispose(), (mesh.material as THREE.Material).dispose(), void mesh.dispose()), [mesh]);
+  return <primitive object={mesh} />;
+}
+
 /** October: leaves floating down the canal. They catch the searchlight when it passes. */
 function Leaves({ sim }: { sim: SimRef }) {
   const ref = useRef<THREE.InstancedMesh>(null);
@@ -42,8 +70,7 @@ function Leaves({ sim }: { sim: SimRef }) {
   const pos = useMemo(() => new THREE.Vector3(), []);
   const size = useMemo(() => new THREE.Vector3(), []);
   useLayoutEffect(() => {
-    const tones = ["#8a6a26", "#6e4a20", "#97772e", "#54391c"];
-    LAYOUT.leaves.forEach((_, i) => ref.current!.setColorAt(i, new THREE.Color(tones[i % tones.length])));
+    LAYOUT.leaves.forEach((_, i) => ref.current!.setColorAt(i, TONES[i % TONES.length]));
     ref.current!.instanceColor!.needsUpdate = true;
   }, []);
   useFrame(({ clock }) => {
@@ -148,6 +175,7 @@ export function CanalLife({ sim }: { sim: SimRef }) {
   return (
     <>
       <Leaves sim={sim} />
+      <Fallen />
       <Lamplight />
       <Moored />
       <CanalDucks sim={sim} />

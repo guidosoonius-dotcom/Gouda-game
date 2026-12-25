@@ -106,8 +106,9 @@ export function stride(x: number) {
 export const TOWERS = ROOF.beams.map((b) => ({ x: (b.from + b.to) / 2, z: -13 }));
 export const TOWER_TOP = 14.3;
 
-/** How far from the middle of the chimney someone crouches behind it (m). */
-const HIDE = 1.0;
+/** How far from the middle of the chimney someone crouches (m): in front of it (their head leans toward the
+ *  bricks), past it, and beside it. */
+const HIDE = { before: 1.35, past: 0.95, beside: 1.05 };
 /**
  * The side of the chimney at `x` that lies in the dark: away from the searchlight whose light is
  * nearest. The rules say nobody sees you there; this keeps the picture true to them, so the courier
@@ -124,6 +125,6 @@ export function hideAt(x: number, t: number, out: { x: number; z: number }) {
     dz += lz * near;
   });
   const len = Math.hypot(dx, dz) || 1;
-  out.x = (dx / len) * HIDE;
-  out.z = CHIMNEY_Z - RIDGE_Z + (dz / len) * HIDE;
+  out.x = (dx / len) * (dx < 0 ? HIDE.before : HIDE.past);
+  out.z = CHIMNEY_Z - RIDGE_Z + (dz / len) * HIDE.beside;
 }

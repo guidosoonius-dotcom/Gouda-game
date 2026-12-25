@@ -28,6 +28,8 @@ uniform vec2 uSize[9];
 uniform highp sampler2DArray uRelief;
 #endif
 struct Stof { vec3 col; vec2 slope; float h; };
+// metres from one course, tile, board, block or brick to the next (0: no regular pattern)
+const float GRID[9] = float[9](0.0625, 0.22, 0.16, 0.3, 0.07, 0.0, 0.0, 0.0, 0.0);
 
 vec2 spot(int layer, vec2 q, vec2 seed) {
   seed = floor(seed);
@@ -78,6 +80,14 @@ Stof stofAt(int layer, vec2 uv, vec2 seed) {
   o.slope = vec2(0.0);
   o.h = clamp(dot(o.col, vec3(0.2126, 0.7152, 0.0722)) * 0.7, 0.0, 1.0);
 #endif
+  if (GRID[layer] > 0.0) {
+    // where a pixel is about as wide as a brick the courses would only draw rings (moire): let them go
+    vec2 ax = dx * s, ay = dy * s;
+    float gone = smoothstep(0.24, 0.72, sqrt(max(dot(ax, ax), dot(ay, ay))) / GRID[layer]);
+    o.col = mix(o.col, vec3(1.0), gone * 0.75);
+    o.slope *= 1.0 - gone;
+    o.h = mix(o.h, 0.55, gone);
+  }
   return o;
 }`;
 

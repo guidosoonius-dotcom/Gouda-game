@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { spotCaster } from "@/components/canal/Kit";
 import { type Figure, useFigure } from "@/components/canal/Figure";
 import { crouch, hang, leap, prone, teeter } from "@/components/canal/poses";
+import { crane } from "@/components/canal/crane";
 import { TUNING } from "@/game/tuning";
 import { sfx } from "@/lib/sound";
 import { HOUSES, RIDGE_Z, hideAt, houseAt, ridgeAt, roofAt, stride } from "./layout";
@@ -40,6 +41,8 @@ export function RoofActors({ sim }: { sim: React.RefObject<RoofSim> }) {
   const b = useRef(runner());
   const { camera } = useThree();
   const look = useRef(new THREE.Vector3(7, ridgeAt(0) + 0.3, RIDGE_Z));
+  const eye = useRef(new THREE.Vector3(0, 0, 4.2));
+  const aim = useRef(new THREE.Vector3());
 
   const animate = (r: Runner, fig: Figure, x: number, moving: boolean, flat: boolean, dt: number, steps: boolean, leapState: Leap = "none", hanging = 0, chimney: number | null = null, behind = 1) => {
     // hesitating at an edge or hanging from one is not running
@@ -96,18 +99,24 @@ export function RoofActors({ sim }: { sim: React.RefObject<RoofSim> }) {
     // Camera: behind and above the courier, looking along the roofs toward the next chimneys.
     const ease = 1 - Math.exp(-2.8 * dt);
     const ridge = a.current.y;
-    camera.position.x += (s.x - 12 - camera.position.x) * ease;
+    const cam = eye.current;
+    cam.x += (s.x - 12 - cam.x) * ease;
     // above whatever roof lies between the camera and the courier
     const over = Math.max(ridge, ridgeAt(s.x - 4) - 0.6, ridgeAt(s.x - 9) - 1.2);
     // far behind (a dev start further along): jump there instead of gliding over half the town
-    if (Math.abs(s.x - 12 - camera.position.x) > 25) {
-      camera.position.set(s.x - 12, over + 5.2, camera.position.z);
+    if (cam.y === 0 || Math.abs(s.x - 12 - cam.x) > 25) {
+      cam.set(s.x - 12, over + 5.2, cam.z);
       look.current.set(s.x + 7, ridge + 0.3, RIDGE_Z);
     }
-    camera.position.y += (over + 5.2 - camera.position.y) * ease;
+    cam.y += (over + 5.2 - cam.y) * ease;
     look.current.x += (s.x + 7 - look.current.x) * ease;
     look.current.y += (ridge + 0.3 - look.current.y) * ease;
-    camera.lookAt(look.current);
+    // the opening: close behind the courier at the chimney, with the towers and the church ahead
+    const up = crane(s.status === "ready", dt);
+    const drift = Math.sin(performance.now() / 4600) * 0.3;
+    camera.position.set(s.x - 6.6 + drift, ridge + 1.2, RIDGE_Z + 0.95 - drift * 0.5).lerp(cam, up);
+    camera.position.y += Math.sin(up * Math.PI) * 1.2;
+    camera.lookAt(aim.current.set(s.x + 8, ridge - 1.9, RIDGE_Z - 1.25).lerp(look.current, up));
     // Dev aid: /?roof=1&cam=wide looks at the row from the street (ignored in production builds).
     if (WIDE) {
       camera.position.set(s.x, 13, 13);

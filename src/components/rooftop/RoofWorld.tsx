@@ -57,6 +57,24 @@ function Props() {
  */
 const MARKT = { x: 125, z: -32, yaw: 0.45, from: 66, to: 112 };
 
+/** The streets far below. Further off they dissolve, so that the painted roofs of the skyline take over from them. */
+function Streets() {
+  const material = useMemo(() => {
+    const m = new THREE.MeshStandardMaterial({ color: "#1a2029", roughness: 1, transparent: true });
+    m.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.a *= 1.0 - smoothstep(66.0, 98.0, vFogDepth);");
+    };
+    m.customProgramCacheKey = () => "roof-streets";
+    return m;
+  }, []);
+  useEffect(() => () => material.dispose(), [material]);
+  return (
+    <mesh rotation-x={-Math.PI / 2} position={[60, 0, 0]} receiveShadow renderOrder={-5} material={material}>
+      <planeGeometry args={[400, 240]} />
+    </mesh>
+  );
+}
+
 /** The row of roofs the courier crosses, the street behind it and the skyline. */
 function Town() {
   const p = useMemo(() => {
@@ -103,10 +121,7 @@ function Town() {
         <Model name="waag" />
         <Model name="zalm" position={[-17, 0, 1.5]} />
       </group>
-      <mesh rotation-x={-Math.PI / 2} position={[60, 0, 0]} receiveShadow>
-        <planeGeometry args={[400, 240]} />
-        <meshStandardMaterial color="#1a2029" roughness={1} />
-      </mesh>
+      <Streets />
     </>
   );
 }
@@ -114,7 +129,7 @@ function Town() {
 /** One searchlight on its tower: the beam in the damp air, the light on the tiles, the crew. */
 function Searchlight({ sim, i, halo }: { sim: React.RefObject<RoofSim>; i: number; halo: Cards }) {
   const t = TOWERS[i];
-  const beam = useBeam(ROOF.beams[i].r, 0.62, "#ffdd9a");
+  const beam = useBeam(ROOF.beams[i].r, 0.62, "#ffe4b0");
   const foot = useMemo(() => new THREE.Vector3(t.x, TOWER_TOP, t.z + 1.2), [t]);
   const lens = useMemo(() => foot.clone().setY(TOWER_TOP + 1.35), [foot]);
   const aim = useRef(new THREE.Vector3());
@@ -135,7 +150,7 @@ function Searchlight({ sim, i, halo }: { sim: React.RefObject<RoofSim>; i: numbe
       <Post foot={foot} aim={aim} />
       <primitive object={target} />
       <primitive object={beam.mesh} />
-      <spotLight ref={spotOnly} position={lens} target={target} color="#ffd27a" intensity={1050} angle={0.13} penumbra={0.45} distance={90} decay={1.5} castShadow={TUNING.gfx.spotShadows} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} />
+      <spotLight ref={spotOnly} position={lens} target={target} color="#ffe0ab" intensity={900} angle={0.13} penumbra={0.45} distance={90} decay={1.5} castShadow={TUNING.gfx.spotShadows} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} />
     </>
   );
 }

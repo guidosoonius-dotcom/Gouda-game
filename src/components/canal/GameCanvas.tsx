@@ -16,6 +16,9 @@ export interface Grade {
   contrast: number;
   saturate: number;
   split?: number;
+  /** Seeing by moonlight: 0 to 1, how far colours fade to a cool grey where the picture is dark. What a lamp
+   *  or a searchlight falls on keeps its colour. */
+  night?: number;
   /** Film toe: how far black is lifted (display space, per channel), so shadows read as dense film
    *  rather than empty pixels, with a tint of their own (cool at night, warm by day). */
   lift?: [number, number, number];
@@ -32,7 +35,7 @@ const f = (v: number) => v.toFixed(3);
  * pixel and no extra pass. (As a CSS `filter` on the canvas it made the browser composite the whole
  * screen through an offscreen surface every frame.) Works in display space, like the CSS filter did.
  */
-function applyGrade({ contrast, saturate, split = 0, lift = [0, 0, 0] }: Grade) {
+function applyGrade({ contrast, saturate, split = 0, night = 0, lift = [0, 0, 0] }: Grade) {
   THREE.ShaderChunk.tonemapping_pars_fragment = BASE.replace(
     HOOK,
     `vec3 CustomToneMapping( vec3 color ) {
@@ -40,6 +43,7 @@ function applyGrade({ contrast, saturate, split = 0, lift = [0, 0, 0] }: Grade) 
       vec3 c = pow( clamp( color, 0.0, 1.0 ), vec3( 1.0 / 2.2 ) );
       float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
       c = mix( vec3( l ), c, ${f(saturate)} );
+      ${night > 0 ? `c = mix( c, l * vec3( 0.82, 0.99, 1.24 ), ${f(night)} * ( 1.0 - smoothstep( 0.3, 0.7, l ) ) );` : ""}
       c = ( c - 0.5 ) * ${f(contrast)} + 0.5;
       c += ${f(split)} * mix( vec3( -0.03, 0.0, 0.06 ), vec3( 0.07, 0.025, -0.05 ), smoothstep( 0.08, 0.6, l ) );
       vec3 toe = vec3( ${lift.map(f).join(", ")} );

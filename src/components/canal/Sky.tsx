@@ -28,6 +28,8 @@ interface Props {
   /** Colour the air has at the horizon, and up to which height of the painting (0 to 1) it reaches. */
   haze?: string;
   hazeTop?: number;
+  /** From which height of the painting the haze thins out (a painting that hangs low has its horizon higher up). */
+  hazeFrom?: number;
   /** How much of the camera's sideways motion the painting follows (1: none of it is seen). */
   follow?: number;
 }
@@ -37,7 +39,7 @@ interface Props {
  * shows an edge; the clouds slide and slowly change shape. The whole sky around it becomes the
  * environment map, so water, wet stones and glass reflect these clouds rather than a flat colour.
  */
-export function Sky({ from, yaw = 0, turn = 0, dist, width, height, y, env = 1, tint = "#ffffff", sat = 1, haze, hazeTop = 0.4, follow = 1 }: Props) {
+export function Sky({ from, yaw = 0, turn = 0, dist, width, height, y, env = 1, tint = "#ffffff", sat = 1, haze, hazeTop = 0.4, hazeFrom = 0, follow = 1 }: Props) {
   const { gl, scene, camera } = useThree();
   const [sky, around] = useTexture([`/img/${from}/sky.webp`, `/img/${from}/sky_env.webp`]);
   const rig = useRef<THREE.Group>(null);
@@ -50,10 +52,10 @@ export function Sky({ from, yaw = 0, turn = 0, dist, width, height, y, env = 1, 
         uTime: sway.uTime,
         uRnd: stof.uRnd,
         uHaze: { value: new THREE.Color(haze ?? "#000000") },
-        uSky: { value: new THREE.Vector2(sat, haze ? hazeTop : 0) },
+        uSky: { value: new THREE.Vector3(sat, haze ? hazeTop : 0, hazeFrom) },
       });
       shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", "#include <common>\nuniform float uTime;\nuniform sampler2D uRnd;\nuniform vec3 uHaze;\nuniform vec2 uSky;\nvec2 soft(vec2 p) { vec2 i = floor(p), f = p - i; return textureLod(uRnd, (i + f * f * (3.0 - 2.0 * f) + 0.5) / 256.0, 0.0).rg; }")
+        .replace("#include <common>", "#include <common>\nuniform float uTime;\nuniform sampler2D uRnd;\nuniform vec3 uHaze;\nuniform vec3 uSky;\nvec2 soft(vec2 p) { vec2 i = floor(p), f = p - i; return textureLod(uRnd, (i + f * f * (3.0 - 2.0 * f) + 0.5) / 256.0, 0.0).rg; }")
         .replace(
           "#include <map_fragment>",
           `vec2 q = vec2(0.03 + vMapUv.x * 0.94, vMapUv.y);
@@ -61,12 +63,12 @@ export function Sky({ from, yaw = 0, turn = 0, dist, width, height, y, env = 1, 
           q += (soft(q * vec2(9.0, 7.0) + uTime * vec2(0.02, 0.005)) - 0.5) * 0.011 * smoothstep(0.02, 0.25, vMapUv.y);
           vec3 sky = texture2D(map, q).rgb;
           diffuseColor.rgb *= mix(vec3(dot(sky, vec3(0.2126, 0.7152, 0.0722))), sky, uSky.x);
-          if (uSky.y > 0.0) diffuseColor.rgb = mix(uHaze, diffuseColor.rgb, smoothstep(0.0, uSky.y, vMapUv.y + 0.03 * (soft(vMapUv * vec2(5.0, 3.0) + 3.0).x - 0.5)));`,
+          if (uSky.y > 0.0) diffuseColor.rgb = mix(uHaze, diffuseColor.rgb, smoothstep(uSky.z, uSky.y, vMapUv.y + 0.03 * (soft(vMapUv * vec2(5.0, 3.0) + 3.0).x - 0.5)));`,
         );
     };
     m.customProgramCacheKey = () => "sky";
     return m;
-  }, [sky, around, tint, sat, haze, hazeTop]);
+  }, [sky, around, tint, sat, haze, hazeTop, hazeFrom]);
   useEffect(() => () => material.dispose(), [material]);
 
   useEffect(() => {

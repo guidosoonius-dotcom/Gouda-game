@@ -4,6 +4,7 @@ import { prefersStill } from "@/lib/still";
 import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { crane } from "@/components/canal/crane";
 import { useFigure, type AnyoneName } from "@/components/canal/Figure";
 import { cycle, PEDAL, usePanniers } from "@/components/canal/cycling";
 import { useModel } from "@/components/canal/Kit";
@@ -109,6 +110,8 @@ export function BikeActors({ sim, kees, shake }: { sim: React.RefObject<BikeSim>
   const prevX = useRef(0);
   const lean = useRef(0);
   const baseX = useRef(0);
+  const eye = useRef(new THREE.Vector3(0, 5.8, 11.4));
+  const aim = useRef(new THREE.Vector3());
 
   useFrame((_, delta) => {
     const s = sim.current;
@@ -127,16 +130,23 @@ export function BikeActors({ sim, kees, shake }: { sim: React.RefObject<BikeSim>
     const ease = 1 - Math.exp(-3.2 * dt);
     // the shake is added on top of a separate base, so it never builds up into a drift
     baseX.current += (s.x * 0.4 - baseX.current) * ease;
-    camera.position.x = baseX.current;
+    const cam = eye.current;
+    // a dev start further along: be there at once instead of gliding down the street
+    if (cam.z - s.z > 40) ((cam.z = s.z + 11.4), (look.current.z = s.z - 14));
     // a little handheld sway, and the view dips lower the faster you ride
     const sway = Math.sin(now / 0.7) * 0.06 * (0.4 + s.v * 0.12);
-    camera.position.y = 5.8 - Math.min(1, s.v / 5) * 0.5 + sway + shakeY;
-    camera.position.z += (s.z + 11.4 - camera.position.z) * ease;
+    cam.x = baseX.current;
+    cam.y = 5.8 - Math.min(1, s.v / 5) * 0.5 + sway;
+    cam.z += (s.z + 11.4 - cam.z) * ease;
     look.current.x += (s.x * 0.4 - look.current.x) * ease;
     look.current.y = 3.6;
     look.current.z += (s.z - 14 - look.current.z) * ease;
-    camera.lookAt(look.current);
-    camera.position.x = baseX.current + shakeX;
+    // the opening: low behind the back wheel, looking up the burning street
+    const up = crane(s.status === "ready", dt);
+    camera.position.set(s.x + 1.15 + sway, 1.2, s.z + 4.4).lerp(cam, up);
+    camera.lookAt(aim.current.set(s.x - 0.5, -0.4, s.z - 9).lerp(look.current, up));
+    camera.position.x += shakeX;
+    camera.position.y += shakeY;
     // Dev aid: /?bike=1&cam=side looks at the rider from the side (ignored in production builds).
     if (SIDE_VIEW) {
       camera.position.set(s.x + 3.2, 1.5, s.z - 1.2);

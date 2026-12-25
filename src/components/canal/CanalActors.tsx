@@ -3,6 +3,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { crane } from "./crane";
 import { type Figure, useFigure } from "./Figure";
 import { spotCaster, useModel } from "./Kit";
 import { sit } from "./poses";
@@ -42,6 +43,9 @@ function hands(f: Figure, forward: number) {
   }
 }
 
+/** The view you row from looks down on the boat from this height. */
+export const CAMERA_HEIGHT = 11.5;
+
 /** The rowboat and its crew, the ripples they leave, and the camera that follows them. */
 export function CanalActors({ sim, fx }: { sim: React.RefObject<Sim>; fx: React.RefObject<Fx> }) {
   const boat = useRef<THREE.Group>(null);
@@ -68,6 +72,8 @@ export function CanalActors({ sim, fx }: { sim: React.RefObject<Sim>; fx: React.
   const duck = useRef(0);
   const { camera } = useThree();
   const look = useRef(new THREE.Vector3(0, 0, -4.7));
+  const eye = useRef(new THREE.Vector3(0, CAMERA_HEIGHT, 13));
+  const aim = useRef(new THREE.Vector3());
 
   useFrame((_, delta) => {
     const s = sim.current;
@@ -121,11 +127,18 @@ export function CanalActors({ sim, fx }: { sim: React.RefObject<Sim>; fx: React.
 
     // Camera: looks down the canal over the boat, smoothed independent of frame rate.
     const ease = 1 - Math.exp(-3.2 * dt);
-    camera.position.x += (s.x * 0.3 - camera.position.x) * ease;
-    camera.position.z += (s.z + 13 - camera.position.z) * ease;
+    const cam = eye.current;
+    // a dev start further along: be there at once instead of gliding over half the canal
+    if (cam.z - s.z > 60) ((cam.z = s.z + 13), (look.current.z = s.z - 4.7));
+    cam.x += (s.x * 0.3 - cam.x) * ease;
+    cam.z += (s.z + 13 - cam.z) * ease;
     look.current.x += (s.x * 0.3 - look.current.x) * ease;
     look.current.z += (s.z - 4.7 - look.current.z) * ease;
-    camera.lookAt(look.current);
+    // the opening: just above the water beside the boat, looking down the canal to the bridge
+    const up = crane(s.status === "ready", dt);
+    const drift = Math.sin(performance.now() / 4800) * 0.35;
+    camera.position.set(s.x + 1.9 + drift, 1.25 + Math.sin(performance.now() / 2100) * 0.04, s.z + 6.2).lerp(cam, up);
+    camera.lookAt(aim.current.set(s.x - 1.1, -3, s.z - 9).lerp(look.current, up));
   });
 
   return (

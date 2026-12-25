@@ -191,8 +191,8 @@ export function Water({ moon }: { moon: [number, number, number] }) {
     });
   });
   return (
-    <mesh rotation-x={-Math.PI / 2} position={[0, 0, -LEN / 2 + 20]} receiveShadow userData={{ noMirror: true }}>
-      <planeGeometry args={[HW * 2 + 1, LEN]} />
+    <mesh rotation-x={-Math.PI / 2} position={[0, 0, -LEN / 2 + 16]} receiveShadow userData={{ noMirror: true }}>
+      <planeGeometry args={[HW * 2 + 1, LEN + 8]} />
       <primitive object={material} attach="material" />
     </mesh>
   );

@@ -11,6 +11,12 @@ import { COURSE } from "./sim";
 import { LANTERNS, Water } from "./Water";
 import { useWetStreet } from "./WetStreet";
 
+/** Beyond the lock the canal meets another one: a quay across, with houses that close the view. */
+const CROSS = -LEN + 14;
+const FAR_HOUSES = [
+  { kind: 1, x: -14.6, sy: 0.96 }, { kind: 0, x: -8.6, sy: 1.08 }, { kind: 2, x: -3.2, sy: 1.0 }, { kind: 0, x: 2.2, sy: 0.93 }, { kind: 1, x: 8.2, sy: 1.1 }, { kind: 2, x: 13.9, sy: 0.98 },
+];
+
 /** Cobbled streets behind the quay strips, under the houses: the same wet clinkers as the bicycle street. */
 function Quays() {
   const street = useWetStreet({ color: "#3d3936", rain: 0.5, scale: 1.55, wall: HW + 3.05 });
@@ -22,6 +28,10 @@ function Quays() {
           <primitive object={street} attach="material" />
         </mesh>
       ))}
+      <mesh rotation-x={-Math.PI / 2} position={[0, QUAY - 0.02, CROSS - 3]} receiveShadow>
+        <planeGeometry args={[36, 6]} />
+        <primitive object={street} attach="material" />
+      </mesh>
     </>
   );
 }
@@ -37,9 +47,13 @@ function Houses() {
     () =>
       HOUSES.map((_, kind) => {
         const list = LAYOUT.houses.filter((h) => h.kind === kind);
+        const far = FAR_HOUSES.filter((h) => h.kind === kind);
         return {
-          placements: list.map((h) => place(h.side * (HW + 3.05), QUAY, h.z, { yaw: h.side > 0 ? 0 : Math.PI, sy: h.sy })),
-          tints: list.map((h) => new THREE.Color(...h.tint)),
+          placements: [
+            ...list.map((h) => place(h.side * (HW + 3.05), QUAY, h.z, { yaw: h.side > 0 ? 0 : Math.PI, sy: h.sy })),
+            ...far.map((h) => place(h.x, QUAY, CROSS - 3.05, { yaw: Math.PI / 2, sy: h.sy })),
+          ],
+          tints: [...list.map((h) => new THREE.Color(...h.tint)), ...far.map((h) => new THREE.Color(1.1, 1.3, 1.36).multiplyScalar(h.sy))],
         };
       }),
     [],
@@ -58,6 +72,7 @@ function Props() {
     const r = rng(5);
     const quays: THREE.Matrix4[] = [];
     for (let z = 15; z > -LEN + 20; z -= 10) quays.push(place(HW, 0, z), place(-HW, 0, z, { yaw: Math.PI }));
+    for (const x of [-15, -5, 5, 15]) quays.push(place(x, 0, CROSS, { yaw: Math.PI / 2 }));
     const reeds: Plant[] = [];
     const reed = (x: number, z: number, s: number) => {
       // October: half of it has turned to straw, no two clumps alike
@@ -79,7 +94,7 @@ function Props() {
     return {
       quays,
       reeds,
-      trees: LAYOUT.trees.map((t) => place(t.x, QUAY, t.z, { yaw: t.yaw, s: t.s })),
+      trees: [...LAYOUT.trees.map((t) => place(t.x, QUAY, t.z, { yaw: t.yaw, s: t.s })), place(-5.6, QUAY, CROSS - 1.8, { yaw: 2, s: 0.9 }), place(5.4, QUAY, CROSS - 1.7, { yaw: 4, s: 0.8 })],
       posts: LAYOUT.posts.map((q) => place(q.x, 0, q.z, { yaw: r() * 6.28, roll: (r() - 0.5) * 0.08 })),
       lanterns: LANTERNS.map((l) => place(l.x, QUAY, l.z)),
       bikes: [
