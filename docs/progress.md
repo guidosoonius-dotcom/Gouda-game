@@ -9,10 +9,11 @@ Kies "Speel thuis".
   filmpje; voorbijgangers, fietsers, boten en watervogels uit de eigen dronegame, aangekleed voor 1940–1945; een
   openingsshot per spel; De rit in lage winterzon; achter de Havensluis de Hollandse IJssel, met sluisdeuren die op
   een kier gaan en een boot die echt wegvaart. Bestand tegen slecht bereik, oude bestanden in het geheugen en een
-  telefoon zonder 3D: er is altijd een Nederlandse uitweg. Moeilijkheid bijgesteld met gesimuleerde spelers, sterren en ‘Nog een
-  keer’ aan het eind van elk spel en elke puzzel, trillen (uit te zetten). Kleine telefoon met grote letters: alles
-  past of scrollt. Zie decisions.md. Nog te doen: speeltest met echte kinderen op een echte telefoon, en de
-  sluisfeiten laten controleren.
+  telefoon zonder 3D: er is altijd een Nederlandse uitweg. Een telefoon op zijn kant krijgt een verzoek om hem
+  rechtop te zetten en de klok wacht. Moeilijkheid bijgesteld met gesimuleerde spelers, sterren en ‘Nog een keer’
+  aan het eind van elk spel en elke puzzel, trillen (uit te zetten). Kleine telefoon met grote letters: alles past of
+  scrollt, ook de kolommen van de krant. Zie decisions.md. Nog te doen: speeltest met echte kinderen op een echte
+  telefoon, en de sluisfeiten laten controleren.
 - **Grafische ronde en nalooptocht (21 december 2026):** water met spiegelingen, vuur en rook uit shaders, natte
   daken en klinkers, lage mist, zachte zoeklichten, De rit in februari; daarna alle schermen, puzzels en
   spelschermen nagekeken op drie formaten (zie decisions.md). Nog te doen: speeltest met echte kinderen op een

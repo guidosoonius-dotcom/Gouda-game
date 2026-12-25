@@ -122,12 +122,13 @@ export function MirrorScreen() {
 
           {side.length > 0 && (
             <>
-              <div aria-hidden="true" className={`overflow-hidden whitespace-nowrap text-center ${TS[12]}`}>
+              <div aria-hidden="true" className={`flex-none overflow-hidden whitespace-nowrap text-center ${TS[12]}`}>
                 {"- ".repeat(40)}
               </div>
-              <div className={side.length > 1 ? "grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-3.5" : "flex flex-col"}>
-                {side.map((a, i) => (
-                  <div key={a.headline} className={side.length > 1 && i === 0 ? "border-r border-[#1c1c1a] pr-3" : ""}>
+              {/* two columns, or one when the letters are too large for that; the rules between them hang in the gaps */}
+              <div className="grid flex-none grid-cols-[repeat(auto-fit,minmax(min(100%,calc(148px*var(--ts,1))),1fr))] gap-x-4 gap-y-6 overflow-hidden">
+                {side.map((a) => (
+                  <div key={a.headline} className="relative before:absolute before:inset-y-0 before:-left-2 before:w-px before:bg-[#1c1c1a] after:absolute after:inset-x-0 after:-top-3 after:h-px after:bg-[#1c1c1a]">
                     <ArticleView article={a} onPick={setSource} />
                   </div>
                 ))}
@@ -135,7 +136,7 @@ export function MirrorScreen() {
             </>
           )}
 
-          <aside className="mx-1 mt-1 flex flex-col gap-1.5 border-[1.5px] border-[#1c1c1a] px-3.5 py-3 text-center outline outline-1 outline-offset-[3px] outline-[#1c1c1a]">
+          <aside className="mx-1 mt-1 flex flex-col gap-1.5 [overflow-wrap:anywhere] border-[1.5px] border-[#1c1c1a] px-3.5 py-3 text-center outline outline-1 outline-offset-[3px] outline-[#1c1c1a]">
             <span className={`${TS[11]} tracking-[0.16em]`}>{mirror.notice.title.toUpperCase()}</span>
             <button type="button" onClick={() => (sfx.paper(), setSource(mirror.notice.fact))} className="font-stamp text-[length:calc(17px*var(--ts,1))] leading-[1.25]">
               <span className={notice.verified ? "" : "underline decoration-[#6e6c66] decoration-dotted decoration-[1.5px] underline-offset-[3px]"}>{notice.claim}</span>

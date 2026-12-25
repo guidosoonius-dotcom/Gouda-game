@@ -23,7 +23,7 @@ function PenFact({ id, onPick }: { id: FactId; onPick: (id: FactId) => void }) {
 export function ArticleView({ article, lead = false, onPick }: { article: Article; lead?: boolean; onPick: (id: FactId) => void }) {
   const size = lead ? "text-[length:calc(15.5px*var(--ts,1))] leading-[1.6]" : "text-[length:calc(14px*var(--ts,1))] leading-[1.55]";
   return (
-    <article className="flex flex-col gap-2.5">
+    <article className="flex flex-col gap-2.5 [overflow-wrap:anywhere]">
       {lead && <span className="text-[length:calc(11.5px*var(--ts,1))] tracking-[0.14em]">WAT ECHT GEBEURDE</span>}
       <h2 className={`m-0 font-stamp font-bold uppercase ${lead ? "text-[length:calc(31px*var(--ts,1))] leading-[1.02]" : "text-[length:calc(20px*var(--ts,1))] leading-[1.05]"}`}>
         {article.headline}

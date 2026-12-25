@@ -35,8 +35,11 @@ export function PackingGame() {
   const [size, setSize] = useState({ w: 390, h: 844 });
   const maxCols = Math.max(...LEVELS.map((l) => l.cols));
   const maxRows = Math.max(...LEVELS.map((l) => l.rows));
+  // a phone on its side: the tray beside the crate instead of under it
+  const low = size.h < 480;
   // header, tray and Willem need about 380 px; the crate gets the rest, also on a small phone
-  const cell = Math.floor(Math.min((size.w - 44 - CRATE_FRAME * 2) / maxCols, (size.h - 380 - CRATE_FRAME * 2) / maxRows, 66));
+  const [roomW, roomH] = low ? [size.w * 0.62, size.h - 190] : [size.w - 44, size.h - 380];
+  const cell = Math.floor(Math.min((roomW - CRATE_FRAME * 2) / maxCols, (roomH - CRATE_FRAME * 2) / maxRows, 66));
   const trayCell = Math.round(cell * (size.h < 700 ? 0.56 : 0.5));
   const g = usePacking(cell, stage, crate);
   const dragged = g.pieces.find((p) => p.id === g.dragId);
@@ -98,50 +101,52 @@ export function PackingGame() {
           </div>
         </header>
 
-        <div className="flex flex-1 items-center justify-center">
-          <AnimatePresence mode="wait">
-            <motion.div key={g.levelIndex} initial={{ x: 60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -80, opacity: 0 }} transition={{ duration: 0.45 }}>
-              <Crate ref={crate} level={g.level} pieces={g.pieces} cell={cell} dragId={g.dragId} hover={g.hover} closed={g.phase === "lid" || g.phase === "done"} onGrab={g.grab} />
-            </motion.div>
-          </AnimatePresence>
-        </div>
+        <div className={`flex flex-1 ${low ? "px-3" : "flex-col"}`}>
+          <div className={`flex items-center justify-center ${low ? "flex-none" : "flex-1"}`}>
+            <AnimatePresence mode="wait">
+              <motion.div key={g.levelIndex} initial={{ x: 60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -80, opacity: 0 }} transition={{ duration: 0.45 }}>
+                <Crate ref={crate} level={g.level} pieces={g.pieces} cell={cell} dragId={g.dragId} hover={g.hover} closed={g.phase === "lid" || g.phase === "done"} onGrab={g.grab} />
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
-        <div className="flex min-h-[176px] flex-wrap content-center items-center justify-center gap-x-3 gap-y-2.5 px-5">
-          {g.phase !== "done" &&
-            g.pieces.map((p) => {
-              const d = dims(p);
-              const away = p.at !== null || p.id === g.dragId;
-              return (
-                <div
-                  key={`${g.levelIndex}-${p.id}`}
-                  onPointerDown={away ? undefined : (e) => g.grab(e, p)}
-                  // a small pane is still easy to pick up: the finger may land just beside it
-                  className="relative touch-none before:absolute before:-inset-2.5 before:content-['']"
-                  data-piece={p.id}
-                  data-rot={p.rot ? 1 : 0}
-                  style={{ width: d.w * trayCell, height: d.h * trayCell, outline: away ? "1.5px dashed rgba(237,230,214,.22)" : undefined }}
-                >
-                  {!away && <GlassPanel id={`${g.level.crate}-${p.id}`} w={p.w} h={p.h} rot={p.rot} palette={p.palette} cell={trayCell} />}
-                </div>
-              );
-            })}
-          {g.phase === "done" && (
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="w-full">
-              <Earned id={1} got={got} />
-            </motion.div>
-          )}
-          {g.phase === "done" && (
-            <motion.button
-              type="button"
-              onClick={finish}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="flex h-[54px] w-full items-center justify-between bg-ochre px-[18px] font-label text-[length:calc(14px*var(--ts,1))] font-bold tracking-[0.17em] text-slate"
-            >
-              DE KISTEN ZIJN DICHT
-              <Arrow color="#14181d" />
-            </motion.button>
-          )}
+          <div className={`flex flex-wrap content-center items-center justify-center gap-x-3 gap-y-2.5 ${low ? "flex-1 pl-3" : "min-h-[176px] px-5"}`}>
+            {g.phase !== "done" &&
+              g.pieces.map((p) => {
+                const d = dims(p);
+                const away = p.at !== null || p.id === g.dragId;
+                return (
+                  <div
+                    key={`${g.levelIndex}-${p.id}`}
+                    onPointerDown={away ? undefined : (e) => g.grab(e, p)}
+                    // a small pane is still easy to pick up: the finger may land just beside it
+                    className="relative touch-none before:absolute before:-inset-2.5 before:content-['']"
+                    data-piece={p.id}
+                    data-rot={p.rot ? 1 : 0}
+                    style={{ width: d.w * trayCell, height: d.h * trayCell, outline: away ? "1.5px dashed rgba(237,230,214,.22)" : undefined }}
+                  >
+                    {!away && <GlassPanel id={`${g.level.crate}-${p.id}`} w={p.w} h={p.h} rot={p.rot} palette={p.palette} cell={trayCell} />}
+                  </div>
+                );
+              })}
+            {g.phase === "done" && (
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="w-full">
+                <Earned id={1} got={got} />
+              </motion.div>
+            )}
+            {g.phase === "done" && (
+              <motion.button
+                type="button"
+                onClick={finish}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex min-h-[54px] w-full items-center justify-between gap-3 bg-ochre px-[18px] py-2 text-left font-label text-[length:calc(14px*var(--ts,1))] font-bold tracking-[0.17em] text-slate"
+              >
+                DE KISTEN ZIJN DICHT
+                <Arrow color="#14181d" />
+              </motion.button>
+            )}
+          </div>
         </div>
 
         <div className="flex min-h-[86px] items-start gap-3 px-5 pb-[calc(20px+env(safe-area-inset-bottom))]">

@@ -490,7 +490,7 @@ export const CHAPTERS: Chapter[] = [
         return {
           headline:
             run === "telaat"
-              ? "Luchtbescherming neemt het over; koerier komt te laat bij de kelder"
+              ? "Lucht\u00ADbescherming neemt het over; koerier komt te laat bij de kelder"
               : search
                 ? "Vrouw levend onder het puin vandaan gehaald"
                 : run === "allen"

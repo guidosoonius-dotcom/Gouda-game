@@ -33,7 +33,7 @@ export function KaartjePuzzle({ onSolved }: { onSolved: () => void }) {
         style={{ background: "#e6dcc4 url(/img/markt/card.webp) center/cover", width: choice === null ? "min(100%, 300px)" : "min(100%, 240px)" }}
       >
         <span className={`label ${TS[11]} text-[#4f4b42]`}>{KAARTJE.card.head}</span>
-        <div className={`font-type ${choice === null ? TS[24] : TS[19]} font-bold uppercase tracking-[0.08em]`}>{KAARTJE.card.title}</div>
+        <div className={`font-type ${choice === null ? "text-[length:min(calc(24px*var(--ts,1)),7.2vw)]" : TS[19]} font-bold uppercase tracking-[0.08em]`}>{KAARTJE.card.title}</div>
         {choice === null && (
           <>
             <div className={`mt-1 font-type ${TS[13]} text-[#4f4b42]`}>{KAARTJE.card.line}</div>

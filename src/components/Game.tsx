@@ -17,6 +17,7 @@ import { MemorialScreen, WitnessScreen } from "./screens/WitnessScreen";
 import { PackingGame } from "./packing/PackingGame";
 import { PuzzleScreen } from "./puzzles/PuzzleScreen";
 import { Safe } from "./ui/Mishap";
+import { Upright } from "./ui/Upright";
 import { WalkGuard } from "./ui/WalkGuard";
 import { WalkScreen } from "./walk/WalkScreen";
 import { WalkStopScreen } from "./walk/WalkStopScreen";
@@ -197,6 +198,7 @@ export function Game() {
           )}
           {location && (view === "dossier" || view === "task") && <WalkGuard />}
           <FactSourceHost view={view} />
+          <Upright />
         </div>
       </main>
     </MotionConfig>

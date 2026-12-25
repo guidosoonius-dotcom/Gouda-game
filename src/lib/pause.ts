@@ -27,8 +27,19 @@ export function usePaused() {
   );
 }
 
-/** The game clock stands still: paused, the page hidden, or (location mode) the player walking. */
-export const isFrozen = () => paused || isWalkBlocked() || (typeof document !== "undefined" && document.hidden);
+/**
+ * A phone on its side; every screen here is made for one that stands up (`ui/Upright.tsx`). The width tells it from
+ * an upright phone with its keyboard open, which some browsers also report as low and wide.
+ */
+export const SIDEWAYS = "(orientation: landscape) and (min-width: 500px) and (max-height: 480px) and (pointer: coarse)";
+let sideways = false;
+export function setSideways(value: boolean) {
+  sideways = value;
+  listeners.forEach((f) => f());
+}
+
+/** The game clock stands still: paused, on its side, the page hidden, or (location mode) the player walking. */
+export const isFrozen = () => paused || sideways || isWalkBlocked() || (typeof document !== "undefined" && document.hidden);
 
 /**
  * Lets go of every button a game holds down when it pauses or its window loses focus: the finger's or the
@@ -36,7 +47,7 @@ export const isFrozen = () => paused || isWalkBlocked() || (typeof document !== 
  */
 export function useRelease(release: () => void) {
   useEffect(() => {
-    const onPause = () => paused && release();
+    const onPause = () => (paused || sideways) && release();
     listeners.add(onPause);
     window.addEventListener("blur", release);
     return () => (listeners.delete(onPause), window.removeEventListener("blur", release));

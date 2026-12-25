@@ -623,7 +623,7 @@ aan het scherm hangt, staat in een laag die scrollt zodra hij hoger is dan het s
 krant op één regel en scrollt de regel over de koerierstas mee.
 
 ## Als er onderweg iets misgaat (25 december 2026)
-Dit spel wordt buiten gespeeld, op mobiele data. Vier dingen bleken mis te kunnen gaan, elk nagebootst en getest:
+Dit spel wordt buiten gespeeld, op mobiele data. Vijf dingen bleken mis te kunnen gaan, elk nagebootst en getest:
 - **Eén bestand komt niet binnen**: dat gaf een witte Engelse foutpagina. Nu vraagt de service worker er drie keer
   om (`public/sw.js`), en anders komt er een Nederlands scherm (`ui/Mishap.tsx`): probeer opnieuw, of lees verder
   zonder dit spel. Het verhaal neemt dan de middelste afloop, zonder sterren (`game/without.ts`). Dat geldt ook voor
@@ -638,6 +638,12 @@ Dit spel wordt buiten gespeeld, op mobiele data. Vier dingen bleken mis te kunne
   spiegelingen, achter een doek (`canal/curtain.ts`). De uitleg is meteen te lezen, op de knop staat LADEN tot de
   scène er is. Op deze machine duurt het niet korter: hier ontbreekt de uitbreiding waarmee een telefoon shaders
   naast de pagina maakt. Een canvas dat zelf infadet gaf in Chrome soms een gat in het beeld; vandaar het doek.
+- **De telefoon op zijn kant**: de kist van hoofdstuk 1 paste dan niet meer in beeld en de klok liep door. Nu vraagt
+  `ui/Upright.tsx` om de telefoon rechtop te zetten en staat alles stil (`lib/pause.ts`). Wie dat niet kan, bijvoorbeeld
+  met een houder aan een rolstoel, kiest ‘Toch zo spelen’: alle spellen werken ook liggend, de kist ligt dan naast de
+  panelen.
+- **Grote letters in de krant**: lange woorden liepen van de pagina af (‘kaarsenfabriek’ zelfs met gewone letters).
+  De twee kolommen worden er nu één zodra de letters er te groot voor zijn.
 
 ## Open vragen
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
