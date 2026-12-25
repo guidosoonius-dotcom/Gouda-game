@@ -8,17 +8,24 @@ export const TUNING = {
     spotShadows: true,
     /** Procedural brick, tile, wood and stone detail in the shader. */
     detail: true,
-    /** "Hoge beeldkwaliteit" (settings.hifi): detail maps made from generated material photos,
-     *  relief from them, and a sharper moon shadow. Off, the shader draws its patterns itself. */
-    hifi: {
-      shadowMap: 2048,
-      /** Metres covered by one repeat of each detail map: brick, tiles, wood, stone, cobble, plaster. */
-      scale: [1.55, 2.2, 1.3, 2.6, 2.2, 3.2],
-      /** Depth in metres of the relief (mortar joints, tile edges, planks), faded out with distance. */
-      bump: 0.012,
-      /** Relief of the clinkers in the bicycle street (three's bumpScale on the cobble image). */
-      streetBump: 0.03,
-    },
+    /** "Hoge beeldkwaliteit" (settings.hifi): relief in every material and a sharper moon shadow.
+     *  Off, the materials are drawn small and flat. */
+    hifi: { shadowMap: 2048 },
+    /**
+     * The materials of the picture library (`canal/library.ts`), in the order of its layers: the size
+     * in metres of one picture, and how many metres its heights span (both from materials.py).
+     */
+    library: [
+      { name: "brick", size: [1.1, 1.125], rise: 0.0074 },
+      { name: "tiles", size: [1.23, 1.25], rise: 0.061 },
+      { name: "wood", size: [0.96, 0.9], rise: 0.006 },
+      { name: "stone", size: [1.8, 1.8], rise: 0.0084 },
+      { name: "cobble", size: [0.849, 1.037], rise: 0.0078 },
+      { name: "plaster", size: [1.6, 1.6], rise: 0.009 },
+      { name: "bark", size: [0.8, 0.8], rise: 0.0121 },
+      { name: "jute", size: [0.42, 0.42], rise: 0.0028 },
+      { name: "rubble", size: [1.9, 1.9], rise: 0.0297 },
+    ],
     /** Ambient life in the bicycle chapter: extra people, aircraft, debris, embers and ash. */
     life: true,
     /** Render resolution (device pixels per CSS pixel): starts at dprStart (or the device's own if

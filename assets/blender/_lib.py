@@ -62,6 +62,8 @@ MATERIALS = {
     "ArmsRed": ("#a3262a", False),
     "Jute": ("#a08a64", False),
     "JuteDark": ("#7a6648", False),
+    "Rubble": ("#6d5648", False),
+    "Paper": ("#7f8a72", False),
 }
 
 

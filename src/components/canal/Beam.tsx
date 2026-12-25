@@ -3,6 +3,7 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { sway } from "./materials";
+import { rippleTexture } from "./mirror";
 
 const UP = new THREE.Vector3(0, 1, 0);
 const DIR = new THREE.Vector3();
@@ -102,14 +103,18 @@ uniform vec3 uColor;
 uniform float uPower;
 uniform float uBand;
 uniform float uTime;
+uniform sampler2D uRipple;
 varying vec2 vP;
 varying vec3 vW;
 void main() {
   float d = mix(length(vP), abs(vP.y), uBand);
   // the edge is soft but clear: inside the light means seen
   float edge = smoothstep(1.0, 0.86, d);
-  float wave = sin(vW.x * 5.1 + uTime * 1.9) * sin(vW.z * 6.3 - uTime * 1.4) + 0.6 * sin(vW.x * 11.0 - vW.z * 8.0 + uTime * 2.6);
-  float a = edge * (0.34 + 0.66 * exp(-d * d * 2.6)) * (0.9 + 0.12 * wave) + 0.1 * smoothstep(0.1, 0.0, abs(d - 0.93));
+  // the same ripples as the water has: the light lies unevenly over them, and glitters on a crest here and there
+  float r1 = texture2D(uRipple, vW.xz * 0.16 + uTime * vec2(0.012, -0.02)).b;
+  float r2 = texture2D(uRipple, vW.zx * 0.47 + uTime * vec2(-0.03, 0.022)).b;
+  float crest = smoothstep(0.6, 0.86, r1 * 0.45 + r2 * 0.62);
+  float a = edge * (0.34 + 0.66 * exp(-d * d * 2.6)) * (0.62 + 0.3 * r1 + 0.3 * r2 + 0.75 * crest) + 0.1 * smoothstep(0.1, 0.0, abs(d - 0.93));
   gl_FragColor = vec4(uColor, max(a, 0.0) * uPower);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -122,7 +127,7 @@ export function usePool(band = false, power = 0.42, color = "#ffd48a") {
       new THREE.ShaderMaterial({
         vertexShader: poolVert,
         fragmentShader: poolFrag,
-        uniforms: { uColor: { value: new THREE.Color(color) }, uPower: { value: power }, uBand: { value: band ? 1 : 0 }, uTime: sway.uTime },
+        uniforms: { uColor: { value: new THREE.Color(color) }, uPower: { value: power }, uBand: { value: band ? 1 : 0 }, uTime: sway.uTime, uRipple: { value: rippleTexture() } },
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,

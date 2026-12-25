@@ -9,6 +9,8 @@ export interface Look {
   kind?: keyof typeof KIND;
   /** Smooth shading, except over edges sharper than this angle (radians). */
   smooth?: number;
+  /** Surfaces of this model that are not what the name of their material says. */
+  made?: Record<string, keyof typeof KIND>;
   /** The model moves: its pattern sticks to the model instead of to the world, or the grain would swim over it. */
   own?: boolean;
 }
@@ -37,6 +39,11 @@ export const LOOKS: Record<string, Look> = {
   eend: { own: true, smooth: 1.1 },
   duif: { own: true, smooth: 1.1 },
   zoeklicht: { own: true },
+  // bombed: every pane is out, and the heaps are the insides of a house
+  gevel_trap_schade: { made: { WindowDark: "broken" } },
+  gevel_klok_schade: { made: { WindowDark: "broken" } },
+  gevel_tuit_schade: { made: { WindowDark: "broken" } },
+  ruine: { made: { WindowDark: "broken" } },
 };
 
 /** Added to a vertex's `kind` when the model is `own`; the detail shader takes it off again. */

@@ -3,56 +3,16 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { useFigure, type FigureName } from "@/components/canal/Figure";
 import { Cards } from "@/components/canal/cards";
 import { useModel } from "@/components/canal/Kit";
 import { rng } from "@/components/canal/layout";
 import { radialTexture } from "@/components/canal/textures";
 import { sfx } from "@/lib/sound";
-import { FIRES } from "./BikeFires";
-import { HW } from "./BikeWorld";
-import { STREET, type BikeSim } from "./sim";
+import { BikeCrowd } from "./BikeCrowd";
+import { FIRES } from "./street";
+import type { BikeSim } from "./sim";
 
 type SimRef = React.RefObject<BikeSim>;
-const EXTRAS = 15;
-
-/** People running along the pavements: toward the shelter, or away from the fire. Pure scenery. */
-function Extra({ sim, seed }: { sim: SimRef; seed: number }) {
-  const r = useMemo(() => rng(seed * 977), [seed]);
-  const spec = useMemo(() => {
-    const kind: FigureName = r() < 0.5 ? "man" : "vrouw";
-    const child = r() < 0.16;
-    return { kind, scale: child ? 0.62 : 0.9 + r() * 0.14, toShelter: r() < 0.78, speed: 3.1 + r() * 1.5, lane: (r() < 0.5 ? -1 : 1) * (HW - 0.55 - r() * 0.7), z0: 8 - r() * 110, phase: r() * 6 };
-  }, [r]);
-  const fig = useFigure(spec.kind, spec.scale);
-  const st = useRef({ z: spec.z0, phase: spec.phase, lane: spec.lane });
-
-  useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.05);
-    const s = st.current;
-    const riderZ = sim.current.z;
-    const dir = spec.toShelter ? -1 : 1;
-    s.z += dir * spec.speed * dt;
-    // recycle: people behind the camera reappear far ahead; those who reach the shelter go inside
-    if (spec.toShelter && (s.z > riderZ + 16 || s.z < STREET.shelterZ + 4)) {
-      s.z = Math.max(riderZ - 70 - r() * 60, STREET.shelterZ + 12);
-      s.lane = (r() < 0.5 ? -1 : 1) * (HW - 0.55 - r() * 0.7);
-    }
-    if (!spec.toShelter && (s.z > riderZ + 14 || s.z < riderZ - 130)) {
-      s.z = riderZ - 105 - r() * 20;
-      s.lane = (r() < 0.5 ? -1 : 1) * (HW - 0.55 - r() * 0.7);
-    }
-    // the run clip covers about 3.6 m per second at its own pace
-    s.phase += dt * (spec.speed / 3.6);
-    fig.root.position.set(s.lane, 0.14, s.z);
-    fig.root.rotation.y = dir < 0 ? Math.PI : 0;
-    fig.root.visible = s.z < riderZ + 15 && s.z > riderZ - 125;
-    if (!fig.root.visible) return;
-    fig.begin();
-    fig.clip("run", s.phase);
-  });
-  return <primitive object={fig.root} />;
-}
 
 /** Aircraft crossing the burning sky, with their drone. */
 function Planes({ sim }: { sim: SimRef }) {
@@ -176,9 +136,7 @@ function Haze({ sim }: { sim: SimRef }) {
 export function BikeLife({ sim }: { sim: SimRef }) {
   return (
     <>
-      {Array.from({ length: EXTRAS }, (_, i) => (
-        <Extra key={i} sim={sim} seed={i + 1} />
-      ))}
+      <BikeCrowd sim={sim} />
       <Planes sim={sim} />
       <Particles />
       <Haze sim={sim} />

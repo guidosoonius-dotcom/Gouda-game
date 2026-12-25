@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useLayoutEffect, useMemo } from "react";
 import * as THREE from "three";
 import { Instanced, Model, place, preload, type ModelName } from "./Kit";
 import { useRim } from "./Figure";
-import { setReedSeason, setWaterLine } from "./materials";
+import { setPlace } from "./materials";
+import { Plants, type Plant } from "./Plants";
 import { HW, LAYOUT, LEN, QUAY, rng } from "./layout";
 import { COURSE } from "./sim";
 import { LANTERNS, Water } from "./Water";
@@ -12,7 +13,7 @@ import { useWetStreet } from "./WetStreet";
 
 /** Cobbled streets behind the quay strips, under the houses: the same wet clinkers as the bicycle street. */
 function Quays() {
-  const street = useWetStreet(LEN / 4.4, 12.2, "#8c8a90");
+  const street = useWetStreet({ color: "#3d3936", rain: 0.5, scale: 1.55, wall: HW + 3.05 });
   return (
     <>
       {[-1, 1].map((side) => (
@@ -28,7 +29,7 @@ function Quays() {
 const HOUSES: ModelName[] = ["gevel_trap", "gevel_klok", "gevel_tuit"];
 /** Metres per culled block of the long rows along the canal. */
 const CHUNK = 50;
-preload([...HOUSES, "kade", "riet", "schouw", "ophaalbrug", "sluisdeur", "soldaat", "zoeklicht", "lantaarn", "boom", "fiets", "meerpaal", "wachtpost", "vracht", "eend", "koerier", "man", "moves", "zandzakken", "prikkeldraad", "schilderhuis", "aanplakbord"]);
+preload([...HOUSES, "kade", "schouw", "ophaalbrug", "sluisdeur", "soldaat", "zoeklicht", "lantaarn", "boom", "fiets", "meerpaal", "wachtpost", "vracht", "eend", "eendin", "zwaan", "tjalk", "sloep", "koerier", "man", "moves", "zandzakken", "prikkeldraad", "schilderhuis", "aanplakbord"]);
 
 /** Three gable types, stretched and tinted per house so the street never repeats. */
 function Houses() {
@@ -57,19 +58,23 @@ function Props() {
     const r = rng(5);
     const quays: THREE.Matrix4[] = [];
     for (let z = 15; z > -LEN + 20; z -= 10) quays.push(place(HW, 0, z), place(-HW, 0, z, { yaw: Math.PI }));
-    const reeds: THREE.Matrix4[] = [];
-    for (const reed of COURSE.reeds) {
-      for (let i = 0; i < 10; i++) {
-        const a = (i / 9) * Math.PI * 2 + r();
-        const d = i === 0 ? 0 : reed.r * (0.3 + r() * 0.5);
-        const x = Math.max(-HW + 0.5, Math.min(HW - 0.5, reed.x + Math.cos(a) * d));
-        reeds.push(place(x, 0, reed.z + Math.sin(a) * d, { yaw: r() * 6.28, s: 0.85 + r() * 0.5 }));
+    const reeds: Plant[] = [];
+    const reed = (x: number, z: number, s: number) => {
+      // October: half of it has turned to straw, no two clumps alike
+      const tone = 0.62 + r() * 0.4;
+      reeds.push({ at: place(x, -0.08, z, { yaw: r() * 6.28, s, sy: 0.9 + r() * 0.25 }), pick: Math.floor(r() * 4), tint: new THREE.Color(tone, tone * (0.92 + r() * 0.1), tone * 0.86) });
+    };
+    for (const bed of COURSE.reeds) {
+      for (let i = 0; i < 15; i++) {
+        const a = i * 2.4 + r() * 0.6;
+        const d = bed.r * 0.86 * Math.sqrt((i + 0.3) / 15);
+        reed(Math.max(-HW + 0.4, Math.min(HW - 0.4, bed.x + Math.cos(a) * d)), bed.z + Math.sin(a) * d, 0.8 + r() * 0.4);
       }
     }
     // a few loose tufts along the walls, so the reed beds do not look planted
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 22; i++) {
       const side = r() < 0.5 ? -1 : 1;
-      reeds.push(place(side * (HW - 0.35 - r() * 0.3), 0, 8 - r() * (LEN - 30), { yaw: r() * 6.28, s: 0.5 + r() * 0.35 }));
+      reed(side * (HW - 0.35 - r() * 0.3), 8 - r() * (LEN - 30), 0.45 + r() * 0.35);
     }
     return {
       quays,
@@ -88,7 +93,7 @@ function Props() {
   return (
     <>
       <Instanced name="kade" placements={p.quays} chunk={CHUNK} />
-      <Instanced name="riet" placements={p.reeds} spot chunk={CHUNK} />
+      <Plants kind="reed" plants={p.reeds} spot chunk={CHUNK} />
       <Instanced name="boom" placements={p.trees} chunk={CHUNK} />
       <Instanced name="meerpaal" placements={p.posts} chunk={CHUNK} />
       <Instanced name="lantaarn" placements={p.lanterns} chunk={CHUNK} />
@@ -101,10 +106,9 @@ function Props() {
 /** Everything that does not move: water, quays, houses, trees, bridge, lock and street furniture. */
 export function CanalWorld({ moon }: { moon: [number, number, number] }) {
   useRim("#a9c6f2", 1.3, moon);
-  useEffect(() => {
-    setWaterLine(0);
-    setReedSeason(0.62);
-    return () => setWaterLine(null);
+  useLayoutEffect(() => {
+    setPlace({ water: 0, floor: QUAY });
+    return () => setPlace();
   }, []);
   return (
     <group>

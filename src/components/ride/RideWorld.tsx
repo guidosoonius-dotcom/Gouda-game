@@ -8,13 +8,14 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { Instanced, Model, place, preload, useModel, type ModelName } from "@/components/canal/Kit";
 import { kitBox } from "@/components/canal/kitBox";
 import { rng } from "@/components/canal/layout";
-import { MATERIALS, setReedSeason } from "@/components/canal/materials";
+import { MATERIALS, setPlace } from "@/components/canal/materials";
+import { Plants, type Plant } from "@/components/canal/Plants";
 import { ROAD } from "./sim";
 import { BRIDGE, DITCHES, HW, TOWN } from "./groundMaterial";
 import { Ground, usePlanks } from "./RideGround";
 
 const GABLES: ModelName[] = ["gevel_trap", "gevel_klok", "gevel_tuit"];
-preload([...GABLES, "boom_kaal", "knotwilg", "riet", "dakhuis", "wachtpost", "molen", "zak", "wagen", "paard", "handkar", "lantaarn", "koerier", "man", "vrouw", "soldaat", "moves", "slagboom", "schilderhuis", "zandzakken", "prikkeldraad", "zijspan", "aanplakbord"]);
+preload([...GABLES, "boom_kaal", "knotwilg", "dakhuis", "wachtpost", "molen", "zak", "wagen", "paard", "handkar", "lantaarn", "koerier", "man", "vrouw", "soldaat", "moves", "slagboom", "schilderhuis", "zandzakken", "prikkeldraad", "zijspan", "aanplakbord"]);
 
 const CHUNK = 48;
 
@@ -130,7 +131,12 @@ function Scenery() {
     const r = rng(1945);
     const trees: THREE.Matrix4[] = [];
     const willows: THREE.Matrix4[] = [];
-    const reeds: THREE.Matrix4[] = [];
+    const reeds: Plant[] = [];
+    // last year's reed, bleached by the winter
+    const reed = (x: number, y: number, z: number, s: number) => {
+      const tone = 0.85 + r() * 0.35;
+      reeds.push({ at: place(x, y, z, { yaw: r() * 6.28, s, sy: 0.85 + r() * 0.3 }), pick: Math.floor(r() * 4), tint: new THREE.Color(tone, tone * 0.95, tone * 0.86) });
+    };
     const farms: THREE.Matrix4[] = [];
     const rows: THREE.Matrix4[][] = GABLES.map(() => []);
     for (let z = 10; z > TOWN; z -= 11 + r() * 6) {
@@ -140,9 +146,9 @@ function Scenery() {
     }
     // a willow now and then between the road and the water
     for (let z = 2; z > BRIDGE.from + 6; z -= 19 + r() * 9) willows.push(place(-HW - 1.5, -0.05, z, { yaw: r() * 6.28, s: 0.72 + r() * 0.25 }));
-    for (let z = 20; z > BRIDGE.from - 2; z -= 2.6 + r() * 2) reeds.push(place(-HW - 1.6 - r() * 0.8, 0, z, { yaw: r() * 6.28, s: 0.8 + r() * 0.5 }));
+    for (let z = 20; z > BRIDGE.from - 2; z -= 2.6 + r() * 2) reed(-HW - 1.6 - r() * 0.8, -0.1, z, 0.75 + r() * 0.45);
     // tufts along the ditches between the fields
-    for (const d of DITCHES) for (let x = HW + 4.5; x < HW + 34; x += 1.6 + r() * 3.4) reeds.push(place(x, -0.2, d + (r() < 0.5 ? 1 : -1) * 0.7, { yaw: r() * 6.28, s: 0.4 + r() * 0.35 }));
+    for (const d of DITCHES) for (let x = HW + 4.5; x < HW + 34; x += 1.6 + r() * 3.4) reed(x, -0.25, d + (r() < 0.5 ? 1 : -1) * 0.7, 0.4 + r() * 0.35);
     for (const z of [-30, -95, -150]) farms.push(place(HW + 26 + r() * 10, 0, z, { yaw: Math.PI / 2 + (r() - 0.5) * 0.3 }));
     for (const side of [1, -1]) {
       for (let z = TOWN; z > ROAD.millZ - 40; ) {
@@ -162,7 +168,7 @@ function Scenery() {
       <Instanced name="boom_kaal" placements={p.trees} chunk={CHUNK} />
       <Instanced name="knotwilg" placements={p.willows} chunk={CHUNK} />
       <Fence />
-      <Instanced name="riet" placements={p.reeds} chunk={CHUNK} />
+      <Plants kind="reed" plants={p.reeds} chunk={CHUNK} />
       <Instanced name="dakhuis" placements={p.farms} />
       {GABLES.map((name, i) => (
         <Instanced key={name} name={name} placements={p.rows[i]} chunk={CHUNK} />
@@ -174,7 +180,10 @@ function Scenery() {
 }
 
 export function RideWorld({ barrier }: { barrier: React.RefObject<THREE.Group | null> }) {
-  useEffect(() => setReedSeason(1), []);
+  useLayoutEffect(() => {
+    setPlace({ floor: 0, rooms: [0.5, 0.5, 0.5], frost: 0.6 });
+    return () => setPlace();
+  }, []);
   return (
     <group>
       <RideSky />

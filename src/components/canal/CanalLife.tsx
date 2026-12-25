@@ -10,6 +10,7 @@ import { Cards } from "./cards";
 import { LENS, POST_A, POST_B } from "./CanalGuards";
 import { LANTERNS } from "./Water";
 import { CanalDucks } from "./CanalDucks";
+import { Things } from "./Things";
 
 type SimRef = React.RefObject<Sim>;
 
@@ -109,29 +110,38 @@ function Lamplight() {
   );
 }
 
-/** Empty rowboats tied to the mooring posts, rocking on the water. */
+const SLOOPS = COURSE.moored.slice(1);
+const BARGE = 0.72; // the barge is 15 m long; this canal takes a smaller one
+
+/** A barge with its mast down and two rowing boats, tied to the mooring posts and rocking on the water. */
 function Moored() {
-  const placements = useMemo(() => COURSE.moored.map((b) => place(b.x, 0, b.z)), []);
+  const barge = useMemo(() => COURSE.moored.slice(0, 1).map((b) => place(b.x, 0, b.z, { s: BARGE })), []);
+  const sloops = useMemo(() => SLOOPS.map((b) => place(b.x, 0, b.z)), []);
   return (
-    <Instanced
-      name="schouw"
-      only="Hull"
-      spot
-      placements={placements}
-      live={(t, out) =>
-        COURSE.moored.forEach((b, i) =>
-          place(b.x, Math.sin(t * 1.1 + i * 2) * 0.025, b.z, { yaw: (i % 2 ? Math.PI : 0) + Math.sin(t * 0.4 + i) * 0.04, roll: Math.sin(t * 0.9 + i * 1.7) * 0.035 }, out[i]),
-        )
-      }
-    />
+    <>
+      <Things
+        name="tjalk"
+        spot
+        placements={barge}
+        live={(t, out) => COURSE.moored.slice(0, 1).forEach((b, i) => place(b.x, -0.06 + Math.sin(t * 0.7) * 0.015, b.z, { yaw: Math.sin(t * 0.2) * 0.006, roll: Math.sin(t * 0.55) * 0.008, s: BARGE }, out[i]))}
+      />
+      <Things
+        name="sloep"
+        tint="#a39c92"
+        spot
+        placements={sloops}
+        live={(t, out) =>
+          SLOOPS.forEach((b, i) => place(b.x, 0.03 + Math.sin(t * 1.1 + i * 2) * 0.025, b.z, { yaw: (i % 2 ? Math.PI : 0) + Math.sin(t * 0.4 + i) * 0.04, roll: Math.sin(t * 0.9 + i * 1.7) * 0.035 }, out[i]))
+        }
+      />
+    </>
   );
 }
 
 /** Everything that moves by itself: leaves, light behind curtains, moored boats, ducks, wind. */
 export function CanalLife({ sim }: { sim: SimRef }) {
-  useFrame(({ clock }, delta) => {
+  useFrame((_, delta) => {
     const s = sim.current;
-    sway.uTime.value = clock.elapsedTime;
     sway.uBoat.value.set(s.x, 0, s.z);
     sway.uRustle.value += (Math.min(1, s.v / 1.8) - sway.uRustle.value) * (1 - Math.exp(-5 * Math.min(delta, 0.05)));
   });

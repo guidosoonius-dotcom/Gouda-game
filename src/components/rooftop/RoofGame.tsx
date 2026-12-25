@@ -151,7 +151,7 @@ export function RoofGame() {
         <color attach="background" args={["#1a2430"]} />
         <fogExp2 attach="fog" args={["#1a2430", 0.0065]} />
         <Night moon={MOON} focus={(out) => out.set(sim.current.x + 9, ridgeAt(sim.current.x), 0)} subject={(out) => out.set(sim.current.x - 0.6, ridgeAt(sim.current.x), 1.6)} extent={34} keyIntensity={3} skyEnv={false} />
-        <Sky url="/img/rooftop/sky.webp" yaw={-Math.PI / 2} dist={380} width={420} height={180} y={70} env={0.9} tint="#c8d0dc" />
+        <Sky from="rooftop" yaw={-Math.PI / 2} dist={380} width={420} height={281} y={118} env={0.9} tint="#7e97bc" sat={0.4} haze="#2a3c50" hazeTop={0.3} />
         <RoofSkyline />
         <RoofWorld sim={sim} />
         <RoofLife sim={sim} />

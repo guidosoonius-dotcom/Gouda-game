@@ -2,7 +2,8 @@
 
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Instanced, place } from "./Kit";
+import { place } from "./Kit";
+import { Things, type ThingName } from "./Things";
 import { COURSE, type Sim } from "./sim";
 import { sfx } from "@/lib/sound";
 
@@ -15,27 +16,40 @@ const FLOCKS = [
   { x: -2.2, z: -96, n: 3 },
   { x: 2.4, z: -119, n: 2 },
 ];
+/** A pair of swans at the reeds near the bridge, and one at the far end. */
+const SWANS = [
+  { x: 1.9, z: -43.5, n: 1 },
+  { x: 2.7, z: -45, n: 1 },
+  { x: -2.6, z: -112, n: 1 },
+];
 const SCARE = 5.5; // metres: closer than this and they paddle away
 const EDGE = COURSE.halfWidth - 0.5;
 
-interface Duck { hx: number; hz: number; x: number; z: number; vx: number; vz: number; yaw: number; seed: number; scared: boolean }
+const KINDS: { name: ThingName; s: number }[] = [
+  { name: "eend", s: 1.3 },
+  { name: "eendin", s: 1.3 },
+  { name: "zwaan", s: 1.05 },
+];
+
+interface Duck { kind: number; hx: number; hz: number; x: number; z: number; vx: number; vz: number; yaw: number; seed: number; scared: boolean }
 
 /**
- * Mallards dozing on the canal. They circle slowly around their spot and paddle off to the quay when
+ * Mallards and a few swans dozing on the canal. They circle slowly around their spot and paddle off to the quay when
  * the boat comes close; now and then one of them quacks. Purely for life: they do not change the sim.
  */
 export function CanalDucks({ sim }: { sim: React.RefObject<Sim> }) {
   const ducks = useMemo<Duck[]>(
     () =>
-      FLOCKS.flatMap((f, fi) =>
+      [...FLOCKS, ...SWANS].flatMap((f, fi) =>
         Array.from({ length: f.n }, (_, j) => {
           const x = f.x + (j - 1) * 0.55 * Math.sign(-f.x), z = f.z + j * 0.9;
-          return { hx: x, hz: z, x, z, vx: 0, vz: 0, yaw: fi + j * 2, seed: fi * 3.1 + j * 1.7, scared: false };
+          return { kind: fi >= FLOCKS.length ? 2 : j % 2, hx: x, hz: z, x, z, vx: 0, vz: 0, yaw: fi + j * 2, seed: fi * 3.1 + j * 1.7, scared: false };
         }),
       ),
     [],
   );
-  const placements = useMemo(() => ducks.map((d) => place(d.x, 0, d.z, { yaw: d.yaw, s: 1.5 })), [ducks]);
+  const kinds = useMemo(() => KINDS.map((k, i) => ({ ...k, birds: ducks.filter((d) => d.kind === i) })), [ducks]);
+  const placements = useMemo(() => kinds.map((k) => k.birds.map((d) => place(d.x, 0, d.z, { yaw: d.yaw, s: k.s }))), [kinds]);
   const nextQuack = useRef(4);
 
   useFrame(({ clock }, delta) => {
@@ -71,21 +85,24 @@ export function CanalDucks({ sim }: { sim: React.RefObject<Sim> }) {
     });
     if (t > nextQuack.current) {
       nextQuack.current = t + 7 + Math.random() * 9;
-      const near = ducks.some((d) => Math.abs(d.z - s.z) < 25);
+      const near = ducks.some((d) => d.kind < 2 && Math.abs(d.z - s.z) < 25);
       if (near && s.status === "play") sfx.quack();
     }
   });
 
   return (
-    <Instanced
-      name="eend"
-      spot
-      placements={placements}
-      live={(t, out) =>
-        ducks.forEach((d, i) =>
-          place(d.x, 0.01 + Math.sin(t * 1.6 + d.seed) * 0.012, d.z, { yaw: d.yaw, roll: Math.sin(t * 1.2 + d.seed) * 0.05, s: 1.5 }, out[i]),
-        )
-      }
-    />
+    <>
+      {kinds.map((k, ki) => (
+        <Things
+          key={k.name}
+          name={k.name}
+          spot
+          placements={placements[ki]}
+          live={(t, out) =>
+            k.birds.forEach((d, i) => place(d.x, 0.01 + Math.sin(t * 1.6 + d.seed) * 0.012, d.z, { yaw: d.yaw, roll: Math.sin(t * 1.2 + d.seed) * (ki === 2 ? 0.02 : 0.05), s: k.s }, out[i]))
+          }
+        />
+      ))}
+    </>
   );
 }

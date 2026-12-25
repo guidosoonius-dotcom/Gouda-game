@@ -1,8 +1,11 @@
 /**
- * Cards that always face the camera, all drawn in one call: halos around lamps, flames, smoke, spray. The
- * picture is computed in the shader, so there is no texture and nothing looks blurred up close.
+ * Cards that always face the camera, all drawn in one call: halos around lamps, flames, smoke, spray.
+ * Fire and smoke are pictures from the library (a filmed loop of flames, photographed puffs), the rest
+ * is computed in the shader.
  */
 import * as THREE from "three";
+import { pictures } from "./library";
+import { FLAMES } from "./panes";
 
 const NOISE = /* glsl */ `
 float ch(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -42,37 +45,33 @@ const LOOKS = {
     float edge = clamp(1.0 - d, 0.0, 1.0);
     a = 0.75 * exp(-d * d * 42.0) + 0.3 * edge * edge * exp(-d * 3.2) + 0.05 * edge * edge;
     col = mix(vTint, vec3(1.0, 0.95, 0.85), exp(-d * d * 60.0));`,
-  /** Tongues of fire: noise that rushes upward, hot and white low down, tearing into red tips. */
+  /** Tongues of fire: the filmed loop of flames, every card at a moment of its own, half of them mirrored. */
   flame: /* glsl */ `
-    float y = vUv.y + 0.5;
     float seed = vCard.y;
-    vec2 q = vec2(vUv.x * 2.6 + seed * 7.0, y * 2.2 - uTime * (1.7 + 0.5 * fract(seed * 3.7)));
-    float warp = fbm(q * 0.9 + 11.0) - 0.5;
-    float n = fbm(q + vec2(warp * 1.3, -warp * 0.6));
-    float x = vUv.x + (fbm(vec2(seed * 5.0, y * 1.8 - uTime * 1.2)) - 0.5) * 0.5 * y;
-    float body = 1.0 - smoothstep(0.06, 0.46 - 0.34 * y, abs(x));
-    float heat = body * (1.25 - 1.15 * y) + (n - 0.5) * (0.8 + 1.3 * y) - 0.14;
-    // nothing may reach the border of the card: the tips tear off well inside it
-    heat -= 1.2 * smoothstep(0.72, 1.0, y) + 1.2 * smoothstep(0.36, 0.5, abs(vUv.x));
-    heat *= smoothstep(0.0, 0.12, y);
-    a = smoothstep(0.05, 0.5, heat) * (0.75 - 0.35 * y);
-    col = mix(vec3(0.42, 0.035, 0.0), vec3(0.85, 0.2, 0.015), smoothstep(0.1, 0.5, heat));
-    col = mix(col, vec3(1.0, 0.5, 0.12), smoothstep(0.5, 0.85, heat));
-    col = mix(col, vec3(1.0, 0.78, 0.42), smoothstep(0.85, 1.25, heat));
-    col *= 0.95 * vTint;`,
-  /** Billows of smoke that churn as they rise, lit from below by the fire (the tint). */
+    float y = vUv.y + 0.5;
+    // the wind pulls at the tips
+    float x = vUv.x + (cn(vec2(seed * 9.0, y * 1.6 - uTime * 0.9)) - 0.5) * 0.34 * y * y;
+    vec2 p = vec2((fract(seed * 7.31) < 0.5 ? x : -x) + 0.5, y);
+    // narrower toward the top, and never a straight edge at the border of the picture
+    float side = smoothstep(0.5, 0.24 - 0.1 * y, abs(x) + 0.08 * (cn(vec2(vUv.x * 9.0 + seed * 30.0, y * 7.0 - uTime * 3.0)) - 0.5));
+    // and round at the foot: a flame grows out of something, it does not stand on a line
+    side *= smoothstep(0.0, 0.05 + 1.1 * x * x, y - 0.05 * cn(vec2(vUv.x * 14.0 + seed * 11.0, uTime * 2.0)));
+    float heat = flameAt(p, uTime * (0.85 + 0.4 * fract(seed * 3.7)) + seed * 17.0) * side * (1.3 - 0.3 * y) * vCard.x;
+    a = smoothstep(0.02, 0.5, heat) * 0.9;
+    col = fireColor(heat * 1.18) * vTint;`,
+  /** Billows of smoke: photographed puffs, turned so the light comes from the fire below (the tint). */
   smoke: /* glsl */ `
     float seed = vCard.y, age = vCard.z;
-    float c = cos(seed * 6.28 + age * 0.9), s = sin(seed * 6.28 + age * 0.9);
+    float turn = 3.1416 + (fract(seed * 5.17) - 0.5) * 1.7 + age * (fract(seed * 2.3) - 0.5) * 1.6;
+    float c = cos(turn), s = sin(turn);
     vec2 r = mat2(c, -s, s, c) * vUv;
-    vec2 q = r * (3.2 - age) + seed * 17.0;
-    float w = fbm(q * 0.8 + uTime * 0.08);
-    float n = fbm(q + w * 1.6 - vec2(0.0, uTime * 0.12));
-    float d = length(vUv) * 2.0;
-    a = smoothstep(1.0, 0.25, d + (0.5 - n) * 1.1) * smoothstep(0.1, 0.6, n + 0.25);
-    // rounder than it is: lit where the billow turns toward the light below
-    float lit = clamp(0.55 - vUv.y * 1.3 + (n - 0.5) * 1.5, 0.0, 1.0);
-    col = vTint * (0.35 + 0.95 * lit);`,
+    // the edge keeps churning
+    r += (vec2(cn(r * 5.0 + seed * 40.0 + uTime * 0.21), cn(r * 5.0 - seed * 23.0 - uTime * 0.17)) - 0.5) * 0.075;
+    float i = floor(fract(seed * 1.93) * 4.0);
+    vec4 t = texture(uSmoke, (vec2(mod(i, 2.0), floor(i / 2.0)) + clamp(r + 0.5, 0.01, 0.99)) * 0.5);
+    a = t.a * smoothstep(1.02, 0.72, length(vUv) * 2.0);
+    float l = t.r * t.r;
+    col = vTint * (0.16 + 1.5 * l * l);`,
   /** A handful of drops and a little spray between them. */
   drops: /* glsl */ `
     float d = length(vUv) * 2.0;
@@ -104,7 +103,8 @@ export class Cards {
     g.setAttribute("aShape", (this.shape = attr(4)));
     g.setAttribute("aTint", (this.tint = attr(3)));
     (this.tint.array as Float32Array).fill(1);
-    const additive = look === "halo" || look === "flame";
+    const additive = look === "halo";
+    const flame = look === "flame";
     const m = new THREE.ShaderMaterial({
       uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 }, uUpright: { value: upright ? 1 : 0 }, uHaze: { value: haze } }]),
       vertexShader: vert,
@@ -118,28 +118,35 @@ export class Cards {
         #include <common>
         #include <fog_pars_fragment>
         ${NOISE}
+        ${flame ? FLAMES : ""}
+        ${look === "smoke" ? "uniform sampler2D uSmoke;" : ""}
         void main() {
           vec3 col = vec3(1.0);
           float a = 0.0;
           ${LOOKS[look]}
-          a *= vCard.x;
-          ${additive ? "a *= exp(-vDist * uHaze);" : ""}
+          ${flame ? "" : "a *= vCard.x;"}
+          ${additive || flame ? "a *= exp(-vDist * uHaze);" : ""}
           // dither: a wide faint glow would otherwise show its 8-bit steps as rings
           a += (ch(gl_FragCoord.xy * 0.37) - 0.5) / 255.0 * step(0.002, a);
           if (a < 0.003) discard;
           gl_FragColor = vec4(col, min(a, 1.0));
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
-          ${additive ? "" : "#include <fog_fragment>"}
+          ${additive || flame ? "" : "#include <fog_fragment>"}
+          ${flame ? "gl_FragColor = vec4(gl_FragColor.rgb * gl_FragColor.a, gl_FragColor.a * 0.55);" : ""}
         }`,
       transparent: true,
       depthWrite: false,
-      blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+      // flames give light and also cover a little of what is behind them, so a stack of them does not burn out to white
+      blending: additive ? THREE.AdditiveBlending : flame ? THREE.CustomBlending : THREE.NormalBlending,
+      blendSrc: flame ? THREE.OneFactor : THREE.SrcAlphaFactor,
       fog: true,
     });
+    if (flame) m.uniforms.uFlames = { value: pictures.flames };
+    if (look === "smoke") m.uniforms.uSmoke = { value: pictures.smoke };
     this.mesh = new THREE.Mesh(g, m);
     this.mesh.frustumCulled = false;
-    this.mesh.renderOrder = additive ? 4 : 3;
+    this.mesh.renderOrder = additive || flame ? 4 : 3;
     this.mesh.userData.noMirror = true; // water and wet stones draw the lamps themselves (`Water`, `WetStreet`)
   }
 

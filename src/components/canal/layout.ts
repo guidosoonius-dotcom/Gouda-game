@@ -46,8 +46,9 @@ function build() {
       z -= w + 0.03;
       if (Math.abs(zc - COURSE.bridgeZ) < 6.5) continue;
       const sy = 0.92 + r() * 0.22;
-      const shade = 1.5 + r() * 0.8;
-      houses.push({ kind, side, z: zc, sy, tint: [shade * (0.95 + r() * 0.15), shade, shade * (0.92 + r() * 0.12)] });
+      // by moonlight brick has hardly any red left
+      const shade = 1.15 + r() * 0.75;
+      houses.push({ kind, side, z: zc, sy, tint: [shade * (0.7 + r() * 0.22), shade, shade * (0.98 + r() * 0.16)] });
       // Blackout: only now and then a sliver of light escapes past a curtain.
       if (r() < 0.42 && zc < -4) {
         // Either past the shutters on the ground floor, or past a curtain upstairs.
@@ -73,7 +74,7 @@ function build() {
 
   // Mooring posts stand on the bank opposite each reed bed, where the water is open.
   const posts = COURSE.reeds.map((reed) => ({ x: -Math.sign(reed.x) * (HW - 0.55), z: reed.z + 1.5 - r() * 3 }));
-  COURSE.moored.forEach((m) => posts.push({ x: Math.sign(m.x) * (HW - 0.5), z: m.z + 2.0 }, { x: Math.sign(m.x) * (HW - 0.5), z: m.z - 2.0 }));
+  COURSE.moored.forEach((m) => posts.push({ x: Math.sign(m.x) * (HW - 0.5), z: m.z + m.half + 1.4 }, { x: Math.sign(m.x) * (HW - 0.5), z: m.z - m.half - 1.4 }));
 
   const leaves = Array.from({ length: 70 }, () => ({ x: (r() * 2 - 1) * (HW - 0.4), z: r() * 80, yaw: r() * 6.28, s: 0.09 + r() * 0.08, drift: 0.03 + r() * 0.05 }));
   return { houses, slivers, trees, posts, leaves };

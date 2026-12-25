@@ -183,7 +183,7 @@ export function CanalGame() {
         <color attach="background" args={["#0f2232"]} />
         <fogExp2 attach="fog" args={["#0f2232", 0.013]} />
         <Night moon={MOON} focus={(out) => out.set(sim.current.x * 0.3, 0, sim.current.z - 12)} extent={32} skyEnv={false} />
-        <Sky url="/img/canal/sky.webp" dist={120} width={180} height={77} y={28} env={0.9} tint="#c4cede" follow={0.9} />
+        <Sky from="canal" dist={122} width={118} height={114} y={45} env={0.95} tint="#7f9cc6" sat={0.35} haze="#22384c" hazeTop={0.34} follow={0.9} />
         <CanalWorld moon={MOON} />
         <CanalLife sim={sim} />
         <CanalGuards sim={sim} />

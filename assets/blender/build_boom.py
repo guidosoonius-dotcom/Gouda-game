@@ -23,16 +23,27 @@ def limb(start, direction, length, r0, r1, segs=6):
     return Vector(start) + d * length
 
 
-def clump(centre, radius, cards=9):
-    """A clump of leaf cards on a rough ball, each facing away from the crown's centre."""
-    for i in range(cards):
-        # spread the cards evenly over the ball (golden spiral), then jitter
-        y = 1 - 2 * (i + 0.5) / cards
-        a = i * 2.39996 + rnd.random() * 0.6
-        p = Vector((math.cos(a) * math.sqrt(1 - y * y), math.sin(a) * math.sqrt(1 - y * y), y * 0.8))
-        pos = Vector(centre) + p * radius * (0.55 + rnd.random() * 0.35)
-        out = (pos - CROWN).normalized() * 0.7 + p * 0.3 + Vector((rnd.random() - 0.5, rnd.random() - 0.5, rnd.random() - 0.3)) * 0.6
-        b.card(pos, 1.15 + rnd.random() * 0.45, out, rnd.random() * math.tau, rnd.randrange(4), "Leaf")
+# the crown: a heap of balls (x, y, z, radius), in units of 2.75 m around its centre
+R = 2.75
+BALLS = [(0, 0, 0.05, 0.74), (0.5, -0.14, -0.12, 0.5), (-0.42, -0.36, -0.08, 0.52), (-0.2, 0.5, -0.16, 0.5),
+         (0.3, 0.3, 0.34, 0.46), (-0.3, -0.06, 0.42, 0.45), (0.12, -0.16, 0.58, 0.4), (0.22, -0.52, -0.2, 0.42)]
+
+
+def crown(cards):
+    """Sprigs lying like roof tiles over the balls, loose and untidy, with open spots here and there."""
+    made = tries = 0
+    while made < cards and tries < 20000:
+        tries += 1
+        bx, by, bz, br = BALLS[tries % len(BALLS)]
+        c = Vector((rnd.random() - 0.5, rnd.random() - 0.5, rnd.random() - 0.46)).normalized()
+        m = c * br * (0.62 + 0.46 * math.sqrt(rnd.random()) + (0.14 if rnd.random() < 0.1 else 0)) + Vector((bx, by, bz))
+        if any((m - Vector(q[:3])).length < q[3] * 0.58 for q in BALLS):
+            continue  # nobody sees the ones deep inside
+        if math.sin(m.x * 7.9 + 1.7) * math.sin(m.z * 9.3 + 0.6) + math.sin(m.y * 8.3 + 2.9 + m.x * 3) * 0.55 > 0.55 + rnd.random() * 0.25:
+            continue
+        out = (c + Vector((rnd.random() - 0.5, rnd.random() - 0.5, rnd.random() - 0.5)) * 1.5).normalized()
+        b.card(CROWN + m * R, 0.86 + rnd.random() * 0.4, out, rnd.random() * math.tau, rnd.randrange(4), "Leaf")
+        made += 1
 
 
 # trunk with a slight lean, and a root flare
@@ -49,8 +60,7 @@ for i in range(4):
         start = top + (t - top) * (0.55 + 0.15 * k)
         tips.append(limb(start, side * 0.8 + Vector((0, 0, 0.7)), 1.4 + rnd.random() * 0.5, 0.06, 0.025, segs=5))
 tips.append(limb(top, (0.1, -0.05, 1), 2.6, 0.12, 0.05))
-for t in tips:
-    clump(t + Vector((0, 0, 0.15)), 1.0 + rnd.random() * 0.35)
+crown(400)
 b.build(smooth=True)
 export("boom")
 preview("boom")

@@ -165,8 +165,8 @@ export function BikeGame() {
           extent={34}
           keyColor="#ffb274"
           keyIntensity={3.0}
-          fillColor="#6f93d8"
-          fillIntensity={1.7}
+          fillColor="#8492b4"
+          fillIntensity={1.5}
           skyEnv={false}
         />
         <BikeWorld sim={sim} />

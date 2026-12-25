@@ -5,6 +5,7 @@ import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { url, type ModelName } from "./Kit";
+import { useMoves, type CrowdClip, type Moves } from "./moves";
 
 /**
  * The people of the game: skinned, textured figures (see assets/blender/_figure.py) with real motion
@@ -15,7 +16,12 @@ import { url, type ModelName } from "./Kit";
  * so a paused game or a hidden figure costs nothing and nothing drifts.
  */
 export type FigureName = Extract<ModelName, "koerier" | "soldaat" | "man" | "vrouw">;
-export type Clip = "run" | "walk";
+/** People from the drone game, dressed for the war years (assets/dronegame/dress.py). */
+export const CROWD = ["heer", "ambtenaar", "winterjas", "schipper", "oma", "baret", "hoofddoek", "meisje", "jongen"] as const;
+export type CrowdName = (typeof CROWD)[number];
+export type AnyoneName = FigureName | CrowdName;
+const isCrowd = (name: AnyoneName): name is CrowdName => (CROWD as readonly string[]).includes(name);
+export type Clip = CrowdClip;
 export type Side = "Left" | "Right";
 export type Limb = "Arm" | "Leg";
 
@@ -81,8 +87,12 @@ export class Figure {
   private heldHips = new THREE.Vector3();
   private samplers: Partial<Record<Clip, { duration: number; tracks: Sampler[] }>> = {};
 
-  constructor(source: THREE.Object3D, clips: THREE.AnimationClip[], scale = 1, tint?: string) {
+  private moves?: Moves;
+  private size: number;
+
+  constructor(source: THREE.Object3D, clips: THREE.AnimationClip[] | Moves, scale = 1, tint?: string) {
     this.root = clone(source);
+    this.size = scale;
     this.root.scale.multiplyScalar(scale);
     this.root.traverse((o) => {
       const bone = o as THREE.Bone;
@@ -108,6 +118,13 @@ export class Figure {
     });
     this.hips = this.bone.Hips;
     this.restHips.copy(this.hips.position);
+    if (!Array.isArray(clips)) {
+      this.moves = clips;
+      const order = clips.bones.map((name) => this.bone[name]);
+      this.bones = order;
+      this.rest = order.map((b) => b.quaternion.clone());
+      return;
+    }
     for (const clip of clips) {
       const tracks: Sampler[] = [];
       for (const track of clip.tracks) {
@@ -121,7 +138,14 @@ export class Figure {
   }
 
   duration(clip: Clip) {
-    return this.samplers[clip]?.duration ?? 1;
+    return this.moves?.clips.get(clip)?.duration ?? this.samplers[clip]?.duration ?? 1;
+  }
+
+  /** Seconds of a clip that go with `metres` on the ground: the feet do not slide. */
+  steps(clip: Clip, metres: number) {
+    const m = this.moves?.clips.get(clip);
+    const stride = m ? m.stride * this.restHips.y * this.root.scale.y : (clip === "run" ? 3.6 : 1.25) * this.duration(clip) * this.size;
+    return (metres / Math.max(stride, 0.1)) * this.duration(clip);
   }
 
   /** Back to the rest pose (arms a little away from the body). */
@@ -132,6 +156,8 @@ export class Figure {
 
   /** Mixes a motion clip, sampled at `time` seconds (it loops), into the pose. */
   clip(name: Clip, time: number, weight = 1) {
+    const m = this.moves?.clips.get(name);
+    if (m && weight > 0) return this.moves!.apply(m, time, weight, this.bones, this.hips, this.restHips.y, this.restHips);
     const s = this.samplers[name];
     if (!s || weight <= 0) return;
     const t = ((time % s.duration) + s.duration) % s.duration;
@@ -221,9 +247,13 @@ export class Figure {
   }
 }
 
-/** One figure for this component: its own skeleton, shared geometry, texture and clips. */
-export function useFigure(name: FigureName, scale = 1, tint?: string) {
+/**
+ * One figure for this component: its own skeleton, shared geometry, texture and clips. The people of the
+ * drone game share one set of motions (`crowd.bin`). A component keeps the same `name` for its whole
+ * life (give it a `key`), so the hooks below always run in the same order.
+ */
+export function useFigure(name: AnyoneName, scale = 1, tint?: string) {
   const model = useGLTF(url(name));
-  const moves = useGLTF(url(CLIPS_FROM[name]));
-  return useMemo(() => new Figure(model.scene, moves.animations, scale, tint), [model, moves, scale, tint]);
+  const moves = isCrowd(name) ? useMoves() : useGLTF(url(CLIPS_FROM[name])).animations;
+  return useMemo(() => new Figure(model.scene, moves, scale, tint), [model, moves, scale, tint]);
 }

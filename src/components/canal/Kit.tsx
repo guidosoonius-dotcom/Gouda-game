@@ -4,22 +4,23 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { mergeGeometries, toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { KIND } from "./detailShader";
-import { LOOKS, OWN, type Look } from "./looks";
-import { glow, kindOf, MATERIALS, SURFACE, type Kind } from "./materials";
+import { flatten } from "./flatten";
+import { LOOKS } from "./looks";
+import { glow, MATERIALS } from "./materials";
 
 export { glow, sway } from "./materials";
 
 /** GLBs built by `npm run assets` from assets/blender/build_*.py. */
 const NAMES = [
-  "kade", "riet", "schouw", "ophaalbrug", "sluisdeur", "soldaat", "zoeklicht", "lantaarn", "boom", "fiets",
+  "kade", "schouw", "ophaalbrug", "sluisdeur", "soldaat", "zoeklicht", "lantaarn", "boom", "fiets",
   "meerpaal", "wachtpost", "vracht", "gevel_trap", "gevel_klok", "gevel_tuit",
   "dakhuis", "schoorsteen", "koerier", "sintjan", "uitkijk", "man", "vrouw", "puin", "ruine", "schuilkelder",
   "gevel_trap_schade", "gevel_klok_schade", "gevel_tuit_schade", "vliegtuig", "handkar", "eend", "duif", "moves", "dakhuis_steil", "dakhuis_plat", "boom_kaal", "knotwilg", "waag", "zalm", "zak", "molen",
   // from Polyfork (assets/polyfork.json), imported with scripts/polyfork.cjs
   "windvaan", "dakladder", "waslijn", "ton", "dakluik", "kat", "wagen", "paard",
   "slagboom", "schilderhuis", "zijspan", "verduisterlamp", "aanplakbord", "zandzakken", "prikkeldraad",
+  // from the drone game (assets/dronegame.json): people (`usePerson`), boats and birds (`Things.tsx`)
+  "heer", "ambtenaar", "winterjas", "schipper", "oma", "baret", "hoofddoek", "meisje", "jongen", "tjalk", "sloep", "zwaan", "eendin",
 ] as const;
 export type ModelName = (typeof NAMES)[number];
 
@@ -42,86 +43,6 @@ export function useWindowGlow(value: number) {
     glow.uWindowGlow.value = value;
     return () => void (glow.uWindowGlow.value = 0);
   }, [value]);
-}
-
-/**
- * Bakes each material's colour into vertex colours and merges the primitives of a node, so a
- * whole model draws in one call. Node names and hierarchy (oars, legs, heads) stay intact.
- */
-function flatten(root: THREE.Object3D, look: Look = {}) {
-  if (root.userData.flat) return root;
-  root.userData.flat = true;
-  const { sat = 1, gain = 1 } = look;
-  const meshes: THREE.Mesh[] = [];
-  root.traverse((o) => (o as THREE.Mesh).isMesh && meshes.push(o as THREE.Mesh));
-  const bake = (mesh: THREE.Mesh) => {
-    // Rebuild as plain float attributes: the loader's accessor types differ per primitive,
-    // and geometries can only be merged when their attributes are of the same kind.
-    const src = mesh.geometry;
-    const count = src.attributes.position.count;
-    const g = new THREE.BufferGeometry();
-    for (const name of ["position", "normal"] as const) {
-      const from = src.attributes[name];
-      if (!from) continue; // normals are recomputed below
-      const data = new Float32Array(count * 3);
-      for (let i = 0; i < count; i++) data.set([from.getX(i), from.getY(i), from.getZ(i)], i * 3);
-      g.setAttribute(name, new THREE.BufferAttribute(data, 3));
-    }
-    const c = (mesh.material as THREE.MeshStandardMaterial).color;
-    // our own models carry their colour in the material, Polyfork's in COLOR_0 (times the material, white)
-    const vc = src.attributes.color;
-    const colors = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      let r = c.r * (vc ? vc.getX(i) : 1);
-      let gr = c.g * (vc ? vc.getY(i) : 1);
-      let b = c.b * (vc ? vc.getZ(i) : 1);
-      const l = 0.2126 * r + 0.7152 * gr + 0.0722 * b;
-      r = (l + (r - l) * sat) * gain;
-      gr = (l + (gr - l) * sat) * gain;
-      b = (l + (b - l) * sat) * gain;
-      colors.set([r, gr, b], i * 3);
-    }
-    g.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-    const surface = SURFACE[(mesh.material as THREE.Material).name] ?? (look.kind ? KIND[look.kind] : 0);
-    g.setAttribute("kind", new THREE.BufferAttribute(new Float32Array(count).fill(surface + (look.own ? OWN : 0)), 1));
-    // leaf cards carry their place in the leaf atlas
-    if (kindOf((mesh.material as THREE.Material).name) === "leaf") {
-      const uv = src.attributes.uv;
-      const data = new Float32Array(count * 2);
-      if (uv) for (let i = 0; i < count; i++) data.set([uv.getX(i), uv.getY(i)], i * 2);
-      g.setAttribute("uv", new THREE.BufferAttribute(data, 2));
-    }
-    if (src.index) g.setIndex(Array.from(src.index.array));
-    if (!src.attributes.normal) g.computeVertexNormals();
-    return look.smooth ? toCreasedNormals(g, look.smooth) : g;
-  };
-  const merged = new Map<THREE.Object3D, Partial<Record<Kind, THREE.BufferGeometry[]>>>();
-  for (const mesh of meshes) {
-    const kind = kindOf((mesh.material as THREE.Material).name);
-    const parent = mesh.parent!;
-    // The loader turns a multi-material node into a group of anonymous primitives: merge those.
-    const primitive =
-      parent !== root && mesh.children.length === 0 && mesh.position.lengthSq() === 0 && Math.abs(mesh.quaternion.w) > 0.9999 && mesh.scale.x === 1;
-    if (primitive) {
-      const groups = merged.get(parent) ?? merged.set(parent, {}).get(parent)!;
-      (groups[kind] ??= []).push(bake(mesh));
-      parent.remove(mesh);
-    } else {
-      mesh.geometry = bake(mesh);
-      mesh.material = MATERIALS[kind];
-      mesh.castShadow = kind !== "lamp";
-      mesh.receiveShadow = kind === "flat";
-    }
-  }
-  for (const [parent, groups] of merged) {
-    for (const [kind, geoms] of Object.entries(groups) as [Kind, THREE.BufferGeometry[]][]) {
-      const mesh = new THREE.Mesh(mergeGeometries(geoms, false), MATERIALS[kind]);
-      mesh.castShadow = kind !== "lamp";
-      mesh.receiveShadow = kind === "flat";
-      parent.add(mesh);
-    }
-  }
-  return root;
 }
 
 /** A private copy of a kit model (for unique, animated things: boat, soldiers, searchlights). */

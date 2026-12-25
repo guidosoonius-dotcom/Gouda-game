@@ -1,10 +1,12 @@
 /* eslint-disable */
 // `npm run assets`: runs every assets/blender/build_*.py headless, tidies the GLBs with
-// gltf-transform (dedup + prune; node names and hierarchy are kept, no mesh compression so the
-// game needs no decoder; characters also get a 512 px WebP texture and quantized attributes) and enforces the size budget from CLAUDE.md.
+// gltf-transform (dedup + prune; node names and hierarchy are kept, 16-bit positions and 8-bit normals
+// (`slim-glb.cjs`) but no mesh compression, so the game needs no decoder; characters also get a 512 px
+// WebP texture) and enforces the size budget from CLAUDE.md.
 const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
+const { slim } = require("./slim-glb.cjs");
 
 const ROOT = path.join(__dirname, "..");
 const SRC = path.join(ROOT, "assets", "blender");
@@ -87,6 +89,7 @@ for (const script of scripts) {
   run("gltf-transform", ["dedup", glb, glb]);
   // keep TEXCOORD_0: no model has image textures, but leaf cards get one in the game
   run("gltf-transform", ["prune", glb, glb, "--keep-leaves", "true", "--keep-attributes", glb.endsWith("boom.glb") ? "true" : "false"]);
+  if (!FIGURES.has(name)) slim(glb);
   const kb = fs.statSync(glb).size / 1024;
   const info = inspect(glb);
   if (kb > MAX_KB) failed = true;

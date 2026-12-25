@@ -1,0 +1,21 @@
+{
+  "note": "Models taken over from our own drone game (see CLAUDE.md rule 3): generated with Higgsfield as original characters and objects, then dressed for 1940-1945 and packed by assets/dronegame/dress.py. One entry per file in public/models: file, what it is here, its name in the drone game, what was changed, date (YYYY-MM-DD).",
+  "source": "guidosoonius-dotcom/dronegame",
+  "models": [
+    { "file": "heer.glb", "name": "Heer met hoed", "from": "grijs", "change": "lichte kleren naar wolbeige", "date": "2026-12-25" },
+    { "file": "ambtenaar.glb", "name": "Man in pak", "from": "pak", "change": "pak en broek donkerbruin", "date": "2026-12-25" },
+    { "file": "winterjas.glb", "name": "Man in winterjas", "from": "jas", "change": "jas blauwgrijs, das grauw", "date": "2026-12-25" },
+    { "file": "schipper.glb", "name": "Schipper of boer", "from": "kaasboer", "change": "kiel grijsblauw, das steenrood, klompen houtkleur", "date": "2026-12-25" },
+    { "file": "oma.glb", "name": "Oude vrouw", "from": "oma", "change": "jas donkerbruin, kousen en leren schoenen", "date": "2026-12-25" },
+    { "file": "baret.glb", "name": "Vrouw met baret", "from": "wol", "change": "baret groen, mantel bruin, kousen en leren schoenen", "date": "2026-12-25" },
+    { "file": "hoofddoek.glb", "name": "Vrouw met hoofddoek", "from": "hijab", "change": "hoofddoek linnenkleur, kleren bruin en grijs, kousen en leren schoenen", "date": "2026-12-25" },
+    { "file": "meisje.glb", "name": "Meisje", "from": "meisje", "change": "jas donkerblauw, kousen en leren schoenen", "date": "2026-12-25" },
+    { "file": "jongen.glb", "name": "Jongen", "from": "jongen", "change": "jas en broek bruin, leren schoenen", "date": "2026-12-25" },
+    { "file": "tjalk.glb", "name": "Tjalk", "from": "tjalk", "change": "verweerd: donkerder en warmer", "date": "2026-12-25" },
+    { "file": "sloep.glb", "name": "Roeiboot", "from": "sloep", "change": "romp geteerd", "date": "2026-12-25" },
+    { "file": "zwaan.glb", "name": "Zwaan", "from": "zwaan", "change": "alleen verkleind", "date": "2026-12-25" },
+    { "file": "eend.glb", "name": "Wilde eend, woerd", "from": "eend", "change": "alleen verkleind", "date": "2026-12-25" },
+    { "file": "eendin.glb", "name": "Wilde eend, vrouwtje", "from": "eendin", "change": "alleen verkleind", "date": "2026-12-25" },
+    { "file": "crowd.bin", "name": "Bewegingen van de voorbijgangers", "from": "clips-mensen.json", "change": "elf bewegingen, ingepakt voor dit spel", "date": "2026-12-25" }
+  ]
+}

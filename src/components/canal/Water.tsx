@@ -118,7 +118,9 @@ function useWater(moonAt: [number, number, number]) {
             vec2 s4 = texture2D(uRipple, p.yx * 1.9 + uTime * vec2(-0.05, 0.041)).rg * 2.0 - 1.0;
             vec2 fine = slope * 1.15 + s4 * 0.1 * gust;
             wSpark = normalize(vec3(-fine.x, 1.0, -fine.y));
-            normal = normalize((viewMatrix * vec4(wNormal, 0.0)).xyz);
+            // light that enters the water is scattered: a lamp only shows the small ripples in it, softly
+            vec2 soft = s2 * 0.022 + s3 * 0.03;
+            normal = normalize((viewMatrix * vec4(-soft.x, 1.0, -soft.y, 0.0)).xyz);
           }`,
         )
         .replace(
@@ -130,11 +132,11 @@ function useWater(moonAt: [number, number, number]) {
             r.y = abs(r.y) + 0.02;
             r = normalize(r); // longer than 1 would blow up the narrow highlights below
             #ifdef USE_ENVMAP
-              vec3 sky = getIBLRadiance(geometryViewDir, normal, 0.2);
+              vec3 sky = getIBLRadiance(geometryViewDir, normalize((viewMatrix * vec4(wNormal, 0.0)).xyz), 0.16);
             #else
               vec3 sky = vec3(0.02, 0.035, 0.06);
             #endif
-            vec4 rows = mirrorAt(vWater, r, 0.3);
+            vec4 rows = mirrorAt(vWater, r, 0.75);
             vec3 seen = mix(sky, rows.rgb * 1.7, rows.a);
             // the reeds stand in the water: their dark stems lie over the reflection, toward the viewer
             for (int i = 0; i < ${COURSE.reeds.length}; i++) {

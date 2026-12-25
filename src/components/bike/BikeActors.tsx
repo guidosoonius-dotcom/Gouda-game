@@ -1,20 +1,26 @@
 "use client";
 
 import { prefersStill } from "@/lib/still";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { useFigure } from "@/components/canal/Figure";
+import { useFigure, type AnyoneName } from "@/components/canal/Figure";
+import { cycle, PEDAL } from "@/components/canal/cycling";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { useModel } from "@/components/canal/Kit";
-import { cower, sit, stand } from "@/components/canal/poses";
+import { kitBox } from "@/components/canal/kitBox";
+import { MATERIALS } from "@/components/canal/materials";
+import { cower, stand } from "@/components/canal/poses";
 import { TUNING } from "@/game/tuning";
 import { STREET, type BikeSim } from "./sim";
 
+/** Who stands where, waiting for someone to follow: two families, a couple of neighbours, people from an office. */
+const PEOPLE: AnyoneName[][] = [["vrouw", "man", "meisje"], ["oma", "heer"], ["hoofddoek", "winterjas", "jongen"], ["ambtenaar", "baret"]];
+
 /** One of the townspeople. Stands dazed, walks behind the bike, or cowers after a blast. */
 function Person({ sim, group, index }: { sim: React.RefObject<BikeSim>; group: number; index: number }) {
-  const child = index === 2;
-  const fig = useFigure(index % 2 ? "vrouw" : "man", child ? 0.62 : 0.94 + index * 0.04);
-  const st = useRef({ phase: index * 1.3, walk: 0, cower: 0, yaw: 0 });
+  const fig = useFigure(PEOPLE[group][index]);
+  const st = useRef({ phase: index * 1.3, walk: 0, run: 0, cower: 0, yaw: STREET.groups[group].x < 0 ? 0.9 : -0.9 });
   const pos = useRef(new THREE.Vector3(STREET.groups[group].x, 0, STREET.groups[group].z));
   const side = (index - 1) * 0.75;
   useFrame((_, delta) => {
@@ -27,10 +33,14 @@ function Person({ sim, group, index }: { sim: React.RefObject<BikeSim>; group: n
     const walking = dist > 0.15;
     const scared = g.state === "scared";
     const k = 1 - Math.exp(-(scared ? 5 : 2.2) * dt);
+    const moved = dist * k;
     pos.current.x += (tx - pos.current.x) * k;
     pos.current.z += (tz - pos.current.z) * k;
+    // short legs run where long ones still walk
+    const fast = moved / dt > 1.9;
+    a.run += ((fast ? 1 : 0) - a.run) * (1 - Math.exp(-6 * dt));
     if (walking) {
-      a.phase += dt * (scared ? 1.2 : 0.95);
+      a.phase += moved;
       a.yaw = Math.atan2(tx - pos.current.x, tz - pos.current.z);
     }
     const ease = 1 - Math.exp(-8 * dt);
@@ -42,25 +52,33 @@ function Person({ sim, group, index }: { sim: React.RefObject<BikeSim>; group: n
     fig.root.visible = g.state !== "safe" && g.state !== "gerrit";
     if (!fig.root.visible) return;
     fig.begin();
-    fig.clip(scared ? "run" : "walk", a.phase, a.walk);
+    fig.clip("walk", fig.steps("walk", a.phase), a.walk);
+    fig.clip("run", fig.steps("run", a.phase), a.walk * a.run);
     fig.blend((1 - a.walk) * (1 - a.cower), stand);
     fig.blend((1 - a.walk) * a.cower, cower);
   });
   return <primitive object={fig.root} />;
 }
 
-/** Where the rider touches the bicycle, in the bicycle's own frame (it points toward -Z). */
-const SADDLE = new THREE.Vector3(0, 1.04, 0.4);
-const CRANK = { y: 0.31, z: 0.2, r: 0.165, x: 0.11 };
-const GRIP = { x: 0.24, y: 1.08, z: -0.33 };
-const FEET: [THREE.Vector3, THREE.Vector3] = [new THREE.Vector3(), new THREE.Vector3()];
-const SEAT = new THREE.Vector3();
-const HAND = new THREE.Vector3();
-const POLE = new THREE.Vector3();
+/** Two canvas bags over the carrier, with their flaps. */
+function usePanniers() {
+  const g = useMemo(() => {
+    const parts = [kitBox(0.3, 0.02, 0.34, "#5a4a34", "cloth").translate(0, 0.755, 0.7)];
+    for (const x of [-1, 1]) {
+      parts.push(kitBox(0.1, 0.27, 0.36, "#6b5a3f", "cloth").translate(x * 0.165, 0.6, 0.7));
+      parts.push(kitBox(0.025, 0.15, 0.37, "#54452f", "cloth").translate(x * 0.222, 0.67, 0.7));
+      for (const z of [-0.09, 0.09]) parts.push(kitBox(0.012, 0.13, 0.03, "#33271b", "cloth").translate(x * 0.238, 0.63, 0.7 + z));
+    }
+    return mergeGeometries(parts)!;
+  }, []);
+  useEffect(() => () => g.dispose(), [g]);
+  return g;
+}
 
 /** A rider on an old Dutch bicycle: on the saddle, hands on the bars, feet going round on the pedals. */
 function Rider({ follow, scale = 1 }: { follow: (out: { x: number; z: number; v: number; lean: number }) => void; scale?: number }) {
   const bike = useModel("fiets");
+  const bags = usePanniers();
   const fig = useFigure("koerier", scale);
   const group = useRef<THREE.Group>(null);
   const state = useRef({ x: 0, z: 0, v: 0, lean: 0 });
@@ -70,28 +88,15 @@ function Rider({ follow, scale = 1 }: { follow: (out: { x: number; z: number; v:
     if (!g) return;
     follow(state.current);
     const s = state.current;
-    pedal.current += Math.min(delta, 0.05) * s.v * 2.2;
+    pedal.current += Math.min(delta, 0.05) * s.v * PEDAL;
     g.position.set(s.x, 0, s.z);
     g.rotation.set(0, -s.lean * 0.5, -s.lean * 0.22);
-    g.updateMatrixWorld(true);
-    fig.begin();
-    // the ankles ride a little above and behind the pedals, half a turn apart
-    FEET.forEach((foot, i) => {
-      const turn = pedal.current + i * Math.PI;
-      g.localToWorld(foot.set((i ? -1 : 1) * CRANK.x, CRANK.y + Math.cos(turn) * CRANK.r + 0.09, CRANK.z + Math.sin(turn) * CRANK.r + 0.06));
-    });
-    sit(fig, g.localToWorld(SEAT.copy(SADDLE)), FEET, 0.9);
-    for (const side of ["Left", "Right"] as const) {
-      const out = side === "Left" ? 1 : -1;
-      // the figure faces -Z, so its left hand is on the bar at -X
-      fig.reach("Arm", side, g.localToWorld(HAND.set(-out * GRIP.x, GRIP.y, GRIP.z)), fig.dir(out, -1, -0.3, POLE));
-      // knuckles over the grip
-      fig.turn(`${side}Hand`, fig.dir(1, 0, 0, POLE), 1.1);
-    }
+    cycle(fig, g, pedal.current);
   });
   return (
     <group ref={group}>
       <primitive object={bike} />
+      <mesh geometry={bags} material={MATERIALS.flat} castShadow />
       <primitive object={fig.root} rotation-y={Math.PI} />
     </group>
   );

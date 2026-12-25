@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useRim } from "@/components/canal/Figure";
 import { Post } from "@/components/canal/CanalGuards";
 import { Instanced, Model, place, preload, spotOnly, type ModelName } from "@/components/canal/Kit";
 import { rng } from "@/components/canal/layout";
-import { setWetRoofs } from "@/components/canal/materials";
+import { setPlace } from "@/components/canal/materials";
 import { useBeam } from "@/components/canal/Beam";
 import { Cards } from "@/components/canal/cards";
 import { TUNING } from "@/game/tuning";
@@ -161,7 +161,10 @@ function Lights({ sim }: { sim: React.RefObject<RoofSim> }) {
 
 export function RoofWorld({ sim }: { sim: React.RefObject<RoofSim> }) {
   useRim("#a9c6f2", 1.4, [0.5, 0.8, -0.6]);
-  useEffect(() => (setWetRoofs(1), () => setWetRoofs(0)), []);
+  useLayoutEffect(() => {
+    setPlace({ wet: 1 });
+    return () => setPlace();
+  }, []);
   return (
     <group>
       <Town />

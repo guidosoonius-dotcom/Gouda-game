@@ -1,0 +1,49 @@
+import * as THREE from "three";
+import type { Figure } from "./Figure";
+import { sit } from "./poses";
+
+/** Where a rider touches the bicycle (`fiets.glb`), in the bicycle's own frame (it points toward -Z). */
+const SADDLE = new THREE.Vector3(0, 1.04, 0.4);
+const CRANK = { y: 0.31, z: 0.2, r: 0.165, x: 0.11 };
+const GRIP = { x: 0.24, y: 1.08, z: -0.33 };
+const FEET: [THREE.Vector3, THREE.Vector3] = [new THREE.Vector3(), new THREE.Vector3()];
+const SEAT = new THREE.Vector3();
+const HAND = new THREE.Vector3();
+const POLE = new THREE.Vector3();
+const UPRIGHT: [THREE.Vector3, THREE.Vector3] = [new THREE.Vector3(), new THREE.Vector3()];
+
+/** How far the pedals turn for every metre ridden (radians). */
+export const PEDAL = 2.2;
+
+/**
+ * On an old Dutch bicycle: on the saddle, hands on the bars, feet going round on the pedals. The
+ * figure and the bicycle share `frame`, the figure turned half a turn (it looks toward +Z by itself).
+ */
+export function cycle(fig: Figure, frame: THREE.Object3D, turn: number, lean = 0.9) {
+  frame.updateMatrixWorld(true);
+  fig.begin();
+  // the ankles ride a little above and behind the pedals, half a turn apart
+  FEET.forEach((foot, i) => {
+    const a = turn + i * Math.PI;
+    frame.localToWorld(foot.set((i ? -1 : 1) * CRANK.x, CRANK.y + Math.cos(a) * CRANK.r + 0.09, CRANK.z + Math.sin(a) * CRANK.r + 0.06));
+  });
+  sit(fig, frame.localToWorld(SEAT.copy(SADDLE)), FEET, lean);
+  for (const side of ["Left", "Right"] as const) {
+    const out = side === "Left" ? 1 : -1;
+    // the figure faces -Z, so its left hand is on the bar at -X
+    fig.reach("Arm", side, frame.localToWorld(HAND.set(-out * GRIP.x, GRIP.y, GRIP.z)), fig.dir(out, -1, -0.3, POLE));
+    // knuckles over the grip
+    fig.turn(`${side}Hand`, fig.dir(1, 0, 0, POLE), 1.1);
+  }
+}
+
+/** Someone on the luggage carrier behind the rider: upright, knees apart, hands on the saddle or around the rider. */
+export function pillion(fig: Figure, frame: THREE.Object3D) {
+  fig.begin();
+  UPRIGHT.forEach((foot, i) => frame.localToWorld(foot.set((i ? -1 : 1) * 0.24, 0.42, 0.72)));
+  sit(fig, frame.localToWorld(SEAT.set(0, 0.9, 0.86)), UPRIGHT, 0.15);
+  for (const side of ["Left", "Right"] as const) {
+    const out = side === "Left" ? 1 : -1;
+    fig.reach("Arm", side, frame.localToWorld(HAND.set(-out * 0.13, 1.12, 0.52)), fig.dir(out, -1, -0.3, POLE));
+  }
+}
