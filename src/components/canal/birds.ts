@@ -18,6 +18,8 @@ const SWANS = [
 const EDGE = COURSE.halfWidth - 0.5;
 /** This far from the middle of the boat (m) a drake, a duck or a swan is clear of the oars, once it swims alongside. */
 const CLEAR = [3.25, 3.25, 3.45];
+/** And this far from one another (m). */
+const ROOM = [0.8, 0.8, 1.6];
 /** They see the boat coming from this far (m), and come back when it is this far past. */
 const SIGHT = 12;
 const PAST = 3;
@@ -50,6 +52,12 @@ export function stepBirds(birds: Bird[], s: { x: number; z: number }, t: number,
       ax = d.side * 4 * Math.min(1, short / 0.8); // home can wait
       if (ahead > 0) az -= 1.2 * Math.min(1, short);
     } else d.side = 0;
+    // not on top of one another: one hangs back, the other goes ahead
+    for (const o of birds) {
+      const room = (ROOM[d.kind] + ROOM[o.kind]) / 2;
+      const apart = Math.hypot(d.x - o.x, d.z - o.z);
+      if (o !== d && apart < room) az += Math.sign(d.z - o.z || d.seed - o.seed) * 5 * (1 - apart / room);
+    }
     const damp = Math.exp(-(d.side && !short ? 3 : 1.4) * dt); // (clear: it brakes)
     d.vx = (d.vx + ax * dt) * damp;
     d.vz = (d.vz + az * dt) * damp;
@@ -61,7 +69,8 @@ export function stepBirds(birds: Bird[], s: { x: number; z: number }, t: number,
     if (d.side || speed > 0.06) {
       // the beak (model +Z) turns toward where the bird swims, the short way round; clear of the boat it swims
       // along with it, so that no tail lies under an oar and no beak in the quay
-      const want = d.side ? Math.atan2(d.side * Math.min(1, short / 0.8), -0.6) : Math.atan2(d.vx, d.vz);
+      const own = 0.18 * Math.sin(t * 0.8 + d.seed * 2.3);
+      const want = d.side ? Math.atan2(d.side * Math.min(1, short / 0.8), -0.6) + own : Math.atan2(d.vx, d.vz);
       const diff = Math.atan2(Math.sin(want - d.yaw), Math.cos(want - d.yaw));
       d.yaw += diff * (1 - Math.exp(-3 * dt));
     }

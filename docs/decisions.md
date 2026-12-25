@@ -668,7 +668,8 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
   zonder winkel.
 - **De zwanen** zwommen zo dicht langs de boot dat een riem over hun rug ging. Vogels zien de boot nu op 12 meter
   aankomen, maken ruimte, zo nodig naar de overkant, en zwemmen dan met de boot mee: dwars op de boot lag hun staart
-  nog steeds onder het blad (`canal/birds.ts`; `tests/birds.test.ts` vaart alle koersen na en telt het hele lijf).
+  nog steeds onder het blad. Ze houden ook onderling afstand, elk met een eigen koersje; anders lijken twee zwanen
+  stempels (`canal/birds.ts`; `tests/birds.test.ts` vaart alle koersen na en telt het hele lijf).
 - **Minder beweging** maakte de lichtflits van een inslag niet zachter. Nu blijft er een kwart van over.
 - **De rit hield midden op de weg op.** Je zag de molen, het doel van de hele rit, aan het eind niet eens: het beeld keek
   recht op de keien. Nu loopt het paard na de finish vanzelf het erf op (`ride/arrive.ts`, getest), zakt de camera naar

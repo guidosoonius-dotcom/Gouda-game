@@ -33,6 +33,18 @@ describe("ducks and swans", () => {
     for (const v of [0.8, 1.6, 2.4, 3.2]) for (const x of [-4, -3.2, -2.4, -1.6, -0.8, 0, 0.8, 1.6, 2.4, 3.2, 4]) expect(hits(x, v), `x ${x}, ${v} m/s`).toBe(0);
   });
 
+  it("do not swim through one another", () => {
+    for (const x of [-1.6, 0, 1.2, 2.4]) {
+      const birds = createBirds();
+      for (let t = 0; t < 90; t += 1 / 30) {
+        stepBirds(birds, { x, z: -t * 1.8 }, t, 1 / 30);
+        birds.forEach((a, i) => birds.slice(i + 1).forEach((b) => {
+          if (Math.hypot(a.x - b.x, a.z - b.z) < (a.kind === 2 && b.kind === 2 ? 1 : 0.4)) expect.fail(`x ${x}: ${i} and another meet at ${t.toFixed(1)} s`);
+        }));
+      }
+    }
+  });
+
   it("go back to their own spot afterwards", () => {
     const birds = createBirds();
     for (let t = 0; t < 90; t += 1 / 30) stepBirds(birds, { x: 0, z: -t * 2 }, t, 1 / 30);
