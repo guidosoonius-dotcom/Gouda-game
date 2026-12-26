@@ -136,7 +136,7 @@ export function CanalGame() {
 
       <Cinema grain={0.1} />
       <div ref={dark} className="pointer-events-none absolute inset-0 bg-night opacity-0" />
-      <PauseLayer active={phase === "play" || phase === "caught" || phase === "sail"} title="Nachtvaart bij het Verlaat" onRestart={start} />
+      <PauseLayer active={phase === "play" || phase === "caught" || phase === "sail"} title="Nachtvaart naar de Havensluis" onRestart={start} />
       {(phase === "play" || phase === "caught") && (
         <CanalHud hud={hud} onDown={down} onUp={up} onStill={oneButton ? (on) => void (input.current.still = on) : undefined} />
       )}
@@ -149,7 +149,7 @@ export function CanalGame() {
             key={phase}
             earned={phase === "done" ? { id: 4, got: canalStars(outcome) } : undefined}
             label={phase === "intro" ? "Oktober 1944 · 19:45" : "Op de Hollandse IJssel"}
-            title={phase === "intro" ? <>Nachtvaart <span className="italic text-ochre">bij het Verlaat</span></> : ENDINGS[outcome].title}
+            title={phase === "intro" ? <>Nachtvaart <span className="italic text-ochre">naar de Havensluis</span></> : ENDINGS[outcome].title}
             main={phase === "intro" ? { label: "AFVAREN", onClick: start } : { label: "LEES DE KRANT", onClick: () => (sfx.paper(), advance()) }}
             other={phase === "intro" ? { label: "TERUG NAAR HET DOSSIER", onClick: () => go("dossier") } : { label: "NOG EEN KEER VAREN", onClick: start }}
           >

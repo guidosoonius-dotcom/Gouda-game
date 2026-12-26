@@ -605,6 +605,9 @@ sluis en ligt erachter open water in het maanlicht.
   ‘minder beweging’ valt het weg. De sluiswachter is verzonnen; de krant beweert niets over hem.
 - De bronnen verschillen over het jaar van de dam (1954 of 1957). Dat staat bij het feit.
 
+**De titel van hoofdstuk 4 (26 december 2026).** "Nachtvaart bij het Verlaat" kon naar een andere sluis wijzen. Het hele hoofdstuk
+speelt in de haven, tot aan de Havensluis. Het heet nu "Nachtvaart naar de Havensluis", zoals de sluis ook op de kaart en in de feiten heet.
+
 ## Moeilijkheid gemeten met gesimuleerde spelers (25 december 2026)
 `tests/players.ts` speelt elk 3D-spel als beginner, gemiddelde, goede speler en als iemand die niet oplet
 (reactietijd, ongelijk ritme, vergissingen). `tests/players.test.ts` legt de grenzen vast. Het zijn geen mensen: de
@@ -851,8 +854,6 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
 - Blaeu-kaart: pin-posities zijn op het oog geplaatst. Georefereren met controlepunten in M8.
 - Alle vier de 3D-spellen zijn op gesimuleerde spelers afgesteld, niet op mensen. Speeltest.
-- Nachtvaart heet ‘bij het Verlaat’, maar de tocht gaat naar de Havensluis. Het Amsterdams Verlaat ligt ongeveer
-  780 m verderop (402 + 382 m volgens Wikipedia). Titel aanpassen?
 - Bloom, omgevingsschaduw over het hele beeld en een echte spiegel (zoals in de dronegame): alleen met een instelling voor snelle
   telefoons, en dan moet regel 4 mee veranderen.
 - Krant in productie: achterhouden (nu) of het hoofdstuk pas vrijgeven als alles geverifieerd is?

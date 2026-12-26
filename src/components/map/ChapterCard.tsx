@@ -12,7 +12,7 @@ function Field({ label, value, accent }: { label: string; value: React.ReactNode
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       <span className="label text-[length:calc(11px*var(--ts,1))] tracking-[0.16em] text-[#625e54]">{label}</span>
-      <span className={`break-words font-type leading-tight text-[length:calc(13.5px*var(--ts,1))] ${accent ? "text-wax" : ""}`}>{value}</span>
+      <span className={`hyphens-auto break-words font-type leading-tight text-[length:calc(13.5px*var(--ts,1))] ${accent ? "text-wax" : ""}`}>{value}</span>
     </div>
   );
 }

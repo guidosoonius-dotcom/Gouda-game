@@ -369,7 +369,7 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     id: 4,
-    title: "Nachtvaart bij het Verlaat",
+    title: "Nachtvaart naar de Havensluis",
     date: "OKTOBER 1944",
     dateShort: "okt. 1944",
     time: "19:45 uur",

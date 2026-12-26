@@ -93,7 +93,7 @@ Kleurtokens v1 blijven geldig (`night-slate #14181D`, `canal-deep #1C252C`, `par
 - **Spiegel:** het tehuis, de ontruiming en de bewoners [alle namen, datum en aantallen te
   verifiëren via Joods Monument]. De brief: wat ermee gebeurde [fictie, als zodanig gelabeld].
 
-### 4 · Nachtvaart bij het Verlaat — oktober 1944
+### 4 · Nachtvaart naar de Havensluis — oktober 1944
 - **Locatie:** Havensluis. **Anker:** [de sluisdeuren].
 - **Spel (3D):** *Nachtvaart*, roeien en verstoppen (zie §5.2).
 - **Dilemma:** Marie's broer (17) is opgeroepen voor de Arbeitseinsatz en wil mee. A: *Neem hem
