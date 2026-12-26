@@ -14,6 +14,7 @@ import { wagonSound } from "@/lib/wagonSound";
 import { TUNING } from "@/game/tuning";
 import { LOAD_TOP, ROAD, surfaceAt, type RideSim } from "./sim";
 import { lead } from "./arrive";
+import { whom } from "./closeUp";
 import { Horse, type HorseState } from "./Horse";
 import { Reins } from "./reins";
 import { Breath, Splash } from "./RideFx";
@@ -22,6 +23,7 @@ import { Wheels, WHEELS } from "./Wheels";
 /** The driver on the seat across the front of the box, feet on the board before it (`build_lamoen.py`): hips, ankles, wrists. */
 const SEAT = { hip: [1.97, 0.19], foot: [0.17, 1.533, 0.817], hand: [0.14, 2.14, 0.62] } as const;
 const PALM = new THREE.Vector3(0, -0.02, 0.075);
+const UP = new THREE.Vector3(0, 1, 0);
 /** The load, 48 sacks: rows across the box, highest at the back, so from behind you see who holds the reins. */
 const ROWS = [5, 5, 4, 4, 3, 3];
 const BOX = { x: 0.42, back: -2.55, step: 0.47, floor: 1.0, layer: 0.255 };
@@ -72,6 +74,7 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
   const drop = useRef<number[]>([]);
   const landed = useMemo<Spot[]>(() => [], []);
   const lean = useRef(0);
+  const look = useRef({ round: 0, down: 0 });
   const sack = useMemo(() => {
     let mesh: THREE.Mesh | undefined;
     zak.traverse((o) => (o as THREE.Mesh).isMesh && !mesh && (mesh = o as THREE.Mesh));
@@ -159,6 +162,17 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
     g.localToWorld(seat.hip.set(-bedRoll * 0.6, SEAT.hip[0] + bedY, SEAT.hip[1]));
     seat.feet.forEach((f, i) => g.localToWorld(f.set((i ? -1 : 1) * SEAT.foot[0], SEAT.foot[1] + bedY * 0.8, SEAT.foot[2])));
     sit(fig, seat.hip, seat.feet, 0.24 + rattle * 1.5 + (s.v / TUNING.ride.trot) * 0.08 - held * 0.2);
+    // he looks at whoever it is about, or at the road
+    const [eye, to] = [look.current, seat.at];
+    const sees = whom(s, to);
+    fig.at("Head", seat.pole);
+    const [far, below] = [Math.hypot(to.x - seat.pole.x, to.z - seat.pole.z), seat.pole.y - to.y];
+    const round = sees ? THREE.MathUtils.clamp(Math.atan2(to.sub(seat.pole).dot(fig.dir(1, 0, 0, seat.pole)), to.dot(fig.dir(0, 0, 1, seat.pole))), -1.4, 1.4) : 0;
+    eye.round += (round - eye.round) * (1 - Math.exp(-4.5 * dt));
+    eye.down += ((sees ? Math.min(0.5, Math.atan2(below, far) * 0.75) : 0) - eye.down) * (1 - Math.exp(-4.5 * dt));
+    fig.turn("Spine02", UP, eye.round * 0.3);
+    fig.turn("Head", UP, eye.round * 0.6);
+    fig.turn("Head", fig.dir(Math.cos(eye.round), 0, -Math.sin(eye.round), seat.pole), eye.down);
     ([[1, "Left"], [-1, "Right"]] as const).forEach(([out, side], i) => {
       const give = (s.v / TUNING.ride.trot) * 0.05 + rattle * 0.8 - held * 0.15;
       const hand = seat.hand.set(out * SEAT.hand[0], SEAT.hand[1] + bedY + held * 0.05, SEAT.hand[2] + give);

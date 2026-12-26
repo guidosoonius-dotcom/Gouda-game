@@ -33,15 +33,19 @@ export const taker = (x: number, z: number): Taker => ({ x, z, yaw: Math.PI, gon
 const smooth = (k: number) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
 const round = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
-/** Walks toward a place, `far` m off or less is there; looks where they go, and once there at `eye`. */
+/** Walks toward a place; looks where they go, and once there at `eye`. Whoever has to turn round does that first. */
 export function walkTo(me: Taker, to: { x: number; z: number }, eye: { x: number; z: number }, pace: number, dt: number): boolean {
   const far = Math.hypot(to.x - me.x, to.z - me.z);
-  const step = Math.min(far, pace * dt);
-  if (far > 0.05) (me.x += ((to.x - me.x) / far) * step), (me.z += ((to.z - me.z) / far) * step), (me.gone += step);
   const going = far > 0.12;
+  const off = round((going ? Math.atan2(to.x - me.x, to.z - me.z) : Math.atan2(eye.x - me.x, eye.z - me.z)) - me.yaw);
+  // slower with a sack on the shoulder, as they walk slower with it
+  const turn = Math.sign(off) * Math.min(Math.abs(off) * (1 - Math.exp(-(going ? 6 : 4) * dt)), pace * T.turn * dt);
+  me.yaw += turn;
+  const step = Math.min(far, pace * dt * (going ? Math.max(0, Math.cos(off)) : 1));
+  if (far > 0.05) (me.x += ((to.x - me.x) / far) * step), (me.z += ((to.z - me.z) / far) * step);
+  // the feet go along with a turn too
+  me.gone += (far > 0.05 ? step : 0) + (going ? Math.abs(turn) * 0.2 : 0);
   me.walk += ((going ? 1 : 0) - me.walk) * (1 - Math.exp(-7 * dt));
-  const want = going ? Math.atan2(to.x - me.x, to.z - me.z) : Math.atan2(eye.x - me.x, eye.z - me.z);
-  me.yaw += round(want - me.yaw) * (1 - Math.exp(-(going ? 6 : 4) * dt));
   return !going;
 }
 
@@ -73,3 +77,47 @@ export const height = (k: number) => 1 - k * k;
 /** How far it is from the road to the shoulder, and from the shoulder into the cart. */
 export const raised = (me: Taker) => smooth(me.up);
 export const stowed = (me: Taker) => smooth(me.laid);
+
+/** Which way a sack lies on the road (rad), and half its thickness (m): in his arms it goes by its middle. */
+export const LIES = Math.PI / 2 + 0.18;
+export const HALF = 0.16;
+/** Its middle on his shoulder, in metres to his right, up and ahead; and the point it swings around on the way there and off again. */
+const SHOULDER = { right: 0.24, up: 1.55, ahead: -0.02 };
+const AROUND = { right: 0.82, up: 0.96, ahead: 0.54 };
+/** On his shoulder its inner edge is up, against his neck, and so is its front end, a little (rad). */
+const TIP = -0.75;
+const NOSE = 0.1;
+
+export interface Lie {
+  x: number;
+  y: number;
+  z: number;
+  /** Which way its length lies, how far it is tipped about its length, and how far its front end is up. */
+  yaw: number;
+  tip: number;
+  nose: number;
+}
+
+/**
+ * The sack from the road to his shoulder, on it, and into the cart. It swings around his right side: straight up, it would
+ * go through his head.
+ */
+export function held(me: Taker, g: Gift, out: Lie): Lie {
+  const laid = stowed(me);
+  // how far it is from his shoulder, toward the cart or toward the road
+  const k = laid || 1 - raised(me);
+  const [x, y, z, yaw] = laid ? [CART.x - 0.03, 0.69 + HALF, CART.z - 0.2, CART.yaw] : [g.x, HALF, g.z, Math.sign(ROAD.askers[g.who].x) * LIES];
+  const [a, b, c] = [(1 - k) * (1 - k), 2 * k * (1 - k), k * k];
+  const [sin, cos] = [Math.sin(me.yaw), Math.cos(me.yaw)];
+  const right = a * SHOULDER.right + b * AROUND.right;
+  const ahead = a * SHOULDER.ahead + b * AROUND.ahead;
+  out.x = (a + b) * me.x - cos * right + sin * ahead + c * x;
+  out.y = a * SHOULDER.up + b * AROUND.up + c * y;
+  out.z = (a + b) * me.z + sin * right + cos * ahead + c * z;
+  // along the way he goes, from across it
+  const along = me.yaw + Math.PI / 2;
+  out.yaw = along + round(yaw - along) * k;
+  out.tip = TIP * (1 - k * k);
+  out.nose = NOSE * (1 - k);
+  return out;
+}

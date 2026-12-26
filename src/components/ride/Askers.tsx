@@ -10,7 +10,7 @@ import { useModel } from "@/components/canal/Kit";
 import { before, wrist } from "@/components/canal/poses";
 import { TUNING } from "@/game/tuning";
 import { people } from "./closeUp";
-import { BESIDE, CART, fall, goAhead, height, raised, stowed, take, taker, walkTo, type Taker } from "./gift";
+import { BESIDE, CART, fall, goAhead, HALF, height, held, LIES, raised, stowed, take, taker, walkTo, type Lie, type Taker } from "./gift";
 import { GIVEN, SLOTS } from "./RideCart";
 import { SUNLIT } from "./RidePassers";
 import { ROAD, type RideSim } from "./sim";
@@ -24,10 +24,21 @@ const SHAFT = { x: 0.6, y: 1.36, z: -2.72 };
 const LOOKS_UP = 2.4;
 
 const HANDS: [Side, number][] = [["Left", 1], ["Right", -1]];
+const grip = (...points: [number, number, number][]) => new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)));
+/**
+ * His hands on a sack, in metres from its middle (along it, up through it, toward him): on top as he bends over it, round
+ * the near edge, under it, and there on his shoulder.
+ */
+const GRIPS: Record<Side, THREE.CatmullRomCurve3> = {
+  Left: grip([-0.2, 0.12, 0.14], [-0.24, 0.02, 0.28], [-0.27, -0.13, 0.18], [-0.34, -0.12, 0.08]),
+  Right: grip([0.2, 0.12, 0.14], [0.2, 0.02, 0.28], [0.05, -0.17, 0.1], [-0.2, -0.17, -0.12]),
+};
+const LIE: Lie = { x: 0, y: 0, z: 0, yaw: 0, tip: 0, nose: 0 };
 const A = new THREE.Vector3();
 const B = new THREE.Vector3();
 const AXIS = new THREE.Vector3();
 const POLE = new THREE.Vector3();
+const ELBOW = new THREE.Vector3();
 const Q = new THREE.Quaternion();
 const R = new THREE.Quaternion();
 const E = new THREE.Euler();
@@ -50,12 +61,26 @@ function bend(f: Figure, sack: THREE.Vector3, knees: boolean, look: number) {
   }
 }
 
-/** One hand on the sack on his right shoulder, and his head out of its way. */
-function shoulder(f: Figure, sack: THREE.Vector3) {
-  f.dir(0, 0, 1, AXIS);
-  f.turn("Spine02", AXIS, -0.09);
-  f.turn("Head", AXIS, -0.2);
-  f.reach("Arm", "Right", A.copy(sack).add(f.dir(-0.35, 0.3, 0.9, B).multiplyScalar(0.36)), f.dir(-1, 0.1, 0.5, POLE));
+/** How a sack lies, as a rotation. */
+const turned = (lie: Lie, out: THREE.Quaternion) => out.setFromEuler(E.set(lie.tip, lie.yaw, lie.nose, "YZX"));
+
+/**
+ * A sack goes up to his right shoulder (`k`: 0 to 1) and into the cart: his hands on it as far as they `hold` it, his body
+ * the other way, his head out of its way.
+ */
+function shoulder(f: Figure, lie: Lie, k: number, hold: Record<Side, number>) {
+  f.turn("Spine02", f.dir(0, 1, 0, AXIS), -0.35 * Math.sin(k * Math.PI));
+  f.turn("Spine02", f.dir(0, 0, 1, AXIS), -0.12 * k - 0.16 * Math.sin(k * Math.PI));
+  f.turn("Head", AXIS, -0.22 * k);
+  turned(lie, Q);
+  for (const [side, out] of HANDS) {
+    if (hold[side] < 0.01) continue;
+    GRIPS[side].getPoint(k, A).applyQuaternion(Q).add(B.set(lie.x, lie.y, lie.z));
+    // a hand that lets go returns to where it hung
+    A.lerp(f.at(`${side}Hand`, B), 1 - hold[side]);
+    f.dir(out, -0.8, 0.1, POLE).lerp(f.at(`${side}ForeArm`, B).sub(f.at(`${side}Arm`, ELBOW)).normalize(), 1 - hold[side]);
+    f.reach("Arm", side, A, POLE);
+  }
 }
 
 /** She leans on the shaft of the wagon, her right hand on the wood, the other holding her coat shut. */
@@ -87,17 +112,10 @@ function Sacks({ sim, takers }: { sim: SimRef; takers: Taker[] }) {
       const k = fall(g);
       A.set(g.from.x + (g.x - g.from.x) * k, g.from.y * height(k), g.from.z + (g.z - g.from.z) * k);
       // it rolls over the board, and lies along the road
-      R.setFromEuler(E.set(0, side * k * (Math.PI / 2 + 0.18), -side * k * 2 * Math.PI, "YZX"));
-      const [up, laid] = [raised(me), stowed(me)];
-      if (up) {
-        // over his right shoulder, its length the way he goes; and from there into the cart
-        const [sin, cos] = [Math.sin(me.yaw), Math.cos(me.yaw)];
-        A.lerp(B.set(me.x - cos * 0.2 - sin * 0.05, 1.42, me.z + sin * 0.2 - cos * 0.05), up);
-        R.slerp(Q.setFromEuler(E.set(0, me.yaw + Math.PI / 2, 0.1, "YZX")), up);
-        A.lerp(B.set(CART.x - 0.03, 0.69, CART.z - 0.2), laid);
-        R.slerp(Q.setFromEuler(E.set(0, CART.yaw, 0)), laid);
-        A.y += Math.sin(up * Math.PI) * 0.12 + Math.sin(laid * Math.PI) * 0.16;
-      }
+      R.setFromEuler(E.set(0, side * k * LIES, -side * k * 2 * Math.PI, "YZX"));
+      const up = raised(me);
+      // over his right shoulder, its length the way he goes; and from there into the cart
+      if (up) turned(held(me, g, LIE), R), A.set(LIE.x, LIE.y, LIE.z).sub(B.set(0, HALF, 0).applyQuaternion(R));
       spots[who] = [g.x, g.z, 0.8, 1.15, 0.7 * k * k * (1 - Math.min(1, up * 3)), 0.4];
       ref.current!.setMatrixAt(who, M.compose(A, R, ONE));
     });
@@ -149,8 +167,9 @@ function Asker({ sim, index, name, me, leader, dx = 0, dz = 0 }: { sim: SimRef; 
     const [up, laid] = [raised(me), stowed(me)];
     if (!up || laid === 1) return;
     fig.root.updateMatrixWorld(true);
-    sack.copy(fig.at("RightArm", A)).y += 0.1;
-    if (up > 0.5) shoulder(fig, sack);
+    // on his way one hand is enough; and they come off it as it lies down
+    const hold = 1 - Math.max(0, laid - 0.6) / 0.4;
+    shoulder(fig, held(me, g, LIE), up * (1 - laid), { Left: Math.min(hold, 1 - me.walk), Right: hold });
     if (laid) fig.turn("Spine02", fig.dir(1, 0, 0, AXIS), 0.5 * Math.sin(laid * Math.PI));
   });
   return <primitive object={fig.root} />;

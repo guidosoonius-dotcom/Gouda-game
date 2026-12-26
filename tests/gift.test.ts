@@ -1,5 +1,6 @@
+import { Euler, Quaternion, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import { BESIDE, CART, take, taker, type Taker } from "@/components/ride/gift";
+import { BESIDE, CART, held, raised, stowed, take, taker, type Lie, type Taker } from "@/components/ride/gift";
 import { createRide, resolveAsk, ROAD, stepRide, type RideSim } from "@/components/ride/sim";
 import { TUNING } from "@/game/tuning";
 
@@ -46,6 +47,32 @@ describe("een zak weggeven", () => {
         expect(room).toBeGreaterThan(T.cartHalfWidth + 0.35);
         expect(Math.abs(woman.me.x - woman.s.gifts[0].x)).toBeLessThan(0.75);
       }
+  });
+
+  it("de man tilt hem om zijn hoofd heen, en nergens met een ruk", () => {
+    const lie: Lie = { x: 0, y: 0, z: 0, yaw: 0, tip: 0, nose: 0 };
+    const [turned, before, middle, head] = [new Quaternion(), new Quaternion(), new Vector3(), new Vector3()];
+    let [clear, step, twist, seen] = [9, 0, 0, 0];
+    ride(0, true, 0.1, 60, 9, (s, me) => {
+      if (!me.up || me.laid === 1) return;
+      const was = middle.clone();
+      held(me, s.gifts[0], lie);
+      middle.set(lie.x, lie.y, lie.z);
+      before.copy(turned);
+      turned.setFromEuler(new Euler(lie.tip, lie.yaw, lie.nose, "YZX"));
+      if (seen++) (step = Math.max(step, middle.distanceTo(was) * 60)), (twist = Math.max(twist, turned.angleTo(before) * 60));
+      // his head as the figure has it (measured): bent over the sack at first, upright once it lies on his shoulder
+      const k = raised(me) * (1 - stowed(me));
+      const [right, ahead] = [0.08 - 0.09 * k, 0.31 - 0.17 * k];
+      head.set(me.x - Math.cos(me.yaw) * right + Math.sin(me.yaw) * ahead, 1.09 + 0.35 * k, me.z + Math.sin(me.yaw) * right + Math.cos(me.yaw) * ahead);
+      head.sub(middle).applyQuaternion(turned.clone().invert());
+      clear = Math.min(clear, Math.hypot(Math.max(0, Math.abs(head.x) - 0.45), Math.max(0, Math.abs(head.y) - 0.16), Math.max(0, Math.abs(head.z) - 0.25)));
+    });
+    expect(seen).toBeGreaterThan(200);
+    // from the middle of his head: his cap may touch it, his face stays free (and the corners of a sack are round)
+    expect(clear).toBeGreaterThan(0.05);
+    expect(step).toBeLessThan(5.5);
+    expect(twist).toBeLessThan(6);
   });
 
   it("de zak ligt naast de wagen als hij wegrijdt, ook als je meteen antwoordt", () => {

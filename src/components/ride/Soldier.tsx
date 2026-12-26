@@ -72,6 +72,7 @@ export function Soldier({ sim, barrier }: { sim: SimRef; barrier: React.RefObjec
     const was = { x: me.x, z: me.z };
     if (far > 1e-4) (me.x += ((gx - me.x) / far) * step), (me.z += ((gz - me.z) / far) * step);
     if (Math.abs(me.z - s.z - 1) < 4) me.x = Math.max(me.x, s.x + CLEAR);
+    Object.assign(people.guard, { x: me.x, z: me.z });
     const went = Math.hypot(me.x - was.x, me.z - was.z);
     me.pace += (went / Math.max(dt, 1e-3) - me.pace) * ease(8);
     const stretch = fig.stretch("walk", me.pace);

@@ -12,11 +12,11 @@ export type RidePhase = "intro" | "play" | "ask0" | "ask1" | "control" | "counte
 
 const ASKS = [
   {
-    lines: ["Een man met een lege handkar loopt naast het paard mee. Hij komt uit Rotterdam en is al drie dagen onderweg. Het meisje naast hem kijkt alleen naar de zakken."],
+    lines: ["Een man laat zijn lege handkar staan en loopt op de wagen af. Hij komt uit Rotterdam en is al drie dagen onderweg. Het meisje naast hem kijkt alleen naar de zakken."],
     quote: "‘Eén zak maar. U heeft er zoveel.’",
   },
   {
-    lines: ["Bij een hek staat een vrouw alleen. Haar enkels zijn dik van het water. Ze zegt eerst niets en houdt zich vast aan de wagen."],
+    lines: ["In de berm staat een vrouw alleen. Haar enkels zijn dik van het water. Ze zegt eerst niets en houdt zich vast aan de wagen."],
     quote: "‘Ik heb niemand meer die voor me haalt.’",
   },
 ];

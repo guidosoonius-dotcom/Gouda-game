@@ -223,13 +223,13 @@ export const TUNING = {
     halt: 2.6,
     /** A sack given away (`ride/gift.ts`): it falls in `fall` s to `beside` m from the middle of the wagon, `behind` m behind
      *  the driver; the horse sets off after `wait` s. They come for it at `hurry` m/s, bend down in `bend` s, the man has
-     *  it on his shoulder in `lift` s, carries it at `carry` m/s and lays it in his cart in `lay` s. What is said about
-     *  the answer stays on the screen for `say` s. */
-    gift: { fall: 0.6, wait: 1.15, beside: 1.95, behind: -0.7, hurry: 1.9, bend: 0.45, lift: 0.7, carry: 1.2, lay: 0.6, say: 5 },
+     *  it on his shoulder in `lift` s, carries it at `carry` m/s and lays it in his cart in `lay` s. They turn round at
+     *  `turn` rad/s for every m/s they walk. What is said about the answer stays on the screen for `say` s. */
+    gift: { fall: 0.6, wait: 1.15, beside: 1.95, behind: -0.7, hurry: 1.9, bend: 0.45, lift: 0.95, carry: 1.2, lay: 0.8, turn: 3, say: 5 },
     /** While somebody asks, or the soldier counts, the camera comes down to them in `down` s. After a gift it draws back over
      *  the load in `back` s and looks at the sack until `hold` s after the answer, after the count until `verdict` s; then it
-     *  goes up again in `up` s. It goes along (`follow`, 1/s) with whoever walks. */
-    close: { down: 1.6, back: 1.6, hold: 2.1, verdict: 1.2, up: 1.9, follow: 5 },
+     *  goes up again in `up` s. It goes along (`follow`, 1/s) with whoever walks. The driver watches the sack for `watch` s. */
+    close: { watch: 1.3, down: 1.6, back: 1.6, hold: 2.15, verdict: 1.2, up: 1.9, follow: 5 },
     /** After the finish the horse walks into the yard of the mill by itself (`ride/arrive.ts`), in one bend to
      *  `stop` (x, z): first `straight` m on, at the end `last` m straight at the doors, `turn` radians from the
      *  road. At `walk` m/s, braking over the last metres (`brake`, 1/s). The camera comes down in `down` s; the

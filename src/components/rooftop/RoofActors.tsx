@@ -32,6 +32,9 @@ const runner = (): Runner => ({ group: null, y: ridgeAt(0), air: 0, phase: 0, ru
 const FLAT_DZ = 0.5;
 /** Feet on the ridge tiles, not in them. */
 const SOLE = 0.06;
+/** Who crouches on the far side of a chimney drops off the left edge of a narrow screen: the view turns that way (m to
+ *  the left at the point it looks at, for every metre they are aside). With Kees along, and he keeps farther aside, more. */
+const ASIDE = { alone: 1.6, kees: 2.3, behind: 0.9 };
 
 const WIDE = process.env.NODE_ENV !== "production" && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("cam") === "wide";
 
@@ -123,6 +126,8 @@ export function RoofActors({ sim }: { sim: React.RefObject<RoofSim> }) {
     cam.y += (over + 5.2 - cam.y) * ease;
     look.current.x += (s.x + 7 - look.current.x) * ease;
     look.current.y += (ridge + 0.3 - look.current.y) * ease;
+    const aside = Math.max(0, -a.current.hide.z) * (s.kees ? ASIDE.kees : ASIDE.alone) + (s.kees ? ASIDE.behind : 0);
+    look.current.z += (RIDGE_Z - aside - look.current.z) * ease;
     // the opening: close behind the courier at the chimney, with the towers and the church ahead
     const up = crane(s.status === "ready", dt);
     const drift = Math.sin(performance.now() / 4600) * 0.3;

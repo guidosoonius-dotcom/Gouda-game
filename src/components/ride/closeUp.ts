@@ -21,7 +21,7 @@ const COUNT = ROAD.askers.length;
  * behind her; the soldier along the load, with the driver who waits above him and the closed barrier ahead.
  */
 const VIEWS: readonly { eye: P; at: P }[] = [
-  { eye: [-0.36, 3.2, 1.35], at: [1.73, 0.45, -2.8] },
+  { eye: [-0.7, 3.5, 2.9], at: [1.4, 0.5, -2.8] },
   { eye: [1.05, 2.35, 0.35], at: [0.86, 0.85, -2.9] },
   { eye: [2.85, 1.85, 4.5], at: [1.36, 1.3, 0.3] },
 ];
@@ -38,7 +38,17 @@ export interface CloseUp {
 }
 export const closeUp = (): CloseUp => ({ who: -1, near: 0, back: 0, ago: 0, pan: 0 });
 /** Whom the camera goes along with (`Askers.tsx` and `Soldier.tsx` keep this): the man and the woman across the road, the soldier along the load. */
-export const people = { askers: ROAD.askers.map((a): number => a.x), along: 0 };
+export const people = { askers: ROAD.askers.map((a): number => a.x), along: 0, guard: { x: 0, z: 0 } };
+
+/** Whom the driver looks at: whoever asks, the sack that goes over the side, the soldier who counts. False: at the road. */
+export function whom(s: RideSim, out: Point): boolean {
+  const g = s.gifts[s.gifts.length - 1];
+  if (s.status === "ask") out.set(people.askers[s.asking], 1.5, s.z + BESIDE[s.asking].z);
+  else if (s.status === "control") out.set(people.guard.x, 1.5, people.guard.z);
+  else if (g && g.t < T.watch) out.set(g.x, 0.4, g.z);
+  else return false;
+  return true;
+}
 
 const smooth = (k: number) => k * k * k * (k * (6 * k - 15) + 10);
 const clamp = (k: number) => Math.min(1, Math.max(0, k));

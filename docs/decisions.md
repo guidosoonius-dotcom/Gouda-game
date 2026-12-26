@@ -788,6 +788,9 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
   je houdt het raam open voor Kees en laat je zakken, het klapt dicht, en het zoeklicht vindt een leeg dak. Te laat: zwart, en dan
   de steeg, waar je op de achterdeur bonst tot er licht beweegt. Een tik slaat het over; bij ‘minder beweging’ staat het laatste
   beeld er meteen. Het dakraam is verduisterd, zoals in november 1942 moest: tot het gordijn opengaat zie je alleen een kier.
+- **Kees blijft in beeld.** Aan de donkere kant van een schoorsteen viel Kees op een staand scherm links buiten beeld (bij de eerste
+  twee helemaal), en de koerier zat tegen de rand. De camera draait nu mee met wie opzij kruipt, met Kees erbij iets verder
+  (`ASIDE` in `RoofActors.tsx`). Gemeten op 390×844 en op een smalle telefoon van 360×840: allebei steeds minstens 7% van de rand.
 - **Ook de omweg in Nachtvaart is te zien** (`comeRound` in `canal/outro.ts`). Wie te vaak gezien werd, kreeg de tekst over Maries
   sloot terwijl het beeld in het zoeklicht bleef hangen. Nu wordt het zwart, en een uur later komt de boot van opzij de rivier op,
   door het maanlicht, voorbij de sluis die dicht blijft. Zo eindigt elke afloop van de vier 3D-spellen met beeld.
@@ -800,8 +803,15 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
   stil, dan zakt de camera nu naar hen toe: over de schouder van de voerman naar de man en het meisje, naar de vrouw die zich
   aan de wagen vasthoudt met de wachtpost achter zich, en langs de lading met de soldaat mee. Daarna gaat hij weer omhoog, en
   dat is klaar als het minstens drie seconden duurt voor er iets te ontwijken valt (`tests/closeup.test.ts`). Bij ‘minder
-  beweging’ blijft hij boven. Van dichtbij moest de tekst ook kloppen: ze had geen tas en hield geen teugel vast. Wat de
-  soldaat houdt, verdwijnt niet meer in één beeld van de wagen maar zak voor zak, terwijl de stapel bij zijn hokje groeit.
+  beweging’ blijft hij boven. Van dichtbij moest de tekst ook kloppen: er staat geen hek bij de vrouw, ze had geen tas en hield
+  geen teugel vast, en de man laat zijn handkar staan. Wat de soldaat houdt, verdwijnt niet meer in één beeld van de wagen maar
+  zak voor zak, terwijl de stapel bij zijn hokje groeit. De voerman kijkt mee (`whom`): naar wie iets vraagt, naar de zak die
+  over de zijplank gaat en over zijn schouder naar de soldaat.
+- **Een zak gaat om je hoofd heen.** Van dichtbij viel op dat de man de zak recht omhoog tilde, dwars door zijn hoofd (gemeten: bijna
+  het hele hoofd zat er even in). Nu zwaait hij hem langs zijn rechterkant omhoog, met beide handen eronder en zijn hoofd opzij
+  (`held` in `ride/gift.ts`, `GRIPS` in `Askers.tsx`), en legt hij hem met beide handen in de kar. Wie om moet draaien, doet dat
+  eerst en loopt dan pas, met een zak op de schouder langzamer (`tests/gift.test.ts` meet de afstand tot zijn hoofd en of er
+  ergens een ruk in zit).
 - **Geen gat in de stoep.** Onder het wachthuisje en de zandzakken bij de slagboom lag één grote contactschaduw: het leek een
   zwarte kuil. Het hokje en de muur hebben nu elk hun eigen plek (`canal/contact.ts`).
 - **De drukkerij achter het glas is een plaatje** (Higgsfield, `assets/textures/bron/drukkerij.webp`; Hendrik is verzonnen). De shader
