@@ -120,6 +120,11 @@ export interface BikeInput {
 
 export function stepBike(s: BikeSim, input: BikeInput, dt: number): BikeEvent[] {
   const ev: BikeEvent[] = [];
+  if (s.status === "dilemma") {
+    // the man has your handlebars: the last bit of speed goes
+    s.v -= s.v * (1 - Math.exp(-6 * dt));
+    s.z -= s.v * dt;
+  }
   if (s.status !== "play") return ev;
   s.t += dt;
   s.timeLeft = Math.max(0, s.timeLeft - dt);
@@ -127,6 +132,7 @@ export function stepBike(s: BikeSim, input: BikeInput, dt: number): BikeEvent[] 
     // Whoever is still walking behind you is brought in by Gerrit.
     s.groups.forEach((g) => g.state === "following" && (g.state = late ? "gerrit" : "safe"));
     s.status = "done";
+    s.bombs = []; // nothing falls in the last pictures
     s.outcome = late ? "telaat" : peopleSafe(s) === peopleTotal ? "allen" : "enkelen";
     ev.push({ type: "done", outcome: s.outcome });
   };

@@ -1,6 +1,9 @@
 import { TUNING } from "@/game/tuning";
 
 /** The street from start to shelter: who waits where, and what lies or stands in the way (in metres; you ride towards -z). */
+/** The pavement lies this much higher than the street (m). */
+export const KERB = 0.14;
+
 export const STREET = {
   halfWidth: 5.4,
   shelterZ: -150,
@@ -45,7 +48,11 @@ export const STREET = {
     { kind: "vuur", x: -5.35, z: -36.27, yaw: 0, edge: 4.45, from: -34.4, to: -38.1 },
     { kind: "vuur", x: 5.35, z: -74.18, yaw: 0, edge: 4.45, from: -72.3, to: -76 },
     { kind: "vuur", x: -5.35, z: -104.73, yaw: 0, edge: 4.45, from: -102.9, to: -106.6 },
-    { kind: "ruine", x: -5, z: -131, yaw: 0, edge: 4.1, from: -128.2, to: -132.9 },
+    // (and room for whoever digs there)
+    { kind: "ruine", x: -5, z: -131, yaw: 0, edge: 3.3, from: -128.2, to: -132.9 },
+    // where the man of the collapsed house sits, and where Gerrit stands beside the shelter door (`cast.ts`)
+    { kind: "man", x: -4.72, z: -81.5, yaw: 0, edge: 4.35, from: -80.9, to: -82.1 },
+    { kind: "wacht", x: 4.35, z: -152.05, yaw: 0, edge: 3.95, from: -151.7, to: -152.5 },
   ],
 } as const;
 
@@ -66,6 +73,9 @@ export function around(x: number, z: number, from: number): number {
   const side = x < 0 ? -1 : 1;
   return side * Math.min(Math.abs(x), room(side, z, 5.2, 0.3));
 }
+
+/** The same for somebody on their way: they step aside, at most this far at a time, and never in one jump. */
+export const stepAside = (x: number, z: number, from: number, most: number) => x + Math.max(-most, Math.min(most, around(x, z, from) - x));
 
 /** How far from the middle somebody can go at this point of the street, `gap` metres clear of what stands there. */
 export function room(side: number, z: number, out: number, gap: number): number {

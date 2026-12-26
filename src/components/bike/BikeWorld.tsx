@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo } from "react";
-import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Instanced, Model, place, preload, type ModelName } from "@/components/canal/Kit";
 import { kitBox } from "@/components/canal/kitBox";
@@ -16,6 +15,8 @@ import { BikeBombs } from "./BikeBombs";
 import { Fires } from "./BikeFires";
 import { BikeLife } from "./BikeLife";
 import { BikeSky } from "./BikeSky";
+import { Shelter } from "./Shelter";
+import type { Stage } from "./stage";
 import { STREET, type BikeSim } from "./sim";
 import { houseRows, HW, KERB, SIDEWALK } from "./street";
 
@@ -85,45 +86,11 @@ function Street() {
       <Instanced name="handkar" placements={p.carts} chunk={CHUNK} />
       <Instanced name="vracht" placements={p.crates} chunk={CHUNK} />
       <Model name="ruine" position={[-(HW + 0.3), 0, STREET.ruin.z]} rotation-y={Math.PI} />
-      <Model name="schuilkelder" position={[HW + 0.3, 0, STREET.shelterZ - 1]} />
-      <ShelterSign />
     </>
   );
 }
 
-/** The painted board over the shelter door; a lit window below it. */
-function ShelterSign() {
-  const tex = useMemo(() => {
-    const c = document.createElement("canvas");
-    c.width = 512;
-    c.height = 96;
-    const g = c.getContext("2d")!;
-    g.fillStyle = "#1c2a3c";
-    g.fillRect(0, 0, 512, 96);
-    g.strokeStyle = "#e9e2d0";
-    g.lineWidth = 5;
-    g.strokeRect(6, 6, 500, 84);
-    g.fillStyle = "#e9e2d0";
-    g.font = "bold 54px 'Archivo Narrow', 'Arial Narrow', sans-serif";
-    g.textAlign = "center";
-    g.textBaseline = "middle";
-    g.fillText("SCHUILKELDER", 256, 52);
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  }, []);
-  return (
-    <group position={[HW + 0.3 - 0.12, 3.55, STREET.shelterZ - 1]} rotation-y={-Math.PI / 2}>
-      <mesh>
-        <planeGeometry args={[3.2, 0.6]} />
-        <meshStandardMaterial map={tex} emissive="#e9e2d0" emissiveMap={tex} emissiveIntensity={0.35} roughness={0.8} />
-      </mesh>
-      <pointLight position={[0, -1.4, -1.2]} color="#ffcf8a" intensity={26} distance={9} decay={1.8} />
-    </group>
-  );
-}
-
-export function BikeWorld({ sim }: { sim: React.RefObject<BikeSim> }) {
+export function BikeWorld({ sim, stage }: { sim: React.RefObject<BikeSim>; stage: React.RefObject<Stage> }) {
   useRim("#ff9a52", 1.5, [0, 0.5, -1]);
   useLayoutEffect(() => {
     setPlace({ floor: 0.14, rooms: [0.3, 0.16, 0.08] });
@@ -133,9 +100,10 @@ export function BikeWorld({ sim }: { sim: React.RefObject<BikeSim> }) {
     <group>
       <BikeSky />
       <Street />
+      <Shelter stage={stage} />
       <Fires sim={sim} />
       <BikeBombs sim={sim} />
-      {TUNING.gfx.life && <BikeLife sim={sim} />}
+      {TUNING.gfx.life && <BikeLife sim={sim} stage={stage} />}
     </group>
   );
 }

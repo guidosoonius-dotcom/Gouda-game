@@ -132,3 +132,47 @@ export function sit(f: Figure, seat: THREE.Vector3, feet: [THREE.Vector3, THREE.
   f.turn("Head", AXIS, -lean * 0.5);
   SIDES.forEach((side, i) => f.reach("Leg", side, feet[i], f.dir(sign(side) * 0.25, 0.6, 1, V)));
 }
+
+const HERE = new THREE.Vector3();
+const FACE = new THREE.Vector3();
+/** A place before somebody, in metres: to their left, up from the ground under them, and forward. */
+function before(f: Figure, x: number, y: number, z: number, out = V) {
+  f.root.getWorldPosition(HERE);
+  out.copy(HERE).addScaledVector(f.dir(1, 0, 0, FACE), x);
+  return out.addScaledVector(f.dir(0, 0, 1, FACE), z).setY(HERE.y + y);
+}
+
+/** On their knees in the rubble, pulling it away with both hands in turn; `hard` 1: at work, 0: holding still. */
+export function dig(f: Figure, t: number, hard: number) {
+  f.lift(-0.5);
+  f.dir(1, 0, 0, AXIS);
+  f.turn("Spine02", AXIS, 0.55 + 0.07 * hard * Math.sin(t * 5.2));
+  f.turn("Spine", AXIS, 0.35);
+  f.turn("Head", AXIS, -0.45);
+  // one knee on the ground, the other foot flat
+  f.reach("Leg", "Left", before(f, 0.13, 0.1, 0.16, W), f.dir(0.3, 0.5, 1, AXIS));
+  f.reach("Leg", "Right", before(f, -0.14, 0.12, -0.42, W), f.dir(-0.1, -0.6, 1, AXIS));
+  f.turn("RightFoot", f.dir(1, 0, 0, AXIS), 0.5);
+  SIDES.forEach((side, i) => {
+    const a = t * 5.2 + i * Math.PI;
+    const pull = hard * Math.cos(a);
+    f.reach("Arm", side, before(f, sign(side) * 0.15, 0.2 + 0.17 * hard * Math.max(0, Math.sin(a)), 0.62 + 0.15 * pull, W), f.dir(sign(side), -0.2, -0.7, AXIS));
+  });
+}
+
+/** Both arms in the air: stop! */
+export function halt(f: Figure, t: number) {
+  SIDES.forEach((side) => {
+    const out = sign(side);
+    f.reach("Arm", side, before(f, out * (0.3 + 0.16 * Math.sin(t * 9)), 1.95, 0.18, W), f.dir(out, 0.2, -0.3, AXIS));
+  });
+}
+
+/** One arm high, waving people on, the other pointing the way (`way`: to their left or their right). */
+export function beckon(f: Figure, t: number, way: Side) {
+  const out = sign(way);
+  const swing = Math.sin(t * 5.5);
+  const far: Side = way === "Left" ? "Right" : "Left";
+  f.reach("Arm", far, before(f, -out * (0.42 + 0.14 * swing), 1.82 + 0.08 * Math.cos(t * 5.5), 0.22, W), f.dir(-out, 0, -0.4, AXIS));
+  f.reach("Arm", way, before(f, out * 0.72, 1.32, 0.12, W), f.dir(out * 0.2, -1, -0.3, AXIS));
+}

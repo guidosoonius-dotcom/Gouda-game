@@ -4,7 +4,7 @@
  */
 import { between, level, patter, roar, type Strike } from "./knocks";
 import { bedOut } from "./sound";
-import { hush, turn, voice, type Voice } from "./voices";
+import { hush, play, turn, voice, type Voice } from "./voices";
 
 /** Burning wood: mostly small dry ticks, now and then a beam that bursts. */
 export const CRACKLE = (): Strike =>
@@ -16,6 +16,26 @@ export const RATTLE = (): Strike =>
   Math.random() < 0.6
     ? { f: between(1500, 3900), body: 0.3, ring: between(0.008, 0.022), hiss: 0.25, bright: 5000, snap: 0.002 }
     : { f: between(95, 170), body: 0.8, ring: between(0.014, 0.026), hiss: 0.3, bright: 900, snap: 0.008 };
+
+/** A brick pulled loose and thrown aside, and the grit that runs after it. */
+export const BRICK = (): Strike[] => {
+  const f = between(900, 1500);
+  return [
+    { f, body: 0.5, ring: 0.01, hiss: 0.6, bright: 4200, snap: 0.005 },
+    { f: f * 1.7, body: 0.2, ring: 0.007, hiss: 0, bright: 1, snap: 0.001 },
+    { f: between(600, 900), body: 0.35, ring: 0.012, hiss: 0.4, bright: 3000, snap: 0.007, after: between(0.16, 0.26) },
+    ...Array.from({ length: 9 }, () => ({ f: between(1600, 3800), body: 0.09, ring: 0.004, hiss: 0.16, bright: 5000, snap: 0.004, after: 0.05 + 0.4 * Math.random() })),
+  ];
+};
+/** Two heavy leaves falling shut, one after the other, and the bar behind them. */
+export const DOORS = (): Strike[] => [
+  ...[0, 0.13].flatMap((after) => [
+    { f: between(120, 150), body: 0.8, ring: 0.05, hiss: 0.8, bright: 1800, snap: 0.02, after },
+    { f: between(520, 680), body: 0.4, ring: 0.022, hiss: 0, bright: 1, snap: 0.001, after },
+  ]),
+  { f: 900, body: 0.35, ring: 0.03, hiss: 0.3, bright: 4000, snap: 0.006, after: 0.52 },
+  { f: 1430, body: 0.2, ring: 0.045, hiss: 0, bright: 1, snap: 0.001, after: 0.52 },
+];
 
 /** How loud each is at its loudest. */
 const LEVEL = { roar: 0.6, crackle: 0.8, rattle: 0.18 };
@@ -65,5 +85,16 @@ export const streetSound = {
     if (!rig) return;
     for (const v of Object.values(rig.parts)) hush(rig.c, v);
     rig = null;
+  },
+};
+
+/** The last pictures of the evening. */
+export const streetSfx = {
+  /** Digging by hand; softer from further off. */
+  brick(near = 1) {
+    play(BRICK, 0.6, { gain: 0.2 * near * between(0.7, 1.1), rate: between(0.9, 1.12), pan: -0.15 });
+  },
+  doors() {
+    play(DOORS, 0.9, { gain: 0.5 });
   },
 };

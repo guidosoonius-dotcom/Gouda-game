@@ -769,8 +769,23 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
   proefspelers): ze gaan om alles op de stoep heen (één lijst: `STREET.things`), houden in op smalle plekken, laten jou voorgaan
   en verdwijnen aan het eind echt door de deur van de schuilkelder.
 - **Doorlopen.** Voorbijgangers in De rit bevroren halverwege een pas zodra er een vraag openstond. Ze lopen nu door.
+- **Het einde van Vluchtspoor is te zien.** De tekst vertelde over een kelderdeur, een man en Gerrit, maar in beeld fietste je tegen
+  een gevel met een boekenkast achter het glas en verdween iedereen in één beeld. Nu heeft de schuilkelder een echte deur met een
+  trap naar beneden (`build_schuilkelder.py`), en elke afloop een eigen slotbeeld (`bike/arrive.ts`, `endings.ts`): iedereen gaat
+  één voor één naar binnen, jij laat je fiets vallen en gaat als laatste, en de deuren gaan dicht; mist er iemand, dan kijkt Gerrit
+  je aan en rent de rook weer in; bij het ingestorte huis graaf je naast de man tot er iets beweegt; ben je te laat, dan stijgt de
+  camera boven de straat. Een tik slaat het over, bij ‘minder beweging’ staat het laatste beeld er meteen.
+- **De man en Gerrit bestaan nu echt** (`bike/cast.ts`): ‘Een man springt voor je wiel’ stond alleen in de tekst. Hij rent op je af,
+  houdt je stuur vast en gaat na je keuze graven. De camera komt bij die vraag dichterbij, van zijn kant, zodat je zijn gezicht
+  ziet. Beiden zijn verzonnen; Gerrits lichte helm en witte band zijn algemene kenmerken, geen bewering over de Goudse
+  luchtbescherming.
+- **Alles op één plek doorgerekend, los van het tekenen** (`bike/stage.ts`): wie er op straat is, loopt door bij de vraag en na de
+  afloop. Getest (`tests/bike-end.test.ts`): niemand verdwijnt op straat of verspringt, de deuren gaan pas dicht als iedereen
+  binnen is, en het duurt op een trage telefoon even lang als op een snelle.
+- **De binnenkant van een jas ligt in het donker.** Bij elke plooi scheen het verlichte binnenste er als een stippellijntje doorheen
+  (`rimmed` in `canal/Figure.ts`).
 - **Gemeten na deze ronde** (schaduwlaag inbegrepen; grens ongeveer 200 en 270k): vaart 96–170 draw calls en 152–252k driehoeken,
-  bombardement 155 en 213k, De rit 68–93 en 143–181k (op het erf tot 193k), daken 112 en 153k. De modellen samen: 2864 KB.
+  bombardement 143–183 en 182–227k, De rit 68–93 en 143–181k (op het erf tot 193k), daken 112 en 153k. De modellen samen: 2864 KB.
 
 ## Open vragen
 - Sloeg de Sint-Jan in oktober 1944 ’s avonds ook echt? Twee klokken hingen er nog, van het uurwerk weten we het niet.

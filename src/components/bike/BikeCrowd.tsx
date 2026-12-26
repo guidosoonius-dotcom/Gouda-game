@@ -11,23 +11,12 @@ import { useFigure, type AnyoneName, type Figure, type Side } from "@/components
 import { useModel } from "@/components/canal/Kit";
 import { kitBox } from "@/components/canal/kitBox";
 import { MATERIALS } from "@/components/canal/materials";
-import { createCrowd, GOERS, stepCrowd, type Walker } from "./crowd";
-import type { BikeSim } from "./sim";
+import { GOERS, type Walker } from "./crowd";
+import type { Stage } from "./stage";
 import { groundAt } from "./street";
 
-type SimRef = React.RefObject<BikeSim>;
-type CrowdRef = React.RefObject<Walker[]>;
-
-/** Moves everybody, once a picture and before they are drawn; a new attempt starts with a fresh street. */
-function Mover({ sim, crowd }: { sim: SimRef; crowd: CrowdRef }) {
-  const game = useRef(sim.current);
-  useFrame((_, delta) => {
-    if (game.current !== sim.current) (game.current = sim.current), (crowd.current = createCrowd());
-    stepCrowd(crowd.current, sim.current, Math.min(delta, 0.05));
-  });
-  return null;
-}
-const inSight = (w: Walker, s: BikeSim) => w.on && w.z < s.z + 13 && w.z > s.z - 90;
+type StageRef = React.RefObject<Stage>;
+const inSight = (w: Walker, you: { z: number }) => w.on && w.z < you.z + 13 && w.z > you.z - 90;
 
 const A = new THREE.Vector3();
 const B = new THREE.Vector3();
@@ -46,15 +35,15 @@ function carry(fig: Figure, side: Side) {
 type Bags = React.RefObject<THREE.InstancedMesh | null>;
 const NOWHERE = new THREE.Matrix4().makeScale(0, 0, 0);
 
-function Adult({ sim, crowd, i, bags, slot }: { sim: SimRef; crowd: CrowdRef; i: number; bags: Bags; slot: number }) {
+function Adult({ stage, i, bags, slot }: { stage: StageRef; i: number; bags: Bags; slot: number }) {
   const goer = GOERS[i];
   const fig = useFigure(goer.who, 0.97 + (i % 4) * 0.02);
   useWalker(fig.root);
   const child = goer.child;
   const kid = useRef<Figure>(null);
   useFrame(() => {
-    const w = crowd.current[i];
-    const seen = inSight(w, sim.current);
+    const w = stage.current.crowd[i];
+    const seen = inSight(w, stage.current.riders[0]);
     fig.root.visible = seen;
     if (kid.current) kid.current.root.visible = seen;
     if (!seen) return void (slot >= 0 && bags.current?.setMatrixAt(slot, NOWHERE));
@@ -102,7 +91,7 @@ function Child({ who, into, rides }: { who: AnyoneName; into: React.RefObject<Fi
   return <primitive object={fig.root} />;
 }
 
-function Cyclist({ sim, crowd, i }: { sim: SimRef; crowd: CrowdRef; i: number }) {
+function Cyclist({ stage, i }: { stage: StageRef; i: number }) {
   const { who, behind } = GOERS[i];
   const bike = useModel("fiets");
   const fig = useFigure(who);
@@ -111,8 +100,8 @@ function Cyclist({ sim, crowd, i }: { sim: SimRef; crowd: CrowdRef; i: number })
   useContact(frame, FEET.fiets!);
   useFrame(() => {
     const g = frame.current!;
-    const w = crowd.current[i];
-    g.visible = inSight(w, sim.current);
+    const w = stage.current.crowd[i];
+    g.visible = inSight(w, stage.current.riders[0]);
     if (!g.visible) return;
     g.position.set(w.x, groundAt(w.x), w.z);
     g.rotation.set(0, w.yaw - Math.PI, Math.sin(w.gone * 1.1) * 0.02);
@@ -142,17 +131,14 @@ function useSuitcase() {
 }
 
 /** The street full of people: runners with luggage and children, and cyclists. Pure scenery. */
-export function BikeCrowd({ sim }: { sim: SimRef }) {
+export function BikeCrowd({ stage }: { stage: StageRef }) {
   const suitcase = useSuitcase();
-  const crowd = useRef<Walker[]>(null!);
-  crowd.current ??= createCrowd();
   const bags = useRef<THREE.InstancedMesh>(null);
   const slots = useMemo(() => GOERS.map((r, i) => (r.bag ? GOERS.slice(0, i).filter((q) => q.bag).length : -1)), []);
   useFrame(() => void (bags.current && (bags.current.instanceMatrix.needsUpdate = true)));
   return (
     <>
-      <Mover sim={sim} crowd={crowd} />
-      {GOERS.map((g, i) => (g.rides ? <Cyclist key={i} sim={sim} crowd={crowd} i={i} /> : <Adult key={i} sim={sim} crowd={crowd} i={i} bags={bags} slot={slots[i]} />))}
+      {GOERS.map((g, i) => (g.rides ? <Cyclist key={i} stage={stage} i={i} /> : <Adult key={i} stage={stage} i={i} bags={bags} slot={slots[i]} />))}
       <instancedMesh ref={bags} args={[suitcase, MATERIALS.flat, GOERS.filter((r) => r.bag).length]} frustumCulled={false} castShadow />
     </>
   );

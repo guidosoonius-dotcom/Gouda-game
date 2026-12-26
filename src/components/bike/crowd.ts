@@ -1,6 +1,7 @@
 import type { AnyoneName } from "@/components/canal/Figure";
 import { rng } from "@/components/canal/layout";
-import { room, STREET, waitsAt } from "./course";
+import { KERB, room, STREET, waitsAt } from "./course";
+import { DOOR, goIn, type Body } from "./door";
 import { following, type BikeSim } from "./sim";
 
 /**
@@ -33,30 +34,21 @@ export const GOERS: Goer[] = [
   { who: "winterjas", child: "jongen", speed: 2.8 },
   { who: "vrouw", bag: true, speed: 3.1, back: true },
   { who: "heer", child: "meisje", speed: 2.9 },
-  { who: "schipper", speed: 3.2, back: true },
+  { who: "hoofddoek", speed: 3.2, back: true },
   { who: "ambtenaar", behind: "hoofddoek", speed: 4.1, rides: true },
   { who: "baret", speed: 4.6, back: true, rides: true },
   { who: "heer", behind: "jongen", speed: 3.8, rides: true },
 ];
 
-export interface Walker {
+/** `on`: on the street; whoever has gone in, or is far behind you, waits for another turn. */
+export interface Walker extends Body {
   goer: Goer;
-  /** On the street; whoever has gone in, or is far behind you, waits for another turn. */
-  on: boolean;
   /** Which pavement, and how far from the middle of the street they would like to be. */
   side: number;
   base: number;
-  x: number;
-  y: number;
-  z: number;
-  yaw: number;
   /** How far from the middle they are heading for right now, and what part of their own speed they run at. */
   want: number;
   pace: number;
-  /** Metres covered. */
-  gone: number;
-  /** Making for the shelter door, no longer along the pavement. */
-  inside: boolean;
   wait: number;
   r: () => number;
 }
@@ -64,11 +56,8 @@ export interface Walker {
 /** The house fronts, and how much air people leave between each other (m). */
 const WALL = 5.24;
 const GAP = 0.08;
-const KERB = 0.14;
 /** The street ends here, in the smoke before the station. */
 const END = -186;
-/** The shelter door: the middle of the opening, and how far inside the stairs begin and people are out of sight. */
-export const DOOR = { x: STREET.halfWidth + 0.3, z: STREET.shelterZ - 1, stairs: 0.7, gone: 3.6 };
 
 /** How far somebody reaches: toward the middle of the street, toward the houses, and half their length along it. */
 const reach = (g: Goer) => (g.rides ? { inner: 0.34, outer: 0.34, long: 0.95 } : g.child ? { inner: 0.28, outer: 0.74, long: 0.4 } : g.bag ? { inner: 0.4, outer: 0.4, long: 0.4 } : { inner: 0.28, outer: 0.28, long: 0.35 });
@@ -82,9 +71,6 @@ const soon = (seconds: number) => ramp((1.8 - seconds) / 1.3);
 const ASIDE = { most: 2.6, rate: 6 };
 /** In a narrow place, and to swing round something, they hold back to this part of their speed. */
 const HOLD = 0.55;
-const turn = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
-/** Down the stairs behind the shelter door. */
-export const stairs = (x: number) => KERB - Math.max(0, x - DOOR.x - DOOR.stairs) * 0.72;
 
 export function createCrowd(): Walker[] {
   return GOERS.map((goer, i) => ({ goer, on: false, side: 1, base: 4.4, x: 0, y: KERB, z: 0, yaw: 0, want: 4.4, pace: 1, gone: i * 1.7, inside: false, wait: -1, r: rng(977 * (i + 1)) }));
@@ -184,43 +170,34 @@ function enter(w: Walker, all: Walker[], s: BikeSim, first: boolean) {
   }
 }
 
-/** One step for everybody in the street. */
-export function stepCrowd(all: Walker[], s: BikeSim, dt: number) {
+/** One step for everybody in the street. `others`: whoever else is making for the shelter door. */
+export function stepCrowd(all: Walker[], s: BikeSim, dt: number, others: readonly Body[] = all) {
   if (dt <= 0) return;
   for (const w of all) {
     const g = w.goer;
     if (!w.on) {
+      if (s.status === "done") continue; // nobody else comes
       const first = w.wait < 0;
       if (first || (w.wait -= dt) <= 0) enter(w, all, s, first), (w.wait = 0.7);
       continue;
     }
-    const x = w.x;
-    const z = w.z;
     if (w.inside) {
-      // across the street to the door, or round the sandbags, and down the stairs
-      const [tx, tz] = w.z > DOOR.z + 1.1 && w.x < 4.6 ? [4.15, DOOR.z + 0.7] : [DOOR.x + 6, DOOR.z];
-      const queue = all.some((o) => o !== w && o.on && o.inside && Math.hypot(o.x - w.x, o.z - w.z) < 0.85 && o.x + o.z * -0.4 > w.x + w.z * -0.4);
       // whoever has to cross waits on the pavement until you and the people behind you have passed
       const you = w.x < -3.2 && s.status !== "done" && w.z < s.z + 4 + following(s) * 2.2 && w.z > s.z - 13;
-      const v = queue || you ? 0 : g.speed * 0.85;
-      w.yaw += turn(w.yaw, Math.atan2(tx - w.x, tz - w.z)) * (1 - Math.exp(-(w.x > 3.6 ? 9 : 4) * dt));
-      w.x += Math.sin(w.yaw) * v * dt;
-      w.z += Math.cos(w.yaw) * v * dt;
-      if (w.x > 4.4) w.z += Math.max(-1.6 * dt, Math.min(1.6 * dt, (DOOR.z - w.z) * (1 - Math.exp(-7 * dt))));
-      w.y = stairs(w.x);
-      if (w.x > DOOR.x + DOOR.gone) w.on = false;
-    } else {
-      const dir = g.back ? 1 : -1;
-      const u = w.x * w.side;
-      w.want = across(w, all, s);
-      w.pace += ((held.now || Math.abs(w.want - u) > 0.8 ? HOLD : 1) - w.pace) * (1 - Math.exp(-8 * dt));
-      w.z += dir * g.speed * w.pace * dt;
-      const go = (w.want - u) * (1 - Math.exp(-ASIDE.rate * dt));
-      w.x = w.side * (u + Math.max(-ASIDE.most * dt, Math.min(ASIDE.most * dt, go)));
-      w.yaw = Math.atan2(w.x - x, w.z - z);
-      if (!g.back && !g.rides && w.z < (w.side > 0 ? DOOR.z + 1.1 : DOOR.z + 15)) w.inside = true;
-      if (w.z > s.z + 15 || w.z < END - 4) w.on = false;
+      if (!you) goIn(w, others, g.speed * 0.85, dt, g.child ? 0.5 : 0);
+      continue;
     }
+    const { x, z } = w;
+    const dir = g.back ? 1 : -1;
+    const u = x * w.side;
+    w.want = across(w, all, s);
+    w.pace += ((held.now || Math.abs(w.want - u) > 0.8 ? HOLD : 1) - w.pace) * (1 - Math.exp(-8 * dt));
+    w.z += dir * g.speed * w.pace * dt;
+    const go = (w.want - u) * (1 - Math.exp(-ASIDE.rate * dt));
+    w.x = w.side * (u + Math.max(-ASIDE.most * dt, Math.min(ASIDE.most * dt, go)));
+    w.yaw = Math.atan2(w.x - x, w.z - z);
     w.gone += Math.hypot(w.x - x, w.z - z);
+    if (!g.back && !g.rides && w.z < (w.side > 0 ? DOOR.z + 1.1 : DOOR.z + 15)) w.inside = true;
+    if (w.z > s.z + 15 || w.z < END - 4) w.on = false;
   }
 }

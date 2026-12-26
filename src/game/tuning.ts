@@ -165,14 +165,21 @@ export const TUNING = {
     swerve: 2.5,
     /** The picture slides up, as with a shift lens, until the wheels stand above the caption: pixels
      *  kept free at the bottom, where the wheels stand without a shift, and the largest shift (both as
-     *  a fraction of the height). */
-    lens: { clear: 238, wheels: 0.835, max: 0.17 },
+     *  a fraction of the height); `text` and `ask`: the shifts that make room for the story at the end and for the question on the way. */
+    lens: { clear: 238, wheels: 0.835, max: 0.17, text: 0.24, ask: 0.3 },
     /** How far the camera follows sideways in the middle of the street (0..1), how far off the rider is (m), the room
      *  it keeps between the rider and the edge of the picture (m), and how fast it follows (1/s). */
     frame: { follow: 0.4, dist: 12, margin: 1.3, rate: 4.5 },
     /** Kees rides this far beside and behind you (m); he changes sides when you are this far (m) from the middle, and
      *  how fast (1/s). At the start he waits this far ahead (m) and then falls in behind you (1/s). */
     kees: { beside: 1.5, behind: 3.4, swap: 1, rate: 1.8, ahead: 2.6, pull: 2.5 },
+    /** The man of the collapsed house and Gerrit set off when you are this far (m) from where they stop you, and run this
+     *  fast (m/s); with the man at your wheel the camera comes closer in this many seconds. */
+    cast: { from: 15, run: 4.7, close: 1.1 },
+    /** The end: you roll out until the picture cuts to the door or the house (s), it is dark for this long around the cut
+     *  (s), the doors take this long to shut (s), how long Gerrit looks at you, how long you see them dig, and how long
+     *  the camera rises when the raid was over before you got there (s). */
+    end: { cut: 0.95, dark: 0.32, shut: 0.9, look: 1.1, dig: 5.2, rise: 4.2 },
   },
   /** De rit (chapter 6): horse and cart from Boskoop to the mill, by day (`components/ride/sim.ts`). */
   ride: {

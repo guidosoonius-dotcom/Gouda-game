@@ -11,6 +11,7 @@ import { sfx } from "@/lib/sound";
 import { BikeCrowd } from "./BikeCrowd";
 import { FIRES } from "./street";
 import type { BikeSim } from "./sim";
+import type { Stage } from "./stage";
 
 type SimRef = React.RefObject<BikeSim>;
 
@@ -26,7 +27,8 @@ function Planes({ sim }: { sim: SimRef }) {
   useFrame(({ clock: c }, delta) => {
     const dt = Math.min(delta, 0.05);
     const st = clock.current;
-    if (c.elapsedTime > st.next) {
+    // the last ones fly on; with the ride over the raid is over as well
+    if (c.elapsedTime > st.next && sim.current.status !== "done") {
       const free = st.active.findIndex((a) => !a.live);
       if (free >= 0) {
         const dir = Math.random() < 0.5 ? 1 : -1;
@@ -133,10 +135,10 @@ function Haze({ sim }: { sim: SimRef }) {
   return <primitive object={cards.mesh} />;
 }
 
-export function BikeLife({ sim }: { sim: SimRef }) {
+export function BikeLife({ sim, stage }: { sim: SimRef; stage: React.RefObject<Stage> }) {
   return (
     <>
-      <BikeCrowd sim={sim} />
+      <BikeCrowd stage={stage} />
       <Planes sim={sim} />
       <Particles />
       <Haze sim={sim} />

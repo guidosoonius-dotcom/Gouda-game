@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { STREET, waitsAt } from "@/components/bike/course";
-import { createCrowd, DOOR, GOERS, stepCrowd, type Walker } from "@/components/bike/crowd";
+import { createCrowd, GOERS, stepCrowd, type Walker } from "@/components/bike/crowd";
+import { DOOR } from "@/components/bike/door";
 import { FIRES } from "@/components/bike/street";
 import { BIKE, playBike } from "./players";
 

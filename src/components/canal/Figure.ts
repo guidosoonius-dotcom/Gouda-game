@@ -58,13 +58,13 @@ export function rimmed<M extends THREE.MeshStandardMaterial>(m: M): M {
     Object.assign(shader.uniforms, rim);
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", "#include <common>\nuniform vec3 uRim;\nuniform vec3 uRimFrom;")
-      // a coat is one layer of cloth: its inside lies in the dark
-      .replace("#include <color_fragment>", "#include <color_fragment>\nif (!gl_FrontFacing) diffuseColor.rgb *= 0.3;")
       .replace(
         "#include <opaque_fragment>",
         `float edge = 1.0 - max(dot(normal, normalize(vViewPosition)), 0.0);
         float lit = smoothstep(-0.35, 0.7, dot(normal, normalize((viewMatrix * vec4(uRimFrom, 0.0)).xyz)));
         if (gl_FrontFacing) outgoingLight += uRim * edge * edge * edge * lit * (0.35 + diffuseColor.rgb * 2.0);
+        // a coat is one layer of cloth: its inside lies in the dark (lit, it drew a dotted line along every fold)
+        else outgoingLight *= 0.06;
         #include <opaque_fragment>`,
       );
   };

@@ -131,6 +131,8 @@ export function BikeBombs({ sim }: { sim: React.RefObject<BikeSim> }) {
         last.current[i] = { x: b.x, z: b.z, t: b.at, fired: false };
       }
       const L = last.current[i];
+      // called off: the ride ended before it came down
+      if (!b && !L.fired && s.t < L.t) last.current[i] = Object.assign(L, { t: -99, fired: true });
       const age = s.t - L.t;
       if (age >= 0 && !L.fired) {
         L.fired = true;

@@ -17,14 +17,17 @@ const HAND = new THREE.Vector3();
 const POLE = new THREE.Vector3();
 const UPRIGHT: [THREE.Vector3, THREE.Vector3] = [new THREE.Vector3(), new THREE.Vector3()];
 
+/** Standing astride: off the saddle, one foot on the pedal and the left one flat on the ground. */
+const ASTRIDE = new THREE.Vector3(-0.1, 0.95, 0.24);
+const GROUND = new THREE.Vector3(-0.3, 0.1, 0.16);
 /** How far the pedals turn for every metre ridden (radians): one turn takes a roadster some four and a half metres. */
 export const PEDAL = 1.4;
 
 /**
- * On an old Dutch bicycle: on the saddle, hands on the bars, feet going round on the pedals. The
- * figure and the bicycle share `frame`, the figure turned half a turn (it looks toward +Z by itself).
+ * On an old Dutch bicycle: on the saddle, hands on the bars, feet going round on the pedals. The figure stands where
+ * the bicycle (`frame`) stands, turned half a turn (it looks toward +Z by itself). `down`, 0 to 1: standing still, with a foot on the ground.
  */
-export function cycle(fig: Figure, frame: THREE.Object3D, turn: number, lean = 0.9) {
+export function cycle(fig: Figure, frame: THREE.Object3D, turn: number, lean = 0.9, down = 0) {
   frame.updateMatrixWorld(true);
   fig.begin();
   frame.getObjectByName("Cranks")?.rotation.set(-turn, 0, 0);
@@ -33,7 +36,8 @@ export function cycle(fig: Figure, frame: THREE.Object3D, turn: number, lean = 0
     const a = turn + (1 - i) * Math.PI; // the crank on the right (+X) is up at 0
     frame.localToWorld(foot.set((i ? 1 : -1) * CRANK.x, CRANK.y + Math.cos(a) * CRANK.r + 0.09, CRANK.z - Math.sin(a) * CRANK.r + 0.06));
   });
-  sit(fig, frame.localToWorld(SEAT.copy(SADDLE)), FEET, lean);
+  if (down > 0) FEET[0].lerp(frame.localToWorld(POLE.copy(GROUND)).setY(frame.position.y + GROUND.y), down);
+  sit(fig, frame.localToWorld(SEAT.copy(SADDLE).lerp(ASTRIDE, down)), FEET, lean * (1 - down * 0.45));
   for (const side of ["Left", "Right"] as const) {
     const out = side === "Left" ? 1 : -1;
     // the figure faces -Z, so its left hand is on the bar at -X
@@ -41,6 +45,12 @@ export function cycle(fig: Figure, frame: THREE.Object3D, turn: number, lean = 0
     // the palm on the grip: the hand goes on where the sleeve points, a little down over the bar
     fig.turn(`${side}Hand`, fig.dir(1, 0, 0, POLE), 0.42);
   }
+}
+
+/** Where somebody who stands before the bicycle at `b` holds its handlebars; `side`: 1 for their left hand, -1 for the right. */
+export function barAt(b: { x: number; z: number; yaw: number }, side: number, out: THREE.Vector3) {
+  const [x, z, c, s] = [side * 0.14, GRIP.z - 0.09, Math.cos(b.yaw), Math.sin(b.yaw)];
+  return out.set(b.x + x * c + z * s, GRIP.y - 0.02, b.z - x * s + z * c);
 }
 
 /** Someone on the luggage carrier behind the rider: upright, knees apart, hands on the saddle or around the rider. */

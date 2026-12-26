@@ -91,7 +91,8 @@ Read only the section you need; do not load whole documents by default.
   `canal/Night.tsx`, generated sky plus environment map in `canal/Sky.tsx`).
 - Materials and pictures in 3D: `canal/library.ts` (load), `surface.ts` (shader), `panes.ts` (windows),
   `Plants.tsx`, `foliage.ts`; people `Figure.ts`, `moves.ts`, `cycling.ts`; the river behind the lock
-  `canal/River.tsx`, `outro.ts`; the horse of De rit has no clips, its gait is worked out (`ride/gait.ts`, `legs.ts`); the end `ride/arrive.ts`, `MillYard.tsx`. Cards over 3D: `ui/Briefing.tsx`, `ui/Spotted.tsx`, `ui/Earned.tsx` (stars).
+  `canal/River.tsx`, `outro.ts`; everybody in the street of Vluchtspoor `bike/stage.ts` (steps `folk.ts`, `crowd.ts`, `cast.ts`),
+  its end shots `bike/arrive.ts`, the shelter door `door.ts`; the horse of De rit has no clips, its gait is worked out (`ride/gait.ts`, `legs.ts`); the end `ride/arrive.ts`, `MillYard.tsx`. Cards over 3D: `ui/Briefing.tsx`, `ui/Spotted.tsx`, `ui/Earned.tsx` (stars).
 - Difficulty: `tests/players.ts` plays every 3D game at four levels; run `tests/players.test.ts` after a change in
   `tuning.ts`. Bots are not people. `tests/rate.test.ts` checks that a ride is the same at 30 and at 144 pictures a second.
 - State of the work: `docs/progress.md`; why things are the way they are: `docs/decisions.md`.
