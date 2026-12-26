@@ -7,7 +7,7 @@ const FEET = [new THREE.Vector3(), new THREE.Vector3()];
 const V = new THREE.Vector3();
 const W = new THREE.Vector3();
 const AXIS = new THREE.Vector3();
-const sign = (side: Side) => (side === "Left" ? 1 : -1);
+export const sign = (side: Side) => (side === "Left" ? 1 : -1);
 
 /** Standing at ease: the arms hang down (the rest pose holds them away from the body). */
 export function stand(f: Figure) {
@@ -136,7 +136,7 @@ export function sit(f: Figure, seat: THREE.Vector3, feet: [THREE.Vector3, THREE.
 const HERE = new THREE.Vector3();
 const FACE = new THREE.Vector3();
 /** A place before somebody, in metres: to their left, up from the ground under them, and forward. */
-function before(f: Figure, x: number, y: number, z: number, out = V) {
+export function before(f: Figure, x: number, y: number, z: number, out = V) {
   f.root.getWorldPosition(HERE);
   out.copy(HERE).addScaledVector(f.dir(1, 0, 0, FACE), x);
   return out.addScaledVector(f.dir(0, 0, 1, FACE), z).setY(HERE.y + y);

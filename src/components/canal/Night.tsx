@@ -50,8 +50,9 @@ export function Night({
   /** Centre of the shadowed area. */
   focus: (out: THREE.Vector3) => void;
   /** Where the hero is: a faint cool light keeps them readable in the dark. Not used over
-   *  water, where it would mirror as a bright blob. It never makes anyone visible to guards. */
-  subject?: (out: THREE.Vector3) => void;
+   *  water, where it would mirror as a bright blob. It never makes anyone visible to guards.
+   *  A scene that needs this light for something else places and colours it itself, and returns true. */
+  subject?: (out: THREE.Vector3, light: THREE.PointLight) => boolean | void;
   extent?: number;
 }) {
   const { gl, scene } = useThree();
@@ -96,8 +97,7 @@ export function Night({
     target.updateMatrixWorld();
     key.current?.position.copy(centre).add(offset);
     if (rim.current && subject) {
-      subject(rim.current.position);
-      rim.current.position.y += 2.4;
+      if (!subject(rim.current.position, rim.current)) rim.current.position.y += 2.4;
     }
   });
 

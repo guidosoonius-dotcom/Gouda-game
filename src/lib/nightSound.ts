@@ -38,8 +38,49 @@ export const CLATTER = (): Strike[] => [
   ...many(7, (i) => TILE().map((k) => ({ ...k, body: k.body * (1 - i * 0.1), hiss: k.hiss * (1 - i * 0.1), after: (k.after ?? 0) + i * between(0.03, 0.055) }))).flat(),
 ];
 
+/** A knuckle on a pane of old glass in an iron frame. */
+export const TAP = (): Strike[] => {
+  const f = between(1500, 1750);
+  return [
+    { f, body: 0.5, ring: 0.012, hiss: 0.45, bright: 5200, snap: 0.002 },
+    { f: f * 2.3, body: 0.22, ring: 0.02, hiss: 0, bright: 1, snap: 0.001 },
+    { f: 540, body: 0.25, ring: 0.016, hiss: 0, bright: 1, snap: 0.001 },
+  ];
+};
+/** One turn of a platen press, heard through a roof: the platen shuts, the ink disc clicks round, the wheel drags. */
+export const PRESS = (): Strike[] => [
+  { f: 190, body: 0.4, ring: 0.03, hiss: 0.5, bright: 2400, snap: 0.018 },
+  { f: 640, body: 0.6, ring: 0.032, hiss: 0.2, bright: 2600, snap: 0.006 },
+  { f: 1260, body: 0.34, ring: 0.034, hiss: 0.2, bright: 3800, snap: 0.003, after: 0.34 },
+  ...many(12, (i) => ({ f: between(700, 1100), body: 0.06, ring: 0.008, hiss: 0.1, bright: 2200, snap: 0.01, after: 0.42 + i * 0.03 })),
+];
+/** Curtain rings running along an iron rod, and heavy cloth after them. */
+export const CURTAIN = (): Strike[] => [
+  ...many(11, (i) => ({ f: between(2100, 3400), body: 0.3, ring: 0.012, hiss: 0.2, bright: 6000, snap: 0.002, after: 0.04 + i * between(0.03, 0.045) })),
+  { f: 300, body: 0, ring: 0.001, hiss: 0.8, bright: 1900, snap: 0.12, after: 0.05 },
+];
+/** The iron casement falls into its frame. */
+export const CASEMENT = (): Strike[] => [
+  { f: 230, body: 0.42, ring: 0.036, hiss: 0.9, bright: 3200, snap: 0.012 },
+  { f: 830, body: 0.5, ring: 0.05, hiss: 0, bright: 1, snap: 0.001 },
+  { f: 1940, body: 0.25, ring: 0.045, hiss: 0.4, bright: 5000, snap: 0.004, after: 0.012 },
+  { f: 870, body: 0.18, ring: 0.03, hiss: 0.3, bright: 3000, snap: 0.006, after: 0.09 },
+];
+/** A fist on a plank door, and the latch that jumps. */
+export const BANG = (): Strike[] => {
+  const f = between(105, 125);
+  return [
+    { f, body: 0.42, ring: 0.03, hiss: 0.85, bright: 2600, snap: 0.014 },
+    { f: f * 5.6, body: 0.8, ring: 0.03, hiss: 0, bright: 1, snap: 0.001 },
+    { f: between(1300, 1600), body: 0.26, ring: 0.014, hiss: 0.25, bright: 4000, snap: 0.004, after: 0.014 },
+  ];
+};
+
 /** What each game needs, and how long it lasts at most (s). */
-const READY: Record<"water" | "roof", [() => Strike[], number][]> = { water: [[OAR, 1.1]], roof: [[TILE, 0.2], [CLATTER, 0.6]] };
+const READY: Record<"water" | "roof", [() => Strike[], number][]> = {
+  water: [[OAR, 1.1]],
+  roof: [[TILE, 0.2], [CLATTER, 0.6], [TAP, 0.2], [PRESS, 0.9], [CURTAIN, 0.8], [CASEMENT, 0.5], [BANG, 0.4]],
+};
 
 export const nightSfx = {
   /** Every frame: works the sounds of this game out while the briefing is open, a piece at a time. */
@@ -68,4 +109,13 @@ export const nightSfx = {
     play(CLATTER, 0.6, { gain: 0.4 });
     noise({ dur: 0.45, freq: 900, q: 0.6, gain: 0.12, sweepTo: 500, attack: 0.03 }, 0.12);
   },
+  /** The end on the roofs: at the skylight, through it, or at the back door. */
+  tap: () => play(TAP, 0.2, { gain: 0.34 }),
+  /** The press under the roof; it stops when somebody taps. */
+  press: () => play(PRESS, 0.9, { gain: 0.2, dull: 2600 }),
+  curtain: () => play(CURTAIN, 0.8, { gain: 0.2 }),
+  casement: () => play(CASEMENT, 0.5, { gain: 0.42 }),
+  bang: () => play(BANG, 0.4, { gain: 0.6 }),
+  /** The switch of a lamp, or a bolt drawn behind a door. */
+  click: () => play(TAP, 0.2, { gain: 0.16, rate: 0.62, dull: 3200 }),
 };

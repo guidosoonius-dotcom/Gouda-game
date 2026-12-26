@@ -305,6 +305,31 @@ export const TUNING = {
     scramble: 0.9,
     /** A jump from standing (after hesitating at the edge) crosses at this fraction of the speed. */
     standingJump: 0.7,
+    /** The last pictures (`rooftop/arrive.ts`), in seconds after the run unless it says otherwise. */
+    end: {
+      /** Down the tiles to the skylight, and how long the camera takes to come round. */
+      walk: 1.2,
+      swing: 1.9,
+      /** At the glass: three taps, the press (one turn every `beat`) falls silent, the curtain goes, the lamp goes out, the text. */
+      taps: [1.8, 2.06, 2.32],
+      beat: 0.85,
+      hush: 2.7,
+      curtain: 3.05,
+      lamp: 5.2,
+      text: 5.8,
+      /** Seen: the casement goes up, somebody needs this long to climb in, and the text comes after it falls shut. */
+      lift: 1.0,
+      climb: 0.95,
+      shut: 0.32,
+      swept: 1.15,
+      /** Too late: the picture goes dark and it is the alley; after that the fist on the door and the light behind it. */
+      cut: 0.8,
+      bangs: [0.75, 1.0, 1.25, 2.0, 2.25, 2.5],
+      stir: 2.85,
+      heard: 3.3,
+      /** The searchlight that is sent away or comes to look (m/s). */
+      beam: 13,
+    },
   },
   canal: {
     /** Course length in metres from start to the lock gate. */

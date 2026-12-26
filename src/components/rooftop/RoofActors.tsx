@@ -9,6 +9,8 @@ import { crouch, hang, leap, prone, teeter } from "@/components/canal/poses";
 import { crane } from "@/components/canal/crane";
 import { TUNING } from "@/game/tuning";
 import { nightSfx } from "@/lib/nightSound";
+import { endView, textView } from "./arrive";
+import { finale } from "./finale";
 import { HOUSES, RIDGE_Z, hideAt, houseAt, ridgeAt, roofAt, stride } from "./layout";
 import { ROOF, speedOf, type Leap, type RoofSim } from "./sim";
 
@@ -43,6 +45,8 @@ export function RoofActors({ sim }: { sim: React.RefObject<RoofSim> }) {
   const look = useRef(new THREE.Vector3(7, ridgeAt(0) + 0.3, RIDGE_Z));
   const eye = useRef(new THREE.Vector3(0, 0, 4.2));
   const aim = useRef(new THREE.Vector3());
+  const spot = useRef(new THREE.Vector3());
+  const goal = useRef(new THREE.Vector3());
 
   const animate = (r: Runner, fig: Figure, x: number, moving: boolean, flat: boolean, dt: number, steps: boolean, leapState: Leap = "none", hanging = 0, chimney: number | null = null, behind = 1) => {
     // hesitating at an edge or hanging from one is not running
@@ -94,9 +98,15 @@ export function RoofActors({ sim }: { sim: React.RefObject<RoofSim> }) {
     const dt = Math.min(delta, 0.05);
     const at = ROOF.covers[s.cover];
     const chimney = !s.moving && Math.abs(s.x - at) < 0.3 ? at : null;
-    animate(a.current, me, s.x, s.moving, s.flat, dt, true, s.leap, s.hang, chimney);
-    if (b.current.group) b.current.group.visible = s.kees;
-    if (s.kees) animate(b.current, kees, s.x - (s.moving ? TUNING.rooftop.keesGap : 0.9), s.moving, s.flat, dt, false, "none", 0, chimney, 1.75);
+    const e = s.end && (s.end.kind !== "steeg" || s.end.cut) ? s.end : null;
+    if (e) {
+      if (a.current.group) finale(a.current.group, me, e, 0);
+      if (b.current.group) finale(b.current.group, kees, e, 1);
+    } else {
+      for (const [r, there] of [[a, true], [b, s.kees]] as const) if (r.current.group) Object.assign(r.current.group, { visible: there }).rotation.y = Math.PI / 2;
+      animate(a.current, me, s.x, s.moving, s.flat, dt, true, s.leap, s.hang, chimney);
+      if (s.kees) animate(b.current, kees, s.x - (s.moving ? TUNING.rooftop.keesGap : 0.9), s.moving, s.flat, dt, false, "none", 0, chimney, 1.75);
+    }
 
     // Camera: behind and above the courier, looking along the roofs toward the next chimneys.
     const ease = 1 - Math.exp(-2.8 * dt);
@@ -120,6 +130,15 @@ export function RoofActors({ sim }: { sim: React.RefObject<RoofSim> }) {
     camera.position.y += Math.sin(up * Math.PI) * 1.2;
     // (a little to the left when Kees is there, or he is cut off by the edge)
     camera.lookAt(aim.current.set(s.x + 8, ridge - 1.9, RIDGE_Z - (s.kees ? 2.2 : 1.25)).lerp(look.current, up));
+    // the run is over: round to the skylight, or into the alley
+    if (e) {
+      const v = endView(e);
+      camera.position.lerp(spot.current.set(...v.from), v.k);
+      goal.current.set(...v.to);
+      camera.lookAt(aim.current.lerp(goal.current, v.k));
+      // and up a little, to leave room for the text below
+      camera.rotateX(-0.2 * textView(e));
+    }
     // Dev aid: /?roof=1&cam=wide looks at the row from the street (ignored in production builds).
     if (WIDE) {
       camera.position.set(s.x, 13, 13);

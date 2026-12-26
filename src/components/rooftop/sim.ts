@@ -4,6 +4,7 @@
  * sweep the roofs. One thumb: tap to dash to the next chimney, hold to lie flat on the tiles.
  */
 import { TUNING } from "@/game/tuning";
+import type { RoofEnd } from "./arrive";
 
 const T = TUNING.rooftop;
 
@@ -72,13 +73,15 @@ export interface RoofSim {
   hang: number;
   /** Was the last jump too early (you grab the edge when you land)? */
   short: boolean;
+  /** The last pictures, once the run is over (`arrive.ts`). */
+  end: RoofEnd | null;
 }
 
 export function createRoof(kees = false, startCover = 0): RoofSim {
   return {
     status: "ready", t: 0, x: ROOF.covers[startCover], cover: startCover, moving: false, flat: false, lit: false,
     exposure: 0, caught: 0, timeLeft: T.time, kees, caughtUntil: 0, outcome: null,
-    leap: "none", crossed: false, standing: false, hang: 0, short: false,
+    leap: "none", crossed: false, standing: false, hang: 0, short: false, end: null,
   };
 }
 
@@ -217,7 +220,8 @@ export function stepRoof(s: RoofSim, input: RoofInput, dt: number): RoofEvent[] 
   s.lit = s.moving && inLight(s.x, s.t, s.kees);
   if (s.lit) s.exposure += dt * (s.flat ? T.flatFactor : 1);
   else s.exposure = Math.max(0, s.exposure - 2 * dt);
-  if (s.exposure >= T.exposureLimit) {
+  // (whoever is in the air comes down first: nobody hangs still over an alley)
+  if (s.exposure >= T.exposureLimit && s.leap !== "air") {
     Object.assign(s, { status: "caught", caught: s.caught + 1, caughtUntil: s.t + 1.6, moving: false, flat: false });
     ev.push({ type: "caught" });
   }

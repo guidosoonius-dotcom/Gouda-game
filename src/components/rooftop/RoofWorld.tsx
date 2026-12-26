@@ -11,13 +11,15 @@ import { setPlace } from "@/components/canal/materials";
 import { useBeam } from "@/components/canal/Beam";
 import { Cards } from "@/components/canal/cards";
 import { TUNING } from "@/game/tuning";
+import { lightX } from "./arrive";
 import { CHIMNEY_Z, HOUSES, RIDGE_Z, TOWERS, TOWER_TOP, ridgeAt, roofAt, type RoofKind } from "./layout";
+import { PrintShop } from "./PrintShop";
 import { roofProps } from "./props";
-import { ROOF, beamX, type RoofSim } from "./sim";
+import { ROOF, type RoofSim } from "./sim";
 
 const GABLES: ModelName[] = ["gevel_trap", "gevel_klok", "gevel_tuit"];
 const ROOFS: RoofKind[] = ["dakhuis", "dakhuis_steil", "dakhuis_plat"];
-preload([...GABLES, ...ROOFS, "waag", "zalm", "schoorsteen", "koerier", "uitkijk", "soldaat", "zoeklicht", "boom", "duif", "moves", "windvaan", "dakladder", "waslijn", "ton", "dakluik", "kat"]);
+preload([...GABLES, ...ROOFS, "waag", "zalm", "schoorsteen", "koerier", "uitkijk", "soldaat", "zoeklicht", "boom", "duif", "moves", "windvaan", "dakladder", "waslijn", "ton", "dakluik", "kat", "drukkerij"]);
 /** Blocks of this many metres along the roofs are culled on their own (camera and shadow maps). */
 const CHUNK = 48;
 /** The props are few and small: bigger blocks, fewer draw calls. */
@@ -135,7 +137,7 @@ function Searchlight({ sim, i, halo }: { sim: React.RefObject<RoofSim>; i: numbe
   const aim = useRef(new THREE.Vector3());
   const target = useMemo(() => new THREE.Object3D(), []);
   useFrame(({ camera }) => {
-    const x = beamX(i, sim.current.t);
+    const x = lightX(i, sim.current);
     aim.current.set(x, ridgeAt(x) + 0.2, RIDGE_Z + 0.9);
     target.position.copy(aim.current);
     target.updateMatrixWorld();
@@ -184,6 +186,7 @@ export function RoofWorld({ sim }: { sim: React.RefObject<RoofSim> }) {
     <group>
       <Town />
       <Props />
+      <PrintShop sim={sim} />
       <Lights sim={sim} />
     </group>
   );

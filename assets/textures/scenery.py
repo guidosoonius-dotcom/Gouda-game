@@ -1,13 +1,14 @@
 """Everything in the 3D scenes that is a picture rather than a material, made from the generated
 originals (Higgsfield) in SOURCES:
 
-  python3 assets/textures/scenery.py SOURCES public/img [flames smoke leaves plants rooms skies]
+  python3 assets/textures/scenery.py SOURCES public/img [flames smoke leaves plants rooms press skies]
 
 flames   64 frames of real-looking fire as one grey sheet (8 x 8), a loop of 2.7 s: the shader colours them by heat
 smoke    four puffs of black smoke (2 x 2, alpha)
 leaves   four bunches of lime leaves, each a fan of several sprigs that shade one another (2 x 2, alpha)
 plants   reeds (4 upright cells), grass tufts (4) and willow shoots (2 + 2 mirrored) in one sheet, alpha
 rooms    four rooms and four shops, seen through the windows by day (4 x 2)
+press    Hendrik's print shop from above, under the skylight at the end of Over de daken
 skies    per game the part of the sky the camera sees, sharp, and a small whole one for reflections"""
 import glob
 import os
@@ -198,6 +199,13 @@ def rooms():
     print(size(p))
 
 
+def press():
+    im = Image.open(f"{SRC}/drukkerij.webp").convert("RGB")
+    p = f"{OUT}/rooftop/drukkerij.webp"
+    im.resize((704, 704), Image.LANCZOS).save(p, quality=76, method=6)
+    print(size(p))
+
+
 # game -> original, the part the camera sees (left, top, right, bottom as fractions), width in pixels
 SKIES = {"canal": ("sky_night", (0.30, 0.10, 0.70, 1.0), 1280), "rooftop": ("sky_night", (0.18, 0.0, 0.82, 1.0), 2048), "bike": ("sky_fire", (0.30, 0.0, 0.94, 1.0), 2048)}
 
@@ -216,6 +224,6 @@ def skies():
         print(size(f"{OUT}/{game}/sky.webp"), c.size, size(f"{OUT}/{game}/sky_env.webp"))
 
 
-ALL = {"flames": flames, "smoke": smoke, "leaves": leaves, "plants": plants, "rooms": rooms, "skies": skies}
+ALL = {"flames": flames, "smoke": smoke, "leaves": leaves, "plants": plants, "rooms": rooms, "press": press, "skies": skies}
 for n in sys.argv[3:] or ALL:
     ALL[n]()

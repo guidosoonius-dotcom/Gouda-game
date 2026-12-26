@@ -45,7 +45,7 @@ Read only the section you need; do not load whole documents by default.
    while the dossier is open. Resolution is adaptive (`TUNING.gfx.dpr*`: starts at 1.5, max 2).
    Keep the number of lights constant during play (a change recompiles every shader). Measured budget per frame (shadow pass included):
    about 200 draw calls and 270k triangles for the bicycle street, the heaviest scene; keep new
-   work inside that (the kit is at 2864 of 3000 KB; `scripts/slim-glb.cjs` packs every model), and keep architecture models unbevelled (bevels multiply triangles by ~8). Shadows: one 1024 moon map that follows the player
+   work inside that (the kit is at 2906 of 3000 KB; `scripts/slim-glb.cjs` packs every model), and keep architecture models unbevelled (bevels multiply triangles by ~8). Shadows: one 1024 moon map that follows the player
    plus one per searchlight, all switchable in `TUNING.gfx`; no post-processing passes. The film
    look: vignette and grain in CSS with plain alpha only (no CSS `filter` or blend modes over the
    canvas: each costs a full-screen compositing pass), colour grade and split toning in the tone
@@ -92,7 +92,8 @@ Read only the section you need; do not load whole documents by default.
 - Materials and pictures in 3D: `canal/library.ts` (load), `surface.ts` (shader), `panes.ts` (windows),
   `Plants.tsx`, `foliage.ts`; people `Figure.ts`, `moves.ts`, `cycling.ts`; the river behind the lock
   `canal/River.tsx`, `outro.ts`; everybody in the street of Vluchtspoor `bike/stage.ts` (steps `folk.ts`, `crowd.ts`, `cast.ts`),
-  its end shots `bike/arrive.ts`, the shelter door `door.ts`; the horse of De rit has no clips, its gait is worked out (`ride/gait.ts`, `legs.ts`); the end `ride/arrive.ts`, `MillYard.tsx`. Cards over 3D: `ui/Briefing.tsx`, `ui/Spotted.tsx`, `ui/Earned.tsx` (stars).
+  its end shots `bike/arrive.ts`, the shelter door `door.ts`; the horse of De rit has no clips, its gait is worked out (`ride/gait.ts`, `legs.ts`); the end `ride/arrive.ts`, `MillYard.tsx`; the end of Over de daken
+  `rooftop/arrive.ts`, `finale.ts`, `PrintShop.tsx` (the shop behind the skylight is a picture in a shader, `pane.ts`). Cards over 3D: `ui/Briefing.tsx`, `ui/Spotted.tsx`, `ui/Earned.tsx` (stars).
 - Difficulty: `tests/players.ts` plays every 3D game at four levels; run `tests/players.test.ts` after a change in
   `tuning.ts`. Bots are not people. `tests/rate.test.ts` checks that a ride is the same at 30 and at 144 pictures a second.
 - State of the work: `docs/progress.md`; why things are the way they are: `docs/decisions.md`.

@@ -782,10 +782,24 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
 - **Alles op één plek doorgerekend, los van het tekenen** (`bike/stage.ts`): wie er op straat is, loopt door bij de vraag en na de
   afloop. Getest (`tests/bike-end.test.ts`): niemand verdwijnt op straat of verspringt, de deuren gaan pas dicht als iedereen
   binnen is, en het duurt op een trage telefoon even lang als op een snelle.
+- **Over de daken eindigt bij Hendrik** (`rooftop/arrive.ts`, `PrintShop.tsx`). De tekst vertelde over een dakraam, een drukker en
+  een achterdeur; in beeld bleef je gewoon bij de laatste schoorsteen staan. Nu heeft elke afloop zijn eigen beelden. Ongezien: je
+  knielt op de pannen en tikt drie keer, de pers valt stil, het gordijn gaat opzij, Hendrik kijkt op en doet de lamp uit. Gezien:
+  je houdt het raam open voor Kees en laat je zakken, het klapt dicht, en het zoeklicht vindt een leeg dak. Te laat: zwart, en dan
+  de steeg, waar je op de achterdeur bonst tot er licht beweegt. Een tik slaat het over; bij ‘minder beweging’ staat het laatste
+  beeld er meteen. Het dakraam is verduisterd, zoals in november 1942 moest: tot het gordijn opengaat zie je alleen een kier.
+- **De drukkerij achter het glas is een plaatje** (Higgsfield, `assets/textures/bron/drukkerij.webp`; Hendrik is verzonnen). De shader
+  legt het twee meter onder de ruit (`rooftop/pane.ts`), zodat het meeschuift als de camera beweegt. Een echte kamer met pers,
+  tafels en een man had veel meer driehoeken en megabytes gekost.
+- **Eén lamp met drie banen** (`rooftop/heroLight.ts`): het zwakke licht bij de koerier wordt aan het eind het licht dat uit het
+  dakraam valt, of het licht langs de achterdeur. Een extra lamp had elk vlak van de hele tocht duurder gemaakt (regel 4).
+- **Wie springt, komt eerst neer.** Werd je midden in een sprong betrapt, dan bleef je anderhalve seconde stil boven de steeg
+  hangen (bij wie nooit oplet: één op de vijf keer). En wie van het dak werd verjaagd, hoorde de klok slaan terwijl het nog geen
+  acht uur was.
 - **De binnenkant van een jas ligt in het donker.** Bij elke plooi scheen het verlichte binnenste er als een stippellijntje doorheen
   (`rimmed` in `canal/Figure.ts`).
 - **Gemeten na deze ronde** (schaduwlaag inbegrepen; grens ongeveer 200 en 270k): vaart 96–170 draw calls en 152–252k driehoeken,
-  bombardement 143–183 en 182–227k, De rit 68–93 en 143–181k (op het erf tot 193k), daken 112 en 153k. De modellen samen: 2864 KB.
+  bombardement 143–183 en 182–227k, De rit 68–93 en 143–181k (op het erf tot 193k), daken 120 en 156k (de slotbeelden 65–77 en 89–117k). De modellen samen: 2906 KB.
 
 ## Open vragen
 - Sloeg de Sint-Jan in oktober 1944 ’s avonds ook echt? Twee klokken hingen er nog, van het uurwerk weten we het niet.

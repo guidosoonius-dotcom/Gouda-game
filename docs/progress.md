@@ -11,8 +11,9 @@ Kies "Speel thuis".
   een kier gaan en een boot die echt wegvaart; De rit eindigt op het erf van de molen, met een paard dat in een
   lamoen loopt en echt stapt en draaft. Onder wielen, hoeven en voeten ligt schaduw, ook in de schaduw van een
   huis; de soldaat bij de brug telt echt langs de zakken. Vluchtspoor eindigt bij een schuilkelder met een echte deur
-  en trap, met een slotbeeld per afloop, en de man van het ingestorte huis is er nu ook te zien. Hoefslag, wielen, vuur, riemen en dakpannen klinken mee
-  met het beeld.
+  en trap, met een slotbeeld per afloop, en de man van het ingestorte huis is er nu ook te zien. Over de daken eindigt bij het
+  dakraam van de drukkerij (drie tikken, en Hendrik kijkt op van de pers), erdoorheen, of in de steeg bij de achterdeur.
+  Hoefslag, wielen, vuur, riemen en dakpannen klinken mee met het beeld.
   Bestand tegen slecht bereik, oude bestanden in het geheugen en een telefoon zonder 3D: er is altijd een
   Nederlandse uitweg. Een telefoon op zijn kant krijgt een verzoek om hem rechtop te zetten en de klok wacht.
   Moeilijkheid bijgesteld met gesimuleerde spelers, sterren en ‘Nog een keer’ aan het eind van elk spel en elke
@@ -455,7 +456,7 @@ Kies "Speel thuis".
   ("J. Blaeu, 1649") in "Over dit spel": herkomst van het kaartbestand en jaartal nog controleren.
 
 ## Controle
-- `npm run build` · `npm test` (262 tests) · `npm run test:e2e` (speelt hoofdstuk 1 door op 390×844,
+- `npm run build` · `npm test` (270 tests) · `npm run test:e2e` (speelt hoofdstuk 1 door op 390×844,
   speelt het dossier van hoofdstuk 4 tot in de vaart en zet screenshots in `test-results/`) · `npm run assets`.
 - Ontwikkelhulp (alleen in dev): `/?canal=1` opent de vaart direct, `&z=-60` start verderop;
   `/?roof=1` opent de daken, `&cover=8` start verderop; `/?bike=1` opent de fietstocht (`&bomb=1` laat direct een bom vallen, `&plane=1` toont een

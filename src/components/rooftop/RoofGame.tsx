@@ -1,18 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useFrame } from "@react-three/fiber";
 import { AnimatePresence } from "motion/react";
 import { TUNING } from "@/game/tuning";
 import { roofStars } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
-import { nightSfx } from "@/lib/nightSound";
+import { prefersStill } from "@/lib/still";
 import { ambience, sfx, unlockAudio } from "@/lib/sound";
 import { Briefing, Ending, Rules } from "@/components/ui/Briefing";
 import { Spotted } from "@/components/ui/Spotted";
-import { buzz } from "@/lib/buzz";
 import { RoofActors } from "./RoofActors";
 import { RoofHud, ROOF_HUD_START, type RoofHudState } from "./RoofHud";
+import { HendrikKnows } from "./HendrikKnows";
+import { RoofLoop, type RoofPress } from "./RoofLoop";
+import { ALLEY, settle } from "./arrive";
+import { heroLight } from "./heroLight";
 import { RoofWorld } from "./RoofWorld";
 import { Cinema, Night } from "@/components/canal/Night";
 import { Sky } from "@/components/canal/Sky";
@@ -22,15 +24,9 @@ import { GameCanvas, type Grade } from "@/components/canal/GameCanvas";
 import { useWindowGlow } from "@/components/canal/Kit";
 import { RoofLife } from "./RoofLife";
 import { HOUSES, ridgeAt } from "./layout";
-import { ROOF, alleyAfter, createRoof, roofDanger, stepRoof, whispers, type RoofOutcome, type RoofSim } from "./sim";
-import { craning, endCrane, wakeUp } from "@/components/canal/crane";
-import { intensity } from "@/lib/music";
-import { isFrozen, useRelease } from "@/lib/pause";
-
-interface Input {
-  tap: boolean;
-  downAt: number;
-}
+import { ROOF, createRoof, type RoofOutcome, type RoofSim } from "./sim";
+import { endCrane, wakeUp } from "@/components/canal/crane";
+import { useRelease } from "@/lib/pause";
 
 const ENDINGS: Record<RoofOutcome, { title: string; body: string }> = {
   ongezien: { title: "Niemand keek omhoog", body: "Je tikt op het dakraam. Hendrik kijkt op van de pers en begrijpt het meteen." },
@@ -41,13 +37,6 @@ const ENDINGS: Record<RoofOutcome, { title: string; body: string }> = {
 /** Seen three times: the clock has not run out, but the roofs are no longer safe. */
 const DRIVEN_OFF = { title: "De daken zijn niet meer veilig", body: "Alle lichten zoeken nu naar jou. Je laat je zakken in een steeg, wacht tot de laarzen voorbij zijn en bonst op de achterdeur, terwijl aan de voorkant al wordt aangebeld." };
 
-/** 0 when the jump window opens, 1 at the take-off point; the clean stretch is the last part. */
-function jumpProgress(s: RoofSim) {
-  const al = alleyAfter(s.cover);
-  if (!al || s.leap !== "open") return 0;
-  return Math.max(0, Math.min(1, 1 - (al.takeoff - s.x) / TUNING.rooftop.jumpWindow));
-}
-
 /** Mist fills the streets below the roofs and glows toward the moon. */
 const GRADE: Grade = {
   contrast: 1.12, saturate: 1.06, night: 0.55, lift: [0.012, 0.016, 0.026],
@@ -55,44 +44,6 @@ const GRADE: Grade = {
 };
 /** Ahead of the courier and a little to the right: the wet tiles shine toward the camera. */
 const MOON: [number, number, number] = [17, 22, 7];
-
-function Loop({ sim, input, onHud, onEvent }: {
-  sim: React.RefObject<RoofSim>;
-  input: React.RefObject<Input>;
-  onHud: (h: RoofHudState) => void;
-  onEvent: (type: "caught" | "respawn" | "done", outcome?: RoofOutcome) => void;
-}) {
-  const since = useRef(0);
-  useFrame((_, delta) => {
-    const s = sim.current;
-    const dt = isFrozen() || craning() ? 0 : Math.min(delta, 0.05);
-    const hold = input.current.downAt > 0 && performance.now() - input.current.downAt > 170;
-    const tap = input.current.tap;
-    input.current.tap = false;
-    for (const e of stepRoof(s, { tap, hold }, dt)) {
-      if (e.type === "arrive") sfx.settle();
-      else if (e.type === "jumpCue") sfx.cue();
-      else if (e.type === "jump") sfx.leap();
-      else if (e.type === "scramble") (nightSfx.scramble(), buzz([20, 40, 20]));
-      else if (e.type === "caught") (sfx.whistle(), buzz([60, 50, 120]), (since.current = 1), onEvent("caught"));
-      else if (e.type === "respawn") onEvent("respawn");
-      else if (e.type === "done") ((e.outcome === "telaat" ? sfx.bell : sfx.chime)(), onEvent("done", e.outcome));
-    }
-    intensity(roofDanger(s));
-    nightSfx.ready("roof");
-    since.current += dt;
-    // the jump bar must move smoothly: refresh the HUD every frame while it shows
-    if (since.current > 0.1 || s.leap === "open") {
-      since.current = 0;
-      onHud({
-        timeLeft: s.timeLeft, cover: s.cover, moving: s.moving, flat: s.flat, lit: s.lit,
-        exposure: s.exposure / TUNING.rooftop.exposureLimit, kees: s.kees, safe: whispers(s), caught: s.caught,
-        leap: s.leap, hang: s.hang > 0, jump: jumpProgress(s),
-      });
-    }
-  });
-  return null;
-}
 
 export function RoofGame() {
   const { go, finishTask, advance, scoreGame } = useGameStore();
@@ -102,8 +53,9 @@ export function RoofGame() {
   const sim = useRef<RoofSim>(createRoof(kees, startCover));
   // A dim lamp behind a few blackout curtains.
   useWindowGlow(0.55);
-  const input = useRef<Input>({ tap: false, downAt: 0 });
-  const [phase, setPhase] = useState<"intro" | "play" | "caught" | "done">("intro");
+  const input = useRef<RoofPress>({ tap: false, downAt: 0 });
+  const dark = useRef<HTMLDivElement>(null);
+  const [phase, setPhase] = useState<"intro" | "play" | "caught" | "arrive" | "done">("intro");
   const [hud, setHud] = useState<RoofHudState>(ROOF_HUD_START);
   const [outcome, setOutcome] = useState<RoofOutcome>("ongezien");
 
@@ -148,7 +100,9 @@ export function RoofGame() {
         setOutcome(result);
         finishTask("ch2.task", result);
         scoreGame(2, roofStars(result));
-        setPhase("done");
+        // the last pictures first; the story follows when they have been seen
+        if (prefersStill()) (settle(sim.current), setPhase("done"));
+        else setPhase("arrive");
       }
     },
     [finishTask, scoreGame],
@@ -163,13 +117,13 @@ export function RoofGame() {
       <>
         <color attach="background" args={["#1a2430"]} />
         <fogExp2 attach="fog" args={["#1a2430", 0.0065]} />
-        <Night moon={MOON} focus={(out) => out.set(sim.current.x + 9, ridgeAt(sim.current.x), 0)} subject={(out) => out.set(sim.current.x - 0.6, ridgeAt(sim.current.x), 1.6)} extent={34} keyIntensity={3} skyEnv={false} />
+        <Night moon={MOON} focus={(out) => out.set((sim.current.end?.cut ? ALLEY.x : sim.current.x) + 9, ridgeAt(sim.current.x), 0)} subject={(out, light) => heroLight(sim.current, out, light)} extent={34} keyIntensity={3} skyEnv={false} />
         <Sky from="rooftop" yaw={-Math.PI / 2} turn={0.1} dist={380} width={420} height={281} y={92} env={0.9} tint="#8fa9cf" sat={0.4} haze="#2a3c50" hazeTop={0.3} />
         <RoofSkyline />
         <RoofWorld sim={sim} />
         <RoofLife sim={sim} />
         <RoofActors sim={sim} />
-        <Loop sim={sim} input={input} onHud={setHud} onEvent={onEvent} />
+        <RoofLoop sim={sim} input={input} dark={dark} onHud={setHud} onEvent={onEvent} />
       </>
     ),
     [onEvent],
@@ -181,10 +135,12 @@ export function RoofGame() {
       </GameCanvas>
 
       <Cinema grain={0.1} />
-      <PauseLayer active={phase === "play" || phase === "caught"} title="Over de daken" onRestart={start} at="right-4 top-[calc(max(30px,env(safe-area-inset-top))+90px)]" />
+      <div ref={dark} className="pointer-events-none absolute inset-0 bg-night opacity-0" />
+      <PauseLayer active={phase === "play" || phase === "caught" || phase === "arrive"} title="Over de daken" onRestart={start} at="right-4 top-[calc(max(30px,env(safe-area-inset-top))+90px)]" />
       {(phase === "play" || phase === "caught") && <RoofHud hud={hud} onDown={down} onUp={up} />}
 
       <AnimatePresence>
+        {phase === "arrive" && <HendrikKnows key="arrive" sim={sim} onDone={() => setPhase("done")} />}
         {phase === "caught" && <Spotted key="caught" why="Te lang in het licht." then={hud.caught >= TUNING.rooftop.maxCaught ? "De daken zijn niet meer veilig." : "Terug achter de schoorsteen."} />}
         {(phase === "intro" || phase === "done") && (
           <Briefing
