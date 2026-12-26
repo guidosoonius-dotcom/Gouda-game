@@ -788,6 +788,11 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
   je houdt het raam open voor Kees en laat je zakken, het klapt dicht, en het zoeklicht vindt een leeg dak. Te laat: zwart, en dan
   de steeg, waar je op de achterdeur bonst tot er licht beweegt. Een tik slaat het over; bij ‘minder beweging’ staat het laatste
   beeld er meteen. Het dakraam is verduisterd, zoals in november 1942 moest: tot het gordijn opengaat zie je alleen een kier.
+- **Ook de omweg in Nachtvaart is te zien** (`comeRound` in `canal/outro.ts`). Wie te vaak gezien werd, kreeg de tekst over Maries
+  sloot terwijl het beeld in het zoeklicht bleef hangen. Nu wordt het zwart, en een uur later komt de boot van opzij de rivier op,
+  door het maanlicht, voorbij de sluis die dicht blijft. Zo eindigt elke afloop van de vier 3D-spellen met beeld.
+- **Geen gat in de stoep.** Onder het wachthuisje en de zandzakken bij de slagboom lag één grote contactschaduw: het leek een
+  zwarte kuil. Het hokje en de muur hebben nu elk hun eigen plek (`canal/contact.ts`).
 - **De drukkerij achter het glas is een plaatje** (Higgsfield, `assets/textures/bron/drukkerij.webp`; Hendrik is verzonnen). De shader
   legt het twee meter onder de ruit (`rooftop/pane.ts`), zodat het meeschuift als de camera beweegt. Een echte kamer met pers,
   tafels en een man had veel meer driehoeken en megabytes gekost.

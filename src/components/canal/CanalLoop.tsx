@@ -10,7 +10,7 @@ import { sfx } from "@/lib/sound";
 import type { Fx } from "./CanalActors";
 import type { HudState } from "./CanalHud";
 import { craning } from "./crane";
-import { sail } from "./outro";
+import { darkness, sail } from "./outro";
 import { COURSE, canalDanger, coastIsClear, patience, step, type Outcome, type Side, type Sim } from "./sim";
 
 export interface Input {
@@ -26,10 +26,12 @@ function clock(t: number) {
 }
 
 /** Runs the simulation inside the render loop and reports to the DOM at 10 Hz. */
-export function CanalLoop({ sim, fx, input, onHud, onEvent }: {
+export function CanalLoop({ sim, fx, input, dark, onHud, onEvent }: {
   sim: React.RefObject<Sim>;
   fx: React.RefObject<Fx>;
   input: React.RefObject<Input>;
+  /** Drawn over the scene around the cut to the river, after a detour. */
+  dark: React.RefObject<HTMLDivElement | null>;
   onHud: (h: HudState) => void;
   onEvent: (type: "caught" | "respawn" | "done", outcome?: Outcome) => void;
 }) {
@@ -67,8 +69,9 @@ export function CanalLoop({ sim, fx, input, onHud, onEvent }: {
     if (out === "stroke") {
       for (const side of [-1, 1]) nightSfx.oar(side, 0.3);
       fx.current.oar = { L: s.t, R: s.t };
-      for (const side of [-1.7, 1.7]) fx.current.rings.push({ x: s.x + side, z: s.z + 0.4, loud: 0.3 });
+      for (const side of [-1.7, 1.7]) fx.current.rings.push({ x: s.x + Math.cos(s.heading) * side, z: s.z + Math.sin(s.heading) * side + 0.4, loud: 0.3 });
     }
+    if (dark.current) dark.current.style.opacity = String(darkness(s));
     sinceHud.current += dt;
     if (sinceHud.current > 0.1) {
       sinceHud.current = 0;

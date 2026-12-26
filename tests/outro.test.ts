@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { GAP, lastView, MITRE, outside, sail, sailed, sailing, shipped, swing } from "@/components/canal/outro";
+import { darkness, GAP, lastView, MITRE, onRiver, outside, round, sail, sailed, sailing, shipped, swing } from "@/components/canal/outro";
 import { COURSE, createSim, type Sim } from "@/components/canal/sim";
 import { TUNING } from "@/game/tuning";
 
@@ -88,11 +88,43 @@ describe("the way out of the lock", () => {
     expect(strokes).toBeGreaterThan(4);
   });
 
-  it("has nothing to show after a detour, and jumps to the end for less motion", () => {
-    const back = arrived(0, 0, 0, "omweg");
-    sail(back, 1);
-    expect(sailing(back)).toBe(false);
-    expect(back.out.gate).toBe(0);
+  it("comes round by the ditch after a detour: black, and then along the river past the shut lock", () => {
+    const at = (fps: number, from: number) => {
+      const s = Object.assign(arrived(1.5, 1, 0.4, "omweg"), { z: from });
+      let due = 0, strokes = 0, blackest = 0;
+      for (let i = 0; i < 12 * fps; i++) {
+        const was = s.z;
+        if (sail(s, 1 / fps) === "stroke") strokes++;
+        blackest = Math.max(blackest, darkness(s));
+        // in one step from the canal to the river, and that in the dark
+        if (Math.abs(was - s.z) > 1) expect(darkness(s)).toBeGreaterThan(0.99);
+        expect(s.z < COURSE.lockZ - 20 || !round(s)).toBe(true);
+        if (round(s)) expect(onRiver(s) && lastView(s) === 1).toBe(true);
+        expect(s.out.gate).toBe(0);
+        if (!due && outside(s)) due = i / fps;
+      }
+      return { s, due, strokes, blackest };
+    };
+    const [slow, fast] = [at(30, -61), at(144, -128)];
+    for (const { s, due, strokes, blackest } of [slow, fast]) {
+      expect(blackest).toBe(1);
+      expect(darkness(s)).toBe(0);
+      expect(due).toBeGreaterThan(4);
+      expect(due).toBeLessThan(8);
+      expect(strokes).toBeGreaterThan(3);
+      // from the right through the light of the moon, and still in the picture
+      expect(s.x).toBeLessThan(-3);
+      expect(s.x).toBeGreaterThan(-8);
+      expect(sailing(s)).toBe(false);
+    }
+    expect(Math.abs(slow.s.x - fast.s.x)).toBeLessThan(0.3);
+    const still = arrived(0, 2, 0, "omweg");
+    sailed(still);
+    expect(outside(still) && darkness(still) === 0).toBe(true);
+    expect(still.z).toBeLessThan(COURSE.lockZ - 20);
+  });
+
+  it("jumps to the end for less motion", () => {
     const still = arrived(4, 3, 1);
     sailed(still);
     expect(lastView(still)).toBe(1);

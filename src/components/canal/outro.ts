@@ -28,27 +28,36 @@ const smooth = (v: number) => {
 };
 const follow = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
 
-/** The boat is through: it sails out by itself. (After a detour there is nothing to see.) */
+/** The boat is through: it sails out by itself. */
 export const sailing = (s: Sim) => s.status === "done" && s.outcome !== "omweg";
+/** Seen too often: Marie knows a ditch round the back. An hour later the boat comes along the river from the side; the lock stays shut. */
+export const rounding = (s: Sim) => s.status === "done" && s.outcome === "omweg";
+const D = T.detour;
+/** The canal has made way for the river. */
+export const round = (s: Sim) => rounding(s) && s.out.t >= D.cut;
+/** How dark the picture is around that cut, 0 to 1. */
+export const darkness = (s: Sim) => (rounding(s) ? smooth(1.4 - Math.abs(s.out.t - D.cut) / 0.45) : 0);
+/** Open water all round: room for the oars, and the tarpaulin can come off. */
+export const onRiver = (s: Sim) => (sailing(s) && s.z < COURSE.lockZ - 12) || round(s);
 /** The oars are laid alongside while the boat slips between the gates. */
 export const shipped = (s: Sim) => sailing(s) && s.z < COURSE.lockZ + 3.4 && s.z > CLEAR;
 /** How far the camera is on its way to the last view, 0 to 1: it follows until the boat is between the gates. */
-export const lastView = (s: Sim) => (sailing(s) ? smooth((COURSE.lockZ - T.view[0] - s.z) / (T.view[1] - T.view[0])) : 0);
+export const lastView = (s: Sim) => (sailing(s) ? smooth((COURSE.lockZ - T.view[0] - s.z) / (T.view[1] - T.view[0])) : round(s) ? 1 : 0);
 
 /** And how far down to the water after that, while the text comes. */
-export const lowView = (s: Sim) => (sailing(s) ? smooth((COURSE.lockZ - T.view[1] - s.z) / 14) : 0);
+export const lowView = (s: Sim) => (sailing(s) ? smooth((COURSE.lockZ - T.view[1] - s.z) / 14) : round(s) ? smooth((s.out.t - D.cut - D.text + 2.2) / 4) : 0);
 
 /** Far enough out for the text to appear. */
-export const outside = (s: Sim) => sailing(s) && s.z <= COURSE.lockZ - T.text;
+export const outside = (s: Sim) => (sailing(s) && s.z <= COURSE.lockZ - T.text) || (round(s) && s.out.t >= D.cut + D.text);
 
 /** One step of the way out. Says when the gate begins to move and when the oars go in. */
 export function sail(s: Sim, dt: number): "gate" | "stroke" | null {
-  if (!sailing(s) || dt <= 0) return null;
+  if (s.status !== "done" || dt <= 0) return null;
   const o = s.out;
   const before = o.t;
   s.t += dt;
   o.t += dt;
-  o.gate = smooth((o.t - T.wait) / T.open);
+  if (sailing(s)) o.gate = smooth((o.t - T.wait) / T.open);
   Object.assign(s, { hidden: false, lit: false, underBridge: false, exposure: 0 });
   s.noise *= 1 - follow(1.5, dt);
   // the guards go on sweeping the empty canal
@@ -56,6 +65,8 @@ export function sail(s: Sim, dt: number): "gate" | "stroke" | null {
   s.beam.x += (beam.x - s.beam.x) * follow(TUNING.canal.sweepFollow, dt);
   s.beam.z += (beam.z - s.beam.z) * follow(TUNING.canal.sweepFollow, dt);
   s.bandZ += (bandSweep(s.t) - s.bandZ) * follow(TUNING.canal.sweepFollow, dt);
+
+  if (rounding(s)) return comeRound(s, dt);
 
   const line = s.z > CLEAR ? GAP : GAP + (s.z - CLEAR) * LEFT;
   const free = o.gate > 0.6 && Math.abs(s.x - line) < 0.4;
@@ -76,8 +87,24 @@ export function sail(s: Sim, dt: number): "gate" | "stroke" | null {
   return null;
 }
 
+/** In the dark the boat moves to the river; there it crosses the picture from the right, through the light of the moon. */
+function comeRound(s: Sim, dt: number): "stroke" | null {
+  const o = s.out;
+  if (o.t < D.cut) return null;
+  if (s.z > COURSE.lockZ) Object.assign(s, { x: D.from, z: COURSE.lockZ - D.z, heading: -Math.PI / 2, v: T.row, yawRate: 0 });
+  s.v += (T.row * clamp((s.x - D.to) / 5, 0, 1) - s.v) * follow(1.4, dt);
+  s.x -= s.v * dt;
+  if (s.v < 0.6 || o.t < o.stroke) return null;
+  o.stroke = o.t + T.stroke;
+  return "stroke";
+}
+
 /** Straight to the end, for whoever wants less motion: the boat lies out on the river. */
 export function sailed(s: Sim) {
+  if (rounding(s)) {
+    s.out = { t: 99, gate: 0, stroke: Infinity };
+    Object.assign(s, { x: D.to + 2.5, z: COURSE.lockZ - D.z, v: 0, heading: -Math.PI / 2, yawRate: 0, noise: 0, hidden: false, lit: false, exposure: 0 });
+  }
   if (!sailing(s)) return;
   s.out = { t: 99, gate: 1, stroke: Infinity };
   Object.assign(s, { x: GAP + (END + 4 - CLEAR) * LEFT, z: END + 4, v: 0, heading: 0, yawRate: 0, noise: 0, hidden: false, lit: false, exposure: 0 });

@@ -394,6 +394,10 @@ export const TUNING = {
      *  the boat lines up at `across` m/s, slips through at `through` m/s and rows out onto the river at `row` m/s,
      *  to `far` m beyond the lock. The camera lets go of it between the metres `view` beyond the lock, and
      *  the text comes at `text` metres. */
-    outro: { wait: 0.2, open: 1.9, across: 2.5, through: 2.1, row: 2.4, far: 50, stroke: 1.7, view: [-2, 9], text: 13 },
+    outro: {
+      wait: 0.2, open: 1.9, across: 2.5, through: 2.1, row: 2.4, far: 50, stroke: 1.7, view: [-2, 9], text: 13,
+      /** Round by the ditch: black after `cut` seconds, then the boat comes along the river from `from` to `to`, `z` metres beyond the lock. */
+      detour: { cut: 0.9, from: 8.4, to: -7, z: 31, text: 5.4 },
+    },
   },
 } as const;

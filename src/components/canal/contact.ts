@@ -20,7 +20,8 @@ export const FEET: Partial<Record<ModelName, Spot[]>> = {
   zak: [[0, 0, 1.15, 0.78, 0.7, 0.4]],
   puin: [[0, 0, 4.2, 4.1, 0.6, 0.55]],
   schilderhuis: [[0, 0, 1.9, 1.9, 0.75, 0.62]],
-  wachtpost: [[-0.58, 0, 2.9, 3.9, 0.75, 0.75]],
+  // the hut and the wall of bags before it, each its own: one spot under both was a black pit in the pavement
+  wachtpost: [[0, 0, 1.9, 1.9, 0.72, 0.55], [-1.5, 0, 1.2, 4, 0.62, 0.5]],
   aanplakbord: [[0, 0, 1.7, 0.42, 0.55, 0.3]],
   lantaarn: [[0, 0, 0.5, 0.5, 0.8]],
   verduisterlamp: [[0, 0, 0.95, 0.95, 0.75, 0.35]],

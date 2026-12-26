@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { type Figure, useFigure } from "./Figure";
 import { spotCaster, useModel } from "./Kit";
 import { swing, trail } from "./oars";
-import { sailing, shipped } from "./outro";
+import { onRiver, round, sailing, shipped } from "./outro";
 import { sit } from "./poses";
 import { dropRing, surface } from "./Water";
 import { COURSE, type Sim } from "./sim";
@@ -78,7 +78,7 @@ export function CanalActors({ sim, fx }: { sim: React.RefObject<Sim>; fx: React.
 
     // Between the gates the oars trail alongside; out on the river the tarpaulin comes off.
     ship.current += ((shipped(s) ? 1 : 0) - ship.current) * (1 - Math.exp(-5 * dt));
-    const free = sailing(s) && s.z < COURSE.lockZ - 12;
+    const free = onRiver(s);
     bare.current = free ? bare.current + (1 - bare.current) * (1 - Math.exp(-2.2 * dt)) : sailing(s) ? bare.current : 0;
 
     // Oars: catch at the bow, pull through the water, lift and swing back.
@@ -89,7 +89,7 @@ export function CanalActors({ sim, fx }: { sim: React.RefObject<Sim>; fx: React.
       const p = (t - fx.current.oar[side]) / STROKE;
       const sweep = p < 1 ? 0.55 * Math.cos(p * Math.PI) : p < 1.8 ? -0.55 * (1 - (p - 1) / 0.8) : 0;
       // along the quay or a moored boat there is no room for a whole stroke
-      const back = sailing(s) ? 0 : trail(s, sign);
+      const back = sailing(s) || round(s) ? 0 : trail(s, sign);
       tucked.current[side] = Math.max(ship.current, THREE.MathUtils.smoothstep(back, 1.1, 1.4));
       part[side].rotation.set(0, sign * THREE.MathUtils.lerp(swing(sweep, back), -1.42, ship.current), sign * (p < 1 ? -0.1 : 0.16));
       if (p < 1.8) lean = sweep * 0.55;

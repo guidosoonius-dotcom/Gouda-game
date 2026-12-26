@@ -42,6 +42,7 @@ export function CanalGame() {
   useWindowGlow(0.55);
   const fx = useRef<Fx>({ rings: [], oar: { L: -9, R: -9 } });
   const input = useRef<Input>({ strokes: [], held: { L: 0, R: 0 } });
+  const dark = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<"intro" | "play" | "caught" | "sail" | "done">("intro");
   const oneButton = useGameStore((s) => s.settings.oneButton);
   const [hud, setHud] = useState<HudState>(HUD_START);
@@ -99,8 +100,8 @@ export function CanalGame() {
         setOutcome(result);
         finishTask("ch4.task", result);
         scoreGame(4, canalStars(result));
-        // through the lock and out onto the river first; the story follows when the boat is out
-        if (result === "omweg" || prefersStill()) (sailed(sim.current), setPhase("done"));
+        // out onto the river first, through the lock or round by a ditch; the story follows when the boat is there
+        if (prefersStill()) (sailed(sim.current), setPhase("done"));
         else setPhase("sail");
       }
     },
@@ -121,7 +122,7 @@ export function CanalGame() {
         <Lock sim={sim} />
         <CanalActors sim={sim} fx={fx} />
         <CanalCamera sim={sim} />
-        <CanalLoop sim={sim} fx={fx} input={input} onHud={setHud} onEvent={onEvent} />
+        <CanalLoop sim={sim} fx={fx} input={input} dark={dark} onHud={setHud} onEvent={onEvent} />
       </>
     ),
     [onEvent],
@@ -134,6 +135,7 @@ export function CanalGame() {
       </GameCanvas>
 
       <Cinema grain={0.1} />
+      <div ref={dark} className="pointer-events-none absolute inset-0 bg-night opacity-0" />
       <PauseLayer active={phase === "play" || phase === "caught" || phase === "sail"} title="Nachtvaart bij het Verlaat" onRestart={start} />
       {(phase === "play" || phase === "caught") && (
         <CanalHud hud={hud} onDown={down} onUp={up} onStill={oneButton ? (on) => void (input.current.still = on) : undefined} />
@@ -146,7 +148,7 @@ export function CanalGame() {
           <Briefing
             key={phase}
             earned={phase === "done" ? { id: 4, got: canalStars(outcome) } : undefined}
-            label={phase === "intro" ? "Oktober 1944 · 19:45" : outcome === "omweg" ? "Bij de sluis" : "Op de Hollandse IJssel"}
+            label={phase === "intro" ? "Oktober 1944 · 19:45" : "Op de Hollandse IJssel"}
             title={phase === "intro" ? <>Nachtvaart <span className="italic text-ochre">bij het Verlaat</span></> : ENDINGS[outcome].title}
             main={phase === "intro" ? { label: "AFVAREN", onClick: start } : { label: "LEES DE KRANT", onClick: () => (sfx.paper(), advance()) }}
             other={phase === "intro" ? { label: "TERUG NAAR HET DOSSIER", onClick: () => go("dossier") } : { label: "NOG EEN KEER VAREN", onClick: start }}
