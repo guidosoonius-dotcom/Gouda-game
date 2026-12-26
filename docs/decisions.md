@@ -864,7 +864,10 @@ licht water achter de deur, en in het slotbeeld een donkere rechthoek met kaarsr
   gloed eroverheen gaat. `unshown` in `canal/grade.ts` rekent het terug naar licht. Sneeuw en een witte muur gloeien daarom niet, een
   zoeklicht en vuur wel. Rook laat vooral rood door: in Vluchtspoor kleurt de gloed oranje.
 - **De spiegel tekent de scène nog een keer**, ondersteboven en op halve grootte, met de afstand erbij (`canal/real.ts`). Water en
-  plassen buigen hun straal met de rimpels mee tot waar hij iets raakt; verder weg wordt het waziger. Een lamp die achter een muur of
+  plassen buigen hun straal met de rimpels mee tot waar hij iets raakt; verder weg, en waar de rimpels het beeld samenpersen, wordt het
+  waziger. Waar het ene ding ophoudt en het andere begint, klopt geen enkel antwoord helemaal. Daar vloeien drie antwoorden in elkaar
+  over (dat van stil water, dat langs de gebogen straal, en nog een stap verder); het beste kiezen gaf spikkels langs verlicht riet. In
+  de bundel van een zoeklicht kijk je het water in, dus daar spiegelt het minder. Een lamp die achter een muur of
   een romp staat, geeft geen lichtpad meer in het water. Wat zelf op het water of de straat ligt (bladeren, lichtvlekken,
   contactschaduw) staat op een eigen laag en komt niet in de spiegel. Over de daken heeft geen water of straat en krijgt alleen de gloed.
 - **Geen tweede set shaders.** Voor een gewoon tussenbeeld maakt three elk materiaal opnieuw, midden in het spel. Een tussenbeeld dat

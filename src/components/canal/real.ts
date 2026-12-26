@@ -35,24 +35,34 @@ uniform sampler2D uRealFar;
 uniform mat4 uRealMat;
 uniform vec2 uRealOn;
 vec2 realUv(vec3 q) { vec4 c = uRealMat * vec4(q, 1.0); return c.xy / max(c.w, 0.01); }
-// a little blurred: where one thing ends and another begins the image may bend, but not crumble
-float realFar(vec2 at) { return 1.0 / max(textureLod(uRealFar, at, 2.0).r, 0.001) - 1.0; }
+// how near the thing is that the mirror shows there, a little blurred
+vec2 realNear(vec2 at) { return max(textureLod(uRealFar, at, 2.0).rg, 0.001); }
+vec4 realLight(vec2 at, float t, float wide, float eye) {
+  // rays spread on their way, but the open sky has nothing to blur, only the edges of what stands before it
+  return textureLod(uReal, at, log2(max(1.0, wide * t * (1.0 - smoothstep(45.0, 80.0, t)) / (t + eye))));
+}
 vec4 realAt(vec3 p, vec3 v, vec3 r, float blur, out vec3 k) {
   k = vec3(0.0);
   if (uRealOn.x <= 0.0) return vec4(0.0);
   // how far off is what still water would show here; then along the bent ray to that distance, and once more from there
-  vec2 still = realUv(p + vec3(-v.x, v.y, -v.z) * 3.0);
-  float t = realFar(still);
-  t = realFar(realUv(p + r * t));
-  vec2 at = realUv(p + r * t);
-  // if something else turns out to be there, the ray slipped past an edge: then what still water would show
-  if (abs(textureLod(uRealFar, at, 1.0).r - 1.0 / (1.0 + t)) > 0.05) { at = still; t = realFar(still); }
+  vec2 a = realUv(p + vec3(-v.x, v.y, -v.z) * 3.0), na = realNear(a);
+  float ta = 1.0 / na.x - 1.0;
+  vec2 b = realUv(p + r * ta), nb = realNear(b);
+  float tb = 1.0 / nb.x - 1.0;
+  vec2 c = realUv(p + r * tb), nc = realNear(c);
+  // right is an answer that is as near as where it was looked for. Where one thing ends and another begins none of
+  // them is quite right: blended, the image bends there instead of crumbling
+  vec2 off = abs(vec2(nb.x - na.x, nc.x - nb.x)) / vec2(nb.x + na.x, nc.x + nb.x);
+  vec3 w = vec3(0.04, exp2(-10.0 * off));
+  w /= w.x + w.y + w.z;
+  // where the ripples squeeze the image together one pixel of the screen sees many of the mirror: the angle its rays
+  // fan out over. Taken from the ray and not from where it lands, which jumps wherever something nearer begins
+  float fan = min(max(length(dFdx(r)), length(dFdy(r))), 0.12);
+  float eye = distance(p, cameraPosition), wide = max(blur, fan) * uRealOn.y;
+  vec2 at = a * w.x + b * w.y + c * w.z;
   vec2 rim = smoothstep(vec2(0.0), vec2(0.03), at) * smoothstep(vec2(0.0), vec2(0.03), 1.0 - at);
-  // rays spread on their way, but the open sky has nothing to blur, only the edges of what stands before it
-  float wide = blur * t * (1.0 - smoothstep(45.0, 80.0, t));
-  float lod = log2(max(1.0, wide * uRealOn.y / (t + distance(p, cameraPosition))));
-  k = vec3(rim.x * rim.y * uRealOn.x, textureLod(uRealFar, at, max(lod, 1.0)).rg);
-  return textureLod(uReal, at, lod);
+  k = vec3(rim.x * rim.y * uRealOn.x, na * w.x + nb * w.y + nc * w.z);
+  return realLight(a, ta, wide, eye) * w.x + realLight(b, ta, wide, eye) * w.y + realLight(c, tb, wide, eye) * w.z;
 }
 float realFree(vec3 k, float d) {
   // from the average nearness of what is there and its spread (as in soft shadows from a variance map)

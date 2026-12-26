@@ -159,7 +159,11 @@ function useWater(moonAt: [number, number, number]) {
             // on a fast phone all of that is really mirrored, with the boat, the guards and their lamps (real.ts)
             vec3 trust;
             vec4 mirrored = realAt(vWater, v, r, 0.03, trust);
-            seen = mix(seen, sky * (1.0 - mirrored.a) + mirrored.rgb * 1.7 / (1.0 + dot(mirrored.rgb, vec3(0.3))), trust.x);
+            // what is dim is shown a little stronger than it is, what a searchlight falls on is not, and a lamp itself
+            // stays bright. Where such a beam falls on the water you look into it, rather than at what it mirrors
+            float strong = dot(mirrored.rgb, vec3(1.0));
+            mirrored.rgb *= 1.7 / ((1.0 + 0.9 * strong) * (1.0 + 10.0 * dot(reflectedLight.directDiffuse, vec3(0.33)))) + 0.5 * smoothstep(8.0, 13.0, strong);
+            seen = mix(seen, sky * (1.0 - mirrored.a) + mirrored.rgb, trust.x);
             float c = max(dot(v, wNormal), 0.0);
             float fresnel = mix(0.09 + 0.91 * pow(1.0 - c, 4.0), 0.15 + 0.85 * pow(1.0 - c, 3.5), trust.x);
             vec3 light = seen * fresnel * 1.35;
