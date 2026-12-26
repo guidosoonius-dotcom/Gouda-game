@@ -814,8 +814,9 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
   acht uur was.
 - **De binnenkant van een jas ligt in het donker.** Bij elke plooi scheen het verlichte binnenste er als een stippellijntje doorheen
   (`rimmed` in `canal/Figure.ts`).
-- **Gemeten na deze ronde** (schaduwlaag inbegrepen; grens ongeveer 200 en 270k): vaart 96–170 draw calls en 152–252k driehoeken,
-  bombardement 143–183 en 182–227k, De rit 68–93 en 143–181k (op het erf tot 193k), daken 120 en 156k (de slotbeelden 65–77 en 89–117k). De modellen samen: 2906 KB.
+- **Gemeten na deze ronde** (schaduwlaag inbegrepen; grens ongeveer 200 en 270k): vaart 96–173 draw calls en 152–253k driehoeken,
+  bombardement 143–190 en 182–235k (de slotbeelden 92–99 en 110–124k), De rit 64–94 en 138–211k (het meest van dichtbij, bij de
+  vrouw), daken 120 en 156k (de slotbeelden 65–77 en 89–117k). De modellen samen: 2906 KB.
 
 ## Open vragen
 - Sloeg de Sint-Jan in oktober 1944 ’s avonds ook echt? Twee klokken hingen er nog, van het uurwerk weten we het niet.
