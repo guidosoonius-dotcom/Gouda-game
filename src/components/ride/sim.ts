@@ -89,9 +89,10 @@ export interface RideSim {
   /** The last answer, and when it was given; how long the horse still stands while a sack goes over the side. */
   answer: { who: number; gave: boolean; t: number } | null;
   wait: number;
-  /** After the count: what the soldier kept, and the verdict. */
+  /** After the count: what the soldier kept, how many of those are off the wagon by now, and the verdict. */
   checked: boolean;
   kept: number;
+  taken: number;
   outcome: RideOutcome | null;
   /** Holes already hit (each knocks once). */
   hit: boolean[];
@@ -106,7 +107,7 @@ export function createRide(): RideSim {
     status: "ready", t: 0, x: 0, z: 0, v: 0, yaw: 0, tilt: 0,
     onCart: T.sacks, paper: T.sacks, fallen: [], given: 0, gifts: [],
     asked: ROAD.askers.map(() => false), asking: -1, answer: null, wait: 0,
-    checked: false, kept: 0, outcome: null,
+    checked: false, kept: 0, taken: 0, outcome: null,
     hit: ROAD.holes.map(() => false), rampHit: ROAD.ramps.map(() => false), nextCreak: 0,
     out: { t: 0, x: 0, z: ROAD.millZ, u: 0, front: 0, text: 0 },
   };
@@ -163,10 +164,17 @@ export function resolveControl(s: RideSim): RideOutcome {
   const { outcome, keep } = verdict(missing(s));
   s.kept = Math.min(s.onCart, keep);
   s.onCart -= s.kept;
+  s.taken = -T.keepAfter * T.keepRate;
   s.outcome = outcome;
   s.checked = true;
   s.status = "play";
   return outcome;
+}
+
+/** What he keeps leaves the wagon sack by sack; all of it once the wheels turn. */
+export function carryOff(s: RideSim, dt: number) {
+  if (s.taken < s.kept) s.taken = s.v > 0.3 ? s.kept : Math.min(s.kept, s.taken + T.keepRate * dt);
+  return Math.max(0, Math.floor(s.taken));
 }
 
 export interface RideInput {

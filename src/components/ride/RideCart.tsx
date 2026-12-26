@@ -125,7 +125,8 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
     }
     const { m, q, e, one } = tmp;
     if (onCart.current) {
-      const n = Math.min(SLOTS.length, Math.round((s.onCart / TUNING.ride.sacks) * SLOTS.length) + s.gifts.length);
+      const still = s.onCart + s.kept - Math.max(0, Math.floor(s.taken));
+      const n = Math.min(SLOTS.length, Math.round((still / TUNING.ride.sacks) * SLOTS.length) + s.gifts.length);
       onCart.current.count = n;
       for (let i = 0; i < n; i++) onCart.current.setMatrixAt(i, m.compose(SLOTS[i].at, SLOTS[i].turn, one));
       // what was given away left a gap in the front row

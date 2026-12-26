@@ -6,6 +6,8 @@ import { ROAD, type Gift } from "./sim";
  * woman alone gets down beside it. Pure: `Askers.tsx` draws it, `tests/gift.test.ts` tests it.
  */
 const T = TUNING.ride.gift;
+/** Where the man stands beside the horse to ask, and where she does, in metres from the driver: she holds on to the shaft. */
+export const BESIDE = [{ x: 1.55, z: -2.9 }, { x: 1.08, z: -2.95 }] as const;
 /** The handcart of the man and the girl, and where he stands to lay a sack in it. */
 export const CART = { x: ROAD.askers[0].x + 0.1, z: ROAD.askers[0].z - 2.6, yaw: 0.15 };
 const BEHIND = { x: CART.x + 0.25, z: CART.z + 1.45 };

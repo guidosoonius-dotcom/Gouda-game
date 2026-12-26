@@ -226,6 +226,10 @@ export const TUNING = {
      *  it on his shoulder in `lift` s, carries it at `carry` m/s and lays it in his cart in `lay` s. What is said about
      *  the answer stays on the screen for `say` s. */
     gift: { fall: 0.6, wait: 1.15, beside: 1.95, behind: -0.7, hurry: 1.9, bend: 0.45, lift: 0.7, carry: 1.2, lay: 0.6, say: 5 },
+    /** While somebody asks, or the soldier counts, the camera comes down to them in `down` s. After a gift it draws back over
+     *  the load in `back` s and looks at the sack until `hold` s after the answer, after the count until `verdict` s; then it
+     *  goes up again in `up` s. It goes along (`follow`, 1/s) with whoever walks. */
+    close: { down: 1.6, back: 1.6, hold: 2.1, verdict: 1.2, up: 1.9, follow: 5 },
     /** After the finish the horse walks into the yard of the mill by itself (`ride/arrive.ts`), in one bend to
      *  `stop` (x, z): first `straight` m on, at the end `last` m straight at the doors, `turn` radians from the
      *  road. At `walk` m/s, braking over the last metres (`brake`, 1/s). The camera comes down in `down` s; the
@@ -251,6 +255,9 @@ export const TUNING = {
     /** The soldier keeps keepBase + keepPerMissing per sack missing; from heldFrom missing he writes it up as suspect. */
     keepBase: 1,
     keepPerMissing: 2,
+    /** What he keeps leaves the wagon this long after the count (s), so many sacks a second. */
+    keepAfter: 1.7,
+    keepRate: 6,
     heldFrom: 4,
   },
   /** How the music hears danger in the minigames (`*Danger` in each sim, `lib/music.ts`). */

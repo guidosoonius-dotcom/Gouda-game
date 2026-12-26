@@ -10,7 +10,8 @@ import { place, useModel } from "@/components/canal/Kit";
 import { rng } from "@/components/canal/layout";
 import { stand } from "@/components/canal/poses";
 import { HW, level, TOWN } from "./land";
-import { ROAD, type RideSim } from "./sim";
+import { people } from "./closeUp";
+import { carryOff, ROAD, type RideSim } from "./sim";
 
 type SimRef = React.RefObject<RideSim>;
 
@@ -66,6 +67,7 @@ export function Soldier({ sim, barrier }: { sim: SimRef; barrier: React.RefObjec
     const [gx, gz] = counting ? [s.x + LOAD.x, s.z + LOAD.from + me.along] : me.sign ? [me.x, me.z] : [post.x, post.z];
     const far = Math.hypot(gx - me.x, gz - me.z);
     if (counting && far < 0.06) me.along = Math.min(LOAD.to - LOAD.from, me.along + PACE.along * dt);
+    people.along = me.along;
     const step = Math.min(far, (counting ? (me.along ? PACE.along * 1.3 : PACE.there) : PACE.back) * dt);
     const was = { x: me.x, z: me.z };
     if (far > 1e-4) (me.x += ((gx - me.x) / far) * step), (me.z += ((gz - me.z) / far) * step);
@@ -128,7 +130,6 @@ const PILE = (() => {
 export function Kept({ sim }: { sim: SimRef }) {
   const zak = useModel("zak");
   const ref = useRef<THREE.InstancedMesh>(null);
-  const n = useRef(0);
   const spots = useMemo<Spot[]>(() => [], []);
   const sack = useMemo(() => zak.getObjectByProperty("isMesh", true) as THREE.Mesh, [zak]);
   useContact(ref, spots);
@@ -138,9 +139,7 @@ export function Kept({ sim }: { sim: SimRef }) {
     ref.current!.count = 0;
   }, [sack]);
   useFrame((_, delta) => {
-    const { kept } = sim.current;
-    n.current = kept ? Math.min(kept, PILE.length, n.current + Math.min(delta, 0.05) * 6) : 0;
-    const count = Math.floor(n.current);
+    const count = Math.min(PILE.length, carryOff(sim.current, Math.min(delta, 0.05)));
     ref.current!.visible = count > 0;
     if (count === ref.current!.count) return;
     ref.current!.count = count;

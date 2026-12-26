@@ -795,6 +795,13 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
   één tel op de handkar, en bij de vrouw lag hij buiten beeld terwijl zij met lege handen wegliep. Nu gaat hij over de zijplank,
   laat een gat in de lading, neemt de man hem op zijn schouder mee naar zijn kar en knielt de vrouw erbij. Het paard wacht tot de
   zak ligt. Wie doorrijdt, leest wat de achterblijvers doen; het spel oordeelt niet en het kost geen ster.
+- **De mensen van De rit zie je van dichtbij** (`ride/closeUp.ts`). Rijden doe je van schuin boven, zoals gekozen: zo zie je de
+  kuilen aankomen. Maar wie om een zak vroeg was een poppetje van een centimeter, en de soldaat die telt ook. Staat de wagen
+  stil, dan zakt de camera nu naar hen toe: over de schouder van de voerman naar de man en het meisje, naar de vrouw die zich
+  aan de wagen vasthoudt met de wachtpost achter zich, en langs de lading met de soldaat mee. Daarna gaat hij weer omhoog, en
+  dat is klaar als het minstens drie seconden duurt voor er iets te ontwijken valt (`tests/closeup.test.ts`). Bij ‘minder
+  beweging’ blijft hij boven. Van dichtbij moest de tekst ook kloppen: ze had geen tas en hield geen teugel vast. Wat de
+  soldaat houdt, verdwijnt niet meer in één beeld van de wagen maar zak voor zak, terwijl de stapel bij zijn hokje groeit.
 - **Geen gat in de stoep.** Onder het wachthuisje en de zandzakken bij de slagboom lag één grote contactschaduw: het leek een
   zwarte kuil. Het hokje en de muur hebben nu elk hun eigen plek (`canal/contact.ts`).
 - **De drukkerij achter het glas is een plaatje** (Higgsfield, `assets/textures/bron/drukkerij.webp`; Hendrik is verzonnen). De shader

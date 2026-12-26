@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CART, take, taker, type Taker } from "@/components/ride/gift";
+import { BESIDE, CART, take, taker, type Taker } from "@/components/ride/gift";
 import { createRide, resolveAsk, ROAD, stepRide, type RideSim } from "@/components/ride/sim";
 import { TUNING } from "@/game/tuning";
 
@@ -15,7 +15,7 @@ function ride(who: number, give: boolean, x: number, fps: number, seconds: numbe
   while (s.status !== "ask") stepRide(s, go, 1 / fps);
   if (!quick) while (s.v > 0) stepRide(s, go, 1 / fps);
   resolveAsk(s, give);
-  const me = taker(s.x + Math.sign(a.x) * 1.55, s.z - 2.9);
+  const me = taker(s.x + Math.sign(a.x) * BESIDE[who].x, s.z + BESIDE[who].z);
   for (let i = 0; i < seconds * fps; i++) {
     stepRide(s, go, 1 / fps);
     if (s.gifts.length) take(me, s.gifts[0], s, 1 / fps);

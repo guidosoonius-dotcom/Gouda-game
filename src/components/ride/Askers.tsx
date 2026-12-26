@@ -9,15 +9,17 @@ import { useFigure, type CrowdName, type Figure, type Side } from "@/components/
 import { useModel } from "@/components/canal/Kit";
 import { before, wrist } from "@/components/canal/poses";
 import { TUNING } from "@/game/tuning";
-import { CART, fall, goAhead, height, raised, stowed, take, taker, walkTo, type Taker } from "./gift";
+import { people } from "./closeUp";
+import { BESIDE, CART, fall, goAhead, height, raised, stowed, take, taker, walkTo, type Taker } from "./gift";
 import { GIVEN, SLOTS } from "./RideCart";
 import { SUNLIT } from "./RidePassers";
 import { ROAD, type RideSim } from "./sim";
 
 type SimRef = React.RefObject<RideSim>;
-/** How close someone comes to the horse while asking, and how fast they walk there. */
-const BESIDE = { x: 1.55, z: -2.9 };
+/** How fast they walk up to the horse. */
 const PACE = 1.35;
+/** Where her hand lies on the shaft, in metres from the driver. */
+const SHAFT = { x: 0.6, y: 1.36, z: -2.72 };
 /** Seconds after which she looks up from the sack, at the wagon that rides on. */
 const LOOKS_UP = 2.4;
 
@@ -54,6 +56,16 @@ function shoulder(f: Figure, sack: THREE.Vector3) {
   f.turn("Spine02", AXIS, -0.09);
   f.turn("Head", AXIS, -0.2);
   f.reach("Arm", "Right", A.copy(sack).add(f.dir(-0.35, 0.3, 0.9, B).multiplyScalar(0.36)), f.dir(-1, 0.1, 0.5, POLE));
+}
+
+/** She leans on the shaft of the wagon, her right hand on the wood, the other holding her coat shut. */
+function leaning(f: Figure, hand: THREE.Vector3) {
+  f.dir(0, 0, 1, AXIS);
+  f.turn("Spine02", AXIS, 0.05);
+  f.turn("Head", AXIS, -0.05);
+  f.reach("Arm", "Right", hand, f.dir(-0.7, -1, -0.5, POLE));
+  wrist(f, "Right", -2.7);
+  f.reach("Arm", "Left", before(f, 0.02, 1.13, 0.2, B), f.dir(1, -0.8, -0.3, POLE));
 }
 
 /** The sacks that change hands: off the load, over the side board, on the road, on a shoulder, in the cart. */
@@ -100,6 +112,7 @@ function Asker({ sim, index, name, me, leader, dx = 0, dz = 0 }: { sim: SimRef; 
   useWalker(fig.root);
   const a = ROAD.askers[index];
   const look = useRef(0);
+  const holds = useRef(0);
   const sack = useMemo(() => new THREE.Vector3(), []);
   useFrame(({ clock }, delta) => {
     const s = sim.current;
@@ -114,16 +127,19 @@ function Asker({ sim, index, name, me, leader, dx = 0, dz = 0 }: { sim: SimRef; 
     else if (g) take(me, g, driver, dt);
     else {
       const near = Math.abs(s.z - a.z) < 14;
-      const to = asking ? { x: s.x + side * (BESIDE.x + Math.abs(dx) * 0.8), z: s.z + BESIDE.z + dz } : { x: a.x + dx, z: a.z + dz };
+      const to = asking ? { x: s.x + side * (BESIDE[index].x + Math.abs(dx) * 0.8), z: s.z + BESIDE[index].z + dz } : { x: a.x + dx, z: a.z + dz };
       walkTo(me, to, near ? driver : { x: me.x - side * 5, z: me.z - 9 }, PACE, dt);
     }
+    if (!leader) people.askers[index] = me.x;
     fig.root.visible = s.z - a.z < 50 && s.z - a.z > -14;
     if (!fig.root.visible) return;
     fig.root.position.set(me.x, 0, me.z);
     fig.root.rotation.y = me.yaw;
     fig.begin();
-    fig.clip(asking && dx === 0 ? "talk" : "look", clock.elapsedTime + index * 2 + dx * 3);
+    fig.clip(asking && dx === 0 && index === 0 ? "talk" : "look", clock.elapsedTime + index * 2 + dx * 3);
     fig.clip("walk", fig.steps("walk", me.gone), me.walk);
+    holds.current += ((asking && index === 1 && me.walk < 0.5 ? 1 : 0) - holds.current) * (1 - Math.exp(-6 * dt));
+    if (holds.current > 0.01) fig.blend(holds.current, (f) => leaning(f, sack.set(s.x + side * SHAFT.x, SHAFT.y, s.z + SHAFT.z)));
     if (!g || leader) return;
     const looks = index === 1 && me.down === 1 && g.t > TUNING.ride.gift.fall + LOOKS_UP;
     look.current += ((looks ? 1 : 0) - look.current) * (1 - Math.exp(-2 * dt));

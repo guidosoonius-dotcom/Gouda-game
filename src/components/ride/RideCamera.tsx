@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { crane, endCrane } from "@/components/canal/crane";
 import { prefersStill } from "@/lib/still";
 import { textView, yardView } from "./arrive";
+import { closeUp, closeView, stepClose } from "./closeUp";
 import { ROAD, type RideSim } from "./sim";
 
 const V = THREE.Vector3;
@@ -16,6 +17,7 @@ const TEXT = { eye: new V(3.8, 3, ROAD.millZ + 39), at: new V(-11.8, -4.75, ROAD
 /** The wagon stays this far (radians) from the middle of that first view at most: the camera pans along with it. */
 const PAN = { edge: 0.112, soft: 0.02 };
 const TMP = new V();
+const FROM = new V();
 
 /** High behind the wagon while you drive; low beside it in the opening and in the yard of the mill. */
 export function RideCamera({ sim }: { sim: React.RefObject<RideSim> }) {
@@ -23,6 +25,7 @@ export function RideCamera({ sim }: { sim: React.RefObject<RideSim> }) {
   const look = useRef(new V());
   const eye = useRef(new V(0, 0, 999));
   const aim = useRef(new V());
+  const close = useRef(closeUp());
 
   useFrame((_, delta) => {
     const s = sim.current;
@@ -49,6 +52,13 @@ export function RideCamera({ sim }: { sim: React.RefObject<RideSim> }) {
     camera.position.set(s.x - 3.9 + drift, 1.5 + sway * 0.5, s.z + 6.6).lerp(cam, up);
     camera.position.y += Math.sin(up * Math.PI) * 1.6;
     aim.current.set(s.x + 3.1, 1.95, s.z - 6.8).lerp(look.current, up);
+    // somebody asks for a sack, or the soldier counts them: down to the people it is about
+    const near = prefersStill() ? 0 : stepClose(close.current, s, dt);
+    if (near) {
+      closeView(close.current, s, TMP, FROM);
+      camera.position.lerp(TMP, near);
+      aim.current.lerp(FROM, near);
+    }
     // the end: down to the yard of the mill, and back again to make room for the text
     const [yard, text] = [yardView(s), textView(s)];
     camera.position.lerp(TMP.lerpVectors(YARD.eye, TEXT.eye, text), yard);

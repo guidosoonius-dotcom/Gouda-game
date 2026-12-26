@@ -16,7 +16,7 @@ const ASKS = [
     quote: "‘Eén zak maar. U heeft er zoveel.’",
   },
   {
-    lines: ["Bij een hek staat een vrouw met een lege tas. Haar enkels zijn dik van het water. Ze zegt niets en houdt het paard bij de teugel vast."],
+    lines: ["Bij een hek staat een vrouw alleen. Haar enkels zijn dik van het water. Ze zegt eerst niets en houdt zich vast aan de wagen."],
     quote: "‘Ik heb niemand meer die voor me haalt.’",
   },
 ];
