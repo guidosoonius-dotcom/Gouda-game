@@ -26,8 +26,6 @@ export interface Gewoon {
   /** A line before the facts that claims nothing. */
   intro: string;
   facts: FactId[];
-  /** One line naming the sources, under the facts. */
-  sources: string;
   /** What to look at on location, if there is anything to see. */
   look?: string;
   /** Told without judgement: ends with a question for the reader instead of a verdict. */
@@ -48,8 +46,7 @@ export const GEWOON: Gewoon[] = [
     map: { x: 22, y: 32 },
     image: img("nieuwehaven", "Een smalle gracht wordt met zand gedempt; mannen met schoppen en kruiwagens, van achteren gezien"),
     intro: "Terwijl het land bezet raakt, gaat het werk van de stad gewoon verder: met schoppen en zand.",
-    facts: ["gewoon.nieuwehaven"],
-    sources: "Bronnen: Die Goude, indebuurt Gouda",
+    facts: ["gewoon.nieuwehaven", "gewoon.nieuwehaven.riool"],
     look: "Loop de Nieuwehaven in. Kijk naar de breedte van de straat en de bomen in het midden: waar lag het water?",
   },
   {
@@ -62,7 +59,6 @@ export const GEWOON: Gewoon[] = [
     image: img("film", "Mensen in winterjassen staan in de rij voor een kleine bioscoop, van achteren gezien"),
     intro: "Op zaterdagavond in de rij voor de bioscoop. Maar wat kreeg je te zien, en wie mocht er niet meer naar binnen?",
     facts: ["gewoon.film.zalen", "gewoon.film.reunie", "gewoon.film.journaal", "gewoon.film.joden"],
-    sources: "Bronnen: Die Goude, Beeld en Geluid, Historiek",
   },
   {
     id: "ijs",
@@ -72,9 +68,8 @@ export const GEWOON: Gewoon[] = [
     coords: { lat: 52.0149, lng: 4.7086 },
     map: { x: 23.3, y: 10 },
     image: img("ijs", "Schaatsers op een bevroren singel langs oude huizen, van achteren gezien, in een lage winterzon"),
-    intro: "Drie winters achter elkaar vroor het hard. Wie schaatsen had, ging het ijs op.",
+    intro: "Zodra het ijs het hield, ging wie schaatsen had de singel op. Ook in oorlogstijd.",
     facts: ["gewoon.ijs.winters", "gewoon.ijs.kou", "gewoon.ijs.finish"],
-    sources: "Bronnen: KNMI, Schaatsmuseum Hindeloopen, Wikipedia",
     look: "Sta op de brug over de singel en kijk naar het water. Hoe dik moet het ijs zijn om erop te staan?",
   },
   {
@@ -85,9 +80,8 @@ export const GEWOON: Gewoon[] = [
     coords: { lat: 52.005, lng: 4.7094 },
     map: { x: 74, y: 94 },
     image: img("kaarsen", "Een stille fabriekshal met rekken vol witte kaarsen aan hun lont, achterin een paar werkers van achteren"),
-    intro: "Gouda maakte kaarsen, ook toen er van alles op de bon ging. Tot de fabriek werd ingenomen.",
+    intro: "In Gouda stond een grote kaarsenfabriek. Wat gebeurt er met zo’n fabriek als bijna alles op de bon gaat?",
     facts: ["gewoon.kaarsen.door", "gewoon.kaarsen.beslag"],
-    sources: "Bron: Gouda Kaarsen",
   },
   {
     id: "kamp",
@@ -97,9 +91,8 @@ export const GEWOON: Gewoon[] = [
     coords: { lat: 52.005, lng: 4.7094 },
     map: { x: 74, y: 94 },
     image: img("kamp", "Een leeg fabrieksterrein met lage loodsen achter een draadhek en een gesloten poort"),
-    intro: "Na de bevrijding kreeg het terrein van de kaarsenfabriek een andere bestemming.",
+    intro: "Wat gebeurde er na de bevrijding met het terrein van de kaarsenfabriek?",
     facts: ["gewoon.kamp", "gewoon.kamp.namen"],
-    sources: "Bronnen: Die Goude (Tidinge), Wikipedia",
     grey: true,
     question: "Verdacht is nog niet veroordeeld. Wat zeggen de namen van die loodsen over hoe de stad toen naar deze mensen keek?",
   },
@@ -111,8 +104,7 @@ export const GEWOON: Gewoon[] = [
     coords: { lat: 52.0121, lng: 4.7083 },
     map: { x: 35, y: 44 },
     intro: "Een fiets bracht je naar je werk, naar school en naar familie. Eerst werden de banden schaars, daarna de fietsen zelf.",
-    facts: ["gewoon.fiets.banden", "gewoon.fiets.vordering", "spoor.turfmarkt.fietsen"],
-    sources: "Bronnen: Wikipedia, Oorlogsbronnen, Gouds Metaheerhuis",
+    facts: ["gewoon.fiets.banden", "spoor.turfmarkt.fietsen", "spoor.turfmarkt.stadserf", "gewoon.fiets.vordering"],
   },
   {
     id: "radio",
@@ -121,9 +113,8 @@ export const GEWOON: Gewoon[] = [
     where: "De huiskamers van Gouda",
     coords: { lat: 52.0117, lng: 4.7109 },
     map: { x: 60, y: 38 },
-    intro: "Hetzelfde kastje dat de stem van de burgemeester de kamer in bracht, moest drie jaar later de deur uit.",
+    intro: "Met een radio haalde je de wereld in huis. Toen kwam het bevel: het kastje moest de deur uit.",
     facts: ["gewoon.radio.james", "gewoon.radio.inleveren", "gewoon.radio.verstopt"],
-    sources: "Bronnen: Die Goude, NOS, Oorlogsbronnen",
   },
   {
     id: "kaas",
@@ -135,7 +126,6 @@ export const GEWOON: Gewoon[] = [
     photo: ARCHIVE.afficheBonnen,
     intro: "De stad van de kaas kreeg haar kaas voortaan op de bon.",
     facts: ["gewoon.kaas.markt", "gewoon.kaas.bon", "gewoon.kaas.centrale", "gewoon.kaas.bonnen", "gewoon.kaas.later"],
-    sources: "Bronnen: Die Goude, Zuivelhistorie Nederland, Streekarchief Midden-Holland",
     look: "Sta bij de Waag en kijk over het plein. Stel je het vol wagens met kaas voor, en daarna leeg.",
   },
   {
@@ -147,11 +137,10 @@ export const GEWOON: Gewoon[] = [
     coords: { lat: 52.0172, lng: 4.7058 },
     map: { x: 11, y: 31 },
     photo: ARCHIVE.pijproker,
-    intro: "Een Goudse kleipijp was overal te koop, ook in het land van de bezetter.",
+    intro: "Gouda staat bekend om zijn kleipijpen. Maar wie koopt er een pijp als het oorlog is?",
     facts: ["gewoon.pijpen.meer", "gewoon.pijpen.duitsland", "gewoon.pijpen.onmisbaar", "gewoon.pijpen.teelt", "gewoon.pijpen.stil"],
-    sources: "Bron: R. Stam, Pijpelogische Kring Nederland",
     grey: true,
-    question: "Werken voor de Duitse markt hield mensen uit Duitsland. Was dat verstandig, of fout, of allebei?",
+    question: "Stel: werken voor de Duitse markt houdt je mensen uit Duitsland. Is dat verstandig, of fout, of allebei?",
   },
   {
     id: "winterhulp",
@@ -163,8 +152,7 @@ export const GEWOON: Gewoon[] = [
     map: { x: 93, y: 34 },
     photo: ARCHIVE.afficheEenpan,
     intro: "Een collectebus op straat, een speldje op je jas, een warme maaltijd in de winter. Maar wie stond er achter de bus?",
-    facts: ["gewoon.winterhulp.opgericht", "gewoon.winterhulp.gouda", "gewoon.winterhulp.collecte", "gewoon.winterhulp.eenpan"],
-    sources: "Bronnen: Wikipedia, Die Goude, Streekarchief Midden-Holland",
+    facts: ["gewoon.winterhulp.opgericht", "gewoon.winterhulp.gouda", "gewoon.winterhulp.collecte", "gewoon.winterhulp.gulp", "gewoon.winterhulp.eenpan"],
     grey: true,
     question: "Een warme maaltijd in een koude winter, van een organisatie van de bezetter. Zou jij gaan eten? En zou jij geven?",
   },
@@ -177,8 +165,7 @@ export const GEWOON: Gewoon[] = [
     map: { x: 88, y: 72 },
     photo: ARCHIVE.afficheBoom,
     intro: "Een boom is hout. In een koude winter zonder brandstof is dat een gedachte die je niet meer loslaat.",
-    facts: ["gewoon.boom.brandstof", "gewoon.boom.kap", "gewoon.boom.affiche", "gewoon.boom.water"],
-    sources: "Bronnen: Streekarchief Midden-Holland, Historiek",
+    facts: ["gewoon.boom.brandstof", "gewoon.boom.kap", "gewoon.boom.amsterdam", "gewoon.boom.affiche", "gewoon.boom.water"],
     look: "Kijk in het plantsoen naar de dikste bomen. Stonden die er toen al?",
   },
 ];

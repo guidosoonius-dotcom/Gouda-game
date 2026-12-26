@@ -594,7 +594,7 @@ Gemeten (schaduwen inbegrepen): Nachtvaart 90–125 draw calls en 150–200k dri
 
 ## Achter de Havensluis ligt de rivier (25 december 2026)
 De maker vroeg of het klopt dat er huizen achter de sluis staan. Nee: de Haven kwam daar uit op de Hollandse
-IJssel (feiten `sluis.rivier` en `sluis.dam`, met bron, nog niet gecontroleerd). Nu houdt de stad op bij de
+IJssel (feiten `sluis.rivier` en `sluis.dam`, sinds 26 december 2026 gecontroleerd). Nu houdt de stad op bij de
 sluis en ligt erachter open water in het maanlicht.
 - **De overkant** (`canal/River.tsx`, `img/canal/oever.webp`) is één gegenereerde plaat, uitgesneden en 90 meter
   verderop gezet: een dijk met boerderijen, geen bestaande plek.
@@ -603,7 +603,7 @@ sluis en ligt erachter open water in het maanlicht.
 - **Wegvaren** (`canal/outro.ts`, getest): wie de sluis haalt, ziet de sluiswachter een deur op een kier duwen,
   glijdt erdoor en roeit de rivier op. Zes tot tien seconden, tikken slaat het over; bij een omweg en onder
   ‘minder beweging’ valt het weg. De sluiswachter is verzonnen; de krant beweert niets over hem.
-- De bronnen verschillen over het jaar van de dam (1954 of 1957). Dat staat bij het feit.
+- De bronnen verschillen over het jaar van de afsluiting (1954 of 1956). Daarom staat er ‘in de jaren vijftig’.
 
 **De titel van hoofdstuk 4 (26 december 2026).** "Nachtvaart bij het Verlaat" kon naar een andere sluis wijzen. Het hele hoofdstuk
 speelt in de haven, tot aan de Havensluis. Het heet nu "Nachtvaart naar de Havensluis", zoals de sluis ook op de kaart en in de feiten heet.
@@ -881,11 +881,35 @@ Gemeten met beide extra’s (schaduwen inbegrepen): Nachtvaart 144–277 draw ca
 278–392k, De rit 111–152 en 181–283k; Over de daken (alleen gloed) 130 en 156k. Niet gemeten: een echte telefoon. De grenzen van
 ‘automatisch’ zijn dus een schatting, en de bewaking tijdens het spelen is het vangnet.
 
+## Twee bronnen maken een feit (26 december 2026)
+De maker vroeg alle bronnen na te lopen: wat door minstens twee betrouwbare bronnen wordt gedekt, mag als gecontroleerd gelden. Van de 198
+feiten zijn er nu 101 gecontroleerd. De meetlat, wat er fout was, waar bronnen elkaar tegenspreken en wat nog open staat:
+`docs/research/feitencontrole.md`.
+- **De hele zin telt.** Zegt een tweede bron maar de helft, dan wordt het feit gesplitst. Daarom groeide het register van 168 naar 198 feiten, en
+  staan er meer open dan je zou verwachten: elk los detail heeft nu zijn eigen vraagteken in plaats van een heel stuk tekst.
+- **Stemmen, geen links.** `voicesOf` in `refs.ts` telt makers. Twee teksten van één onderzoeker, of een bericht dat een ander bericht als bron
+  noemt, zijn samen één stem (`voice`). Wikipedia, een catalogusregel en een bron die niemand heeft geopend (`unopened`) tellen niet. Een test
+  houdt `verified: true` tegen als er geen twee overblijven.
+- **De tekst volgt de bron.** Een feit is lopende tekst in de krant, dus een correctie verandert wat de speler leest. Eigen zinnen van het
+  spel die een open feit herhaalden, zijn neutraal gemaakt; ook een kop (‘Een bom in de Nobelstraat’).
+- **Geen kant kiezen.** Drie nieuwe kaarten ‘Bronnen verschillen’: wie er in mei 1940 in de Sint-Jan sliepen, of de polders echt onder water
+  stonden, en hoeveel mensen er op 6 november 1944 omkwamen.
+- **De speler ziet wat het betekent.** De legenda zegt dat alles zonder streepje in minstens twee bronnen staat; het bronvenster zegt het per
+  feit, en noemt een bron ‘nog niet nagelezen’ als dat zo is. ‘Over dit spel’ zegt dat er nog geen historicus naar heeft gekeken. De regel ‘Bronnen: …’ onder een
+  spoor of verhaal wordt uit het register gemaakt (`makers.ts`) en kan dus niet meer achterlopen.
+- **De namen in hoofdstuk 3 zijn er nu.** De lege stenen wachtten tot de namen gecontroleerd waren. Drie lijsten zijn naast elkaar gelegd (`names.ts`):
+  64 namen met leeftijd, als stenen die je rustig kunt lezen. Er valt niets te tellen of te verdienen.
+- **16.44 uur blijft op het dossier van hoofdstuk 5 staan** als tijd van het verhaal. Hij komt uit het dagrapport van de politie, en dat is één bron:
+  het feit staat er apart en gemarkeerd bij (`station.tijd`).
+- **Eén bronvenster voor alles.** Het venster ‘Bronnen verschillen’ zat in de krant zelf en werd onderaan afgesneden. Het hangt nu, net als het bronvenster,
+  één keer boven elk scherm (`SourceSheets` in `Game.tsx`).
+
 ## Open vragen
+- Mag een archiefstuk zelf genoeg zijn? Een affiche dat we laten zien, bewijst zijn eigen tekst. Nu blijven die feiten gemarkeerd, want er is geen tweede
+  bron (vier affiches, de programma’s van de zeilweek, het gastenboek, de toespraak van burgemeester Verhoeve).
 - Extra grafische stand: op een paar echte telefoons kijken of ‘automatisch’ de goede kiest, en wat het met de batterij doet.
 - Sloeg de Sint-Jan in oktober 1944 ’s avonds ook echt? Twee klokken hingen er nog, van het uurwerk weten we het niet.
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
 - Blaeu-kaart: pin-posities zijn op het oog geplaatst. Georefereren met controlepunten in M8.
 - Alle vier de 3D-spellen zijn op gesimuleerde spelers afgesteld, niet op mensen. Speeltest.
 - Omgevingsschaduw over het hele beeld, zoals in de dronegame: niet gevraagd. De contactschaduwen doen dat werk nu, zonder extra pas.
-- Krant in productie: achterhouden (nu) of het hoofdstuk pas vrijgeven als alles geverifieerd is?

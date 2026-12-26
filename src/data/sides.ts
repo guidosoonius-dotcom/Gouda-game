@@ -87,7 +87,7 @@ export const SIDES: Chapter[] = [
       scan: { label: "SCAN · vluchtelingenkinderen in het Goudse weeshuis, 1939", credit: "Bron volgt: Streekarchief Midden-Holland" },
       notice: {
         title: "Max",
-        fact: "weeshuis.end",
+        fact: "weeshuis.overleefden",
         body: "Max is verzonnen. De kinderen in het weeshuis niet.",
       },
       reward: "Het schrift met twee talen",
@@ -124,7 +124,7 @@ export const SIDES: Chapter[] = [
         intro: "Sleep de schuif. Links het stadhuis in 1940, rechts het stadhuis van nu.",
         then: { label: "ARCHIEFFOTO · stadhuis van Gouda, 1940", credit: "Rechten aanvragen: Streekarchief Midden-Holland", image: shown(ARCHIVE.stadhuisTrap) },
         now: { label: "FOTO VAN NU · zelfde standpunt", credit: "Zelf maken bij veldbezoek" },
-        anchor: "Op locatie: loop om het stadhuis heen. Aan de westkant hangt een gedenkbord voor de Gouwenaars die in de oorlog zijn omgekomen. Lees een paar namen.",
+        anchor: "Op locatie: loop om het stadhuis heen. Aan de westkant, onder Sint-Joris, hangen twee panelen met de namen van de Gouwenaars die in de oorlog zijn omgekomen. Lees er een paar.",
       },
       {
         kind: "task",
@@ -235,10 +235,10 @@ export const SIDES: Chapter[] = [
     memorial: {
       title: "Turfmarkt 23",
       lead: "Hier kwam de Joodse gemeente van Gouda samen. Na de oorlog was er bijna niemand meer om terug te komen.",
-      facts: ["synagoge.building", "synagoge.war", "synagoge.after", "synagoge.plaque"],
-      photo: { label: "FOTO · de plaquette van Ralph Prins op de deur", credit: "Zelf maken bij veldbezoek, of rechten aanvragen", image: shown(ARCHIVE.plaquette) },
+      facts: ["synagoge.building", "synagoge.war", "synagoge.thora", "synagoge.after", "synagoge.plaque", "synagoge.prins"],
+      photo: { label: "FOTO · de plaquette op de deur", credit: "Zelf maken bij veldbezoek, of rechten aanvragen", image: shown(ARCHIVE.plaquette) },
       names: [],
-      namesNote: "De namen van de vermoorde Joodse Gouwenaars staan op het gedenkbord aan het stadhuis en in het Joods Monument.",
+      namesNote: "De namen van de vermoorde Joodse Gouwenaars staan op de panelen aan het stadhuis, in het Metaheerhuis aan de Oosthaven en in het Joods Monument.",
     },
   },
   {
@@ -272,7 +272,7 @@ export const SIDES: Chapter[] = [
         intro: "Sleep de schuif. Links de Markt in 1945, rechts de Markt van nu.",
         then: { label: "ARCHIEFFOTO · uitdeling van Zweeds wittebrood, Gouda 1945", credit: "Rechten aanvragen: Streekarchief Midden-Holland" },
         now: { label: "FOTO VAN NU · zelfde standpunt", credit: "Zelf maken bij veldbezoek" },
-        anchor: "Op locatie: zoek op de Markt de plek waar je de Waag, het stadhuis en De Zalm tegelijk ziet. Rond deze plek werd het brood uitgedeeld; de precieze winkel zoeken we nog uit.",
+        anchor: "Op locatie: zoek op de Markt de plek waar je de Waag, het stadhuis en De Zalm tegelijk ziet. Albert Heijn aan de Markt deelde er brood uit. In welk pand dat was, zoeken we nog uit.",
       },
       {
         kind: "task",

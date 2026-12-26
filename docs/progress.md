@@ -4,6 +4,10 @@ Laatste update: 26 december 2026 (zes hoofdstukken, zeven zijsporen en de epiloo
 Kies "Speel thuis".
 
 ## Af
+- **Alle bronnen nagelopen (26 december 2026):** 101 van de 198 feiten staan nu in minstens twee betrouwbare bronnen die los van elkaar zijn, en gelden als
+  gecontroleerd. Twee echte fouten hersteld (het bioscoopverbod en het inleveren van de fietsen), veel zinnen ingekort tot wat de bronnen zeggen, drie nieuwe
+  kaarten ‘Bronnen verschillen’, en in hoofdstuk 3 de 64 namen van de bewoners. Wat er nog openstaat en wat het zou oplossen, met leestips:
+  `docs/research/feitencontrole.md`. Nog te doen: de bladzijden uit het boek van Van Dam, en een historicus laten meelezen.
 - **Extra grafische stand voor snelle telefoons (26 december 2026):** lampen, zoeklichten en vuur gloeien, en water, plassen en
   natte klinkers spiegelen wat er echt staat en beweegt. In te stellen onder Beeld (automatisch, aan, uit); bij automatisch merkt het
   spel zelf of de telefoon het aankan, en stapt het terug als het te traag of te warm wordt. Op andere telefoons bleef het beeld
@@ -24,8 +28,7 @@ Kies "Speel thuis".
   Moeilijkheid bijgesteld met gesimuleerde spelers, sterren en ‘Nog een keer’ aan het eind van elk spel en elke
   puzzel, trillen (uit te zetten). Kleine telefoon met grote letters: alles past of scrollt, ook de kolommen van de
   krant. Elk spel speelt op elke telefoon even snel (getest van 30 tot 144 beelden per seconde). Zie decisions.md.
-  Nog te doen: speeltest met echte kinderen op een echte telefoon, en de feiten over de sluis en de klokken laten
-  controleren.
+  Nog te doen: speeltest met echte kinderen op een echte telefoon.
 - **Grafische ronde en nalooptocht (21 december 2026):** water met spiegelingen, vuur en rook uit shaders, natte
   daken en klinkers, lage mist, zachte zoeklichten, De rit in februari; daarna alle schermen, puzzels en
   spelschermen nagekeken op drie formaten (zie decisions.md). Nog te doen: speeltest met echte kinderen op een
@@ -72,8 +75,8 @@ Kies "Speel thuis".
 
 - **Hoofdstuk 3 compleet (sessie 2):** de getuigenis aan de Oosthaven. Geen spel, klok, keuze of
   score, en geen gegenereerd beeld. Vier stille momenten (gelabeld als verzonnen), daarna een
-  gedenkblad in plaats van een krant: feiten uit het bronnenregister, lege stenen tot de namen
-  zijn gecontroleerd, en "houd vast voor een moment stilte".
+  gedenkblad in plaats van een krant: feiten uit het bronnenregister, de stenen met de namen van de
+  bewoners (sinds 26 december 2026), en "houd vast voor een moment stilte".
 
 - **Visuele verfijning (sessie 2):** alle rekwisieten en personages afgerond en glad, schaduwen
   van maan en zoeklichten, weerspiegelend water, procedurele texturen, vignet en filmkorrel.
@@ -453,15 +456,13 @@ Kies "Speel thuis".
   deur liggen de Stolpersteine"); wat er precies te vinden is (jaartal, kisten, namen) moet ter
   plekke bekeken en in `sources.ts` gezet worden. De loopdetector en de 30 m zijn nooit op straat
   geprobeerd, alleen met een nagebootste gps (`node scripts/location-check.cjs`, na `npm run build`).
-- Op het bureau leunt op het feit `stadhuis.aanwijzingen` (de regels van 1937): zolang dat niet
-  geverifieerd is, ziet een speler in productie bij ‘Regels van 1937’ alleen de spelregel.
 - De bureau- en kamerpuzzels zijn op een bot en op het oog afgesteld, niet op 12-jarigen.
 - De zijsporen Synagoge en Markt hebben nog geen sfeerbeeld (Higgsfield-tegoed op).
-- Alle historische feiten staan op `verified: false` (`src/data/sources.ts`), ook de kaartverwijzing
-  ("J. Blaeu, 1649") in "Over dit spel": herkomst van het kaartbestand en jaartal nog controleren.
+- 97 feiten hebben nog geen tweede bron. Elk open feit zegt in `todo` wat er ontbreekt; per vindplaats staan ze in
+  `docs/research/feitencontrole.md`. De kaart van Blaeu: 1648 of 1649, de bronnen verschillen.
 
 ## Controle
-- `npm run build` · `npm test` (279 tests) · `npm run test:e2e` (speelt hoofdstuk 1 door op 390×844,
+- `npm run build` · `npm test` (312 tests) · `npm run test:e2e` (speelt hoofdstuk 1 door op 390×844,
   speelt het dossier van hoofdstuk 4 tot in de vaart en zet screenshots in `test-results/`) · `npm run assets`.
 - Ontwikkelhulp (alleen in dev): `/?canal=1` opent de vaart direct, `&z=-60` start verderop;
   `/?roof=1` opent de daken, `&cover=8` start verderop; `/?bike=1` opent de fietstocht (`&bomb=1` laat direct een bom vallen, `&plane=1` toont een
@@ -480,10 +481,9 @@ Kies "Speel thuis".
    avond niet te vaak komt. Speeltest: vinden 12-jarigen het tandwielmenu en lezen ze "Zo werkt het"?
 00000. Rook boven Gouda: vul archief, inventarisnummer en datum van de foto in (`data/archive.ts`,
    `stadRook`); hoort hij echt bij 6 november 1944 en het spoor? Anders verhuist hij naar het juiste artikel.
-0000. Bronnen: open elke link uit `data/refs.ts` één keer in een gewone browser (vanuit de ontwikkelomgeving
-   konden de meeste sites niet direct worden geladen; ze zijn via zoekresultaten gevonden). Zoek een adres
-   voor het AD-artikel over Bonera, het Denslagen-artikel over de glazen op DBNL en het Verzetsmuseum
-   Zuid-Holland, en kijk of de toegangen 198, 307 en 0398 een eigen catalogusadres hebben.
+0000. Bronnen: lees in een gewone browser wat in `data/refs.ts` nog `unopened: true` heeft (die sites laten geen
+   programma’s toe of zijn vanuit de ontwikkelomgeving niet te openen), haal de vlag weg en kijk of een open feit
+   daarmee zijn tweede bron krijgt. Zoek een adres voor het AD-artikel over Bonera.
 000. Gewoon leven: lees de Tidinge 2025 nr. 2 over het kamp op het kaarsenfabriekterrein, zoek een bron voor
    schaatsen op de Goudse singels in 1940–1942, zie Collectie varia 0200 inv.nr. 307 (zeilweek) in, en vraag
    waar in 1942 werd gezeild. Herinneringen van Gouwenaars (met toestemming) kunnen hier later bij.
@@ -496,4 +496,4 @@ Kies "Speel thuis".
 1. Speel hoofdstuk 1 en 4 op een iPhone; pas daarna `src/game/tuning.ts` aan.
 2. Locatiemodus afmaken (M8): de ankers ter plekke, na een veldbezoek, en de veldtest met twee spelers.
    Daarna afwerking (M9): stemmen, toegankelijkheidscheck, archieffoto's. Kees (hoofdstuk 2) en Jaap (hoofdstuk 4) komen daar terug; de echo's staan als data klaar.
-3. Laat de feiten van alle hoofdstukken verifiëren en vraag de eerste archieffoto's aan.
+3. Laat een historicus het spel lezen (de Gouda Tijdmachine of Die Goude) en vraag de eerste archieffoto's aan.

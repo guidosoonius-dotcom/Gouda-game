@@ -69,7 +69,7 @@ export function SporenButton({ onPress }: { onPress: () => void }) {
       color="#e2a93a"
       onPress={onPress}
       badge={
-        <span className="absolute -right-1.5 -top-1.5 h-[18px] min-w-[18px] bg-ochre px-1 text-center font-label text-[length:calc(11px*var(--ts,1))] font-bold leading-[calc(18px*var(--ts,1))] text-slate">
+        <span className="absolute -right-1.5 -top-1.5 h-[calc(18px*var(--ts,1))] min-w-[18px] bg-ochre px-1 text-center font-label text-[length:calc(11px*var(--ts,1))] font-bold leading-[calc(18px*var(--ts,1))] text-slate">
           {seen}/{COUNTED.length}
         </span>
       }

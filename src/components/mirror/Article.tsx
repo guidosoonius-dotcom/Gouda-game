@@ -77,6 +77,9 @@ export function SourceSheet({ id, onClose }: { id: FactId | null; onClose: () =>
               </button>
             </div>
             <p className="m-0 font-news text-[length:calc(16px*var(--ts,1))] leading-[1.45]">{fact.claim}</p>
+            <p className="m-0 -mt-1.5 font-news text-[length:calc(13.5px*var(--ts,1))] italic leading-snug text-[#55534d]">
+              {fact.verified ? "Minstens twee betrouwbare bronnen zeggen dit, los van elkaar." : "We hebben nog geen twee betrouwbare bronnen die dit los van elkaar zeggen."}
+            </p>
             <div className="flex flex-col gap-1 border-t border-ink/20 pt-2.5">
               <span className="label text-[length:calc(11px*var(--ts,1))] tracking-[0.12em] text-[#55534d]">Waar het vandaan komt</span>
               <span className="font-news text-[length:calc(14.5px*var(--ts,1))] leading-snug">{fact.source}</span>

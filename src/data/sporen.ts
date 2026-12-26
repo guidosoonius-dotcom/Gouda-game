@@ -40,8 +40,6 @@ export interface Spoor {
   /** Short text before the facts: a link to the evening, no claims of its own. */
   intro: string;
   facts: FactId[];
-  /** One line naming the sources, shown under the facts. */
-  sources: string;
   dispute?: DisputeId;
   /** Under the newspaper of its chapter: a label and a line pointing to this trace (no claims). */
   teaser?: { label: string; text: string };
@@ -66,7 +64,6 @@ export const SPOREN: Spoor[] = [
     look: "Zoek in de kerk glas 28a. Boven het donkere wolken met ruiters, onder een kleurige stoet.",
     intro: "In Hoofdstuk 1 pak je de glazen van de Sint-Jan in kisten. Dit is wat de kerk er nu van laat zien.",
     facts: ["glazen.returned", "spoor.glas.maker", "spoor.glas.beeld"],
-    sources: "Bronnen: Denslagen (DBNL), Nationaal Comité 4 en 5 mei",
   },
   {
     id: "kerk",
@@ -78,27 +75,25 @@ export const SPOREN: Spoor[] = [
     map: { x: 64.6, y: 43.2 },
     image: { src: "/img/sporen/kerk.webp", alt: "Het schip van de kerk bij nacht: mannen liggen op stro, een paar kaarsen branden" },
     look: "Ga in het middenschip staan en kijk naar de vloer. Zoek daarna op het Bevrijdingsglas de zijpanelen: een ervan toont een razzia.",
-    intro: "In Hoofdstuk 1 pak je hier de glazen in. Vijf jaar later is de kerk het decor van een andere nacht.",
+    intro: "In Hoofdstuk 1 pak je hier de glazen in. Ruim vier jaar later is de kerk het decor van een andere nacht.",
     facts: ["spoor.kerk.razzia", "spoor.kerk.nacht", "spoor.kerk.ochtend"],
-    sources: "Drie bronnen: Sijes (RIOD), Van Dam, Wikipedia",
     teaser: {
-      label: "Vijf jaar later · een nieuw spoor",
-      text: "De kerk waar jij de glazen inpakte, is vijf jaar later het decor van een andere nacht. Ga kijken, of lees het thuis.",
+      label: "Ruim vier jaar later · een nieuw spoor",
+      text: "De kerk waar jij de glazen inpakte, is ruim vier jaar later het decor van een andere nacht. Ga kijken, of lees het thuis.",
     },
   },
   {
     id: "zalm",
     theme: "gebeurd",
     chapter: 2,
-    title: "Waar het begon en eindigde",
+    title: "Begon en eindigde het hier?",
     where: "De Zalm, Markt 34",
     coords: { lat: 52.01222, lng: 4.71111 },
     map: { x: 59.4, y: 30.8 },
     image: { src: "/img/sporen/markt-1945.webp", alt: "De Markt in mei 1945: de Waag en ernaast de witte gevel van hotel De Zalm, mensen van achteren" },
-    look: "Zoek de gevelsteen met ‘Niet te hooch niet te laech van passe’, en kijk dan naar de Waag ernaast.",
-    intro: "In Hoofdstuk 2 zie je De Zalm vanaf de daken, naast de Waag. Dit is wat er in het hotel gebeurde.",
-    facts: ["spoor.zalm.1940", "spoor.zalm.1945", "spoor.zalm.gevelsteen"],
-    sources: "Bronnen: Canon van Gouda, Scheygrond (Tidinge), De Jong",
+    look: "Zoek in de zijgevel de steen met ‘Niet te hooch, niet te laech, van passe’, en kijk dan naar de Waag ernaast.",
+    intro: "In Hoofdstuk 2 zie je De Zalm vanaf de daken, naast de Waag. Dit is wat er volgens de bronnen in het hotel gebeurde.",
+    facts: ["spoor.zalm.1940", "spoor.zalm.staf", "liberation.overgave", "spoor.zalm.1945", "spoor.zalm.gevelsteen"],
     dispute: "bevrijding",
   },
   {
@@ -106,14 +101,13 @@ export const SPOREN: Spoor[] = [
     theme: "gebeurd",
     chapter: 5,
     title: "De inslagen in het staal",
-    where: "Station Gouda, perron 3 en 5",
+    where: "Station Gouda, op de perrons",
     coords: { lat: 52.0175, lng: 4.70556 },
     map: { x: 17.3, y: 24.5 },
     image: { src: "/img/sporen/station.webp", alt: "Illustratie: het perron van het station van Gouda na het bombardement, met opengescheurde overkapping en rails vol kalkstof. Geen foto." },
-    look: "Kijk omhoog naar de stalen balken van de overkapping bij perron 3 en 5.",
+    look: "Kijk op de perrons omhoog naar de stalen balken van de overkapping. Zie je de gaten en deuken?",
     intro: "Je kent dit station van het Vluchtspoor in Hoofdstuk 5. Dit is wat je er nu van kunt zien.",
-    facts: ["spoor.station.doel", "station.raid", "spoor.station.inslagen", "spoor.station.blindgangers"],
-    sources: "Bronnen: Verzetsmuseum, Wikipedia, Vooronderzoek explosieven (2011)",
+    facts: ["spoor.station.doel", "station.raid", "station.namen", "station.tijd", "spoor.station.inslagen", "spoor.station.blindgangers"],
   },
   {
     id: "bonera",
@@ -126,8 +120,7 @@ export const SPOREN: Spoor[] = [
     image: { src: "/img/scenes/bonera.webp", alt: "Illustratie: de fabrieksgevel aan de Lage Gouwe in de winter, met een rij kinderen bij een zijdeur. Geen foto." },
     look: "Kijk omhoog naar de klok en naar de keramieken letters boven de ramen, en zoek het opschrift ‘Chocolade- en Suikerwerkfabriek’. Loop daarna om de hoek naar de Nieuwe Haven.",
     intro: "Je kent deze gevel van het zijspoor ‘Twee borden kwark’. Dit is wat je er nu van kunt zien.",
-    facts: ["bonera.gevel", "bonera.tegels", "bonera.klok", "bonera.later"],
-    sources: "Bronnen: ZoGouds, Goudse Post, indebuurt Gouda, AD",
+    facts: ["bonera.fabriek", "bonera.gevel", "bonera.tegels", "bonera.klok", "bonera.later"],
     dispute: "hongerwinter",
     teaser: { label: "Kijk om je heen", text: "Waar de snoepfabriek stond, is nog iets terug te vinden. Tik om te zien wat." },
   },
@@ -143,7 +136,6 @@ export const SPOREN: Spoor[] = [
     look: "Zoek de twee rijen jaartallen boven de deur. Waarom staan er twee? Kijk daarna naar het reliëf op de gevel ernaast.",
     intro: "Om de hoek van het Weeshuis staat een poortje dat hier niet altijd stond. Het is verhuisd, en het is een monument geworden.",
     facts: ["spoor.poortje.begraafplaats", "spoor.poortje.monument", "spoor.poortje.weerzien"],
-    sources: "Bronnen: Gouds Metaheerhuis, Gouda 40-45, HMDB",
   },
   {
     id: "turfmarkt",
@@ -154,10 +146,9 @@ export const SPOREN: Spoor[] = [
     coords: { lat: 52.0119, lng: 4.7083 },
     map: { x: 41.5, y: 38 },
     photo: ARCHIVE.synagoge,
-    look: "Sta bij de deur met de plaquette en kijk langs het water de Turfmarkt af. Ergens in deze straat werden de fietsen ingeleverd.",
+    look: "Sta bij de deur met de plaquette en kijk langs het water de Turfmarkt af. Volgens het Gouds Metaheerhuis werden de fietsen ergens in deze straat ingeleverd.",
     intro: "Je kent de oude synagoge van het zijspoor op de Turfmarkt. In dezelfde straat gebeurde nog iets.",
-    facts: ["spoor.turfmarkt.fietsen", "spoor.turfmarkt.borden", "synagoge.war", "synagoge.plaque"],
-    sources: "Bronnen: Gouds Metaheerhuis, Canon van Gouda, Joods Cultureel Kwartier",
+    facts: ["spoor.turfmarkt.fietsen", "spoor.turfmarkt.stadserf", "spoor.turfmarkt.borden", "synagoge.war", "synagoge.plaque"],
   },
   {
     id: "oosthaven31",
@@ -171,8 +162,7 @@ export const SPOREN: Spoor[] = [
     quiet: true,
     look: "Kijk naar de stenen in de stoep voor het huis. Lees een paar namen. Je hoeft niets te tellen.",
     intro: "In Hoofdstuk 3 loop je met Johanna naar dit huis. Dit is wat er nu ligt.",
-    facts: ["spoor.oosthaven.huis", "spoor.oosthaven.avond", "spoor.oosthaven.bewoners", "spoor.oosthaven.stenen"],
-    sources: "Bronnen: Joods Monument, Gouds Metaheerhuis, ZoGouds",
+    facts: ["spoor.oosthaven.huis", "spoor.oosthaven.avond", "spoor.oosthaven.bewoners", "spoor.oosthaven.herkomst", "spoor.oosthaven.stenen", "spoor.oosthaven.gedenkplaats"],
     dispute: "oosthaven",
   },
   {
@@ -184,10 +174,9 @@ export const SPOREN: Spoor[] = [
     coords: { lat: 52.01167, lng: 4.7102 },
     map: { x: 50.5, y: 37 },
     photo: ARCHIVE.sintJoris,
-    look: "Ga aan de westkant van het stadhuis staan. Zoek in de tekst onder de draak hoeveel Joodse ingezetenen er werden genoemd, en kijk dan naar de namen ernaast. Waarom wist men het toen nog niet?",
+    look: "Ga aan de westkant van het stadhuis staan. Zoek in de tekst onder de draak hoeveel Joodse ingezetenen er werden genoemd, en kijk dan naar de panelen met namen. Waarom wist men het toen nog niet?",
     intro: "Je kent het stadhuis van het zijspoor op de Markt. Aan de achterkant staat een ridder die een draak doodt.",
     facts: ["spoor.sintjoris.beeld", "spoor.sintjoris.ontwerp", "spoor.sintjoris.tekst", "spoor.sintjoris.namen"],
-    sources: "Bronnen: Nationaal Comité 4 en 5 mei, Van Berkel Beelden, Gouda 40-45",
     dispute: "namen",
   },
   {
@@ -201,8 +190,7 @@ export const SPOREN: Spoor[] = [
     photo: ARCHIVE.wielrijdersbank,
     look: "Zoek de gemetselde bank in het plantsoen bij de molen. Lees de rugleuning en de zijkanten. Wie bedankt hier wie?",
     intro: "Een paar minuten lopen van de sluis van Hoofdstuk 4 staat een bank, met een bedankje van soldaten op de fiets.",
-    facts: ["spoor.bank.tekst", "spoor.bank.wielrijders", "spoor.bank.gift"],
-    sources: "Bronnen: indebuurt Gouda, Die Goude, Wikimedia Commons",
+    facts: ["spoor.bank.tekst", "spoor.bank.wielrijders", "spoor.bank.slag", "spoor.bank.gift", "spoor.bank.ontwerp"],
     dispute: "bank",
   },
   {
@@ -210,14 +198,13 @@ export const SPOREN: Spoor[] = [
     theme: "herdenken",
     chapter: 5,
     title: "Hij zweeg",
-    where: "Burgemeester Jamesplein, bij het Huis van de Stad",
+    where: "Burgemeester Jamesplein, voor het Huis van de Stad",
     coords: { lat: 52.0166, lng: 4.7075 },
     map: { x: 10, y: 24 },
     photo: ARCHIVE.toonPille,
-    look: "Zoek de steen bij het Huis van de Stad en lees de tekst. Kijk dan om je heen: hoe zag deze plek eruit, zonder de gebouwen van nu?",
-    intro: "Je kent het station van het Vluchtspoor in Hoofdstuk 5. Vlakbij staat een steen voor iemand die niet ontkwam.",
-    facts: ["spoor.pille.wie", "spoor.pille.dood", "spoor.pille.steen"],
-    sources: "Bronnen: Wikipedia, ZoGouds",
+    look: "Zoek de steen op het plein; hij kan net een nieuwe plek hebben gekregen. Lees de tekst en kijk dan om je heen: hoe zag het er hier uit, zonder de gebouwen van nu?",
+    intro: "Je kent het station van het Vluchtspoor in Hoofdstuk 5. Vlakbij ligt een steen voor iemand die niet ontkwam.",
+    facts: ["spoor.pille.wie", "spoor.pille.dood", "spoor.pille.steen", "spoor.pille.tekst", "spoor.pille.plek"],
   },
 ];
 

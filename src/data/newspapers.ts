@@ -51,6 +51,7 @@ export const PAPERS: Record<number, Article[]> = {
       headline: "Op stro in de kerk",
       drawing: draw("soldaten", "Tekening: soldaten liggen op stro tussen de pilaren, fietsen tegen de zuilen"),
       paras: ["kerk.soldaten"],
+      dispute: "soldaten",
     },
     {
       headline: "Rook boven Rotterdam",
@@ -62,19 +63,20 @@ export const PAPERS: Record<number, Article[]> = {
       headline: "Gouda drukt door",
       deck: "Wie een verboden krant maakt, heeft papier nodig, inkt, en een plek waar niemand komt kijken.",
       drawing: draw("pers", "Tekening: in een kelder draait een man aan een stencilmachine, stapels papier op tafel"),
-      paras: ["press.gouda", { say: "Maar waar maak je een krant die niemand mag zien?" }, "press.grafkelder", "press.verzijl"],
+      paras: ["press.gouda", "press.flitspuit", { say: "Maar waar maak je een krant die niemand mag zien?" }, "press.grafkelder", "press.verzijl"],
     },
     {
       headline: "De lamp die de bommen trok",
-      paras: ["bommen.1941", { say: "Waarom juist Gouda?" }, "bommen.baken"],
+      paras: ["bommen.1941", { say: "Waarom juist Gouda?" }, "bommen.baken", "bommen.nepveld"],
     },
   ],
   4: [
     {
       headline: "Water rond Gouda",
       deck: "Hoe maak je van een polder een verdedigingslinie?",
-      drawing: draw("water", "Tekening: ondergelopen polder bij nacht, een roeibootje tussen de knotwilgen"),
-      paras: ["locks.route"],
+      drawing: draw("water", "Tekening: een roeibootje bij nacht, op het water tussen de knotwilgen"),
+      paras: ["locks.route", "locks.naam"],
+      dispute: "water",
     },
     {
       headline: "Open water achter de deuren",
@@ -84,11 +86,11 @@ export const PAPERS: Record<number, Article[]> = {
     {
       headline: "Wat hangt er nog in de toren?",
       deck: "Kon de Sint-Jan die herfst nog wel slaan?",
-      paras: ["sintjan.klokken"],
+      paras: ["sintjan.klokken", "sintjan.toren"],
     },
     {
-      headline: "Een bom voor de kaarsen\u00ADfabriek",
-      paras: ["kaarsen.bom", { say: "Daarmee is het niet voorbij." }, "kaarsen.beslag"],
+      headline: "Een bom in de Nobelstraat",
+      paras: ["kaarsen.bom", "kaarsen.doel", { say: "Daarmee is het niet voorbij." }, "kaarsen.beslag"],
     },
   ],
   5: [
@@ -106,7 +108,8 @@ export const PAPERS: Record<number, Article[]> = {
             },
           }
         : { drawing: draw("station", "Tekening: een kapotte perronoverkapping na een bombardement, puin op de rails") }),
-      paras: ["spoor.station.doel", "raid.6nov", "station.raid", { say: "En wat is er nu nog van te zien?" }, "spoor.station.inslagen"],
+      paras: ["spoor.station.doel", "raid.6nov", "station.raid", "station.namen", { say: "En wat is er nu nog van te zien?" }, "spoor.station.inslagen"],
+      dispute: "zesnovember",
     },
     {
       headline: "Mannen uit Rotterdam",
@@ -117,7 +120,7 @@ export const PAPERS: Record<number, Article[]> = {
     {
       headline: "Eten zonder bon",
       deck: "Hoe geef je eten aan mensen die officieel niet bestaan?",
-      paras: ["natura.lo", "natura.gouwe30", "natura.adres", { say: "Maar waar haal je dat eten vandaan, en hoe kom je ermee langs de controles?" }, "natura.boskoop", "natura.papieren", "natura.molen", "natura.uitdelen"],
+      paras: ["natura.lo.gouda", "natura.lo", "natura.gouwe30", "natura.adres", { say: "Maar waar haal je dat eten vandaan, en hoe kom je ermee langs de controles?" }, "natura.boskoop", "natura.papieren", "natura.molen", "natura.uitdelen"],
     },
     {
       headline: "De molen aan de Vest",
@@ -126,10 +129,10 @@ export const PAPERS: Record<number, Article[]> = {
   ],
   11: [
     {
-      headline: "Veertig jongens en een weeshuis",
-      deck: "Wat heb je nodig om veertig gevluchte jongens op te vangen?",
+      headline: "Veertig kinderen en een weeshuis",
+      deck: "Wat heb je nodig om veertig gevluchte kinderen op te vangen?",
       drawing: draw("weeshuis", "Tekening: jongens met koffers lopen de poort van het weeshuis in, ijzeren bedden tegen de muur"),
-      paras: ["weeshuis.arrival", "weeshuis.care", "weeshuis.help", { say: "Maar hoe lang blijft een veilige haven veilig?" }],
+      paras: ["weeshuis.arrival", "weeshuis.care", "weeshuis.les", "weeshuis.help", { say: "Maar hoe lang blijft een veilige haven veilig?" }, "weeshuis.end"],
     },
   ],
   12: [
@@ -137,11 +140,11 @@ export const PAPERS: Record<number, Article[]> = {
       headline: "De burgemeester zegt nee",
       deck: "Wat doe je als de bezetter iets vraagt wat je niet wilt geven?",
       drawing: draw("stadhuis", "Tekening: het stadhuis van Gouda op een bijna leeg plein, een motor met zijspan bij de trap"),
-      paras: ["stadhuis.refuse", "stadhuis.aanwijzingen", "stadhuis.arrest", { say: "En wie zit er dan op zijn stoel?" }, "stadhuis.liera", "stadhuis.return"],
+      paras: ["stadhuis.refuse", "stadhuis.ypenburg", "stadhuis.vorderen", "stadhuis.aanwijzingen", "stadhuis.arrest", { say: "En wie zit er dan op zijn stoel?" }, "stadhuis.nsb", "stadhuis.liera", "stadhuis.return"],
     },
     {
       headline: "Een commandant in De Zalm",
-      paras: ["spoor.zalm.1940"],
+      paras: ["spoor.zalm.1940", "spoor.zalm.staf"],
     },
   ],
   15: [
@@ -154,7 +157,7 @@ export const PAPERS: Record<number, Article[]> = {
     {
       headline: "Geen kind gestorven?",
       deck: "Drie bronnen, drie verhalen.",
-      paras: ["hongerwinter.geenkind", "hongerwinter.plaquette", { say: "Wie heeft gelijk? Misschien tellen ze niet dezelfde mensen." }, "hongerwinter.burgemeester"],
+      paras: ["hongerwinter.geenkind", "hongerwinter.comite", "hongerwinter.plaquette", { say: "Wie heeft gelijk? Misschien tellen ze niet dezelfde mensen." }, "hongerwinter.burgemeester"],
     },
     {
       headline: "Een vuilnisauto in het donker",
@@ -170,7 +173,7 @@ export const PAPERS: Record<number, Article[]> = {
       headline: "Het voetbal ging door",
       deck: "Wat doe je op zondag, in een bezet land?",
       drawing: draw("voetbal", "Tekening: toeschouwers in jassen leunen op een houten hek langs een modderig veld, van achteren gezien"),
-      paras: ["voetbal.door", { say: "Maar alles wat van leer was, werd schaars." }, "voetbal.leer", "voetbal.stop"],
+      paras: ["voetbal.door", { say: "Maar waar haal je nog voetbalschoenen vandaan?" }, "voetbal.leer", "voetbal.stop"],
     },
     {
       headline: "Wie mocht er nog meedoen?",
@@ -199,7 +202,7 @@ export const PAPERS: Record<number, Article[]> = {
       headline: "Brood uit Zweden",
       deck: "Wit brood, na een lange winter. Maar waar kwam het vandaan?",
       drawing: draw("markt", "Tekening: een rij mensen in winterjassen voor een winkel, op de toonbank ronde broden"),
-      paras: ["markt.hunger", "brood.ships", "brood.gouda"],
+      paras: ["markt.hunger", "manna.gouda", "brood.ships", "brood.portie", "brood.gouda"],
     },
     {
       headline: "Kinderen naar het oosten",

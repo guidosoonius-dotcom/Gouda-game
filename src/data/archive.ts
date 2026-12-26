@@ -49,7 +49,7 @@ export const ARCHIVE = {
   },
   plaquette: {
     file: "synagoge-plaquette.webp",
-    alt: "De plaquette van Ralph Prins op de deur van de voormalige synagoge: uit het wapen van Gouda is de zesde ster gevallen.",
+    alt: "De plaquette op de deur van de voormalige synagoge: uit het wapen van Gouda is de zesde ster gevallen.",
     credit: "Foto: Gouwenaar, 2010, Wikimedia Commons (publiek domein). Plaquette: Ralph Prins, 1997",
     licence: "Publiek domein",
     source: `${COMMONS}Plaquette_door_Ralph_Prins_op_de_deur_voormalige_synagoge_Gouda.jpg`,

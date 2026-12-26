@@ -8,7 +8,8 @@ import { sfx } from "@/lib/sound";
 import { Arrow } from "@/components/ui/icons";
 import { ArchivePlaceholder } from "@/components/ui/ArchivePlaceholder";
 import { SHOW_UNVERIFIED } from "@/data/sources";
-import { FactBlock, FactLegend } from "@/components/ui/Fact";
+import { FactBlock, FactLegend, FactText } from "@/components/ui/Fact";
+import { Stones } from "@/components/ui/Stones";
 
 const quiet = "flex h-[54px] items-center justify-between border border-parchment/45 px-[18px] font-label text-[length:calc(14px*var(--ts,1))] font-bold tracking-[0.17em] text-parchment transition-transform active:translate-x-1";
 
@@ -59,13 +60,12 @@ export function WitnessScreen() {
 
 const HOLD_SECONDS = 5;
 
-/** The memorial page that closes chapter 3: what happened here, the names, a moment of silence. */
+/** A page of remembrance (chapter 3 and the synagogue): what happened here, the names where we have them, a moment of silence. */
 export function MemorialScreen() {
   const { chapter: chapterId, rereading, completeChapter } = useGameStore();
   const memorial = chapterById(chapterId).memorial!;
   const [held, setHeld] = useState(0);
   const timer = useRef<number | null>(null);
-  const stones = memorial.names.length > 0 ? memorial.names : Array.from({ length: 6 }, () => "");
 
   const stop = () => {
     if (timer.current) window.clearInterval(timer.current);
@@ -89,18 +89,10 @@ export function MemorialScreen() {
       <p className="m-0 font-news text-[length:calc(15.5px*var(--ts,1))] leading-[1.6] text-[#ddd5c2]">
         <FactBlock ids={memorial.facts} dark />
       </p>
-      <div className="grid grid-cols-3 gap-2">
-        {stones.map((name, i) => (
-          <div
-            key={i}
-            className="flex aspect-square items-center justify-center p-1.5 text-center font-label text-[length:calc(11px*var(--ts,1))] font-bold leading-[1.35] text-[#2a2213]"
-            style={{ background: "linear-gradient(145deg, #c9a65a, #8f6f2b)" }}
-          >
-            {name || <span className="opacity-60">HIER WOONDE</span>}
-          </div>
-        ))}
-      </div>
-      <span className="-mt-1 font-news text-[length:calc(13px*var(--ts,1))] italic leading-snug text-ash">{memorial.namesNote}</span>
+      {memorial.names.length > 0 && <Stones names={memorial.names} />}
+      <span className="-mt-1 font-news text-[length:calc(13.5px*var(--ts,1))] italic leading-snug text-bone">
+        {memorial.namesFact ? <FactText id={memorial.namesFact} dark /> : memorial.namesNote}
+      </span>
       <FactLegend ids={memorial.facts} dark />
 
       <div className="mt-auto flex flex-col gap-2.5 pt-2">

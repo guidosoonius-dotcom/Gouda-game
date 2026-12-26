@@ -52,6 +52,7 @@ export function RefItem({ id, tone, open, onOpen }: { id: RefId; tone: Tone; ope
       <span className={`font-news text-[length:calc(12.5px*var(--ts,1))] italic leading-snug ${t.sub}`}>
         {r.by}
         {r.url ? (r.catalog ? " · catalogus" : ` · ${siteOf(r.url)}`) : " · niet online"}
+        {r.unopened && " · nog niet nagelezen"}
       </span>
     </>
   );

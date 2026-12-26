@@ -63,7 +63,9 @@ Read only the section you need; do not load whole documents by default.
 6. Gameplay numbers live in `src/game/tuning.ts`, never inline.
 7. History: never present fiction as fact. Every factual claim and real name lives in
    `src/data/sources.ts` with a source and a `verified: boolean`. Unverified facts are shown in
-   every build, visibly marked (dotted line and ?) with their source one tap away. No generated "archive photos": use `ArchivePlaceholder`
+   every build, visibly marked (dotted line and ?) with their source one tap away. `verified: true` only when two reliable
+   sources by different makers each say the whole claim and were read (`refs`, counted by `voicesOf`, tested); otherwise
+   split or trim it. How, what is open and what sources contradict: `docs/research/feitencontrole.md`. No generated "archive photos": use `ArchivePlaceholder`
    until a licensed scan exists. Exception: a real photo whose rights are arranged may also be shown
    coloured in and briefly moved with AI (`mirror/ArchiveFilm.tsx`), labelled as such on the picture,
    with the original one tap away and a still under "minder beweging" (`public/video/*.mp4`, <= 1.5 MB).
@@ -87,7 +89,7 @@ Read only the section you need; do not load whole documents by default.
 
 ## Where things are
 - Content: `src/data/chapters.ts`, side stories `src/data/sides.ts` (puzzles in
-  `src/components/puzzles/*`, desk and rooms logic in `src/game/bureau.ts` and `src/game/rooms.ts`, all places in `src/data/places.ts`), facts `src/data/sources.ts` (plus `facts-sporen.ts`), choices and echoes `src/game/choices.ts`.
+  `src/components/puzzles/*`, desk and rooms logic in `src/game/bureau.ts` and `src/game/rooms.ts`, all places in `src/data/places.ts`), facts `src/data/sources.ts` (plus `facts-sporen.ts`, `facts-natura.ts`; their sources `refs.ts`, where these disagree `disputes.ts`, the residents of Oosthaven 31 `names.ts`), choices and echoes `src/game/choices.ts`.
 - Screens: `src/components/screens/*`; chapter 1 puzzle `src/components/packing/*`;
   Nachtvaart `src/components/canal/*`, Over de daken `src/components/rooftop/*`, Vluchtspoor
   `src/components/bike/*`

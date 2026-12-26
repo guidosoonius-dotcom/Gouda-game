@@ -1,7 +1,7 @@
 /**
  * The orders on the messenger's desk, 3–6 June 1940. All orders are invented for the game, after
- * the kind of demands made in 1940; they are labelled as such on screen. The rule they are checked
- * against is the fact `stadhuis.aanwijzingen`; the arrest on Friday is `stadhuis.arrest`.
+ * the kind of demands made in 1940; they are labelled as such on screen. The rules they are checked
+ * against are facts (`RULE_FACTS`); so is the arrest on Friday (`FRIDAY_FACT`).
  */
 import type { Order } from "@/game/bureau";
 import type { FactId } from "./sources";
@@ -78,7 +78,8 @@ export const ADDRESSES: [string, string][] = [
 ];
 
 /** The rule the orders are checked against, and what happens on Friday. */
-export const RULE_FACT: FactId = "stadhuis.aanwijzingen";
+/** Stay at your post, and what the occupier could and could not ask: the Tuesday order hangs on the soldiers in it. */
+export const RULE_FACTS: FactId[] = ["stadhuis.aanwijzingen", "stadhuis.vorderen"];
 export const FRIDAY_FACT: FactId = "stadhuis.arrest";
 
 export const OUTCOME_TEXT = {

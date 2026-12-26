@@ -14,8 +14,9 @@ import { DisputeButton } from "@/components/ui/DisputeCard";
 
 /** The days in May, each only through facts from the register (the dispute is shown, not decided). */
 const DAYS: { date: string; facts: FactId[] }[] = [
-  { date: "5 MEI", facts: ["spoor.zalm.1945", "stadhuis.return"] },
-  { date: "7 MEI", facts: ["liberation.may"] },
+  { date: "5 MEI", facts: ["liberation.overgave", "spoor.zalm.1945", "stadhuis.return"] },
+  { date: "7 OF 8 MEI", facts: ["liberation.may"] },
+  { date: "8 MEI", facts: ["liberation.canadezen"] },
 ];
 
 /**

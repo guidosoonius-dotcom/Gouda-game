@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { REFS, siteOf, type Ref, type RefId } from "@/data/refs";
+import { REFS, siteOf, voicesOf, type Ref, type RefId } from "@/data/refs";
 import { FACTS, type Fact } from "@/data/sources";
 
 const facts = Object.entries(FACTS) as [string, Fact][];
@@ -26,6 +26,14 @@ describe("clickable sources (feedback point 3)", () => {
       expect(siteOf(r.url).length, id).toBeGreaterThan(3);
       if (r.url.includes("worldcat.org") || r.url === "https://samh.nl/archieven") expect(r.catalog, id).toBe(true);
     }
+  });
+
+  it("counts a source only when somebody has read it, and texts that lean on one another once", () => {
+    expect([...voicesOf(["diegoude.sintjan", "sintjan"])]).toEqual(["van den berg"]); // the church's own site was not opened
+    expect([...voicesOf(["boek.vandam"])]).toEqual([]); // the catalogue
+    expect([...voicesOf(["vandam.inkijk", "boek.vandam"])]).toEqual(["van dam"]); // the pages that are online
+    expect([...voicesOf(["anderetijden", "nos.brood"])]).toEqual(["andere tijden"]); // the one names the other as its source
+    expect([...voicesOf(["w.sintjan", "canon.gouda"])]).toEqual(["canon"]); // never Wikipedia
   });
 
   it("no longer cites pages that turned out not to exist", () => {

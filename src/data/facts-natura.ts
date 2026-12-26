@@ -1,8 +1,8 @@
 /**
  * Facts for chapter 6, De rit (research note: `docs/research/natura-verzet.md`). Kept apart from
- * `sources.ts` for size and spread into `FACTS` there, under the same rule: nothing is verified
- * until checked against a primary source (Streekarchief Midden-Holland, toegang 196, inv.nr. 521).
- * The names come from one book; they are shown, visibly marked, with that book as the source.
+ * `sources.ts` for size and spread into `FACTS` there, under the same rule for `verified`. The people of
+ * Natura and what they did come from one book, so they stay open; they are shown, visibly marked, with that
+ * book as the source. A second one would be Streekarchief Midden-Holland, toegang 196, inv.nr. 521.
  */
 import type { Fact } from "./sources";
 
@@ -10,11 +10,17 @@ const BOOK = "M.J. van Dam, ‘Gouda in de Tweede Wereldoorlog’ (Eburon, 2006)
 
 export const NATURA_FACTS = {
   "natura.lo": {
-    claim: "In de zomer van 1944 zette de Landelijke Organisatie voor Hulp aan Onderduikers (LO) groepen op die voedsel ‘in natura’ haalden: eten zelf, geen bonkaarten, voor onderduikers en hun gezinnen. Gouda kreeg een eigen Natura.",
+    claim: "In de zomer van 1944 zette de LO groepen op die voedsel ‘in natura’ haalden: eten zelf, geen bonkaarten. Gouda kreeg een eigen Natura.",
     source: BOOK,
     refs: ["boek.vandam", "samh.0196"],
     todo: "datum van de oprichting in Gouda; controleer in SAMH toegang 196, inv.nr. 521 (geschiedenis van de LO Gouda)",
     verified: false,
+  },
+  "natura.lo.gouda": {
+    claim: "In 1943 kreeg Gouda een eigen afdeling van de Landelijke Organisatie voor Hulp aan Onderduikers, de LO. Die hielp mensen die zich voor de Duitsers moesten verbergen.",
+    source: "Canon van Gouda, ‘Tweede Wereldoorlog’; Gouda 40-45, ‘Willem Johannes Dercksen sr.’ (voorjaar 1943); Verzetsmuseum, kennisbank ‘Onderduik(hulp)’",
+    refs: ["canon.gouda", "gouda4045.dercksen", "vzm.lolkp"],
+    verified: true,
   },
   "natura.gouwe30": {
     claim: "Natura werkte vanuit het huis en de werkplaats van Cor Bennis aan de Gouwe 30, met Theo Gerritsen. In de stad heette het ‘de winkel van Simon en De Wit’, naar hun schuilnamen.",
@@ -27,7 +33,7 @@ export const NATURA_FACTS = {
     claim: "Het boek noemt het adres ‘Gouwe 30’. In het spel gaan we uit van de Lage Gouwe 30: een pand met een gepleisterde tuitgevel uit de achttiende eeuw, nu een rijksmonument.",
     source: `${BOOK}; Rijksmonumentenregister, monument 16785 (Lage Gouwe 30). De keuze voor de Lage Gouwe is een aanname van de makers.`,
     refs: ["boek.vandam", "rce.16785"],
-    todo: "Hoge of Lage Gouwe: na te gaan in het adresboek van Gouda (1940–1945) of de LO-stukken in SAMH toegang 196",
+    todo: "Hoge of Lage Gouwe: na te gaan in het adresboek van Gouda (1940–1945) of in de stukken van de LO in het Streekarchief Midden-Holland",
     verified: false,
   },
   "natura.boskoop": {
@@ -55,13 +61,13 @@ export const NATURA_FACTS = {
     claim: "Vanaf de Gouwe 30 werd het eten uitgedeeld, door Koos Prevoo, Leen Lafeber, Arie Anker en de vrouwen van Gerritsen en Bennis. In de hongerwinter hielp Natura ook mensen met hongeroedeem en alleenstaanden zonder familie.",
     source: BOOK,
     refs: ["boek.vandam"],
+    todo: "een tweede bron: de stukken van de LO liggen in het Streekarchief Midden-Holland",
     verified: false,
   },
   "natura.korenbloem": {
-    claim: "De Korenbloem, ook ‘Het Verlorenkost’ genoemd, stond aan de Vest. Ze werd in 1926 deels afgebroken en brandde in 1949 af.",
-    source: "Wikipedia, ‘Molens in Gouda’",
-    refs: ["w.molens"],
-    todo: "jaartallen in een molendatabank of bij het Streekarchief",
-    verified: false,
+    claim: "De Korenbloem stond aan de Vest, op de hoek van de Verlorenkost. In 1949 ging de molen in vlammen op. De gevelsteen uit 1751 is bewaard gebleven.",
+    source: "W. Denslagen, ‘Gouda’ (2001), ‘Ruimtelijke veranderingen’ (de tekst op de gevelsteen: ‘Anno 1751’); Die Goude, ‘Gouda 1701–1800, Kroniek van Gouda’ (herbouwd in 1751), ‘Gouda 1901–1965’ (15 april 1949) en ‘Gouda 2001–heden’ (de gevelsteen)",
+    refs: ["denslagen.ruimte", "diegoude.1700", "diegoude.kroniek", "diegoude.2001"],
+    verified: true,
   },
 } satisfies Record<string, Fact>;

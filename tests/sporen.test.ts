@@ -55,6 +55,18 @@ describe("sporen (things to look at on location)", () => {
     expect(COUNTED.length).toBe(SPOREN.length - quiet.length);
   });
 
+  it("name everyone behind their facts, each once and in short", async () => {
+    const { sourcesLine } = await import("@/data/makers");
+    const { GEWOON } = await import("@/data/gewoon");
+    for (const s of [...SPOREN, ...GEWOON]) {
+      const line = sourcesLine(s.facts);
+      expect(line, s.id).toMatch(/^Bron(nen)?: /);
+      const names = line.replace(/^Bron(nen)?: /, "").split(", ");
+      expect(new Set(names).size, line).toBe(names.length);
+      expect(line, s.id).not.toMatch(/ via |Historische Vereniging/);
+    }
+  });
+
   it("a teaser under a newspaper makes no claims of its own", () => {
     for (const s of SPOREN) if (s.teaser) expect(/\d{3,}/.test(s.teaser.text + s.teaser.label), s.id).toBe(false);
   });

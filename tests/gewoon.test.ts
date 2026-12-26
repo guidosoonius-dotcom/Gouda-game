@@ -83,7 +83,6 @@ describe("Gewoon leven", async () => {
       for (const id of g.facts) expect(FACTS[id], id).toBeDefined();
       // the intro and the question claim nothing of their own
       expect(/\d/.test(g.intro + (g.question ?? "")), g.id).toBe(false);
-      expect(g.sources.length).toBeGreaterThan(5);
     }
   });
 

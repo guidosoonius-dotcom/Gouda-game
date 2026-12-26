@@ -1,10 +1,10 @@
 "use client";
 
 import { monthGrid, type Tool } from "@/game/bureau";
-import { ADDRESSES, RULE_FACT } from "@/data/bureau";
-import { FactText } from "@/components/ui/Fact";
+import { ADDRESSES, RULE_FACTS } from "@/data/bureau";
+import { FactBlock } from "@/components/ui/Fact";
 
-const NAMES: Record<Tool, string> = { regels: "Regels van 1937", kalender: "Kalender", adresboek: "Adresboek" };
+const NAMES: Record<Tool, string> = { regels: "De regels", kalender: "Kalender", adresboek: "Adresboek" };
 const WEEK = ["ma", "di", "wo", "do", "vr", "za", "zo"];
 
 /** What lies on the messenger's desk: the rules, a calendar of June 1940 and the address book. */
@@ -29,7 +29,7 @@ export function BureauTools({ tools, open, onOpen, fresh }: { tools: Tool[]; ope
         <div className="flex flex-col gap-1.5 border border-rule bg-slate px-3.5 py-3 font-news text-[length:calc(14.5px*var(--ts,1))] leading-snug">
           <span className="font-label text-[length:calc(11px*var(--ts,1))] font-bold tracking-[0.15em] text-ochre">WAT DE STAD MOEST, EN WAT NIET</span>
           <span>
-            <FactText id={RULE_FACT} dark />
+            <FactBlock ids={RULE_FACTS} dark />
           </span>
           <span className="text-[length:calc(13.5px*var(--ts,1))] italic text-bone">Spelregel: een bevel dat rechtstreeks helpt bij het oorlog voeren, of dat zelf niet klopt, mag terug.</span>
         </div>

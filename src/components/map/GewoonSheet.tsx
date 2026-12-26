@@ -4,9 +4,10 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { GEWOON, readKey, type Gewoon } from "@/data/gewoon";
 import { pictureOf } from "@/data/archive";
+import { sourcesLine } from "@/data/makers";
 import { useGameStore } from "@/store/useGameStore";
 import { StoryPicture } from "./StoryPicture";
-import { FactBlock, FactLegend } from "@/components/ui/Fact";
+import { FactLegend, FactParagraphs } from "@/components/ui/Fact";
 import { DisputeButton } from "@/components/ui/DisputeCard";
 import { Arrow, Mark } from "@/components/ui/icons";
 import { MapButton } from "./MapButton";
@@ -102,10 +103,8 @@ function GewoonDetail({ story, onBack }: { story: Gewoon; onBack: () => void }) 
         <h3 className="m-0 font-fell text-[length:calc(26px*var(--ts,1))] font-normal leading-tight">{story.title}</h3>
       </div>
       <p className="m-0 font-news text-[length:calc(15.5px*var(--ts,1))] italic leading-snug text-bone">{story.intro}</p>
-      <p className="m-0 font-news text-[length:calc(15.5px*var(--ts,1))] leading-relaxed">
-        <FactBlock ids={story.facts} dark />
-      </p>
-      <span className="label text-[length:calc(11px*var(--ts,1))] tracking-[0.1em] text-ash">{story.sources}</span>
+      <FactParagraphs ids={story.facts} dark />
+      <span className="label text-[length:calc(11px*var(--ts,1))] tracking-[0.1em] text-ash">{sourcesLine(story.facts)}</span>
       <FactLegend ids={story.facts} dark />
       {story.question && (
         <div className="flex flex-col gap-1.5 border-l-[3px] border-bone bg-slate/60 px-3.5 py-3">

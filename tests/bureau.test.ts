@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { decide, messenger, monthGrid, nextDay, START, toolsOn, type DeskState } from "@/game/bureau";
-import { ORDERS, OUTCOME_TEXT, RULE_FACT, FRIDAY_FACT } from "@/data/bureau";
+import { ORDERS, OUTCOME_TEXT, RULE_FACTS, FRIDAY_FACT } from "@/data/bureau";
 import { FACTS } from "@/data/sources";
 import { TUNING } from "@/game/tuning";
 
@@ -18,7 +18,9 @@ describe("the messenger's desk (town hall)", () => {
       expect(toolsOn(ORDERS, day).length).toBeGreaterThan(0);
     });
     expect(toolsOn(ORDERS, 3)).toEqual(["regels", "kalender", "adresboek"]);
-    expect(FACTS[RULE_FACT]).toBeDefined();
+    for (const id of RULE_FACTS) expect(FACTS[id], id).toBeDefined();
+    // the Tuesday order is only fair while the rules on the desk say that soldiers could be quartered
+    expect(RULE_FACTS.some((id) => FACTS[id].claim.includes("inkwartieren"))).toBe(true);
     expect(FACTS[FRIDAY_FACT]).toBeDefined();
   });
 

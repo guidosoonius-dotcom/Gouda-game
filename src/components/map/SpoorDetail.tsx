@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { sourcesLine } from "@/data/makers";
 import type { Spoor } from "@/data/sporen";
-import { FactBlock, FactLegend } from "@/components/ui/Fact";
+import { FactLegend, FactParagraphs } from "@/components/ui/Fact";
 import { DisputeButton } from "@/components/ui/DisputeCard";
 import { Arrow } from "@/components/ui/icons";
 import { formatMetres, useDistance } from "@/lib/geo";
@@ -38,10 +39,8 @@ export function SpoorDetail({ spoor, onBack }: { spoor: Spoor; onBack: () => voi
         <span className="label text-[length:calc(11px*var(--ts,1))] text-ochre">Kijk</span>
         <p className="m-0 font-news text-[length:calc(16px*var(--ts,1))] leading-snug">{spoor.look}</p>
       </div>
-      <p className="m-0 font-news text-[length:calc(15.5px*var(--ts,1))] leading-relaxed">
-        <FactBlock ids={spoor.facts} dark />
-      </p>
-      <span className="label text-[length:calc(11px*var(--ts,1))] tracking-[0.1em] text-ash">{spoor.sources}</span>
+      <FactParagraphs ids={spoor.facts} dark />
+      <span className="label text-[length:calc(11px*var(--ts,1))] tracking-[0.1em] text-ash">{sourcesLine(spoor.facts)}</span>
       <FactLegend ids={spoor.facts} dark />
       {spoor.dispute && <DisputeButton id={spoor.dispute} />}
 

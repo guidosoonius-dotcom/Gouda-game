@@ -66,7 +66,7 @@ export function satchelItems(completed: number[], flags: Flags): SatchelItem[] {
       look: "gedenkblad",
       kind: "bron",
       title: `${ch3.memorial.title}: gedenkblad`,
-      note: "Wat hier gebeurde, en de namen zodra ze zijn gecontroleerd.",
+      note: "Wat hier gebeurde, en de namen van de mensen uit dit huis.",
       fiction: false,
       mirrorOf: 3,
     });

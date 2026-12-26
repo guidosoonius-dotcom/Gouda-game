@@ -18,7 +18,7 @@ de betreffende sectie van `docs/design.md`.
 | M6 | **Vluchtspoor (H5)** met dilemma midden in de level | Idem |
 | M7 | **Getuigenis (H3) + epiloog** | Inhoud gereviewd op toon |
 | M8 | **Locatiemodus:** GPS, ankers, veiligheidsblokkade, PWA | Veldtest in Gouda met 2 spelers |
-| M9 | **Afwerking:** audio, toegankelijkheid, bronverificatie, archieffoto's | Alle `verified: true`; a11y-check |
+| M9 | **Afwerking:** audio, toegankelijkheid, bronverificatie, archieffoto's | Elk feit met twee bronnen `verified: true`, de rest zichtbaar gemarkeerd (stand: `docs/research/feitencontrole.md`); a11y-check |
 
 Stand na sessie 3: M0 t/m M7 zijn gebouwd. Alle vijf hoofdstukken en de epiloog zijn speelbaar.
 M8 is voor het grootste deel gebouwd (30 m, loopblokkade, PWA). Nog open: speeltest op een iPhone (M4 t/m M6), de ankers ter plekke en een veldtest (M8), afwerking en verificatie (M9).

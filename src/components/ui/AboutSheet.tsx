@@ -10,7 +10,7 @@ const BLOCKS: { title: string; lines: string[] }[] = [
   {
     title: "Wat echt is en wat verzonnen",
     lines: [
-      "De koerier, het gezin aan de Gouwe (vader, moeder, Bert en Rie), de leerling in 2026, Kees, Marie, Jaap en de mensen die je tegenkomt zijn verzonnen. De plaatsen en gebeurtenissen waar ze doorheen lopen zijn echt, maar nog niet allemaal nagetrokken door een historicus. Wat nog niet gecontroleerd is, staat er gestippeld met [?]. Tik op een feit om te zien waar het vandaan komt.",
+      "De koerier, het gezin aan de Gouwe (vader, moeder, Bert en Rie), de leerling in 2026, Kees, Marie, Jaap en de mensen die je tegenkomt zijn verzonnen. De plaatsen en gebeurtenissen waar ze doorheen lopen komen uit archieven, boeken en websites. Een feit heet gecontroleerd als minstens twee betrouwbare bronnen het zeggen, los van elkaar. Is dat nog niet zo, dan staat het er gestippeld met [?]. Tik op een feit om te zien waar het vandaan komt. Een historicus heeft het spel nog niet nagelezen.",
       "Waar later een echte foto uit het archief komt, staat nu een leeg kader. Er staan geen nagemaakte archieffoto’s in.",
     ],
   },
@@ -85,7 +85,7 @@ export function AboutSheet({ onClose }: { onClose: () => void }) {
               <button
                 type="button"
                 onClick={() => (sfx.paper(), setSources(true))}
-                className="flex min-h-[52px] items-center justify-between border border-ochre px-3.5 text-left"
+                className="flex min-h-[52px] flex-none items-center justify-between gap-3 border border-ochre px-3.5 py-2 text-left"
               >
                 <span className="flex flex-col">
                   <span className="label text-[length:calc(11px*var(--ts,1))] text-ochre">Bronnen</span>

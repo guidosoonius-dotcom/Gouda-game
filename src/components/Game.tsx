@@ -25,6 +25,7 @@ import { useServiceWorker } from "./ui/PwaSetup";
 import { useWalkWatcher } from "@/lib/walk";
 import { useMusicDirector } from "@/lib/useMusic";
 import { SourceSheet } from "./mirror/Article";
+import { DisputeSheet } from "./ui/DisputeCard";
 import { useSourceSheet } from "@/store/useSourceSheet";
 
 // The WebGL minigame is only loaded (and its canvas only mounted) when it is played.
@@ -197,7 +198,7 @@ export function Game() {
             </AnimatePresence>
           )}
           {location && (view === "dossier" || view === "task") && <WalkGuard />}
-          <FactSourceHost view={view} />
+          <SourceSheets view={view} />
           <Upright />
         </div>
       </main>
@@ -205,14 +206,16 @@ export function Game() {
   );
 }
 
-/** The source window for facts in running text (`FactText`); closes when the screen changes. */
-function FactSourceHost({ view }: { view: View }) {
-  const id = useSourceSheet((s) => s.id);
-  const close = useSourceSheet((s) => s.close);
-  useEffect(() => close(), [view, close]);
+/** The windows any text can open (`useSourceSheet`), above every screen; they close when the screen changes. */
+function SourceSheets({ view }: { view: View }) {
+  const { id, dispute, close, closeDispute } = useSourceSheet();
+  useEffect(() => (close(), closeDispute()), [view, close, closeDispute]);
   return (
-    <div className="contents [&>div]:z-50">
-      <SourceSheet id={id} onClose={close} />
-    </div>
+    <>
+      <DisputeSheet id={dispute} onClose={closeDispute} />
+      <div className="contents [&>div]:z-50">
+        <SourceSheet id={id} onClose={close} />
+      </div>
+    </>
   );
 }

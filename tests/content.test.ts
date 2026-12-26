@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import { CHAPTERS } from "@/data/chapters";
-import { FACTS } from "@/data/sources";
+import { FACTS, type Fact } from "@/data/sources";
+import { voicesOf } from "@/data/refs";
+import { DISPUTES } from "@/data/disputes";
 import { ARCHIVE } from "@/data/archive";
 import { PAPERS, paperFacts } from "@/data/newspapers";
 import { CHOICES, OUTCOMES } from "@/game/choices";
@@ -35,10 +37,21 @@ describe("history rules", () => {
     }
   });
 
-  it("a verified fact always names a real source", () => {
-    for (const [id, f] of Object.entries(FACTS)) {
-      if (f.verified) expect(f.source.startsWith("nog te bepalen"), id).toBe(false);
+  it("calls a fact checked only when two reliable sources say it that do not lean on one another", () => {
+    for (const [id, f] of Object.entries(FACTS) as [string, Fact][]) {
+      if (f.verified) {
+        expect(f.source.startsWith("nog te bepalen"), id).toBe(false);
+        // not counted: Wikipedia, a catalogue entry, a page nobody opened, and a second text by the same maker (`voice`)
+        expect(voicesOf(f.refs ?? []).size, id).toBeGreaterThanOrEqual(2);
+        expect(f.todo, `${id}: nothing left to look up`).toBeUndefined();
+      } else expect(f.todo, `${id}: says what is still missing`).toBeTruthy();
     }
+  });
+
+  it("says that something is settled only when it is checked, wherever sources disagree", () => {
+    const { bevrijding, oosthaven, namen, bank, hongerwinter, water, soldaten, zesnovember } = DISPUTES;
+    for (const d of [bevrijding, oosthaven, namen, bank, hongerwinter, water, soldaten, zesnovember]) for (const id of d.settled) expect(FACTS[id].verified, id).toBe(true);
+    for (const a of Object.values(PAPERS).flat()) if (a.dispute) expect(DISPUTES[a.dispute], a.headline).toBeDefined();
   });
 
   it("chapter 3 is a testimony: no dilemma, no outcome, no newspaper with a fiction headline", () => {
@@ -57,7 +70,20 @@ describe("history rules", () => {
     for (const p of photos) if (p.kind === "scene") expect(Object.values(ARCHIVE).map((a) => a.file)).toContain(p.photo!.file);
     // names of victims are never invented: the list stays empty until they are verified
     for (const id of ch3.memorial!.facts) expect(FACTS[id]).toBeDefined();
-    if (ch3.memorial!.facts.some((id) => !FACTS[id].verified)) expect(ch3.memorial!.names).toEqual([]);
+    const { facts, names, namesFact } = ch3.memorial!;
+    if ([...facts, namesFact!].some((id) => !FACTS[id].verified)) expect(names).toEqual([]);
+  });
+
+  it("remembers the people of Oosthaven 31 by name: real people, each once, and nobody lost by accident", () => {
+    const { names } = CHAPTERS.find((c) => c.id === 3)!.memorial!;
+    // 56 stones of 2013 and 8 of 2020 (docs/research/feitencontrole.md): change this number only with two sources
+    expect(names.length).toBe(64);
+    expect(new Set(names.map((n) => n.name)).size).toBe(names.length);
+    for (const { name, age } of names) {
+      expect(name).toMatch(/^\p{Lu}[\p{L}\- ]+$/u);
+      expect(age, name).toBeGreaterThanOrEqual(20);
+      expect(age, name).toBeLessThan(100);
+    }
   });
 });
 

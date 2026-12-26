@@ -8,7 +8,7 @@ import { useGameStore } from "@/store/useGameStore";
 import { sfx } from "@/lib/sound";
 import { Arrow, Satchel } from "@/components/ui/icons";
 import { ArchivePlaceholder } from "@/components/ui/ArchivePlaceholder";
-import { FACTS, SHOW_UNVERIFIED, type FactId } from "@/data/sources";
+import { checkedOf, FACTS, SHOW_UNVERIFIED, type FactId } from "@/data/sources";
 import { PAPERS, paperFacts } from "@/data/newspapers";
 import { encodeSave } from "@/game/save";
 import { SPOREN } from "@/data/sporen";
@@ -24,6 +24,13 @@ const TS = {
   13: "text-[length:calc(13px*var(--ts,1))]",
   15: "text-[length:calc(15px*var(--ts,1))]",
 } as const;
+
+/** Under the paper: what the pencil line means, and what it means that there is none. */
+const LEGEND = {
+  all: "Alles in deze krant is gecontroleerd: het staat in minstens twee betrouwbare bronnen. Tik op een stuk tekst om te zien welke.",
+  some: "Potloodstreep met ? = nog niet gecontroleerd. De rest staat in minstens twee betrouwbare bronnen. Tik op een stuk tekst om te zien waar het vandaan komt.",
+  none: "Potloodstreep met ? = nog niet gecontroleerd. Tik erop om te zien waar het vandaan komt.",
+};
 
 /** What this evening put in the satchel: above the button, or at the end of the paper on a low screen. */
 function Reward({ text, rereading, className }: { text: string; rereading: boolean; className: string }) {
@@ -55,7 +62,7 @@ export function MirrorScreen() {
   const teasers = SPOREN.filter((s) => s.chapter === chapter.id && s.teaser);
   const [spoor, setSpoor] = useState<string | null>(null);
   const [source, setSource] = useState<FactId | null>(null);
-  const unverified = [...paperFacts(chapter.id), mirror.notice.fact].some((id) => !FACTS[id].verified);
+  const checked = checkedOf([...paperFacts(chapter.id), mirror.notice.fact]);
   const notice = FACTS[mirror.notice.fact];
 
   useEffect(() => {
@@ -80,7 +87,7 @@ export function MirrorScreen() {
               <span>Extra</span>
             </div>
             <p className={`m-0 mt-0.5 ${TS[12]} leading-[1.45] text-[#3a3935]`}>
-              {walkReading ? "Alles in deze krant komt uit de archieven: tik op een stuk tekst voor de bron." : "Jouw verhaal is verzonnen. De rest komt uit de archieven: tik op een stuk tekst voor de bron."}
+              {walkReading ? "Alles in deze krant heeft een bron: tik op een stuk tekst om hem te zien." : "Jouw verhaal is verzonnen. De rest heeft een bron: tik op een stuk tekst om hem te zien."}
             </p>
           </header>
 
@@ -125,10 +132,10 @@ export function MirrorScreen() {
               <div aria-hidden="true" className={`flex-none overflow-hidden whitespace-nowrap text-center ${TS[12]}`}>
                 {"- ".repeat(40)}
               </div>
-              {/* two columns, or one when the letters are too large for that; the rules between them hang in the gaps */}
+              {/* two columns, or one when the letters are too large for that; an odd one out gets the full width; the rules between them hang in the gaps */}
               <div className="grid flex-none grid-cols-[repeat(auto-fit,minmax(min(100%,calc(148px*var(--ts,1))),1fr))] gap-x-4 gap-y-6 overflow-hidden">
                 {side.map((a) => (
-                  <div key={a.headline} className="relative before:absolute before:inset-y-0 before:-left-2 before:w-px before:bg-[#1c1c1a] after:absolute after:inset-x-0 after:-top-3 after:h-px after:bg-[#1c1c1a]">
+                  <div key={a.headline} className="relative last:odd:col-span-full before:absolute before:inset-y-0 before:-left-2 before:w-px before:bg-[#1c1c1a] after:absolute after:inset-x-0 after:-top-3 after:h-px after:bg-[#1c1c1a]">
                     <ArticleView article={a} onPick={setSource} />
                   </div>
                 ))}
@@ -149,7 +156,7 @@ export function MirrorScreen() {
             <SpoorTeaser key={t.id} spoor={t} onOpen={() => setSpoor(t.id)} />
           ))}
 
-          {unverified && <p className={`m-0 ${TS[11]} leading-[1.45] text-[#3a3935]`}>Potloodstreep met ? = nog niet gecontroleerd. Tik erop om te zien waar het vandaan komt.</p>}
+          <p className={`m-0 ${TS[11]} leading-[1.45] text-[#3a3935]`}>{LEGEND[checked]}</p>
 
           {!walkReading && <Reward text={mirror.reward} rereading={rereading} className="[@media(min-height:701px)]:hidden" />}
 

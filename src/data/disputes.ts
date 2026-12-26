@@ -1,7 +1,8 @@
 /**
  * Where historians disagree. Shown to players as "Bronnen verschillen": the sources side by side,
  * without choosing, plus what is settled. Each voice says what a source says, not what happened,
- * and names that source; the settled part is facts from the register.
+ * and names that source. `settled` is facts from the register: "Wat wel vaststaat" when all of them
+ * are checked, otherwise "Wat we verder weten" (`ui/DisputeCard.tsx`).
  */
 import type { FactId } from "./sources";
 
@@ -27,7 +28,34 @@ export const DISPUTES = {
       { year: "1995", who: "Rinus van Dam, ‘Gouda in de Tweede Wereldoorlog’", says: "Een hoofdstuk van zijn boek heet ‘Gouda bevrijdt zichzelf, 5 mei 1945’." },
       { year: "2025", who: "Erik Kooistra, ‘80 jaar in dienst van de vrijheid’", says: "Geen enkele Nederlandse stad werd op 5 mei bevrijd. In Gouda leefden verhalen die niet altijd klopten." },
     ],
-    settled: ["stadhuis.return", "liberation.may"],
+    settled: ["liberation.overgave", "stadhuis.return", "liberation.canadezen"],
+  },
+  soldaten: {
+    question: "Wie sliepen er in mei 1940 in de Sint-Jan?",
+    intro: "Twaalfhonderd soldaten, gekomen uit Rotterdam: daarover zijn twee bronnen het eens. Maar bij welk leger hoorden ze?",
+    voices: [
+      { year: "recent", who: "G. Kooijman, ‘Kroniek van Gouda’ (Die Goude)", says: "Duitse wielrijders. Ze kwamen in de nacht van 15 op 16 mei en bleven tot en met 18 mei." },
+      { year: "recent", who: "Wikipedia, ‘Sint-Janskerk (Gouda)’", says: "Nederlandse militairen, die in de kerk werden opgevangen." },
+    ],
+    settled: ["spoor.bank.wielrijders", "spoor.zalm.1940"],
+  },
+  water: {
+    question: "Stonden de polders bij Gouda echt onder water?",
+    intro: "Over de linie zelf zijn de bronnen het eens. Of het water ook echt kwam, daarover niet.",
+    voices: [
+      { year: "2007", who: "T. de Kruijf, lezing bij Die Goude", says: "De plannen om dit deel van Holland onder water te zetten, zijn nooit uitgevoerd." },
+      { year: "recent", who: "Canon van Gouda, ‘Tweede Wereldoorlog’", says: "In 1943 werden grote delen van de polders ten westen van Gouda onder water gezet. De voedselproductie kwam in gevaar." },
+    ],
+    settled: ["locks.route"],
+  },
+  zesnovember: {
+    question: "Hoeveel mensen stierven er door de bommen van 6 november 1944?",
+    intro: "Dat er doden vielen, zeggen de bronnen allemaal. Het aantal is niet overal gelijk. Misschien tellen ze niet dezelfde mensen.",
+    voices: [
+      { year: "2018", who: "Erik Kooistra, lezing bij Die Goude", says: "Er vielen acht doden en tien gewonden." },
+      { year: "recent", who: "Gouda 40-45, werkgroep Goudse oorlogsslachtoffers", says: "Op de ene pagina: acht mensen uit Gouda. Op een andere: uiteindelijk meer dan tien doden. Twee gewonden stierven pas weken later, onder wie een meisje van twee. Haar zus zag pas in 2013 dat haar naam op de lijst ontbrak." },
+    ],
+    settled: ["raid.6nov"],
   },
   zeilweek: {
     question: "Was er in 1942 al een Goudse Zeilweek?",
@@ -42,40 +70,43 @@ export const DISPUTES = {
     question: "Zijn er in Gouda kinderen van de honger gestorven?",
     intro: "Bronnen over de hongerwinter in Gouda zeggen niet hetzelfde. Hier zie je wie wat zegt, naast elkaar. Ze tellen misschien niet dezelfde mensen.",
     voices: [
-      { year: "1945", who: "Kindervoedingscomité Gouda (volgens I.J.J. de Zwarte, 2019)", says: "Dankzij de lokale hulp is in de stad geen enkel kind aan de honger gestorven." },
+      { year: "1945", who: "Kindervoedingscomité Gouda (volgens I.J.J. de Zwarte, 2018)", says: "Dankzij de lokale hulp is in de stad geen enkel kind aan de honger gestorven." },
       { year: "1948", who: "Gedenkplaat aan het stadhuis", says: "In den hongerwinter steeg de sterfte tot het drievoudige." },
-      { year: "recent", who: "Burgemeester Pieter Verhoeve, toespraak op 4 mei (Gouds Dagblad)", says: "Sommige kinderen stierven letterlijk van de honger." },
+      { year: "2023", who: "Burgemeester Pieter Verhoeve, toespraak op 4 mei (Gouds Dagblad)", says: "Sommige kinderen stierven letterlijk van de honger." },
     ],
-    settled: ["hongerwinter.rantsoen", "hongerwinter.comite"],
+    settled: ["hongerwinter.rantsoen", "markt.hunger"],
   },
   oosthaven: {
-    question: "Hoeveel mensen werden er uit Oosthaven 31 weggehaald?",
-    intro: "Twee bronnen tellen anders. Misschien telt de een ook het personeel mee. Dat wordt nog nagevraagd.",
+    question: "Waarheen werden de bewoners van Oosthaven 31 gebracht?",
+    intro: "Oudere boeken noemen een andere plaats dan de stenen in de stoep. Later is het voor iedere bewoner apart uitgezocht.",
     voices: [
-      { year: "2013", who: "Stichting Gouds Metaheerhuis, ‘Stolpersteine route 10’", says: "Voor het huis liggen zesenvijftig stenen: voor veertien mannen en tweeënveertig vrouwen." },
-      { year: "recent", who: "Stolpersteine Guide, ‘Oosthaven 31’", says: "Bij dit adres worden vierenzestig mensen genoemd." },
+      { year: "1972", who: "H.C. van Itterzon, ‘Gouda en de Joden’", says: "Met de trein via Rotterdam naar Westerbork, en vandaar al spoedig naar Auschwitz." },
+      { year: "2001", who: "W. Denslagen, ‘Gouda’", says: "Alle bewoners werden naar Auschwitz gedeporteerd en omgebracht." },
+      { year: "recent", who: "Joods Monument en Gouds Metaheerhuis", says: "De meesten werden in Sobibor vermoord. Een paar stierven in Auschwitz, Westerbork of een ander kamp." },
     ],
     settled: ["spoor.oosthaven.avond", "spoor.oosthaven.huis"],
   },
   namen: {
-    question: "Hoeveel namen hangen er naast Sint-Joris?",
+    question: "Hoeveel namen hangen er bij Sint-Joris?",
     intro: "In 1948 wist men nog niet wie er allemaal waren omgekomen. Ook nu tellen bronnen net anders.",
     voices: [
       { year: "1948", who: "De tekst in het monument", says: "Het noemt ‘honderd zeven en dertig Joodsche ingezetenen’." },
       { year: "recent", who: "Gouda 40-45, werkgroep Goudse oorlogsslachtoffers", says: "Het onderzoek kwam op 389 Joodse en 134 niet-Joodse slachtoffers: samen 523." },
       { year: "recent", who: "TracesOfWar", says: "Op de tableaus staan 521 namen." },
+      { year: "recent", who: "Nationaal Comité 4 en 5 mei", says: "De lijst van 2022 telt meer dan vijfhonderd namen. Eerder hing er een met 146 namen." },
     ],
-    settled: ["spoor.sintjoris.beeld", "spoor.sintjoris.tekst"],
+    settled: ["spoor.sintjoris.beeld", "spoor.sintjoris.namen"],
   },
   bank: {
     question: "Wanneer kwam de Wielrijdersbank er?",
     intro: "De tekst op de bank noemt juli 1940. Maar wanneer stond hij er echt? De bronnen zeggen het anders.",
     voices: [
       { year: "recent", who: "Wikimedia Commons, beschrijving bij de foto", says: "Aangeboden op 17 mei 1941." },
-      { year: "recent", who: "indebuurt Gouda (E. Kooistra)", says: "Geschonken in 1941." },
-      { year: "recent", who: "Die Goude, ‘Kroniek van Gouda’", says: "Geplaatst in 1947." },
+      { year: "2004", who: "R. Stenvert e.a., ‘Monumenten in Nederland. Zuid-Holland’", says: "‘Wielrijdersbank (1941).’" },
+      { year: "recent", who: "Erik Kooistra, ‘Militairen in Gouda’ (Die Goude)", says: "Geschonken in 1941." },
+      { year: "recent", who: "G. Kooijman, ‘Kroniek van Gouda’ (Die Goude)", says: "Geplaatst in 1947." },
     ],
-    settled: ["spoor.bank.tekst", "spoor.bank.gift"],
+    settled: ["spoor.bank.wielrijders", "spoor.bank.gift"],
   },
 } as const satisfies Record<string, Dispute>;
 

@@ -1,6 +1,7 @@
 import type { ChoiceId, Flags } from "@/game/choices";
 import type { FactId } from "./sources";
 import { ARCHIVE, shown } from "./archive";
+import { OOSTHAVEN_NAMES, type Remembered } from "./names";
 
 export type TaskKind = "packing" | "canal" | "rooftop" | "bicycle" | "ride" | "witness" | "puzzle";
 
@@ -75,9 +76,12 @@ export interface Memorial {
   lead: string;
   facts: FactId[];
   photo: ArchiveSlot;
-  /** Names are shown only once they are verified; until then the stones stay blank. */
-  names: string[];
-  namesNote: string;
+  /** Real people, shown only once their names are in two sources (`names.ts`); until then the stones stay blank. */
+  names: Remembered[];
+  /** Who they were, from the register: one tap from the lists the names come from. */
+  namesFact?: FactId;
+  /** Instead of names: where to find them. */
+  namesNote?: string;
 }
 
 export interface Witness {
@@ -146,8 +150,8 @@ export const CHAPTERS: Chapter[] = [
         kind: "scene",
         image: "/img/scenes/kisten.webp",
         lines: [
-          "Dinsdagmiddag. Vanuit Rotterdam zijn soldaten naar Gouda gevlucht: in de Sint-Jan liggen ze op stro.",
-          "De ramen zijn er al sinds augustus 1939 uit. Vandaag moeten de kisten opnieuw dicht, voordat ze verder weg gaan.",
+          "Dinsdagmiddag, de vijfde dag van de oorlog. In de lege Sint-Jan hoor je je eigen voetstappen.",
+          "De ramen zijn er al maanden uit. Vandaag moeten de kisten opnieuw dicht, voordat ze verder weg gaan.",
         ],
         quote: "‘Handen uit de mouwen, koerier. Glas wacht op niemand.’",
       },
@@ -208,7 +212,7 @@ export const CHAPTERS: Chapter[] = [
       notice: {
         title: "En de student?",
         fact: "vroman.flight",
-        body: "De student in jouw verhaal is verzonnen. Deze dichter niet. Ook de kisten die op 14 mei 1940 nog dicht moesten, zijn verzonnen: de ramen gingen al in augustus 1939 uit de kerk.",
+        body: "De student in jouw verhaal is verzonnen. Deze dichter niet. Ook de kisten die op 14 mei 1940 nog dicht moesten, zijn verzonnen: het uithalen van de ramen begon al in 1939.",
       },
       reward: "De eerste editie van De Koerier, en een keuze die je nog terugziet",
     },
@@ -287,7 +291,7 @@ export const CHAPTERS: Chapter[] = [
       notice: {
         title: "Acht uur",
         fact: "curfew.hours",
-        body: "Hendrik, Kees en de aanslag van vorige week zijn verzonnen. Of de spertijd in Gouda in 1942 al om acht uur begon, weten we niet. Wie in Gouda echt drukte, zoeken we nog uit.",
+        body: "Hendrik, Kees en de aanslag van vorige week zijn verzonnen. Of de spertijd in Gouda in 1942 voor iedereen al om acht uur begon, weten we niet. Wie er in Gouda echt in het geheim drukten, lees je in deze krant.",
       },
       reward: "De tweede editie van De Koerier",
     },
@@ -363,8 +367,8 @@ export const CHAPTERS: Chapter[] = [
       lead: "De mensen in de gang waren verzonnen. De mensen die hier woonden niet.",
       facts: ["oosthaven.home", "oosthaven.deportation"],
       photo: { label: "ARCHIEFFOTO · gevel Oosthaven 31", credit: "Rechten aanvragen: Streekarchief Midden-Holland" },
-      names: [],
-      namesNote: "Hier komen de namen van de bewoners, zodra ze zijn gecontroleerd met het Joods Monument.",
+      names: OOSTHAVEN_NAMES,
+      namesFact: "oosthaven.namen",
     },
   },
   {
@@ -440,7 +444,7 @@ export const CHAPTERS: Chapter[] = [
       },
       notice: {
         title: "Na acht uur",
-        fact: "curfew.hours",
+        fact: "curfew.1944",
         body: "Marie, Jaap en de man onder het zeil zijn verzonnen. Dat mensen zo via de Goudse sluizen vluchtten, hebben we nog in geen bron gevonden. Wie hier echt voer, zoeken we nog uit.",
       },
       reward: "De vierde editie van De Koerier",
@@ -514,7 +518,7 @@ export const CHAPTERS: Chapter[] = [
       notice: {
         title: "Luchtbescherming",
         fact: "lbd.role",
-        body: "Gerrit en de mensen in deze straat zijn verzonnen. De doden van die dag waren echt, onder wie zusters van het Sint Jozefpaviljoen; hun namen volgen na controle.",
+        body: "Gerrit en de mensen in deze straat zijn verzonnen. De doden van die dag waren echt.",
       },
       reward: "De vijfde editie van De Koerier",
     },
@@ -548,7 +552,7 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: "then-now",
         image: "/img/scenes/rit.webp",
-        intro: "Hier stond het huis met de werkplaats waar Natura het eten uitdeelde.",
+        intro: "Hier stond volgens ons het huis met de werkplaats waar Natura het eten uitdeelde.",
         then: {
           label: "FOTO · leden van de LO voor de winkel van Bennis, Gouwe 30",
           credit: "Collectie W. Gerritsen-Prevoo, in: M.J. van Dam, Gouda in de Tweede Wereldoorlog [rechten nog na te gaan]",
@@ -595,7 +599,7 @@ export const CHAPTERS: Chapter[] = [
       notice: {
         title: "Natura",
         fact: "natura.gouwe30",
-        body: "De rit, de controle, de mensen langs de weg en jouw rol zijn verzonnen. De mensen van Natura waren echt; hun namen komen uit één boek en worden nog gecontroleerd.",
+        body: "De rit, de controle, de mensen langs de weg en jouw rol zijn verzonnen. De mensen van Natura waren echt. Hun namen komen uit één boek, van Rinus van Dam; een tweede bron zoeken we nog.",
       },
       reward: "De zesde editie van De Koerier",
     },
