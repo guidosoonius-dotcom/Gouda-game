@@ -32,7 +32,7 @@ function Person({ sim, group, index }: { sim: React.RefObject<BikeSim>; group: n
   const who = PEOPLE[group][index];
   const fig = useFigure(who);
   useWalker(fig.root);
-  const st = useRef({ phase: index * 1.3, walk: 0, run: 0, cower: 0, flat: 0, yaw: STREET.groups[group].x < 0 ? 0.9 : -0.9 });
+  const st = useRef({ pace: 0, walked: index * 0.9, ran: index * 0.3, walk: 0, run: 0, cower: 0, flat: 0, yaw: STREET.groups[group].x < 0 ? 0.9 : -0.9 });
   const pos = useRef(new THREE.Vector3(STREET.groups[group].x, 0, STREET.groups[group].z));
   const side = (index - 1) * 0.75;
   useFrame((_, delta) => {
@@ -60,11 +60,11 @@ function Person({ sim, group, index }: { sim: React.RefObject<BikeSim>; group: n
     // short legs run where long ones still walk
     const fast = went / dt > 1.9;
     a.run += ((fast ? 1 : 0) - a.run) * (1 - Math.exp(-6 * dt));
-    if (walking) {
-      a.phase += went;
-      if (went > 1e-3) a.yaw = Math.atan2(pos.current.x - was.x, pos.current.z - was.z);
-    }
+    if (walking && went > 1e-3) a.yaw = Math.atan2(pos.current.x - was.x, pos.current.z - was.z);
     const ease = 1 - Math.exp(-8 * dt);
+    a.pace += (went / Math.max(dt, 1e-3) - a.pace) * ease;
+    const steps = { walk: fig.stretch("walk", a.pace), run: fig.stretch("run", a.pace) };
+    if (dist < 15) (a.walked += fig.steps("walk", went, steps.walk)), (a.ran += fig.steps("run", went, steps.run));
     a.walk += ((walking ? 1 : 0) - a.walk) * ease;
     const down = scared && !walking ? 1 : 0;
     if (SQUATS.includes(who)) a.cower += (down - a.cower) * ease;
@@ -76,8 +76,8 @@ function Person({ sim, group, index }: { sim: React.RefObject<BikeSim>; group: n
     fig.root.visible = g.state !== "safe" && g.state !== "gerrit";
     if (!fig.root.visible) return;
     fig.begin();
-    fig.clip("walk", fig.steps("walk", a.phase), a.walk);
-    fig.clip("run", fig.steps("run", a.phase), a.walk * a.run);
+    fig.clip("walk", a.walked, a.walk * (1 - a.run) * steps.walk);
+    fig.clip("run", a.ran, a.walk * a.run * steps.run);
     fig.blend((1 - a.walk) * (1 - a.cower) * (1 - a.flat), stand);
     fig.blend((1 - a.walk) * a.cower, cower);
     fig.blend((1 - a.walk) * a.flat, duck);

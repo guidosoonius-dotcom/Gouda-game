@@ -72,9 +72,13 @@ export function rimmed<M extends THREE.MeshStandardMaterial>(m: M): M {
   return m;
 }
 
+/** What the textured people cover in a second of these clips (m/s), measured at the foot that carries them. */
+const PACE = { walk: 0.79, run: 4.7 };
+
 interface Sampler {
   bone: THREE.Bone;
   position: boolean;
+  leg: boolean;
   interpolant: THREE.Interpolant;
 }
 
@@ -133,7 +137,7 @@ export class Figure {
         const [name, property] = track.name.split(".");
         const bone = this.bone[name];
         if (!bone || (property !== "quaternion" && !(property === "position" && name === "Hips"))) continue;
-        tracks.push({ bone, position: property === "position", interpolant: (track as unknown as { createInterpolant(): THREE.Interpolant }).createInterpolant() });
+        tracks.push({ bone, position: property === "position", leg: /Leg|Foot|Toe/.test(name), interpolant: (track as unknown as { createInterpolant(): THREE.Interpolant }).createInterpolant() });
       }
       this.samplers[clip.name as Clip] = { duration: clip.duration, tracks };
     }
@@ -143,11 +147,18 @@ export class Figure {
     return this.moves?.clips.get(clip)?.duration ?? this.samplers[clip]?.duration ?? 1;
   }
 
-  /** Seconds of a clip that go with `metres` on the ground: the feet do not slide. */
-  steps(clip: Clip, metres: number) {
+  /**
+   * How much of a clip to mix in at `speed` (m/s): who goes faster than the clip takes longer steps as well as quicker
+   * ones, who goes slower takes shorter ones. (The crowd's own clips fit the speeds they are used at.)
+   */
+  stretch(clip: "walk" | "run", speed: number) {
+    return this.moves ? 1 : THREE.MathUtils.clamp((0.2 + (0.8 * speed) / (PACE[clip] * this.size)) ** 0.78, 0.5, 1.5);
+  }
+
+  /** Seconds of a clip that go with `metres` on the ground, with steps stretched as above: the feet do not slide. */
+  steps(clip: "walk" | "run", metres: number, stretch = 1) {
     const m = this.moves?.clips.get(clip);
-    const stride = m ? m.stride * this.restHips.y * this.root.scale.y : (clip === "run" ? 3.6 : 1.25) * this.duration(clip) * this.size;
-    return (metres / Math.max(stride, 0.1)) * this.duration(clip);
+    return metres / Math.max(0.05, m ? (m.stride * this.restHips.y * this.root.scale.y) / m.duration : PACE[clip] * stretch ** 1.28 * this.size);
   }
 
   /** Back to the rest pose (arms a little away from the body). */
@@ -156,7 +167,7 @@ export class Figure {
     this.hips.position.copy(this.restHips);
   }
 
-  /** Mixes a motion clip, sampled at `time` seconds (it loops), into the pose. */
+  /** Mixes a motion clip, sampled at `time` seconds (it loops), into the pose. A weight above 1 lengthens the steps. */
   clip(name: Clip, time: number, weight = 1) {
     const m = this.moves?.clips.get(name);
     if (m && weight > 0) return this.moves!.apply(m, time, weight, this.bones, this.hips, this.restHips.y, this.restHips);
@@ -165,8 +176,9 @@ export class Figure {
     const t = ((time % s.duration) + s.duration) % s.duration;
     for (const track of s.tracks) {
       const v = track.interpolant.evaluate(t) as Float32Array;
-      if (track.position) this.hips.position.lerp(A.set(v[0], v[1], v[2]), weight);
-      else track.bone.quaternion.slerp(Q.set(v[0], v[1], v[2], v[3]), weight);
+      const w = track.leg ? weight : Math.min(1, weight);
+      if (track.position) this.hips.position.lerp(A.set(v[0], v[1], v[2]), w);
+      else track.bone.quaternion.slerp(Q.set(v[0], v[1], v[2], v[3]), w);
     }
   }
 

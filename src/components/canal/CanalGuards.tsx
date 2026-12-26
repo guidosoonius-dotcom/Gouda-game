@@ -59,6 +59,9 @@ export function Post({ foot, aim }: { foot: THREE.Vector3; aim: React.RefObject<
   );
 }
 
+/** How fast he walks up and down (m/s). */
+const PACING = 0.85;
+
 /** A sentry pacing the bridge. He stops for a smoke, and turns when he hears oars. */
 function Patrol({ sim }: { sim: SimRef }) {
   const fig = useFigure("soldaat");
@@ -78,7 +81,7 @@ function Patrol({ sim }: { sim: SimRef }) {
       want = a.look;
     } else {
       walking = true;
-      a.x += a.dir * 0.85 * dt;
+      a.x += a.dir * PACING * dt;
       want = (a.dir * Math.PI) / 2;
       if (a.x > 0.3 || a.x < -4.2) {
         a.x = Math.max(-4.2, Math.min(0.3, a.x));
@@ -88,7 +91,8 @@ function Patrol({ sim }: { sim: SimRef }) {
       }
     }
     a.yaw += turn(a.yaw, want) * (1 - Math.exp(-5 * dt));
-    if (walking) a.phase += dt * 0.8;
+    const stretch = fig.stretch("walk", PACING);
+    if (walking) a.phase += fig.steps("walk", PACING * dt, stretch);
     const k = 1 - Math.exp(-6 * dt);
     a.walk += ((walking ? 1 : 0) - a.walk) * k;
     const smoking = !walking && !heard;
@@ -98,7 +102,7 @@ function Patrol({ sim }: { sim: SimRef }) {
     fig.root.position.set(a.x, DECK, COURSE.bridgeZ - 0.45);
     fig.root.rotation.y = a.yaw;
     fig.begin();
-    fig.clip("walk", a.phase, a.walk);
+    fig.clip("walk", a.phase, a.walk * stretch);
     fig.blend(1 - a.walk, stand);
     if (a.smoke > 0.01) {
       fig.at("Head", HAND).addScaledVector(fig.dir(-0.25, -0.35, 1, TMP), 0.13);

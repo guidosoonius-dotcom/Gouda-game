@@ -117,10 +117,11 @@ function Adult({ sim, i, run, bags, slot }: { sim: SimRef; i: number; run: Runne
     if (kid.current) kid.current.root.visible = seen;
     if (!seen) return void (slot >= 0 && bags.current?.setMatrixAt(slot, NOWHERE));
     const gait = run.speed > 2 ? "run" : "walk";
+    const stretch = fig.stretch(gait, run.speed);
     fig.root.position.set(s.x, 0.14, s.z);
     fig.root.rotation.y = s.yaw;
     fig.begin();
-    fig.clip(gait, fig.steps(gait, s.gone) + i);
+    fig.clip(gait, fig.steps(gait, s.gone, stretch) + i, stretch);
     if (run.bag && bags.current) {
       carry(fig, "Right");
       fig.at("RightHand", A).y -= 0.27;

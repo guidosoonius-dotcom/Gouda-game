@@ -754,8 +754,17 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
   de test uitgingen van een deur die naar de rivier opengaat. De boot voer er dus dwars doorheen. De hoek staat nu op één plek
   (`swing` in `canal/outro.ts`) en de test hangt de deur op zoals het spel het doet. Les: een test die de vorm van een model
   natekent, bewijst niets over het model zelf.
+- **Watervogels kijken waar de boot heen gaat.** In 60–80% van de tochten van de proefspelers voer de boot even door een eend of
+  een zwaan: de oude test voer alleen rechte lijnen. Een vogel kiest nu de baan over de vaart met het minste gevaar en komt nooit
+  meer in de romp, in een aangemeerde schuit of in de kade (`canal/birds.ts`, getest met alle vier de soorten spelers).
+- **Vooruit trappen.** Alle fietsers trapten achteruit, en veel te snel; de fiets had geen trapas. Er zitten nu cranks en pedalen
+  aan het model (`Cranks` in `fiets.glb`) die met de voeten meedraaien, 1,4 rad per meter: 67 slagen per minuut bij 5 m/s.
+- **Voeten staan stil op de grond.** De passen van de eigen figuren waren op het oog geschat. Ze zijn nu gemeten aan de voet die
+  draagt (lopen 0,79 en rennen 4,7 m/s bij gewone pasjes), en wie sneller of langzamer gaat, neemt ook grotere of kleinere
+  passen (`stretch` in `canal/Figure.ts`). De voet gleed 20 tot 36% van de weg mee, nu 2 tot 5%.
+- **Doorlopen.** Voorbijgangers in De rit bevroren halverwege een pas zodra er een vraag openstond. Ze lopen nu door.
 - **Gemeten na deze ronde** (schaduwlaag inbegrepen; grens ongeveer 200 en 270k): vaart 96–170 draw calls en 152–252k driehoeken,
-  bombardement 155 en 213k, De rit 68–93 en 143–181k (op het erf tot 193k), daken 112 en 153k. De modellen samen: 2860 KB.
+  bombardement 155 en 213k, De rit 68–93 en 143–181k (op het erf tot 193k), daken 112 en 153k. De modellen samen: 2864 KB.
 
 ## Open vragen
 - Sloeg de Sint-Jan in oktober 1944 ’s avonds ook echt? Twee klokken hingen er nog, van het uurwerk weten we het niet.

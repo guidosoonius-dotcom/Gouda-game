@@ -102,6 +102,7 @@ function Walker({ sim, p, i }: { sim: SimRef; p: Passer; i: number }) {
   const group = useRef<THREE.Group>(null);
   const prop = useRef<THREE.Group>(null);
   const gone = useRef(0);
+  const off = useRef(0);
   useFrame(({ clock }, delta) => {
     const g = group.current!;
     const s = sim.current;
@@ -111,8 +112,10 @@ function Walker({ sim, p, i }: { sim: SimRef; p: Passer; i: number }) {
     if (!g.visible) return;
     const dt = Math.min(delta, 0.05);
     const left = p.to === undefined ? Infinity : Math.max(0, Math.abs(p.to - p.z) - gone.current);
-    const pace = Math.min(1, left / 1.2);
-    if (s.status === "play") gone.current += p.speed * pace * dt;
+    // they set off with the wagon, and walk on while it stands waiting
+    off.current += ((s.status === "ready" ? 0 : 1) - off.current) * (1 - Math.exp(-4 * dt));
+    const pace = Math.min(1, left / 1.2) * off.current;
+    gone.current += p.speed * pace * dt;
     const still = 1 - THREE.MathUtils.smoothstep(pace, 0.05, 0.6);
     g.position.set(p.x + Math.sin(gone.current * 0.35 + i) * 0.12, 0, z);
     g.rotation.y = p.way < 0 ? Math.PI : 0;

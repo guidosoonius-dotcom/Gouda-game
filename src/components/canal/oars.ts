@@ -9,16 +9,20 @@ const smooth = (v: number) => {
   return k * k * (3 - 2 * k);
 };
 
-/** How far an oar has to trail (radians from straight out) to clear the quay, or a moored boat, on that side. */
-export function trail(s: { x: number; z: number }, side: 1 | -1): number {
+/** Open water on that side, from the middle of the canal: up to the quay, or up to a boat moored within `reach` metres. */
+export function openTo(z: number, side: 1 | -1, reach: number): number {
   let wall = HW - 0.15;
   for (const m of COURSE.moored) {
     if (m.x * side < 0) continue;
     // `r` is how close the middle of our boat can come: half our own width and half of theirs
-    wall += (Math.abs(m.x) - (m.r - 0.75) - wall) * smooth((m.half + 3.4 - Math.abs(s.z - m.z)) / 1.8);
+    wall += (Math.abs(m.x) - (m.r - 0.75) - wall) * smooth((m.half + reach - Math.abs(z - m.z)) / 1.8);
   }
-  return Math.acos(Math.max(0.1, Math.min(1, (wall - side * s.x) / REACH)));
+  return wall;
 }
+
+/** How far an oar has to trail (radians from straight out) to clear the quay, or a moored boat, on that side. */
+export const trail = (s: { x: number; z: number }, side: 1 | -1) =>
+  Math.acos(Math.max(0.1, Math.min(1, (openTo(s.z, side, 3.4) - side * s.x) / REACH)));
 
 /** The oar at this moment of the stroke: the full `sweep` in open water, less and further back where there is no room. */
 export const swing = (sweep: number, trailing: number) => {

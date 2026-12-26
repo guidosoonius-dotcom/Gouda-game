@@ -44,7 +44,7 @@ const round = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 export function Soldier({ sim, barrier }: { sim: SimRef; barrier: React.RefObject<THREE.Group | null> }) {
   const fig = useFigure("soldaat");
   useWalker(fig.root);
-  const st = useRef({ ...GUARD, yaw: 0, gone: 0, walk: 0, along: 0, counted: false, sign: 0, look: 0, count: 0, hail: 0, halt: 0, lift: 0 });
+  const st = useRef({ ...GUARD, yaw: 0, pace: 0, walked: 0, walk: 0, along: 0, counted: false, sign: 0, look: 0, count: 0, hail: 0, halt: 0, lift: 0 });
   useFrame(({ clock }, delta) => {
     const s = sim.current;
     const me = st.current;
@@ -71,7 +71,9 @@ export function Soldier({ sim, barrier }: { sim: SimRef; barrier: React.RefObjec
     if (far > 1e-4) (me.x += ((gx - me.x) / far) * step), (me.z += ((gz - me.z) / far) * step);
     if (Math.abs(me.z - s.z - 1) < 4) me.x = Math.max(me.x, s.x + CLEAR);
     const went = Math.hypot(me.x - was.x, me.z - was.z);
-    me.gone += went;
+    me.pace += (went / Math.max(dt, 1e-3) - me.pace) * ease(8);
+    const stretch = fig.stretch("walk", me.pace);
+    me.walked += fig.steps("walk", went, stretch);
     const going = went > 0.15 * dt;
     me.walk += ((going ? 1 : 0) - me.walk) * ease(8);
 
@@ -90,7 +92,7 @@ export function Soldier({ sim, barrier }: { sim: SimRef; barrier: React.RefObjec
     fig.root.rotation.y = me.yaw;
     fig.begin();
     stand(fig);
-    fig.clip("walk", fig.steps("walk", me.gone), me.walk);
+    fig.clip("walk", me.walked, me.walk * stretch);
     fig.turn("Spine", fig.dir(1, 0, 0, TO), 0.02 * Math.sin(clock.elapsedTime * 1.3));
     fig.turn("Spine02", UP, me.look * 0.3);
     fig.turn("Head", UP, me.look * 0.6);

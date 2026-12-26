@@ -1,5 +1,6 @@
 """Fiets: old Dutch roadster, 1.8 m long along Y (front toward +Y). Tyres and spokes, mudguards with the
-white tail of the blackout years, a chain case, a hooded lamp. Origin on the ground between the wheels."""
+white tail of the blackout years, a chain case, a hooded lamp. Origin on the ground between the wheels.
+The cranks with their pedals are a part of their own (`Cranks`, origin on the axle): they go round with the feet."""
 import math, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from _lib import Builder, export, preview, reset
@@ -62,7 +63,7 @@ for x in (-0.05, 0.05):
     rod((x, 0.42, 0.62), (x, AXLE, R), 0.018)                             # fork
     rod((x, -AXLE, R), (x * 0.6, -0.37, 0.8), 0.016)                      # stays
     rod((x, -AXLE, R), (x * 0.8, -0.2, 0.31), 0.016)
-# chain case, crank and pedals
+# chain case
 b.box((0.035, 0.42, 0.1), (0.062, -0.38, 0.325), "Metal")
 b.cyl(0.095, 0.095, 0.036, (0.062, -0.2, 0.315), "Metal", segs=10, rot=(0, math.pi / 2, 0))
 # bars that sweep back to the grips, a bell, a hooded lamp
@@ -83,5 +84,13 @@ for x in (-0.055, 0.055):
 for i in range(4):
     b.box((0.19, 0.016, 0.01), (0, -0.5 - i * 0.125, 0.742), "Metal")
 b.build()
+
+# the pedal on the right (+X) stands at the top
+c = Builder("Cranks")
+c.cyl(0.013, 0.013, 0.2, (0, 0, 0), "Lead", segs=6, rot=(0, math.pi / 2, 0))
+for side in (-1, 1):
+    c.box((0.014, 0.026, 0.18), (side * 0.095, 0, side * 0.08), "Lead")
+    c.cyl(0.017, 0.017, 0.095, (side * 0.15, 0, side * 0.165), "Boot", segs=6, rot=(0, math.pi / 2, 0))
+c.build().location = crank
 export("fiets")
 preview("fiets", view=(1.0, -0.6, 0.5))

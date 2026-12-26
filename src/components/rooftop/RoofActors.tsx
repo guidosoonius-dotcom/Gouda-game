@@ -10,7 +10,7 @@ import { crane } from "@/components/canal/crane";
 import { TUNING } from "@/game/tuning";
 import { nightSfx } from "@/lib/nightSound";
 import { HOUSES, RIDGE_Z, hideAt, houseAt, ridgeAt, roofAt, stride } from "./layout";
-import { ROOF, type Leap, type RoofSim } from "./sim";
+import { ROOF, speedOf, type Leap, type RoofSim } from "./sim";
 
 interface Runner {
   group: THREE.Group | null;
@@ -47,11 +47,13 @@ export function RoofActors({ sim }: { sim: React.RefObject<RoofSim> }) {
   const animate = (r: Runner, fig: Figure, x: number, moving: boolean, flat: boolean, dt: number, steps: boolean, leapState: Leap = "none", hanging = 0, chimney: number | null = null, behind = 1) => {
     // hesitating at an edge or hanging from one is not running
     const running = moving && !flat && leapState !== "balk" && hanging <= 0;
+    const pace = speedOf(sim.current);
+    const stretch = fig.stretch("run", pace);
     if (running) {
       // two footfalls per cycle of the clip; none in the air
       const half = fig.duration("run") / 2;
       const before = Math.floor(r.phase / half);
-      r.phase += dt * (TUNING.rooftop.runSpeed / 4.2);
+      r.phase += fig.steps("run", pace * dt, stretch);
       if (steps && r.air < 0.05 && Math.floor(r.phase / half) !== before) nightSfx.step();
     }
     const k = 1 - Math.exp(-12 * dt);
@@ -77,7 +79,7 @@ export function RoofActors({ sim }: { sim: React.RefObject<RoofSim> }) {
     fig.root.rotation.x = r.flat * 1.42;
     fig.root.position.y = r.flat * 0.16;
     fig.begin();
-    fig.clip("run", r.phase, r.run);
+    fig.clip("run", r.phase, r.run * stretch);
     // in the air over an alley: legs split, arms out
     fig.blend(st.air * r.run, (f) => leap(f, Math.min(1, st.gap / 2)));
     // crouched behind the chimney, upright while running, prone when lying flat

@@ -16,8 +16,8 @@ const HAND = new THREE.Vector3();
 const POLE = new THREE.Vector3();
 const UPRIGHT: [THREE.Vector3, THREE.Vector3] = [new THREE.Vector3(), new THREE.Vector3()];
 
-/** How far the pedals turn for every metre ridden (radians). */
-export const PEDAL = 2.2;
+/** How far the pedals turn for every metre ridden (radians): one turn takes a roadster some four and a half metres. */
+export const PEDAL = 1.4;
 
 /**
  * On an old Dutch bicycle: on the saddle, hands on the bars, feet going round on the pedals. The
@@ -26,10 +26,11 @@ export const PEDAL = 2.2;
 export function cycle(fig: Figure, frame: THREE.Object3D, turn: number, lean = 0.9) {
   frame.updateMatrixWorld(true);
   fig.begin();
-  // the ankles ride a little above and behind the pedals, half a turn apart
+  frame.getObjectByName("Cranks")?.rotation.set(-turn, 0, 0);
+  // the ankles ride a little above and behind the pedals, half a turn apart; at the top a foot goes forward (-Z)
   FEET.forEach((foot, i) => {
     const a = turn + i * Math.PI;
-    frame.localToWorld(foot.set((i ? -1 : 1) * CRANK.x, CRANK.y + Math.cos(a) * CRANK.r + 0.09, CRANK.z + Math.sin(a) * CRANK.r + 0.06));
+    frame.localToWorld(foot.set((i ? -1 : 1) * CRANK.x, CRANK.y + Math.cos(a) * CRANK.r + 0.09, CRANK.z - Math.sin(a) * CRANK.r + 0.06));
   });
   sit(fig, frame.localToWorld(SEAT.copy(SADDLE)), FEET, lean);
   for (const side of ["Left", "Right"] as const) {
