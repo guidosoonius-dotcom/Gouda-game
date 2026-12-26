@@ -176,7 +176,7 @@ export const SPOREN: Spoor[] = [
     photo: ARCHIVE.sintJoris,
     look: "Ga aan de westkant van het stadhuis staan. Zoek in de tekst onder de draak hoeveel Joodse ingezetenen er werden genoemd, en kijk dan naar de panelen met namen. Waarom wist men het toen nog niet?",
     intro: "Je kent het stadhuis van het zijspoor op de Markt. Aan de achterkant staat een ridder die een draak doodt.",
-    facts: ["spoor.sintjoris.beeld", "spoor.sintjoris.ontwerp", "spoor.sintjoris.tekst", "spoor.sintjoris.namen"],
+    facts: ["spoor.sintjoris.beeld", "spoor.sintjoris.kruis", "spoor.sintjoris.ontwerp", "spoor.sintjoris.tekst", "spoor.sintjoris.namen"],
     dispute: "namen",
   },
   {

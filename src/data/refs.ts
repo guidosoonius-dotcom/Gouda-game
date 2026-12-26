@@ -38,6 +38,9 @@ const vzm = (slug: string, title: string): Ref => ({ title: `Kennisbank: ‘${ti
 const comite = (page: string, title: string): Ref => ({ title, by: "Nationaal Comité 4 en 5 mei", kind: "web", url: `https://www.4en5mei.nl/oorlogsmonumenten/zoeken/${page}` });
 const gouda4045 = (path: string, title: string): Ref => ({ title, by: "Gouda 40-45", kind: "web", url: `https://gouda4045.nl/${path}` });
 const nos = (path: string, title: string): Ref => ({ title, by: "NOS", kind: "web", url: `https://nos.nl/${path}` });
+/** The archive's own map of the war in the region. Each story leans on a book or an article: that author is the voice. */
+const kaart = (path: string, title: string, voice: string): Ref => ({ title: `WO2 Midden-Holland op de kaart: ‘${title}’`, by: "Streekarchief Midden-Holland", voice, kind: "web", url: `https://www.wo2-middenholland.nl/${path}/pointofinterest/detail` });
+const portaal = (slug: string, title: string): Ref => ({ title: `Tweedewereldoorlog.nl: ‘${title}’`, by: "Nationaal Comité 4 en 5 mei", kind: "web", url: `https://www.tweedewereldoorlog.nl/kennis/themas/alomvattend-karakter-conflict/dagelijks-leven/duitse-maatregelen/${slug}/` });
 const register = (nr: string, address: string): Ref => ({ title: address, by: "Rijksdienst voor het Cultureel Erfgoed, monumentenregister", voice: "monumentenregister", kind: "web", url: `https://monumentenregister.cultureelerfgoed.nl/monumenten/${nr}` });
 
 export const REFS = {
@@ -91,7 +94,7 @@ export const REFS = {
   ngv: { title: "‘The Interior of St Janskerk at Gouda’", by: "National Gallery of Victoria", kind: "web", url: "https://www.ngv.vic.gov.au/essay/the-interior-of-st-janskerk-at-gouda-by-hendrick-cornelisz-van-der-vliet", unopened: true },
   "canon.glazen": { title: "‘Goudse glazen in WOII’", by: "Canon van Nederland", voice: "canon", kind: "web", url: "https://www.canonvannederland.nl/nl/page/105957/goudse-glazen-in-woii" },
   "canon.gouda": { title: "Canon van Gouda: ‘Tweede Wereldoorlog’", by: "Canon van Nederland", voice: "canon", kind: "web", url: "https://www.canonvannederland.nl/nl/page/441133/tweede-wereldoorlog" },
-  "rce.klokken": { title: "‘Parels uit het depot: De klokkenvordering in Nederland (1942-1943)’", by: "Rijksdienst voor het Cultureel Erfgoed", kind: "web", url: "https://www.cultureelerfgoed.nl/actueel/weblogs/bibliotheek/2026/parels-uit-het-depot-klokkenvordering", unopened: true },
+  "rce.klokken": { title: "‘Parels uit het depot: De klokkenvordering in Nederland (1942-1943)’", by: "Rijksdienst voor het Cultureel Erfgoed", kind: "web", url: "https://www.cultureelerfgoed.nl/actueel/weblogs/bibliotheek/2026/parels-uit-het-depot-klokkenvordering" },
   "diegoude.bommen": { title: "‘Bommen op Gouda’ (lezing Erik Kooistra, 2018)", by: GOUDE, voice: "kooistra", kind: "web", url: "https://www.diegoude.nl/2018-11-26-bommen-op-gouda" },
   "diegoude.kroniek": kroniek("1901–1965", "gouda-1901-1965"),
   "diegoude.bioscopen": { title: "‘Gouda, stad van bioscopen’", by: GOUDE, voice: "oud gouda", kind: "web", url: "https://www.diegoude.nl/publicaties/oud-gouda/gouda-stad-van-bioscopen" },
@@ -102,10 +105,10 @@ export const REFS = {
   gouda4045: { title: "Werkgroep Goudse oorlogsslachtoffers", by: "Gouda 40-45", kind: "web", url: "https://gouda4045.nl" },
   "4en5mei.jozef": { title: "Plaquette bombardement Sint Josefpaviljoen", by: "Nationaal Comité 4 en 5 mei", kind: "web", url: "https://www.4en5mei.nl/oorlogsmonumenten/zoeken/4405/gouda-plaquette-bombardement-sint-josefpaviljoen" },
   "4en5mei.glas": { title: "‘Gouda, Bevrijdingsglas’", by: "Nationaal Comité 4 en 5 mei", kind: "web", url: "https://www.4en5mei.nl/oorlogsmonumenten/zoeken/707/gouda-bevrijdingsglas" },
-  "historiek.bezetting": { title: "‘Nederland in de Tweede Wereldoorlog: de bezetting’", by: "Historiek", kind: "web", url: "https://historiek.net/nederland-in-de-tweede-wereldoorlog/142127", unopened: true },
   joodserfgoed: { title: "Gouda", by: "Joods Erfgoed Rotterdam", kind: "web", url: "https://www.joodserfgoedrotterdam.nl/gouda" },
   niw: { title: "‘Wandelen in de mediene: Gouda’s glorie’", by: "NIW", kind: "web", url: "https://niw.nl/wandelen-in-de-mediene-goudas-glorie-555" },
-  jck: { title: "Joodse gemeenten: Gouda", by: "Joods Cultureel Kwartier", kind: "web", url: "https://jck.nl/joodse-gemeenten/gouda", unopened: true },
+  // one sentence (the Torah scrolls) is word for word the same on the site of the Metaheerhuis: one voice
+  jck: { title: "Joodse gemeenten: Gouda", by: "Joods Cultureel Kwartier", voice: "Stichting Gouds Metaheerhuis", kind: "web", url: "https://jck.nl/joodse-gemeenten/gouda" },
   "annefrank.verboden": { title: "‘Verboden voor Joden’ (tijdlijn)", by: "Anne Frank Stichting", kind: "web", url: "https://www.annefrank.org/nl/timeline/219/verboden-voor-joden" },
   veggouda: { title: "Turfmarkt (voormalige synagoge)", by: "veggouda.nl", kind: "web", url: "https://veggouda.nl/turfmarkt", unopened: true },
   "vzm.bestuur": { title: "Kennisbank: ‘Duits bestuur’", by: "Verzetsmuseum", kind: "web", url: "https://www.verzetsmuseum.org/nl/kennisbank/bestuur" },
@@ -122,10 +125,9 @@ export const REFS = {
   "zogouds.klok": { title: "‘Originele fabrieksklok terug bij voormalige Bonerafabriek’", by: "ZoGouds", kind: "web", url: "https://zogouds.nl/nieuws/originele-fabrieksklok-terug-bij-voormalige-bonerafabriek" },
   "goudsepost.klok": { title: "‘Originele fabrieksklok terug bij voormalige Bonerafabriek’", by: "Goudse Post", voice: "ZoGouds", kind: "web", url: "https://www.goudsepost.nl/nieuws/nieuws/441130/originele-fabrieksklok-terug-bij-voormalige-bonerafabriek-wer", unopened: true },
   "indebuurt.bonera": { title: "‘Wist je dat… er aan de Lage Gouwe vroeger een chocoladefabriek zat?’", by: "indebuurt Gouda", kind: "web", url: "https://indebuurt.nl/gouda/toen-in/bonera-gouda~85458", unopened: true },
-  gzh: { title: "‘Kinderuitzendingen in de Hongerwinter’ (met reacties)", by: "Geschiedenis van Zuid-Holland", kind: "web", url: "https://www.geschiedenisvanzuidholland.nl/verhalen/verhalen/kinderuitzendingen-in-de-hongerwinter", unopened: true },
-  "knmi.koudegolf": { title: "‘Koudegolf’", by: "KNMI", kind: "web", url: "https://www.knmi.nl/kennis-en-datacentrum/uitleg/koudegolf", unopened: true },
+  "knmi.koudegolf": { title: "‘Koudegolf’", by: "KNMI", kind: "web", url: "https://www.knmi.nl/kennis-en-datacentrum/uitleg/koudegolf" },
   knvb: { title: "Spreekbeurtpakket ‘Voetbal’", by: "KNVB", kind: "web", url: "https://knvb.nl/downloads/sites/bestand/knvb/22873/spreekbeurtpakket-voetbal-knvb", unopened: true },
-  goudakaarsen: { title: "‘Historie’", by: "Gouda Kaarsen", kind: "web", url: "https://www.goudakaarsen.nl/over-gouda/historie", unopened: true },
+  goudakaarsen: { title: "‘Historie’", by: "Gouda Kaarsen", kind: "web", url: "https://www.goudakaarsen.nl/over-gouda/historie" },
   roeienzeil: { title: "‘Vereniging’", by: "Roei- en Zeilvereniging Gouda", kind: "web", url: "https://www.roeienzeil.nl/vereniging", unopened: true },
   elfhoeven: { title: "‘Historie’", by: "Zeilvereniging Elfhoeven", kind: "web", url: "https://www.elfhoeven.nl/historie", unopened: true },
   vvv: { title: "‘Het oude Stadhuis’", by: "VVV Gouda", kind: "web", url: "https://welkomingouda.nl/locaties/het-oude-stadhuis-gouda" },
@@ -143,7 +145,7 @@ export const REFS = {
   "stolpersteine.guide": { title: "Oosthaven 31", by: "Stolpersteine Guide", kind: "web", url: "https://stolpersteine-guide.de/de/biografie/4025/oosthaven-31", unopened: true },
   "zogouds.stolpersteine": { title: "‘Gunter Demnig plaatst laatste twee van in totaal 389 Stolpersteine’", by: "ZoGouds", kind: "web", url: "https://zogouds.nl/nieuws/gunter-demnig-plaatst-laatste-twee-van-in-totaal-389-stolpersteine" },
   "4en5mei.sintjoris": { title: "‘Gouda, Sint Joris en de draak’", by: "Nationaal Comité 4 en 5 mei", kind: "web", url: "https://www.4en5mei.nl/oorlogsmonumenten/zoeken/697/gouda-sint-joris-en-de-draak" },
-  "vanberkel.sintjoris": { title: "‘Oswald Wenckebach: Sint Joris en de draak’", by: "Van Berkel Beelden", kind: "web", url: "https://vanberkelbeelden.pictures/beeldhouwers/s-z/oswald-wenckebach/sint-joris-en-de-draak", unopened: true },
+  "vanberkel.sintjoris": { title: "‘Oswald Wenckebach: Sint Joris en de draak’", by: "Van Berkel Beelden", kind: "web", url: "https://vanberkelbeelden.pictures/beeldhouwers/s-z/oswald-wenckebach/sint-joris-en-de-draak" },
   "tow.sintjoris": { title: "‘Memorial Sint Joris en de Draak, Old Town Hall Gouda’", by: "TracesOfWar", kind: "web", url: "https://www.tracesofwar.com/sights/1483/Memorial-Sint-Joris-en-de-Draak-Old-Town-Hall-Gouda.htm", unopened: true },
   "indebuurt.bank": { title: "‘Mysterie opgelost: dit is het verhaal achter het bankje bij molen ’t Slot’", by: "indebuurt Gouda", voice: "kooistra", kind: "web", url: "https://indebuurt.nl/gouda/toen-in/mysterie-opgelost-dit-is-het-verhaal-achter-het-bankje-bij-molen-t-slot~158584", unopened: true },
   explosieven: { title: "‘Ontplofbare oorlogsresten’", by: "Omgevingsdienst Midden-Holland", kind: "web", url: "https://www.odmh.nl/thema/bodem-archeologie/ontplofbare/" },
@@ -232,6 +234,13 @@ export const REFS = {
   "gd.pille": { title: "‘Erkenning en straatnaambord voor Toon Pille’ (2019)", by: "Gouds Dagblad", kind: "web", url: "https://goudsdagblad.nl/Vroeger/erkenning-en-straatnaambord-voor-toon-pille1" },
   "zogouds.jamesplein": { title: "‘Plein Burgemeester Jamesplein verandert in uitnodigende, groene verblijfsplek’ (2026)", by: "ZoGouds", kind: "web", url: "https://zogouds.nl/nieuws/plein-burgemeester-jamesplein-verandert-in-uitnodigende-groene-verblijfsplek" },
   "samh.ac0037": { title: "Collectie oorlogsaffiches Gouda 1932–1949 (toegang 0037)", by: "Streekarchief Midden-Holland", kind: "archief", url: SAMH_SEARCH, catalog: true },
+  "kaart.droppings": kaart("bevrijding/bevrijding-moordrecht/de-voedseldroppings-van-mei-1945", "De voedseldroppings van mei 1945", "vink"),
+  "kaart.nsb": kaart("bevrijding/bevrijding-bergambacht/arrestatie-nsb-ers", "Arrestatie NSB’ers", "blanken"),
+  "kaart.knecht": kaart("verzet/verzet-gouda/politieagent-willem-knecht", "Politieagent Willem Knecht", "beukema"),
+  "kaart.pille": kaart("verzet/verzet-waddinxveen/toon-pille-1921-1944", "Toon Pille", "geel"),
+  "portaal.winterhulp": portaal("winterhulp", "Winterhulp"),
+  "portaal.avondklok": portaal("avondklok-en-verduistering", "Avondklok en verduistering"),
+  "boek.oltmans": dbnl("oltm003memo16_01/oltm003memo16_01_0003.php", "Memoires 1973-1974", "W. Oltmans", "oltmans"),
 } as const satisfies Record<string, Ref>;
 
 export type RefId = keyof typeof REFS;

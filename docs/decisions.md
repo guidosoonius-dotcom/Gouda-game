@@ -882,10 +882,10 @@ Gemeten met beide extra’s (schaduwen inbegrepen): Nachtvaart 144–277 draw ca
 ‘automatisch’ zijn dus een schatting, en de bewaking tijdens het spelen is het vangnet.
 
 ## Twee bronnen maken een feit (26 december 2026)
-De maker vroeg alle bronnen na te lopen: wat door minstens twee betrouwbare bronnen wordt gedekt, mag als gecontroleerd gelden. Van de 204
-feiten zijn er nu 111 gecontroleerd. De meetlat, wat er fout was, waar bronnen elkaar tegenspreken en wat nog open staat:
+De maker vroeg alle bronnen na te lopen: wat door minstens twee betrouwbare bronnen wordt gedekt, mag als gecontroleerd gelden. Van de 205
+feiten zijn er nu 120 gecontroleerd. De meetlat, wat er fout was, waar bronnen elkaar tegenspreken en wat nog open staat:
 `docs/research/feitencontrole.md`.
-- **De hele zin telt.** Zegt een tweede bron maar de helft, dan wordt het feit gesplitst. Daarom groeide het register van 168 naar 204 feiten, en
+- **De hele zin telt.** Zegt een tweede bron maar de helft, dan wordt het feit gesplitst. Daarom groeide het register van 168 naar 205 feiten, en
   staan er meer open dan je zou verwachten: elk los detail heeft nu zijn eigen vraagteken in plaats van een heel stuk tekst.
 - **Stemmen, geen links.** `voicesOf` in `refs.ts` telt makers. Twee teksten van één onderzoeker, of een bericht dat een ander bericht als bron
   noemt, zijn samen één stem (`voice`). Wikipedia, een catalogusregel en een bron die niemand heeft geopend (`unopened`) tellen niet. Een test
@@ -897,6 +897,9 @@ feiten zijn er nu 111 gecontroleerd. De meetlat, wat er fout was, waar bronnen e
 - **De speler ziet wat het betekent.** De legenda zegt dat alles zonder streepje in minstens twee bronnen staat; het bronvenster zegt het per
   feit, en noemt een bron ‘nog niet nagelezen’ als dat zo is. ‘Over dit spel’ zegt dat er nog geen historicus naar heeft gekeken. De regel ‘Bronnen: …’ onder een
   spoor of verhaal wordt uit het register gemaakt (`makers.ts`) en kan dus niet meer achterlopen.
+- **De kaart van het Streekarchief telt per schrijver.** ‘WO2 Midden-Holland op de kaart’ verzamelt verhalen uit boeken en artikelen. Elk verhaal krijgt in
+  `refs.ts` de stem van die schrijver, niet die van het archief: anders zou één boek twee keer tellen zodra het spel het ook zelf aanhaalt.
+- **Een reactie van een lezer is geen bron.** Het adres van het kindercomité aan de Karekietstraat kwam uit een anonieme reactie en is weg.
 - **De namen in hoofdstuk 3 zijn er nu.** De lege stenen wachtten tot de namen gecontroleerd waren. Drie lijsten zijn naast elkaar gelegd (`names.ts`):
   64 namen met leeftijd, als stenen die je rustig kunt lezen. Er valt niets te tellen of te verdienen.
 - **16.44 uur blijft op het dossier van hoofdstuk 5 staan** als tijd van het verhaal. Hij komt uit het dagrapport van de politie. Twee onderzoekers lazen dat los

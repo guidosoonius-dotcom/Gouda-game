@@ -73,11 +73,10 @@ export const FACTS = {
     verified: true,
   },
   "press.flitspuit": {
-    claim: "De Flitspuit gaat rond van 1941 tot 1943: een gestencild blad.",
-    source: "L.E. Winkel, ‘De Ondergrondse Pers 1940–1945’ (De Flitspuit, Gouda); M.J. van Dam, ‘Gouda in de Tweede Wereldoorlog’ (2006), p. 149 (alleen de titel); Streekarchief Midden-Holland, collectie 0196",
-    refs: ["boek.winkel", "vandam.inkijk", "samh.0196"],
-    todo: "de jaren, en dat het blad gestencild was, staan tot nu toe in één boek; in 1941 en 1942 was er ook een geheime radiozender met dezelfde naam",
-    verified: false,
+    claim: "De Flitspuit is er al in 1942: een gestencild blad.",
+    source: "L.E. Winkel, ‘De Ondergrondse Pers 1940–1945’ (De Flitspuit, Gouda, 1941–1943); Streekarchief Midden-Holland, WO2 Midden-Holland op de kaart, ‘Politieagent Willem Knecht’ (in 1942 opgepakt en verdacht van het stencilen ervan); M.J. van Dam, ‘Gouda in de Tweede Wereldoorlog’ (2006), p. 149 (alleen de titel); Streekarchief Midden-Holland, collectie 0196",
+    refs: ["boek.winkel", "kaart.knecht", "vandam.inkijk", "samh.0196"],
+    verified: true,
   },
   "oosthaven.home": {
     claim: "Aan de Oosthaven 31 was tot 1943 een Joods bejaardentehuis gevestigd.",
@@ -134,11 +133,10 @@ export const FACTS = {
     verified: true,
   },
   "curfew.1944": {
-    claim: "Begin september 1944 riep de bezetter de noodtoestand uit: van acht uur ’s\u00a0avonds tot vier uur ’s\u00a0nachts mocht niemand meer op straat zijn.",
-    source: "NOS, Het bevrijdingsjaar (4 september 1944, met de bekendmaking zelf); Verzetsmuseum, ‘Verduistering en luchtbescherming’ (na acht uur, zonder datum); Historiek, ‘Nederland in de Tweede Wereldoorlog: de bezetting’",
-    refs: ["nos.noodtoestand", "vzm.lucht", "historiek.bezetting"],
-    todo: "een tweede bron voor de datum; en welke uren er daarna in Gouda golden: dat staat waarschijnlijk in de bekendmakingen in het Streekarchief",
-    verified: false,
+    claim: "Vanaf begin september 1944 mocht niemand meer op straat zijn van acht uur ’s\u00a0avonds tot vier uur ’s\u00a0nachts.",
+    source: "NOS, Het bevrijdingsjaar (4 september 1944, met de bekendmaking van Rauter); Nationaal Comité 4 en 5 mei, Tweedewereldoorlog.nl, ‘Avondklok en verduistering’ (het affiche uit de beeldbank van het NIOD: vanaf 5 september, van 20 tot 4 uur); Verzetsmuseum, ‘Verduistering en luchtbescherming’ (na acht uur, zonder datum)",
+    refs: ["nos.noodtoestand", "portaal.avondklok", "vzm.lucht"],
+    verified: true,
   },
   "locks.route": {
     claim: "In de oorlog leggen de Duitsers ten westen van Gouda een verdedigingslinie aan. Het plan is oud en Nederlands: zet de polders onder water, en een leger loopt vast.",
@@ -166,14 +164,14 @@ export const FACTS = {
   },
   "sintjan.klokken": {
     claim: "De bezetter wil brons voor zijn oorlogsindustrie. Overal in Nederland laat hij klokken uit de torens halen. Ook in Gouda: zelfs Gabriël, de oude klok van het stadhuis, moet eruit.",
-    source: "Jaarboek Monumentenzorg 1995 (vorderingen vanaf oktober 1942); NH Nieuws, ‘Achter de foto’ (Hoorn, maart 1943); Canon van Gouda, ‘Tweede Wereldoorlog’ (klokken uit de Sint-Jan en het stadhuis); Die Goude, ‘Het stadhuis: de geschiedenis van het gebouw en zijn voorgangers’ (Gabriël kwam na de bevrijding terug); W. Denslagen, ‘Gouda’ (2001), hoofdstuk ‘Bijzondere gebouwen’ (het opschrift van Gabriël)",
-    refs: ["boek.monumentenzorg", "nh.klokken", "canon.gouda", "diegoude.stadhuis", "denslagen.gebouwen"],
+    source: "Jaarboek Monumentenzorg 1995 en Rijksdienst voor het Cultureel Erfgoed, ‘De klokkenvordering in Nederland’ (vorderingen vanaf oktober 1942, voor de oorlogsindustrie); NH Nieuws, ‘Achter de foto’ (Hoorn, maart 1943); Canon van Gouda, ‘Tweede Wereldoorlog’ (klokken uit de Sint-Jan en het stadhuis); Die Goude, ‘Het stadhuis: de geschiedenis van het gebouw en zijn voorgangers’ (Gabriël kwam na de bevrijding terug); W. Denslagen, ‘Gouda’ (2001), hoofdstuk ‘Bijzondere gebouwen’ (het opschrift van Gabriël)",
+    refs: ["boek.monumentenzorg", "rce.klokken", "nh.klokken", "canon.gouda", "diegoude.stadhuis", "denslagen.gebouwen"],
     verified: true,
   },
   "sintjan.toren": {
     claim: "Ook uit de toren van de Sint-Jan gaan klokken weg: twee van de vier luidklokken. De twee grootste blijven hangen, omdat ze aan het carillon vastzitten. Na de oorlog worden de andere twee teruggehaald uit Hamburg.",
     source: "Wikipedia, ‘Sint-Janskerk (Gouda)’, onder ‘Klokken’; Canon van Gouda, ‘Tweede Wereldoorlog’ (het weghalen van de klokken uit de toren)",
-    refs: ["w.sintjan", "canon.gouda", "rce.klokken"],
+    refs: ["w.sintjan", "canon.gouda"],
     todo: "welke klokken bleven hangen: een boek uit 2001 telt vijf oude luidklokken, andere bronnen vier; Van Dam schrijft over de kerk in de oorlog op p. 77–82 van zijn boek; en sloeg het uurwerk in oktober 1944 ook ’s\u00a0avonds nog?",
     verified: false,
   },
@@ -291,7 +289,7 @@ export const FACTS = {
     claim: "De thorarollen waren verstopt en bleven gespaard.",
     source: "Stichting Gouds Metaheerhuis, ‘Bezetting WOII’; Joods Cultureel Kwartier, ‘Gouda’",
     refs: ["metaheerhuis.bezetting", "jck"],
-    todo: "deze twee teksten lijken van elkaar overgenomen; wie de rollen verstopte en waar, zoeken we nog",
+    todo: "een bron die los staat van deze twee: hun zinnen zijn woord voor woord gelijk; en wie de rollen verstopte, en waar",
     verified: false,
   },
   "synagoge.after": {
@@ -523,9 +521,9 @@ export const FACTS = {
   },
   "kaarsen.beslag": {
     claim: "Eind 1944 nemen de Duitsers de kaarsenfabriek in beslag. Tot november 1945 ligt de productie stil.",
-    source: "Gouda Kaarsen, ‘Historie’",
+    source: "Gouda Kaarsen, ‘Historie’ (de geschiedenis op de site van de fabriek zelf)",
     refs: ["goudakaarsen"],
-    todo: "tweede bron (Streekarchief)",
+    todo: "een bron van buiten de fabriek, bijvoorbeeld in het Streekarchief Midden-Holland",
     verified: false,
   },
   "raid.6nov": {
@@ -705,10 +703,10 @@ export const FACTS = {
     verified: false,
   },
   "hongerwinter.comite": {
-    claim: "In Gouda bestond het Comité Kinderuitzending en -Voeding (1944-1953). Begin 1945 zat het aan de Karekietstraat.",
-    source: "Groene Hart Archieven, toegang 0398 (inventaris); reactie van een lezer bij Geschiedenis van Zuid-Holland, ‘Kinderuitzendingen in de Hongerwinter’",
-    refs: ["gha.0398", "gzh"],
-    todo: "wat het comité precies deed en of het de Kindervoeding bij Bonera beheerde; het adres bij de Karekietstraat",
+    claim: "In Gouda bestond het Comité Kinderuitzending en -Voeding (1944-1953).",
+    source: "Groene Hart Archieven, toegang 0398 (inventaris)",
+    refs: ["gha.0398"],
+    todo: "wat het comité precies deed, waar het zat, en of het de Kindervoeding bij Bonera beheerde",
     verified: false,
   },
   "hongerwinter.geenkind": {
@@ -759,11 +757,10 @@ export const FACTS = {
     verified: false,
   },
   "manna.gouda": {
-    claim: "Dat gebeurde in de Zuidplaspolder, tussen Gouda en Moordrecht.",
-    source: "Canon van Gouda, ‘Tweede Wereldoorlog’",
-    refs: ["canon.gouda"],
-    todo: "een tweede bron voor de precieze plek",
-    verified: false,
+    claim: "De pakketten kwamen neer in de polder tussen Gouda en Moordrecht.",
+    source: "Canon van Gouda, ‘Tweede Wereldoorlog’ (de Zuidplaspolder, eind april); Streekarchief Midden-Holland, WO2 Midden-Holland op de kaart, ‘De voedseldroppings van mei 1945’ (naar Panc Vink, 1995: bij de Provinciale weg, langs de Moordrechtse dijk, tussen 2 en 5 mei)",
+    refs: ["canon.gouda", "kaart.droppings"],
+    verified: true,
   },
 
   // Gewoon leven: the everyday town beside resistance, victims and collaboration (`data/gewoon.ts`).
@@ -781,25 +778,23 @@ export const FACTS = {
     verified: false,
   },
   "gewoon.kaarsen.door": {
-    claim: "De Goudse kaarsenfabriek bleef in de oorlog werken, met een kleinere productie.",
+    claim: "De Goudse kaarsenfabriek bleef in de oorlog werken.",
     source: "Gouda Kaarsen, ‘Historie’; NIW, ‘Wandelen in de mediene: Gouda’s glorie’ (over een verzetsman die er in ploegen werkte)",
     refs: ["goudakaarsen", "niw"],
-    todo: "dat er gewerkt werd, staat in twee bronnen; hoeveel kaarsen er nog werden gemaakt, zoeken we nog",
-    verified: false,
+    verified: true,
   },
   "gewoon.kaarsen.beslag": {
-    claim: "Eind 1944 namen de Duitsers de fabriek in beslag. Tot november 1945 lag het werk stil.",
-    source: "Gouda Kaarsen, ‘Geschiedenis’ (goudakaarsen.nl)",
+    claim: "Er werden wel minder kaarsen gemaakt. Eind 1944 namen de Duitsers de fabriek in beslag, en tot november 1945 lag het werk stil.",
+    source: "Gouda Kaarsen, ‘Historie’ (de geschiedenis op de site van de fabriek zelf)",
     refs: ["goudakaarsen"],
-    todo: "tweede bron; datum van de inbeslagname",
+    todo: "een bron van buiten de fabriek; en de datum van de inbeslagname",
     verified: false,
   },
   "gewoon.kamp": {
     claim: "Na de bevrijding werd het terrein van de kaarsenfabriek een kamp voor mensen die werden verdacht van collaboratie.",
-    source: "Die Goude, Tidinge 2025 nr. 2 (Laurens van Deventer, over het Goudse interneringskamp) en Nieuwsbrief 143; Wikipedia, ‘Stearine Kaarsenfabriek (Gouda)’",
-    refs: ["tidinge.2025", "diegoude.nieuwsbrief143", "w.kaarsen"],
-    todo: "het artikel in de Tidinge nalezen: hoeveel mensen er zaten (Wikipedia noemt ongeveer 2000), en tot wanneer",
-    verified: false,
+    source: "Die Goude, Tidinge 2025 nr. 2 (Laurens van Deventer, over het Goudse interneringskamp) en Nieuwsbrief 143; Streekarchief Midden-Holland, WO2 Midden-Holland op de kaart, ‘Arrestatie NSB’ers’ (naar Dick Blanken, 2007: NSB’ers uit Bergambacht zaten er tot hun berechting); Wikipedia, ‘Stearine Kaarsenfabriek (Gouda)’",
+    refs: ["tidinge.2025", "diegoude.nieuwsbrief143", "kaart.nsb", "w.kaarsen"],
+    verified: true,
   },
   "gewoon.kamp.namen": {
     claim: "De loodsen in het kamp kregen namen als ‘Kamp Westerbork’ en ‘Kamp Vught’.",
@@ -871,10 +866,9 @@ export const FACTS = {
   },
   "gewoon.ijs.kou": {
     claim: "Vijf dagen later, op 27 januari 1942, werd in Winterswijk het kouderecord van Nederland gemeten: 27,4 graden onder nul.",
-    source: "NOS, ‘22,9 graden vorst in Lelystad’ (2012) en ‘Het is berekoud’ (2010), naar het KNMI; KNMI, ‘Koudegolf’",
-    refs: ["nos.kou", "knmi.koudegolf"],
-    todo: "de cijfers van het KNMI zelf nalezen",
-    verified: false,
+    source: "KNMI, ‘Koudegolf’; NOS, ‘22,9 graden vorst in Lelystad’ (2012) en ‘Het is berekoud’ (2010)",
+    refs: ["knmi.koudegolf", "nos.kou"],
+    verified: true,
   },
   // Side story 16: Zondag op het veld
   "voetbal.door": {

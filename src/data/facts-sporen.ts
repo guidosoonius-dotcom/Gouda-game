@@ -93,11 +93,17 @@ export const SPOREN_FACTS = {
     refs: ["4en5mei.sintjoris", "diegoude.kroniek"],
     verified: true,
   },
+  "spoor.sintjoris.kruis": {
+    claim: "Twee jaar eerder, op 4 mei 1946, kwam hier een tijdelijk monument in de vorm van een kruis.",
+    source: "Gouda 40-45, ‘Oorlogsmonumenten in Gouda’; Van Berkel Beelden, ‘Oswald Wenckebach: Sint Joris en de draak’, naar Groot Gouda van 1 mei 1946",
+    refs: ["gouda4045.monumenten", "vanberkel.sintjoris"],
+    verified: true,
+  },
   "spoor.sintjoris.ontwerp": {
-    claim: "Wenckebach maakte twee ontwerpen. Het andere toonde mensen die een gewonde helpen, met engelen voor ‘Vrede’ en ‘Victorie’. Het comité koos Sint-Joris. Tot dan, vanaf 4 mei 1946, stond hier een eikenhouten kruis met een krans van pijnappels.",
-    source: "Van Berkel Beelden, ‘Oswald Wenckebach: Sint Joris en de draak’; Gouda 40-45, ‘Oorlogsmonumenten in Gouda’",
-    refs: ["vanberkel.sintjoris", "gouda4045.monumenten"],
-    todo: "dat er eerst een houten kruis stond, zegt ook Gouda 40-45; de rest staat tot nu toe in één bron",
+    claim: "Dat kruis was van eikenhout, met een krans van pijnappels. Voor het echte monument maakte Wenckebach twee ontwerpen. Het andere toonde mensen die een gewonde helpen, met engelen voor ‘Vrede’ en ‘Victorie’. Het comité koos Sint-Joris.",
+    source: "Van Berkel Beelden, ‘Oswald Wenckebach: Sint Joris en de draak’, naar berichten in Groot Gouda (1 mei en 6 juni 1946)",
+    refs: ["vanberkel.sintjoris"],
+    todo: "een tweede bron: de krant Groot Gouda van 1 mei en 6 juni 1946 zelf",
     verified: false,
   },
   "spoor.sintjoris.tekst": {
@@ -171,14 +177,14 @@ export const SPOREN_FACTS = {
   // S6 · Toon Pille (chapter 5, the station)
   "spoor.pille.wie": {
     claim: "Toon Pille uit Waddinxveen was drieëntwintig jaar en koerier in het verzet. Op 29 september 1944 werd hij opgepakt en door de SD verhoord, aan de Ridder van Catsweg in Gouda.",
-    source: "Nationaal Comité 4 en 5 mei, ‘Gouda, monument voor Toon Pille’ (hij gaf boodschappen door); Gouds Dagblad (2019), met het onderzoek van het NIOD (‘koeriersdiensten’); ZoGouds (2024)",
-    refs: ["4en5mei.pille", "gd.pille", "zogouds.pille"],
+    source: "Nationaal Comité 4 en 5 mei, ‘Gouda, monument voor Toon Pille’ (hij gaf boodschappen door); Gouds Dagblad (2019), met het onderzoek van het NIOD (‘koeriersdiensten’); Streekarchief Midden-Holland, WO2 Midden-Holland op de kaart, ‘Toon Pille’ (naar Hans Geel, 1996); ZoGouds (2024)",
+    refs: ["4en5mei.pille", "gd.pille", "kaart.pille", "zogouds.pille"],
     verified: true,
   },
   "spoor.pille.dood": {
     claim: "De volgende dag werd hij doodgeschoten gevonden aan de nieuwe weg langs het spoor, nu de Burgemeester Jamessingel. Hij kende veel namen uit het verzet, maar niemand van hen werd opgepakt. Hij had gezwegen.",
-    source: "Gouds Dagblad (2019), met het onderzoek van het NIOD; ZoGouds (2024); Nationaal Comité 4 en 5 mei, ‘Gouda, monument voor Toon Pille’",
-    refs: ["gd.pille", "zogouds.pille", "4en5mei.pille"],
+    source: "Gouds Dagblad (2019), met het onderzoek van het NIOD; Streekarchief Midden-Holland, WO2 Midden-Holland op de kaart, ‘Toon Pille’ (naar Hans Geel, 1996); ZoGouds (2024); Nationaal Comité 4 en 5 mei, ‘Gouda, monument voor Toon Pille’",
+    refs: ["gd.pille", "kaart.pille", "zogouds.pille", "4en5mei.pille"],
     verified: true,
   },
   "spoor.pille.steen": {
@@ -195,11 +201,10 @@ export const SPOREN_FACTS = {
     verified: false,
   },
   "spoor.pille.tekst": {
-    claim: "Op het kruis stond: ‘Hier viel op 30-9-44 in dienst van zijn vaderland Toon Pille oud 23 jaar.’",
-    source: "Nationaal Comité 4 en 5 mei, ‘Gouda, monument voor Toon Pille’; Wikipedia, ‘Toon Pille’",
-    refs: ["4en5mei.pille", "w.pille"],
-    todo: "een foto van het kruis uit 1946",
-    verified: false,
+    claim: "Op het kruis stond dat Toon Pille hier op 30 september 1944 viel, ‘oud 23 jaar’, in dienst van zijn vaderland.",
+    source: "Nationaal Comité 4 en 5 mei, ‘Gouda, monument voor Toon Pille’; Streekarchief Midden-Holland, WO2 Midden-Holland op de kaart, ‘Toon Pille’ (naar Hans Geel, 1996); Wikipedia, ‘Toon Pille’",
+    refs: ["4en5mei.pille", "kaart.pille", "w.pille"],
+    verified: true,
   },
 
   // Gewoon leven · the bicycle
@@ -332,10 +337,9 @@ export const SPOREN_FACTS = {
   },
   "gewoon.winterhulp.gulp": {
     claim: "Een bekende uitspraak was: ‘Geen knoop van mijn gulp voor de Winterhulp.’",
-    source: "Verzetsmuseum, kennisbank ‘Winterhulp’; Wikipedia, ‘Winterhulp Nederland’",
-    refs: ["vzm.winterhulp", "w.winterhulp"],
-    todo: "een tweede bron naast het Verzetsmuseum",
-    verified: false,
+    source: "Verzetsmuseum, kennisbank ‘Winterhulp’; Nationaal Comité 4 en 5 mei, Tweedewereldoorlog.nl, ‘Winterhulp’; Willem Oltmans, die zich de uitspraak in 1973 herinnerde (‘Memoires 1973-1974’, p. 32); Wikipedia, ‘Winterhulp Nederland’",
+    refs: ["vzm.winterhulp", "portaal.winterhulp", "boek.oltmans", "w.winterhulp"],
+    verified: true,
   },
   "gewoon.winterhulp.eenpan": {
     claim: "In december 1943 kondigde de Winterhulp in Gouda een eenpansmaaltijd aan, tegen betaling, in zaal Kunstmin, tot maart 1944.",

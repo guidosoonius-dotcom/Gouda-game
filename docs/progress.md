@@ -4,7 +4,7 @@ Laatste update: 26 december 2026 (zes hoofdstukken, zeven zijsporen en de epiloo
 Kies "Speel thuis".
 
 ## Af
-- **Alle bronnen nagelopen (26 december 2026):** 111 van de 204 feiten staan nu in minstens twee betrouwbare bronnen die los van elkaar zijn, en gelden als
+- **Alle bronnen nagelopen (26 december 2026):** 120 van de 205 feiten staan nu in minstens twee betrouwbare bronnen die los van elkaar zijn, en gelden als
   gecontroleerd. Twee echte fouten hersteld (het bioscoopverbod en het inleveren van de fietsen), veel zinnen ingekort tot wat de bronnen zeggen, vier nieuwe
   kaarten ‘Bronnen verschillen’, en in hoofdstuk 3 de 64 namen van de bewoners. Wat er nog openstaat en wat het zou oplossen, met leestips:
   `docs/research/feitencontrole.md`. Nog te doen: de bladzijden uit het boek van Van Dam, en een historicus laten meelezen.
@@ -458,7 +458,7 @@ Kies "Speel thuis".
   geprobeerd, alleen met een nagebootste gps (`node scripts/location-check.cjs`, na `npm run build`).
 - De bureau- en kamerpuzzels zijn op een bot en op het oog afgesteld, niet op 12-jarigen.
 - De zijsporen Synagoge en Markt hebben nog geen sfeerbeeld (Higgsfield-tegoed op).
-- 93 feiten hebben nog geen tweede bron. Elk open feit zegt in `todo` wat er ontbreekt; per vindplaats staan ze in
+- 85 feiten hebben nog geen tweede bron. Elk open feit zegt in `todo` wat er ontbreekt; per vindplaats staan ze in
   `docs/research/feitencontrole.md`. De kaart van Blaeu: 1648 of 1649, de bronnen verschillen.
 
 ## Controle
