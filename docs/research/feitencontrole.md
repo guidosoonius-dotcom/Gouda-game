@@ -1,7 +1,7 @@
 # Feitencontrole: alle bronnen nagelopen
 
 Stand: 26 december 2026. Alle feiten in het register (`src/data/sources.ts`, `facts-sporen.ts`, `facts-natura.ts`) zijn
-nagelopen. Het waren er 168, geen ervan gecontroleerd. Nu zijn het er 198: **101 gecontroleerd, 97 open**. Het totaal groeide doordat
+nagelopen. Het waren er 168, geen ervan gecontroleerd. Nu zijn het er 204: **111 gecontroleerd, 93 open**. Het totaal groeide doordat
 samengestelde feiten zijn gesplitst: het deel met twee bronnen is gecontroleerd, het detail met één bron staat er nu apart en gemarkeerd naast.
 Welke dat zijn, staat niet hier maar in het register zelf; de bronnenlijst in het spel telt ze altijd actueel.
 
@@ -18,7 +18,8 @@ Afgesproken met de maker: een feit is gecontroleerd als minstens twee betrouwbar
   Wie er een heeft gelezen, haalt de vlag weg.
 - **Wikipedia telt nooit mee**, een catalogusregel zonder het stuk zelf ook niet.
 - **Een precieze datum** mag uit één bron komen als dat een officieel register of het archiefstuk zelf is, en een tweede
-  bron de gebeurtenis en de tijd eromheen bevestigt. Dat geldt nu alleen voor de arrestatie van James op 7 juni 1940.
+  bron de gebeurtenis en de tijd eromheen bevestigt. Dat geldt nu voor de arrestatie van James op 7 juni 1940, en voor de nacht van de
+  bommen op de Nobelstraat (18 op 19 september 1944, uit het dagrapport van de politie).
 - Wat als betrouwbaar gold: archieven en musea, officiële registers, het Nationaal Comité 4 en 5 mei, de Rijksdienst voor
   het Cultureel Erfgoed, wetenschappelijke boeken en artikelen, kranten en dagboeken uit de tijd zelf, de historische
   vereniging Die Goude, de Canon van Gouda, en voor zaken van nu ook nieuws met een redactie.
@@ -46,11 +47,16 @@ Alleen de wijzigingen die ertoe doen. Bij de overige feiten is ingekort tot wat 
 | `weeshuis.arrival` | 3 april, veertig jongens | begin april, veertig kinderen, de meesten jongens | de bronnen noemen 3 en 4 april, en er waren meisjes bij |
 | `sintjan.klokken` | de klokken van de Sint-Jan gevorderd in 1943 | overal in Nederland; ook Gabriël uit het stadhuis | wat er in de toren bleef hangen, staat apart en gemarkeerd (`sintjan.toren`) |
 | `stadhuis.liera` | Liera wordt burgemeester | de Canon noemt Liera, op 5 mei 1945 zat er Acket | elders staat ook Draaijer |
-| `locks.route` | in 1943 staan de polders onder water | de linie en het plan | of het water echt kwam, is omstreden: nu een kaart ‘Bronnen verschillen’. De naam ‘Vordere Wasserstellung’ staat apart (`locks.naam`) |
+| `locks.route` | in 1943 staan de polders onder water | de linie en het plan | of het water echt kwam, is omstreden: nu een kaart ‘Bronnen verschillen’. De naam ‘Vordere Wasserstellung’ staat apart en is gecontroleerd (`locks.naam`) |
 | `raid.6nov` | acht Gouwenaars komen om | doden en gewonden | acht staat bij Kooistra; Gouda 40-45 schrijft ‘acht personen uit Gouda’ en elders ‘uiteindelijk meer dan tien’: nu een kaart ‘Bronnen verschillen’ |
-| `station.raid` | de aanval begon om 16.44 uur | zondagmiddag | het tijdstip komt uit één stuk, het dagrapport van de politie, en staat apart (`station.tijd`) |
+| `station.raid` | de aanval begon om 16.44 uur | zondagmiddag | het tijdstip staat apart (`station.tijd`): ‘volgens het dagrapport van de politie’, dat twee onderzoekers los van elkaar lazen |
 | `tip.stadhuis.veen` | na de brand van 1438 kwam het stadhuis op het marktveld | de stad kreeg die plek al in 1395, de bouw begon rond 1450 | alleen de VVV legt de keuze na de brand; Denslagen en de geschiedenis van het stadhuis noemen 1395 |
-| `kaarsen.bom` | een bom op de Nobelstraat, bedoeld voor de kaarsenfabriek | de bom | Van Dam noemt 18 september 1944; het doel staat alleen bij Kooistra (`kaarsen.doel`) |
+| `kaarsen.bom` | een bom op de Nobelstraat, bedoeld voor de kaarsenfabriek | bommen, in de nacht van 18 op 19 september 1944 | het politierapport telt er twee (`kaarsen.huizen`). Het doel staat alleen bij Kooistra (`kaarsen.doel`), en een onderzoek uit 2011 kent daar geen doel: nu een kaart ‘Bronnen verschillen’ |
+| `bommen.nepveld` | het is geen nepvliegveld | lang werd gedacht dat er een nepvliegveld lag | dat het een draailicht was, staat apart (`bommen.kooistra`): het is de ontdekking van één onderzoeker |
+| `curfew.1944` | op veel plaatsen niemand meer na acht uur op straat | van acht tot vier uur, tijdens de noodtoestand van begin september 1944 | de NOS toont de bekendmaking zelf; een tweede bron met de datum ontbreekt nog |
+| `gewoon.film.journaal` | het journaal heette Tobis Nieuws | het zat vol propaganda, het publiek joelde, en de bezetter gaf de Joden daarvan de schuld | Presser en Vrij Nederland (1990) beschrijven allebei hoe dat naar het verbod van januari 1941 leidde |
+| `gewoon.ijs.finish` | de bezetter wilde in 1942 geen winnaar, de finish heette ‘eindcontrole’ | weg; nu de tocht van 22 januari 1942, en een dagboek van die dag | voor de reden is geen bron gevonden, en andere sites noemen voor 1942 wél een winnaar |
+| `gewoon.ijs.kou` | 24,8 graden onder nul in De Bilt | 27,4 in Winterswijk, het landelijke record | dat noemt de NOS twee keer; het KNMI zelf nog nalezen |
 | `kerk.soldaten` | 1.200 Nederlandse militairen | 1.200 wielrijders | de Kroniek zegt Duitsers, Wikipedia Nederlanders: nu een kaart ‘Bronnen verschillen’ |
 | `press.verzijl` | Vrij Nederland hier nagedrukt | werkt mee aan illegale bladen | welke bladen, zeggen de bronnen verschillend |
 | `spoor.glas.maker` | James liet het Bevrijdingsglas maken | het kwam er in 1947 | over wie het schonk, zijn de bronnen het niet eens |
@@ -93,13 +99,15 @@ Het spel kiest niet. Wat hier vet staat, heeft een kaart ‘Bronnen verschillen�
 
 - **Bevrijding:** 5 mei (Scheygrond, Van Dam) of niet (Kooistra). De RAF kwam op 7 mei (Canon) of 8 mei (Verhoeve, Wikipedia). Wie de Duitse
   commandant liet komen: James (Verhoeve) of de Binnenlandse Strijdkrachten (Scheygrond, via Wikipedia).
-- **Soldaten in de Sint-Jan, mei 1940:** Duitse (Kroniek) of Nederlandse wielrijders (Wikipedia).
-- **Polders onder water:** nooit gebeurd (De Kruijf, 2007) of in 1943 (Canon).
+- **Soldaten in de Sint-Jan, mei 1940:** Duitse (Kroniek) of Nederlandse wielrijders (Wikipedia). Van Dam noemt een bataljon Nederlandse huzaren-wielrijders
+  in Gouda op de dag van de capitulatie, maar niet de kerk (blz. 147–148, aangehaald in het rapport over Waddinxveen van 2021).
+- **Polders onder water:** nooit gebeurd (De Kruijf, 2007), smalle stroken in 1944 (RAAP, 2011) of grote delen in 1943 (Canon).
+- **De bommen op de Nobelstraat, september 1944:** bedoeld voor de kaarsenfabriek (Kooistra), of in een buurt zonder bekend doel (REASeuro, 2011).
 - **Bewoners van Oosthaven 31:** Auschwitz (Itterzon 1972, Denslagen 2001) of Sobibor (Joods Monument, Metaheerhuis, Gouda 40-45).
 - **Doden van 6 november 1944:** acht (Kooistra), of uiteindelijk meer dan tien (Gouda 40-45). Die laatste site schrijft op een andere pagina ‘acht
   personen uit Gouda’: misschien tellen ze niet dezelfde mensen. Ook het aantal vliegtuigen verschilt (80 of 138).
 - **Kinderen en honger**, **aantal namen bij Sint-Joris** (521, 523, ‘meer dan vijfhonderd’), **jaar van de Wielrijdersbank** (1941 of
-  1947), **Goudse Zeilweek in 1942**.
+  1947; de politie noemt de bank al in een rapport van 13 juni 1941), **Goudse Zeilweek in 1942**.
 - Zonder kaart: vier of vijf luidklokken; vertrek van de mannen uit Rotterdam om vijf of zeven uur; Havensluis dicht in 1954 of 1956;
   Lazaruspoortje terug in 1964 of 1965; synagoge ingewijd in 1827 of 1832; 257, bijna 300 of ongeveer 500 Joodse Gouwenaars vóór de
   deportaties; 385 tot 390 slachtoffers; 64 of 65 stenen voor het huis; fietsen inleveren op 12 juni, 24 juni of 24 juli 1942; Blaeu 1648 of 1649;
@@ -110,26 +118,30 @@ Het spel kiest niet. Wat hier vet staat, heeft een kaart ‘Bronnen verschillen�
 
 - **Het boek van Van Dam** (‘Gouda in de Tweede Wereldoorlog’, 1995, herdruk 2006). De inhoudsopgave staat online, dus deze bladzijden zijn te vinden:
   45–54 (mei 1940, De Zalm: `spoor.zalm.staf`, `kerk.soldaten`), 64–72 (avondklok, NSB-burgemeesters: `stadhuis.liera`), 77–82 (de Sint-Jan, de klokken:
-  `sintjan.toren`), 95–107 (het nepvliegveld: `bommen.nepveld`), 110–113 (Nobelstraat: `kaarsen.doel`), 131–133 (Natura: `natura.*`), 148–154 (De Flitspuit:
+  `sintjan.toren`), 95–107 (het nepvliegveld: `bommen.kooistra`; de bom bij de bank: `spoor.bank.bom`), 110–113 (Nobelstraat: `kaarsen.huizen`,
+  `kaarsen.doel`), 131–133 (Natura: `natura.*`), 148–154 (De Flitspuit:
   `press.flitspuit`), 222–223 (de mannen uit Rotterdam in de kerk: `spoor.kerk.nacht`), 235–260 (honger en voedseldroppings), 265–280 (bevrijding: `liberation.may`),
   285–298 (het kamp: `gewoon.kamp`). Natura heeft daarna nog een tweede bron nodig.
 - **Het Streekarchief Midden-Holland:** toegang 0196 (LO Gouda en De Flitspuit), 0198 (gastenboek van het soldatentehuis), 0200 (zeilweek), het archief van
-  het vluchtelingencomité (weeshuis), het adresboek 1940–1945 (Hoge of Lage Gouwe 30) en bekendmakingen (spertijd in Gouda).
+  het vluchtelingencomité (weeshuis), het adresboek 1940–1945 (Hoge of Lage Gouwe 30), bekendmakingen (spertijd in Gouda) en de dagrapporten van de
+  politie (Ac 346, doos 300–304): daarin staat elke bom, met tijd en huisnummer.
 - **Tidinge 2025 nr. 2:** het interneringskamp op het terrein van de kaarsenfabriek, en de burgemeesters.
 - **Sijes, ‘De razzia van Rotterdam’:** de nacht van 10 op 11 november 1944 in de Sint-Jan.
-- **Kranten uit de tijd zelf:** kaas en fietsbanden op de bon, de Winterhulp in Gouda, het voetbal in 1944.
+- **Kranten uit de tijd zelf:** kaas en fietsbanden op de bon, de Winterhulp in Gouda, het voetbal en de spertijd in 1944.
 - **Ter plekke kijken:** de inslagen op het station, de tekst op de Wielrijdersbank, de tegels van Bonera, de panelen bij Sint-Joris.
 - **Het stuk zelf is de bron:** vier affiches (bonnen, eenpansmaaltijd, brandstof, ‘Spaar deze boom’), de programma’s van de zeilweek, het
   gastenboek en de toespraak van burgemeester Verhoeve. Daar komt waarschijnlijk nooit een tweede bron bij. Ze blijven gemarkeerd,
   tenzij de maker besluit dat een archiefstuk zelf genoeg is.
-- **Eén kenner:** het verhaal over de pijpen rust op het artikel van R. Stam, dat over het nepvliegveld op Erik Kooistra.
+- **Eén kenner:** het verhaal over de pijpen rust op het artikel van R. Stam, dat over het draailicht op Erik Kooistra (`bommen.kooistra`).
 
 Sites die niet automatisch gelezen mogen of kunnen worden, en dus niet zijn gebruikt: samh.nl, kranten.samh.nl, beeldbankwo2.nl, oorlogsbronnen.nl,
-historiek.net en tracesofwar.com (controle op robots) en indebuurt.nl (niet toe te voegen). Een mens met een browser kan er wel terecht.
+historiek.net, tracesofwar.com en wetten.overheid.nl (controle op robots) en indebuurt.nl (niet toe te voegen). Een mens met een browser kan er wel terecht.
 
 ## Leestips
 
 **Eerst dit**
+- [Alle bommen op Gouda](https://www.odmh.nl/publish/pages/1119/vooronderzoek_conventionele_explosieven_gouda.pdf) (REASeuro voor de gemeente, 2011): per bombardement de politierapporten zelf (met foto’s van de
+  getypte bladen), de logboeken van de RAF, luchtfoto’s en een kaart. Daarin ook een passagierstrein die op 5 september 1944 bij Gouda werd beschoten, met zes doden.
 - [Gouda in de Tweede Wereldoorlog](https://www.boekhandelsmit.nl/9789059721142/) van Rinus van Dam: de boekhandel laat de inhoudsopgave en de eerste 28 bladzijden gratis
   lezen. Daarin staat glas voor glas waar de ramen van de Sint-Jan verstopt lagen.
 
@@ -142,7 +154,8 @@ historiek.net en tracesofwar.com (controle op robots) en indebuurt.nl (niet toe 
   persoonsbewijs op de avond van de deportatie, omdat ze haar mensen niet alleen wilde laten.
 - [Jopie van der Laan](https://gouda4045.nl/lijst/johanna-antonia-van-der-laan/), twee jaar, en [Wimpie Kleinherenbrink](https://gouda4045.nl/lijst/wilhelmus-kleinherenbrink/), twaalf: de bommen van
   6 november 1944 op de Boelekade. Jopie staat pas op de slachtofferlijst sinds haar zus die in 2013 las.
-- [Abraham de Korte](https://gouda4045.nl/lijst/abraham-de-korte/): stroopwafelbakker met gedropte wapens in een pakhuis dat half aan de Duitsers was verhuurd.
+- [Abraham de Korte](https://gouda4045.nl/lijst/abraham-de-korte/): banketbakker met gedropte wapens in een pakhuis op de Punt dat hij voor de helft aan de
+  Ortskommandant verhuurde. Van Dam noemt dat pakhuis ook, dus hier liggen al twee bronnen klaar voor een nieuw spoor.
 - [Willem Dercksen sr.](https://gouda4045.nl/lijst/willem-johannes-dercksen-sr/) (de LO in Gouda) en [Johan Prinsenberg](https://gouda4045.nl/lijst/johan-prinsenberg/) (Putten).
 - [Cornelis Koster](https://www.4en5mei.nl/oorlogsmonumenten/zoeken/2307/gouda-plaquette-in-het-ns-station/), spoorman, met een plaquette in het station: een mogelijk nieuw spoor.
 - [Toon Pille](https://goudsdagblad.nl/Vroeger/erkenning-en-straatnaambord-voor-toon-pille1): hoe hij in 2019 alsnog op de Erelijst kwam.
@@ -150,6 +163,14 @@ historiek.net en tracesofwar.com (controle op robots) en indebuurt.nl (niet toe 
   [Stolpersteineroute](https://www.goudsmetaheerhuis.nl/stolpersteine-route-10-oosthaven-31) van het Metaheerhuis met zestien haltes.
 
 **Om te lezen**
+- [Een tankval van de Vordere Wasserstellung](https://www.ruimtelijkeplannen.nl/documents/NL.IMRO.0627.HospiceWveen-0401/b_NL.IMRO.0627.HospiceWveen-0401_tb3.pdf) (RAAP, 2011): wat archeologen
+  van de Duitse linie terugvonden, en wat er van de plannen terechtkwam.
+- [Waddinxveen in de oorlog](https://www.odmh.nl/publish/pages/1119/ro-210270_74311_actualisatie_hvo-oo_gemeente_waddinxveen_versie_1-0.pdf) (2021): ooggetuigen van 11 mei 1940, en karabijnen die uit de Reeuwijkse plassen zijn gevist.
+- [Stationsgebied Gouda, kavel 5](https://www.ruimtelijkeplannen.nl/documents/NL.IMRO.0513.BPHotelkavel-DF01/b_NL.IMRO.0513.BPHotelkavel-DF01_tb16.pdf) (Expload, 2018): de bom van 2010 lag op zeveneneenhalve meter diep.
+- [100 jaar Elfstedentocht](https://anderetijden.nl/programma/1/Andere-Tijden/aflevering/290/100-jaar-Elfstedentocht) (Andere Tijden): de tochten van 1941 en 1942, met Fred Lobatto, die als Joodse Amsterdammer
+  onder de naam ‘Van den Heuvel’ meereed en twee keer zijn kruisje haalde. Een mooi verhaal voor ‘IJs op de singels’, nu nog met één bron.
+- [De bioscoop in de oorlog](https://www.dbnl.org/tekst/_vri013boek10_01/_vri013boek10_01_0190.php) (Vrij Nederland, 1990): waarom de zalen vol bleven zitten.
+- [Het bevrijdingsjaar](https://nos.nl/bevrijdingsjaar) van de NOS: het nieuws van september 1944 tot september 1945, dag voor dag.
 - [Negenentwintig burgemeesters en hun portretten](https://www.diegoude.nl/publicaties/uitgaven/burgemeesters-van-gouda/burgemeesters/) (1963): alle portretten tekende James zelf. Hij was weer gaan tekenen in
   de oorlogsjaren, die hij deels in de gevangenis doorbracht.
 - [De meeste agenten probeerden er het beste van te maken](https://www.diegoude.nl/2024-11-25-meeste-agenten-probeerden-er-het-beste-van-te-maken/): lezing van Ronald van der Wal over de Goudse politie.
@@ -164,10 +185,12 @@ historiek.net en tracesofwar.com (controle op robots) en indebuurt.nl (niet toe 
 **Gevonden, nog niet geopend**
 - [WO2 Midden-Holland op de kaart](https://www.wo2-middenholland.nl) van het Streekarchief: waarschijnlijk de beste bron voor nieuwe plekken.
 - Tidinge 2025 nr. 2, een themanummer over de oorlog (NSB, luchtbescherming, oorlogskinderen, het interneringskamp).
-- [Ontplofbare oorlogsresten](https://www.odmh.nl/thema/bodem-archeologie/ontplofbare/) bij de Omgevingsdienst, met een rapport over Gouda uit 2011: elke bom op de kaart.
+- [Een geschutsstelling in Moordrecht](https://www.academia.edu/6570854/Een_geschutsstelling_in_de_Vordere_Wasserstellung._Onderzoek_van_een_toevalsvondst_aan_de_Vijfde_Tochtweg_te_Moordrecht_gemeente_Zuidplas_), ook van de Duitse linie.
+- [Vliegtuigbommen bij de A20](https://www.rijkswaterstaat.nl/nieuws/archief/2024/11/vliegtuigbommen-uit-tweede-wereldoorlog-bij-de-a20-80-jaar-terug-in-de-tijd) (Rijkswaterstaat, 2024).
 - L. de Jong, [Het Koninkrijk der Nederlanden in de Tweede Wereldoorlog](https://www.niod.nl/publicaties/het-koninkrijk-der-nederlanden-in-de-tweede-wereldoorlog), helemaal gratis bij het NIOD.
 - [Het verhaal achter de steen van Toon Pille](https://gereformeerdekerken.info/2018/05/04/het-verhaal-achter-de-steen-van-toon-pille/).
 
 **Mogelijke nieuwe sporen in de stad**: de gevelsteen van molen De Korenbloem in een muur van de Koningshof; de resten van een Duitse bunker aan de Oostringdijk
 (lezing De Kruijf, 2007); een paar kisten van de Goudse Glazen die nog in de Sint-Jan staan, rechts van het orgel; de Boelekade, waar op 6 november 1944 de
-huizen instortten; het puin van de verbrande stad van 1438 onder het stadhuis.
+huizen instortten; het puin van de verbrande stad van 1438 onder het stadhuis; de lege plek van de bommen van 25 februari 1941 aan de Fluwelensingel, bij de
+nummers 42 tot 44 (al twee bronnen: Kooistra en REASeuro); de schuilloopgraaf op Klein Amerika, te zien op een luchtfoto van 26 februari 1945.

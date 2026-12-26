@@ -49,11 +49,14 @@ export const REFS = {
   "gha.0398": { title: "Toegang 0398 (inventaris)", by: "Groene Hart Archieven", kind: "archief" },
   oranjehotel: { title: "Digitaal Namenregister: K.F.O. James", by: "Oranjehotel", kind: "archief", url: "https://digitaalmonument.oranjehotel.org/nl/person/99990156/karel-frederik-otto-james/" },
   "na.hongerwinter": { title: "Verhalenarchief: ‘Hongerwinter in Gouda’", by: "Nationaal Archief", kind: "archief", url: "https://www.nationaalarchief.nl/beleven/verhalenarchief/hongerwinter-in-gouda" },
-  explosieven: { title: "‘Ontplofbare oorlogsresten’, met het vooronderzoek voor Gouda (2011)", by: "Omgevingsdienst Midden-Holland", kind: "archief", url: "https://www.odmh.nl/thema/bodem-archeologie/ontplofbare/", unopened: true },
 
   // Books, theses and articles
   "boek.vandam": { title: "Gouda in de Tweede Wereldoorlog (2006)", by: "M.J. van Dam", kind: "boek", url: worldcat("Van Dam Gouda in de Tweede Wereldoorlog"), catalog: true, voice: "van dam" },
   "vandam.inkijk": { title: "Gouda in de Tweede Wereldoorlog (2006): de inhoudsopgave en de eerste 28 bladzijden", by: "M.J. van Dam, via Boekhandel Smit", kind: "boek", url: "https://www.boekhandelsmit.nl/pdf/pip7r/9789059721142/gouda-in-de-tweede-wereldoorlog-inkijkexemplaar.pdf?ref=1", voice: "van dam" },
+  "reaseuro.gouda": { title: "‘Vooronderzoek Revitalisering gemeente Gouda: CE-bodembelastingkaart’ (2011): alle bommen op Gouda, met de politierapporten", by: "REASeuro", kind: "boek", url: "https://www.odmh.nl/publish/pages/1119/vooronderzoek_conventionele_explosieven_gouda.pdf" },
+  "expload.kavel5": { title: "‘Stationsgebied Gouda, kavel 5’: onderzoek naar explosieven (2018)", by: "Expload", kind: "boek", url: "https://www.ruimtelijkeplannen.nl/documents/NL.IMRO.0513.BPHotelkavel-DF01/b_NL.IMRO.0513.BPHotelkavel-DF01_tb16.pdf" },
+  // leans on two articles by T. de Kruijf (its note 2), so it shares a voice with that lecture
+  "raap.tankval": { title: "‘Een tankval van de Vordere Wasserstellung’ (RAAP-notitie 3798, 2011)", by: "R.S. Kok e.a., RAAP", voice: "de kruijf", kind: "boek", url: "https://www.ruimtelijkeplannen.nl/documents/NL.IMRO.0627.HospiceWveen-0401/b_NL.IMRO.0627.HospiceWveen-0401_tb3.pdf" },
   "boek.sijes": { title: "De razzia van Rotterdam (RIOD, 1951)", by: "B.A. Sijes", kind: "boek", url: worldcat("Sijes De razzia van Rotterdam"), catalog: true },
   "boek.kooistra": { title: "Bommen op Gouda (2021)", by: "E. Kooistra", kind: "boek", url: worldcat("Kooistra Bommen op Gouda"), catalog: true, voice: "kooistra" },
   "boek.winkel": { title: "De Ondergrondse Pers 1940–1945 (3e druk, 1989)", by: "L.E. Winkel, via Wikimedia Commons", kind: "boek", url: "https://upload.wikimedia.org/wikipedia/commons/2/23/PDF_of_De_Ondergrondse_Pers_1940-1945_-_derde_druk_-_1989.pdf" },
@@ -79,13 +82,10 @@ export const REFS = {
 
   // Websites
   "w.sintjan": wiki("Sint-Janskerk_(Gouda)", "Sint-Janskerk (Gouda)"),
-  "w.avondklok": wiki("Avondklok", "Avondklok"),
   "rce.16785": register("16785", "Lage Gouwe 30, 2801 LG te Gouda"),
   "w.molens": wiki("Molens_in_Gouda", "Molens in Gouda"),
   "w.zalm": wiki("De_Zalm_(Gouda)", "De Zalm (Gouda)"),
   "w.kaarsen": wiki("Stearine_Kaarsenfabriek_(Gouda)", "Stearine Kaarsenfabriek (Gouda)"),
-  "w.elfsteden": wiki("Elfstedentocht", "Elfstedentocht"),
-  "w.elfsteden1942": wiki("Elfstedentocht_1942", "Elfstedentocht 1942"),
   "w.jodanboys": wiki("CVV_De_Jodan_Boys", "CVV De Jodan Boys"),
   "w.station": { title: "Gouda railway station", by: "Wikipedia (Engels)", kind: "web", url: "https://en.wikipedia.org/wiki/Gouda_railway_station" },
   ngv: { title: "‘The Interior of St Janskerk at Gouda’", by: "National Gallery of Victoria", kind: "web", url: "https://www.ngv.vic.gov.au/essay/the-interior-of-st-janskerk-at-gouda-by-hendrick-cornelisz-van-der-vliet", unopened: true },
@@ -123,10 +123,7 @@ export const REFS = {
   "goudsepost.klok": { title: "‘Originele fabrieksklok terug bij voormalige Bonerafabriek’", by: "Goudse Post", voice: "ZoGouds", kind: "web", url: "https://www.goudsepost.nl/nieuws/nieuws/441130/originele-fabrieksklok-terug-bij-voormalige-bonerafabriek-wer", unopened: true },
   "indebuurt.bonera": { title: "‘Wist je dat… er aan de Lage Gouwe vroeger een chocoladefabriek zat?’", by: "indebuurt Gouda", kind: "web", url: "https://indebuurt.nl/gouda/toen-in/bonera-gouda~85458", unopened: true },
   gzh: { title: "‘Kinderuitzendingen in de Hongerwinter’ (met reacties)", by: "Geschiedenis van Zuid-Holland", kind: "web", url: "https://www.geschiedenisvanzuidholland.nl/verhalen/verhalen/kinderuitzendingen-in-de-hongerwinter", unopened: true },
-  openbeelden: { title: "‘Nederland voedt zichzelf: De graanoogst begonnen’", by: "Beeld en Geluid, Open Beelden", kind: "web", url: "https://www.openbeelden.nl/media/14157", unopened: true },
-  "knmi.elfsteden": { title: "‘Elfstedentochten en het weer’", by: "KNMI", kind: "web", url: "https://www.knmi.nl/kennis-en-datacentrum/uitleg/elfstedentochten-en-het-weer", unopened: true },
   "knmi.koudegolf": { title: "‘Koudegolf’", by: "KNMI", kind: "web", url: "https://www.knmi.nl/kennis-en-datacentrum/uitleg/koudegolf", unopened: true },
-  schaatsmuseum: { title: "‘Elfstedentocht’", by: "Schaatsmuseum Hindeloopen", kind: "web", url: "https://schaatsmuseum.nl/elfstedentocht", unopened: true },
   knvb: { title: "Spreekbeurtpakket ‘Voetbal’", by: "KNVB", kind: "web", url: "https://knvb.nl/downloads/sites/bestand/knvb/22873/spreekbeurtpakket-voetbal-knvb", unopened: true },
   goudakaarsen: { title: "‘Historie’", by: "Gouda Kaarsen", kind: "web", url: "https://www.goudakaarsen.nl/over-gouda/historie", unopened: true },
   roeienzeil: { title: "‘Vereniging’", by: "Roei- en Zeilvereniging Gouda", kind: "web", url: "https://www.roeienzeil.nl/vereniging", unopened: true },
@@ -149,6 +146,7 @@ export const REFS = {
   "vanberkel.sintjoris": { title: "‘Oswald Wenckebach: Sint Joris en de draak’", by: "Van Berkel Beelden", kind: "web", url: "https://vanberkelbeelden.pictures/beeldhouwers/s-z/oswald-wenckebach/sint-joris-en-de-draak", unopened: true },
   "tow.sintjoris": { title: "‘Memorial Sint Joris en de Draak, Old Town Hall Gouda’", by: "TracesOfWar", kind: "web", url: "https://www.tracesofwar.com/sights/1483/Memorial-Sint-Joris-en-de-Draak-Old-Town-Hall-Gouda.htm", unopened: true },
   "indebuurt.bank": { title: "‘Mysterie opgelost: dit is het verhaal achter het bankje bij molen ’t Slot’", by: "indebuurt Gouda", voice: "kooistra", kind: "web", url: "https://indebuurt.nl/gouda/toen-in/mysterie-opgelost-dit-is-het-verhaal-achter-het-bankje-bij-molen-t-slot~158584", unopened: true },
+  explosieven: { title: "‘Ontplofbare oorlogsresten’", by: "Omgevingsdienst Midden-Holland", kind: "web", url: "https://www.odmh.nl/thema/bodem-archeologie/ontplofbare/" },
   "diegoude.wielrijders": { title: "‘Militairen in Gouda: het Wielrijders-depot’", by: `E. Kooistra, ${GOUDE}`, voice: "kooistra", kind: "web", url: "https://www.diegoude.nl/publicaties/oud-gouda/wielrijders-depot-gouda" },
   "commons.wielrijdersbank": { title: "‘Herdenkingsmonument Wielrijdersbank in Gouda’", by: "Wikimedia Commons", kind: "web", url: "https://commons.wikimedia.org/wiki/File:Herdenkingsmonument._%22Wielrijdersbank%22_in_Gouda.jpg", unopened: true },
   "w.pille": wiki("Toon_Pille", "Toon Pille"),
@@ -195,7 +193,6 @@ export const REFS = {
   "boek.klemann99": dbnl("_bij005199901_01/", "‘Belangrijke gebeurtenissen vonden niet plaats… De Nederlandse industrie 1938–1948’, BMGN 114 (1999)", "H.A.M. Klemann", "klemann"),
   "gids.staking": dbnl("_gid001195501_01/", "‘De Nederlandse regering in Londen en de spoorwegstaking’, De Gids (1955)", "C.L.W. Fock", "fock"),
   "boek.klemann": dbnl("_bij005200001_01/", "‘De zwarte markt in voedingswaren 1940–1948’, BMGN 115 (2000)", "H.A.M. Klemann", "klemann"),
-  "boek.kroniek20": dbnl("bouw029kron01_01/bouw029kron01_01_2156.php", "Kroniek van de 20ste eeuw (1985), ‘Pact van Dokkum in Elfstedentocht’", "C. Bouwmeester e.a.", "kroniek 20ste eeuw"),
   "4en5mei.poortje": comite("705/gouda-het-joodse-poortje/", "‘Gouda, Het Joodse Poortje’"),
   "4en5mei.pille": comite("706/gouda-monument-voor-toon-pille/", "‘Gouda, monument voor Toon Pille’"),
   "4en5mei.metaheerhuis": comite("4134/gouda-gedenkplaats-joodse-stadgenoten-1940-1945/", "‘Gouda, Gouds Metaheerhuis’"),
@@ -214,6 +211,17 @@ export const REFS = {
   "vzm.voetbal": vzm("voetbal-gaat-door", "Voetbal gaat door"),
   "vzm.lolkp": vzm("lo-en-lkp", "Onderduik(hulp)"),
   "vzm.voedsel": vzm("1945-voedsel-uit-de-lucht", "1945: voedsel uit de lucht"),
+  "vzm.propaganda": vzm("duitse-propaganda", "Duitse propaganda"),
+  "vzm.cultuur": vzm("cultuur", "Cultuur"),
+  "vn.bioscoop": dbnl("_vri013boek10_01/_vri013boek10_01_0190.php", "‘De bioscoop in de oorlog’ (1990), over het boek van Thomas Leeflang", "Vrij Nederland", "vrij nederland"),
+  "anderetijden.rembrandt": { title: "‘Rembrandt in de oorlog’", by: "Andere Tijden", voice: "andere tijden", kind: "web", url: "https://anderetijden.nl/aflevering/397/Rembrandt-in-de-oorlog" },
+  "anderetijden.elfsteden": { title: "‘100 jaar Elfstedentocht’", by: "Andere Tijden", voice: "andere tijden", kind: "web", url: "https://anderetijden.nl/programma/1/Andere-Tijden/aflevering/290/100-jaar-Elfstedentocht" },
+  "nos.elfsteden40": nos("video/2505046-nieuwe-beelden-vertoond-van-de-elfstedentocht", "‘Nieuwe beelden vertoond van de Elfstedentocht’ (onder meer 1940)"),
+  "nos.elfsteden41": nos("artikel/246625-beelden-elfstedentocht-1941-te-zien", "‘Beelden Elfstedentocht 1941 te zien’"),
+  "nos.elfsteden42": nos("artikel/2505358-huldiging-vrouwelijke-winnaars-te-zien-op-nieuwe-beelden-elfstedentocht-1942", "‘Huldiging vrouwelijke winnaars te zien op nieuwe beelden Elfstedentocht 1942’"),
+  "nos.kou": nos("artikel/337214-22-9-graden-vorst-in-lelystad", "‘22,9 graden vorst in Lelystad’ (met het record van 1942)"),
+  "nos.noodtoestand": nos("bevrijdingsjaar/bericht/2300030", "Bevrijdingsjaar: ‘Seyss-Inquart kondigt noodtoestand af, samenscholingen verboden’"),
+  "nos.bomen": nos("bevrijdingsjaar/bericht/2328779", "Bevrijdingsjaar: ‘Boomloos en smerig: Amsterdam een ruïne’"),
   "nh.fietsen": { title: "‘Achter de foto: in beslag genomen fietsen bij de Verblifa-blikfabriek’", by: "NH Nieuws, met het Noord-Hollands Archief", kind: "web", url: "https://www.nhnieuws.nl/nieuws/261035/achter-de-foto-in-beslag-genomen-fietsen-bij-de-verblifa-blikfabriek" },
   "nh.klokken": { title: "‘Achter de foto: de Grote Kerk wordt ontdaan van haar klokken’", by: "NH Nieuws, met het Noord-Hollands Archief", kind: "web", url: "https://www.nhnieuws.nl/nieuws/261023/achter-de-foto-de-grote-kerk-wordt-ontdaan-van-haar-klokken" },
   "nos.brood": { ...nos("bevrijdingsjaar/bericht/2324732", "Bevrijdingsjaar: het Zweedse brood"), voice: "andere tijden" },
@@ -230,7 +238,7 @@ export type RefId = keyof typeof REFS;
 
 export const REF_KINDS: { kind: RefKind; title: string }[] = [
   { kind: "archief", title: "Archieven" },
-  { kind: "boek", title: "Boeken en artikelen" },
+  { kind: "boek", title: "Boeken, artikelen en rapporten" },
   { kind: "web", title: "Websites" },
 ];
 

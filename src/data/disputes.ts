@@ -36,17 +36,28 @@ export const DISPUTES = {
     voices: [
       { year: "recent", who: "G. Kooijman, ‘Kroniek van Gouda’ (Die Goude)", says: "Duitse wielrijders. Ze kwamen in de nacht van 15 op 16 mei en bleven tot en met 18 mei." },
       { year: "recent", who: "Wikipedia, ‘Sint-Janskerk (Gouda)’", says: "Nederlandse militairen, die in de kerk werden opgevangen." },
+      { year: "2006", who: "M.J. van Dam, ‘Gouda in de Tweede Wereldoorlog’ (via REASeuro, 2021)", says: "Toen Nederland capituleerde, was er een bataljon Nederlandse huzaren-wielrijders in Gouda. Ze gooiden karabijnen in de Reeuwijkse plassen: zo kregen de Duitsers die niet. Over de kerk gaat dit stuk niet." },
     ],
     settled: ["spoor.bank.wielrijders", "spoor.zalm.1940"],
   },
   water: {
     question: "Stonden de polders bij Gouda echt onder water?",
-    intro: "Over de linie zelf zijn de bronnen het eens. Of het water ook echt kwam, daarover niet.",
+    intro: "Over de linie zelf zijn de bronnen het eens. Hoeveel water er kwam, en wanneer, daarover niet.",
     voices: [
       { year: "2007", who: "T. de Kruijf, lezing bij Die Goude", says: "De plannen om dit deel van Holland onder water te zetten, zijn nooit uitgevoerd." },
+      { year: "2011", who: "RAAP, archeologen", says: "In de loop van 1944 werden aan de westkant van de linie stroken land onder water gezet." },
       { year: "recent", who: "Canon van Gouda, ‘Tweede Wereldoorlog’", says: "In 1943 werden grote delen van de polders ten westen van Gouda onder water gezet. De voedselproductie kwam in gevaar." },
     ],
     settled: ["locks.route"],
+  },
+  nobelstraat: {
+    question: "Was de kaarsenfabriek het doel?",
+    intro: "Dat er bommen in de Nobelstraat vielen, staat in het politierapport van die nacht. Maar waarom daar? Twee onderzoeken zeggen niet hetzelfde.",
+    voices: [
+      { year: "2011", who: "REASeuro, onderzoek naar bommen in de Goudse grond", says: "In de buurt was, voor zover bekend, geen militair doel. In de officiële vluchtrapporten staat niets over deze bommen." },
+      { year: "2018", who: "Erik Kooistra, lezing bij Die Goude", says: "De bom was bedoeld voor de kaarsenfabriek. Daar lagen Duitse goederen opgeslagen." },
+    ],
+    settled: ["kaarsen.bom"],
   },
   zesnovember: {
     question: "Hoeveel mensen stierven er door de bommen van 6 november 1944?",
@@ -99,14 +110,15 @@ export const DISPUTES = {
   },
   bank: {
     question: "Wanneer kwam de Wielrijdersbank er?",
-    intro: "De tekst op de bank noemt juli 1940. Maar wanneer stond hij er echt? De bronnen zeggen het anders.",
+    intro: "De tekst op de bank noemt juli 1940. Maar wanneer stond hij er echt? De bronnen zeggen het anders. Een oud politierapport helpt.",
     voices: [
+      { year: "1941", who: "Dagrapport van de Goudse politie, 13 juni (via REASeuro, 2011)", says: "In de nacht viel er een bom in het plantsoen, ‘achter de wielrijdersbank’." },
       { year: "recent", who: "Wikimedia Commons, beschrijving bij de foto", says: "Aangeboden op 17 mei 1941." },
       { year: "2004", who: "R. Stenvert e.a., ‘Monumenten in Nederland. Zuid-Holland’", says: "‘Wielrijdersbank (1941).’" },
       { year: "recent", who: "Erik Kooistra, ‘Militairen in Gouda’ (Die Goude)", says: "Geschonken in 1941." },
       { year: "recent", who: "G. Kooijman, ‘Kroniek van Gouda’ (Die Goude)", says: "Geplaatst in 1947." },
     ],
-    settled: ["spoor.bank.wielrijders", "spoor.bank.gift"],
+    settled: ["spoor.bank.1941", "spoor.bank.wielrijders", "spoor.bank.gift"],
   },
 } as const satisfies Record<string, Dispute>;
 

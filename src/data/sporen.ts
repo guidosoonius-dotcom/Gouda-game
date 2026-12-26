@@ -190,7 +190,7 @@ export const SPOREN: Spoor[] = [
     photo: ARCHIVE.wielrijdersbank,
     look: "Zoek de gemetselde bank in het plantsoen bij de molen. Lees de rugleuning en de zijkanten. Wie bedankt hier wie?",
     intro: "Een paar minuten lopen van de sluis van Hoofdstuk 4 staat een bank, met een bedankje van soldaten op de fiets.",
-    facts: ["spoor.bank.tekst", "spoor.bank.wielrijders", "spoor.bank.slag", "spoor.bank.gift", "spoor.bank.ontwerp"],
+    facts: ["spoor.bank.tekst", "spoor.bank.wielrijders", "spoor.bank.slag", "spoor.bank.gift", "spoor.bank.ontwerp", "spoor.bank.bom"],
     dispute: "bank",
   },
   {

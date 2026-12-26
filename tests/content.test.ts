@@ -49,8 +49,8 @@ describe("history rules", () => {
   });
 
   it("says that something is settled only when it is checked, wherever sources disagree", () => {
-    const { bevrijding, oosthaven, namen, bank, hongerwinter, water, soldaten, zesnovember } = DISPUTES;
-    for (const d of [bevrijding, oosthaven, namen, bank, hongerwinter, water, soldaten, zesnovember]) for (const id of d.settled) expect(FACTS[id].verified, id).toBe(true);
+    const { bevrijding, oosthaven, namen, bank, hongerwinter, water, soldaten, zesnovember, nobelstraat } = DISPUTES;
+    for (const d of [bevrijding, oosthaven, namen, bank, hongerwinter, water, soldaten, zesnovember, nobelstraat]) for (const id of d.settled) expect(FACTS[id].verified, id).toBe(true);
     for (const a of Object.values(PAPERS).flat()) if (a.dispute) expect(DISPUTES[a.dispute], a.headline).toBeDefined();
   });
 

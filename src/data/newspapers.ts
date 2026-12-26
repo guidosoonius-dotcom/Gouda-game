@@ -67,7 +67,7 @@ export const PAPERS: Record<number, Article[]> = {
     },
     {
       headline: "De lamp die de bommen trok",
-      paras: ["bommen.1941", { say: "Waarom juist Gouda?" }, "bommen.baken", "bommen.nepveld"],
+      paras: ["bommen.1941", { say: "Waarom juist Gouda?" }, "bommen.baken", "bommen.nepveld", "bommen.kooistra"],
     },
   ],
   4: [
@@ -89,8 +89,9 @@ export const PAPERS: Record<number, Article[]> = {
       paras: ["sintjan.klokken", "sintjan.toren"],
     },
     {
-      headline: "Een bom in de Nobelstraat",
-      paras: ["kaarsen.bom", "kaarsen.doel", { say: "Daarmee is het niet voorbij." }, "kaarsen.beslag"],
+      headline: "Bommen in de Nobelstraat",
+      paras: ["kaarsen.bom", "kaarsen.huizen", "kaarsen.doel", { say: "Daarmee is het niet voorbij." }, "kaarsen.beslag"],
+      dispute: "nobelstraat",
     },
   ],
   5: [

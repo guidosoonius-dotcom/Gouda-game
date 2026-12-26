@@ -58,7 +58,7 @@ export const GEWOON: Gewoon[] = [
     map: { x: 76, y: 55.5 },
     image: img("film", "Mensen in winterjassen staan in de rij voor een kleine bioscoop, van achteren gezien"),
     intro: "Op zaterdagavond in de rij voor de bioscoop. Maar wat kreeg je te zien, en wie mocht er niet meer naar binnen?",
-    facts: ["gewoon.film.zalen", "gewoon.film.reunie", "gewoon.film.journaal", "gewoon.film.joden"],
+    facts: ["gewoon.film.zalen", "gewoon.film.reunie", "gewoon.film.journaal", "gewoon.film.protest", "gewoon.film.schuld", "gewoon.film.joden", "gewoon.film.druk"],
   },
   {
     id: "ijs",
@@ -69,7 +69,7 @@ export const GEWOON: Gewoon[] = [
     map: { x: 23.3, y: 10 },
     image: img("ijs", "Schaatsers op een bevroren singel langs oude huizen, van achteren gezien, in een lage winterzon"),
     intro: "Zodra het ijs het hield, ging wie schaatsen had de singel op. Ook in oorlogstijd.",
-    facts: ["gewoon.ijs.winters", "gewoon.ijs.kou", "gewoon.ijs.finish"],
+    facts: ["gewoon.ijs.winters", "gewoon.ijs.1942", "gewoon.ijs.dagboek", "gewoon.ijs.kou"],
     look: "Sta op de brug over de singel en kijk naar het water. Hoe dik moet het ijs zijn om erop te staan?",
   },
   {

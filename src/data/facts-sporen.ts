@@ -147,6 +147,13 @@ export const SPOREN_FACTS = {
     refs: ["diegoude.kroniek", "diegoude.wielrijders"],
     verified: true,
   },
+  "spoor.bank.bom": {
+    claim: "In de nacht van 12 op 13 juni 1941 viel er een bom in het plantsoen, achter de bank.",
+    source: "REASeuro, ‘Vooronderzoek conventionele explosieven Gouda’ (2011), p. 24 en 102 (naar het dagrapport van de politie, en naar Van Dam)",
+    refs: ["reaseuro.gouda"],
+    todo: "een tweede bron: Van Dam schrijft over deze nacht op p. 104–107 van ‘Gouda in de Tweede Wereldoorlog’",
+    verified: false,
+  },
   "spoor.bank.ontwerp": {
     claim: "Er was vijfhonderd gulden voor, een deel uit kleine giften van de soldaten zelf. L. Sollewijn Gelpke, directeur van Gemeentewerken, tekende het ontwerp.",
     source: "Die Goude, ‘Gouda 1901–1965, Kroniek van Gouda’ (vijfhonderd gulden); Die Goude, ‘Militairen in Gouda: het Wielrijders-depot’ (Erik Kooistra) (de giften en het ontwerp)",
@@ -155,17 +162,10 @@ export const SPOREN_FACTS = {
     verified: false,
   },
   "spoor.bank.1941": {
-    claim: "Volgens een handboek over monumenten en volgens onderzoeker Erik Kooistra kwam de bank er in 1941.",
-    source: "R. Stenvert e.a., ‘Monumenten in Nederland. Zuid-Holland’ (2004), Gouda; Die Goude, ‘Militairen in Gouda: het Wielrijders-depot’ (Erik Kooistra); Wikimedia Commons, ‘Herdenkingsmonument Wielrijdersbank in Gouda’ (17 mei 1941)",
-    refs: ["boek.stenvert", "diegoude.wielrijders", "commons.wielrijdersbank"],
+    claim: "In 1941 stond de bank er al.",
+    source: "REASeuro, ‘Vooronderzoek conventionele explosieven Gouda’ (2011), p. 102 (de politie noemt de bank in juni 1941); R. Stenvert e.a., ‘Monumenten in Nederland. Zuid-Holland’ (2004), Gouda; Die Goude, ‘Militairen in Gouda: het Wielrijders-depot’ (Erik Kooistra); Wikimedia Commons, ‘Herdenkingsmonument Wielrijdersbank in Gouda’ (17 mei 1941)",
+    refs: ["reaseuro.gouda", "boek.stenvert", "diegoude.wielrijders", "commons.wielrijdersbank"],
     verified: true,
-  },
-  "spoor.bank.1947": {
-    claim: "De kroniek van Die Goude zet het plaatsen van de bank in 1947.",
-    source: "Die Goude, ‘Kroniek van Gouda’",
-    refs: ["diegoude.kroniek"],
-    todo: "waarom de kroniek 1947 noemt, terwijl twee andere bronnen 1941 schrijven",
-    verified: false,
   },
 
   // S6 · Toon Pille (chapter 5, the station)
@@ -361,9 +361,9 @@ export const SPOREN_FACTS = {
   },
   "gewoon.boom.amsterdam": {
     claim: "Amsterdam verloor er zo ongeveer 20.000 van zijn 34.000.",
-    source: "Historiek, ‘Hongerwinter 1944-1945’, naar I.J.J. de Zwarte",
-    refs: ["historiek.hongerwinter"],
-    todo: "een Goudse bron: hoeveel bomen gingen er in Gouda om?",
+    source: "NOS, Het bevrijdingsjaar (van de 34.000 bomen zijn er nog 14.000 over); Historiek, ‘Hongerwinter 1944-1945’, naar I.J.J. de Zwarte",
+    refs: ["nos.bomen", "historiek.hongerwinter"],
+    todo: "het tweede stuk zelf nalezen; en een Goudse bron: hoeveel bomen gingen er in Gouda om?",
     verified: false,
   },
   "gewoon.boom.affiche": {
