@@ -31,8 +31,29 @@ export const STREET = {
     { kind: "vracht", x: -4.5, z: -86, yaw: 2.2, edge: 3.25, from: -85.4, to: -87.2 },
     { kind: "vracht", x: 4.5, z: -133, yaw: 1.1, edge: 3.9, from: -132, to: -133.7 },
     { kind: "zijspan", x: -4.75, z: -65, yaw: 0.08, edge: 3.95, from: -63.8, to: -66.2 },
+    // bicycles against the house fronts, lamps, and the sandbags before the shelter
+    { kind: "fiets", x: 5.1, z: -6, yaw: 0, edge: 5, from: -5, to: -7 },
+    { kind: "fiets", x: -5.1, z: -25, yaw: 0, edge: 5, from: -24, to: -26 },
+    { kind: "fiets", x: 5.1, z: -52, yaw: 0, edge: 5, from: -51, to: -53 },
+    { kind: "fiets", x: -5.1, z: -91, yaw: 0, edge: 5, from: -90, to: -92 },
+    { kind: "fiets", x: 5.1, z: -119, yaw: 0, edge: 5, from: -118, to: -120 },
+    { kind: "lamp", x: -5.1, z: -30, yaw: 0, edge: 4.88, from: -29.7, to: -30.3 },
+    { kind: "lamp", x: 5.1, z: -90, yaw: 0, edge: 4.88, from: -89.7, to: -90.3 },
+    { kind: "lamp", x: -5.1, z: -146, yaw: 0, edge: 4.88, from: -145.7, to: -146.3 },
+    { kind: "zakken", x: 5.15, z: -147.8, yaw: Math.PI / 2, edge: 4.85, from: -146, to: -149.9 },
+    // what lies burning before three of the houses, and the heap before the collapsed one
+    { kind: "vuur", x: -5.35, z: -36.27, yaw: 0, edge: 4.45, from: -34.4, to: -38.1 },
+    { kind: "vuur", x: 5.35, z: -74.18, yaw: 0, edge: 4.45, from: -72.3, to: -76 },
+    { kind: "vuur", x: -5.35, z: -104.73, yaw: 0, edge: 4.45, from: -102.9, to: -106.6 },
+    { kind: "ruine", x: -5, z: -131, yaw: 0, edge: 4.1, from: -128.2, to: -132.9 },
   ],
 } as const;
+
+/** Where each of the people of group `g` stands waiting: in a row, from the edge of the pavement into the street. */
+export function waitsAt(g: number, i: number) {
+  const { x, z } = STREET.groups[g];
+  return { x: Math.sign(x) * (3.9 - i * 0.62), z: z + i * 0.7 };
+}
 
 /** Where somebody on foot who would like to walk at `x` really walks: around the rubble, on the side where they
  *  already are (`from`), and past what stands on the pavement. */

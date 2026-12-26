@@ -10,6 +10,7 @@ const SADDLE = new THREE.Vector3(0, 1.05, 0.46);
 const CRANK = { y: 0.31, z: 0.2, r: 0.165, x: 0.11 };
 /** The wrist: a palm's length behind the grip (which is at y 1.08, z -0.33) and just above it. */
 const GRIP = { x: 0.25, y: 1.135, z: -0.25 };
+/** The left foot and the right one. The rider looks toward -Z, so the left side of the bicycle is at -X. */
 const FEET: [THREE.Vector3, THREE.Vector3] = [new THREE.Vector3(), new THREE.Vector3()];
 const SEAT = new THREE.Vector3();
 const HAND = new THREE.Vector3();
@@ -29,8 +30,8 @@ export function cycle(fig: Figure, frame: THREE.Object3D, turn: number, lean = 0
   frame.getObjectByName("Cranks")?.rotation.set(-turn, 0, 0);
   // the ankles ride a little above and behind the pedals, half a turn apart; at the top a foot goes forward (-Z)
   FEET.forEach((foot, i) => {
-    const a = turn + i * Math.PI;
-    frame.localToWorld(foot.set((i ? -1 : 1) * CRANK.x, CRANK.y + Math.cos(a) * CRANK.r + 0.09, CRANK.z - Math.sin(a) * CRANK.r + 0.06));
+    const a = turn + (1 - i) * Math.PI; // the crank on the right (+X) is up at 0
+    frame.localToWorld(foot.set((i ? 1 : -1) * CRANK.x, CRANK.y + Math.cos(a) * CRANK.r + 0.09, CRANK.z - Math.sin(a) * CRANK.r + 0.06));
   });
   sit(fig, frame.localToWorld(SEAT.copy(SADDLE)), FEET, lean);
   for (const side of ["Left", "Right"] as const) {
@@ -45,7 +46,7 @@ export function cycle(fig: Figure, frame: THREE.Object3D, turn: number, lean = 0
 /** Someone on the luggage carrier behind the rider: upright, knees apart, hands on the saddle or around the rider. */
 export function pillion(fig: Figure, frame: THREE.Object3D) {
   fig.begin();
-  UPRIGHT.forEach((foot, i) => frame.localToWorld(foot.set((i ? -1 : 1) * 0.24, 0.42, 0.72)));
+  UPRIGHT.forEach((foot, i) => frame.localToWorld(foot.set((i ? 1 : -1) * 0.24, 0.42, 0.72)));
   sit(fig, frame.localToWorld(SEAT.set(0, 0.9, 0.86)), UPRIGHT, 0.15);
   for (const side of ["Left", "Right"] as const) {
     const out = side === "Left" ? 1 : -1;

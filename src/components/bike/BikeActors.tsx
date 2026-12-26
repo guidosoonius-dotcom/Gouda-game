@@ -14,7 +14,7 @@ import { MATERIALS } from "@/components/canal/materials";
 import { cower, duck, stand } from "@/components/canal/poses";
 import { TUNING } from "@/game/tuning";
 import { cameraX, createKees, followKees } from "./framing";
-import { around } from "./course";
+import { around, waitsAt } from "./course";
 import { STREET, type BikeSim } from "./sim";
 import { groundAt, KERB } from "./street";
 
@@ -33,14 +33,15 @@ function Person({ sim, group, index }: { sim: React.RefObject<BikeSim>; group: n
   const fig = useFigure(who);
   useWalker(fig.root);
   const st = useRef({ pace: 0, walked: index * 0.9, ran: index * 0.3, walk: 0, run: 0, cower: 0, flat: 0, yaw: STREET.groups[group].x < 0 ? 0.9 : -0.9 });
-  const pos = useRef(new THREE.Vector3(STREET.groups[group].x, 0, STREET.groups[group].z));
+  const place = waitsAt(group, index);
+  const pos = useRef(new THREE.Vector3(place.x, 0, place.z));
   const side = (index - 1) * 0.75;
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
     const a = st.current;
     const g = sim.current.groups[group];
     const { x: rx, z: rz } = sim.current;
-    let tx = g.x + side;
+    let tx = g.state === "waiting" ? place.x : g.x + side;
     const tz = g.z + index * 0.7;
     // around the rubble, not through it
     if (g.state === "following") tx = around(tx, tz, pos.current.x);

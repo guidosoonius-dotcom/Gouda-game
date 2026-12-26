@@ -762,6 +762,12 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
 - **Voeten staan stil op de grond.** De passen van de eigen figuren waren op het oog geschat. Ze zijn nu gemeten aan de voet die
   draagt (lopen 0,79 en rennen 4,7 m/s bij gewone pasjes), en wie sneller of langzamer gaat, neemt ook grotere of kleinere
   passen (`stretch` in `canal/Figure.ts`). De voet gleed 20 tot 36% van de weg mee, nu 2 tot 5%.
+- **Ieder zijn eigen trapper.** Sinds de cranks klopte de draairichting, maar de linkervoet stond op de rechtertrapper en andersom:
+  van achteren, en zo zie je een fietser het hele spel, zat iedereen met gekruiste benen op de fiets.
+- **Mensen op de stoep lopen ergens omheen.** De vluchtende mensen in Vluchtspoor liepen in rechte lijnen door brandjes, het ingestorte
+  huis en elkaar (11% van de tijd dat je ze zag). Ze zijn nu een eigen rekenmodel (`bike/crowd.ts`, getest met hele ritten van de
+  proefspelers): ze gaan om alles op de stoep heen (één lijst: `STREET.things`), houden in op smalle plekken, laten jou voorgaan
+  en verdwijnen aan het eind echt door de deur van de schuilkelder.
 - **Doorlopen.** Voorbijgangers in De rit bevroren halverwege een pas zodra er een vraag openstond. Ze lopen nu door.
 - **Gemeten na deze ronde** (schaduwlaag inbegrepen; grens ongeveer 200 en 270k): vaart 96–170 draw calls en 152–252k driehoeken,
   bombardement 155 en 213k, De rit 68–93 en 143–181k (op het erf tot 193k), daken 112 en 153k. De modellen samen: 2864 KB.

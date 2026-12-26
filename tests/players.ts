@@ -146,7 +146,7 @@ export const BIKE: Record<string, BikePlayer> = {
   goed: { lag: 0.3, bell: 1, dodge: 1, wobble: 0.15 },
 };
 
-export function playBike(p: BikePlayer, seed: number, choice: "zoeken" | "groep") {
+export function playBike(p: BikePlayer, seed: number, choice: "zoeken" | "groep", watch?: (s: Bike.BikeSim) => void) {
   const { next } = random(seed);
   const s = Bike.createBike();
   begin(s);
@@ -174,6 +174,7 @@ export function playBike(p: BikePlayer, seed: number, choice: "zoeken" | "groep"
       if (e.type === "bump") bumps++;
       if (e.type === "scatter") scatters++;
     }
+    watch?.(s);
   }
   return { outcome: s.outcome, time: s.t, left: s.timeLeft, safe: Bike.peopleSafe(s), brought: Bike.peopleBrought(s), bumps, scatters };
 }

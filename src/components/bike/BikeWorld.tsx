@@ -45,18 +45,17 @@ function Street() {
   useEffect(() => () => kerbs.dispose(), [kerbs]);
   const p = useMemo(() => {
     const r = rng(1126);
-    const lean = (side: number, z: number, i: number) => place(side * (HW + 0.05 - 0.35), 0.14, z, { yaw: i, roll: side * -0.26 });
     return {
       rows: houseRows(),
       rubble: STREET.rubble.map((q) => place(q.x, 0, q.z, { yaw: r() * 6.28, s: q.r / 1.45 })),
-      lamps: [-30, -90, -146].map((z, i) => place((i % 2 ? 1 : -1) * (HW - 0.3), 0.14, z)),
-      bikes: [lean(1, -6, 0), lean(-1, -25, 0), lean(1, -52, 0), lean(-1, -91, 0), lean(1, -119, 0)],
+      lamps: things("lamp"),
+      bikes: STREET.things.filter((o) => o.kind === "fiets").map((o) => place(o.x, KERB, o.z, { roll: Math.sign(o.x) * -0.26 })),
       carts: things("handkar"),
       crates: things("vracht"),
       sidecar: things("zijspan"),
       // notices on the house fronts, and sandbags either side of the shelter door
       boards: [place(-(HW + 0.05), 0.14, -44, { yaw: Math.PI / 2 }), place(HW + 0.05, 0.14, -104, { yaw: -Math.PI / 2 })],
-      sandbags: [place(HW - 0.25, 0.14, STREET.shelterZ + 2.2, { yaw: Math.PI / 2 }), place(HW - 0.25, 0.14, STREET.shelterZ - 4.2, { yaw: Math.PI / 2 })],
+      sandbags: [...things("zakken"), place(HW - 0.25, 0.14, STREET.shelterZ - 4.2, { yaw: Math.PI / 2 })],
     };
   }, []);
   return (
