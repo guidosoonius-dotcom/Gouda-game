@@ -88,6 +88,14 @@ export function roar(rate: number, seconds: number, cut: number, flutter: number
   return out;
 }
 
+/** All sounds together stay as they are up to this. */
+const STRAIGHT = 0.7;
+/** The sum of everything that sounds, for a speaker that goes no further than 1: bent, not cut off, which would crackle. */
+export function bend(x: number): number {
+  const over = Math.abs(x) - STRAIGHT;
+  return over <= 0 ? x : Math.sign(x) * (STRAIGHT + (1 - STRAIGHT) * Math.tanh(over / (1 - STRAIGHT)));
+}
+
 /** Sets the loudest sample to 1. With `drive` the loud knocks are held back, so the soft ones come forward. */
 export function level(data: Float32Array<ArrayBuffer>, drive = 0): Float32Array<ArrayBuffer> {
   let top = 1e-9;

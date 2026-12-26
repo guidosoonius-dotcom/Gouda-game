@@ -71,6 +71,8 @@ export function BikeLoop({ sim, stage, input, shake, rung, dark, onHud, onEvent 
     if (dark.current) dark.current.style.opacity = String(darkness(st.end));
     const you = st.riders[0];
     const fire = fireHeard(you.x, you.z);
+    // you kneel right beside it while somebody reads: there it holds back
+    if (st.end.kind === "puin" && st.end.cut) fire.near = Math.min(fire.near, TUNING.bike.end.fire);
     streetSound.hear(fire.near, fire.from, s.status === "ready" ? 0 : you.v / TUNING.bike.rideSpeed);
     since.current += dt;
     if (since.current <= 0.1) return;

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import { level, patter, roar, shot } from "@/lib/knocks";
+import { bend, level, patter, roar, shot } from "@/lib/knocks";
 import { CRACKLE, RATTLE } from "@/lib/streetSound";
 import { BANG, CASEMENT, CLATTER, CURTAIN, OAR, PRESS, TAP, TILE } from "@/lib/nightSound";
 import { HOOF, TYRE } from "@/lib/wagonSound";
@@ -33,6 +33,20 @@ describe("sounds made of knocks", () => {
       expect(Math.max(...d.map(Math.abs)), kind).toBeCloseTo(1, 5);
       expect(energy(d, 0, RATE * 0.12) / energy(d), kind).toBeGreaterThan(0.9);
       expect(energy(d, RATE * 0.35) / energy(d), kind).toBeLessThan(1e-4);
+    }
+  });
+
+  it("alles samen gaat nooit over de grens van een luidspreker, en wat zacht is blijft precies gelijk", () => {
+    expect(bend(0)).toBe(0);
+    for (const x of [0.1, 0.45, 0.7]) expect([bend(x), bend(-x)]).toEqual([x, -x]);
+    let last = 0;
+    for (let x = 0; x <= 3; x += 0.01) {
+      const y = bend(x);
+      expect(y).toBeGreaterThanOrEqual(last);
+      // no corner where it starts to bend: that would be heard
+      if (x) expect(y - last).toBeLessThan(0.0101);
+      expect(y).toBeLessThanOrEqual(1);
+      last = y;
     }
   });
 

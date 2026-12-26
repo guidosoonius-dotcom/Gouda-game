@@ -5,6 +5,8 @@
  * (`lib/music.ts`, from files) shares this context and has its own bus.
  * Every cue also has a visual counterpart elsewhere (CLAUDE.md #10).
  */
+import { bend } from "./knocks";
+
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 /** The effects on a bus of their own, so that a scene that ends can let go of what still sounds. */
@@ -19,6 +21,17 @@ let ducker: GainNode | null = null;
 let musicOn = true;
 let duckUntil = 0;
 
+/** The last stop before the speaker: a bomb beside a fire with the music on adds up to more than it can take (`bend`). */
+function ceiling(c: AudioContext): AudioNode {
+  const room = 3;
+  const into = c.createGain();
+  into.gain.value = 1 / room;
+  const shape = c.createWaveShaper();
+  shape.curve = Float32Array.from({ length: 4097 }, (_, i) => bend((i / 2048 - 1) * room));
+  into.connect(shape).connect(c.destination);
+  return into;
+}
+
 function ac(): AudioContext | null {
   if (typeof window === "undefined") return null;
   if (!ctx) {
@@ -27,7 +40,7 @@ function ac(): AudioContext | null {
     ctx = new AC();
     master = ctx.createGain();
     master.gain.value = muted ? 0 : 0.9;
-    master.connect(ctx.destination);
+    master.connect(ceiling(ctx));
     effects = ctx.createGain();
     effects.connect(master);
     beds = ctx.createGain();

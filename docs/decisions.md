@@ -702,6 +702,10 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
   dan speelt. Gemeten, niet beluisterd: of het prettig klinkt, moet een mens zeggen.
 - **Wat doorgaat, kan uit:** vuur, wielen en water zitten achter ‘Achtergrondgeluid’; hoeven, riemen, voetstappen, bel en
   inslagen zijn effecten.
+- **Samen niet harder dan de luidspreker kan** (26 december). Bij het nameten van het filmpje bleek het vuur bij het ingestorte huis
+  luider dan de inslag, terwijl je daar juist staat te lezen. Het blijft daar nu op afstand (`TUNING.bike.end.fire`). En alles wat
+  tegelijk klinkt, gaat als laatste door één bocht (`bend` in `lib/knocks.ts`): tot 0,7 verandert er niets, daarboven buigt het
+  geluid af in plaats van te kraken.
 - **De sirene ging mee naar de kaart** als je Vluchtspoor vroeg verliet, en klonk dubbel na ‘Opnieuw’. `letGo()` laat nu alles
   wat van een spel nog klinkt in een halve seconde los.
 - **Kon de Sint-Jan in oktober 1944 nog slaan?** Het spel vertelde bij het stadhuis dat ‘de klokken’ uit de toren waren

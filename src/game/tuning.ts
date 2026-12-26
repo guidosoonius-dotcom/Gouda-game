@@ -178,8 +178,9 @@ export const TUNING = {
     cast: { from: 15, run: 4.7, close: 1.1 },
     /** The end: you roll out until the picture cuts to the door or the house (s), it is dark for this long around the cut
      *  (s), the doors take this long to shut (s), how long Gerrit looks at you, how long you see them dig, and how long
-     *  the camera rises when the raid was over before you got there (s). */
-    end: { cut: 0.95, dark: 0.32, shut: 0.9, look: 1.1, dig: 5.2, rise: 4.2 },
+     *  the camera rises when the raid was over before you got there (s). Beside the burning house the `fire` sounds no nearer
+     *  than this (0..1): there is something to read. */
+    end: { cut: 0.95, dark: 0.32, shut: 0.9, look: 1.1, dig: 5.2, rise: 4.2, fire: 0.35 },
   },
   /** De rit (chapter 6): horse and cart from Boskoop to the mill, by day (`components/ride/sim.ts`). */
   ride: {
