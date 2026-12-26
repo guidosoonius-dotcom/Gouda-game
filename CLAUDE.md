@@ -46,7 +46,11 @@ Read only the section you need; do not load whole documents by default.
    Keep the number of lights constant during play (a change recompiles every shader). Measured budget per frame (shadow pass included):
    about 200 draw calls and 270k triangles for the bicycle street, the heaviest scene; keep new
    work inside that (the kit is at 2821 of 3000 KB, De rit at 1535 of its 1536; `scripts/slim-glb.cjs` packs every model), and keep architecture models unbevelled (bevels multiply triangles by ~8). Shadows: one 1024 moon map that follows the player
-   plus one per searchlight, all switchable in `TUNING.gfx`; no post-processing passes. The film
+   plus one per searchlight, all switchable in `TUNING.gfx`; no post-processing passes in the ordinary picture. One exception, for fast
+   phones only (`settings.extra`, `TUNING.gfx.extra`): a glow (`canal/glow.ts`) and a real mirror (`canal/real.ts`),
+   drawn by `canal/paint.ts`, which asks the phone behind the curtain and keeps watch (`canal/quality.ts`). With both:
+   at most about 400 draw calls and 500k triangles. The ordinary picture must not change by it, switching compiles no
+   material again (`tests/extra.test.ts`), and what does not belong in the mirror goes on layer `UNMIRRORED`. The film
    look: vignette and grain in CSS with plain alpha only (no CSS `filter` or blend modes over the
    canvas: each costs a full-screen compositing pass), colour grade and split toning in the tone
    mapping (`Grade` in `GameCanvas`). Shared effects, reuse them: `canal/mirror.ts` (reflections from one

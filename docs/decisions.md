@@ -849,11 +849,40 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
   bombardement 143–195 en 182–253k (de slotbeelden 92–99 en 110–124k), De rit 64–94 en 138–211k (het meest van dichtbij, bij de
   vrouw), daken 120 en 156k (de slotbeelden 65–77 en 89–117k). De modellen samen: 2821 KB.
 
+## Extra grafische stand: gloed en echte spiegelingen (26 december 2026)
+De maker koos ervoor regel 4 te verruimen, alleen voor snelle telefoons en alleen hiervoor. Op andere telefoons blijft alles zoals
+het was: zes momenten uit alle vier de spellen zijn beeldpunt voor beeldpunt met de vorige versie vergeleken, en het verschil is een
+paar tinten in wat rietpunten. Alleen het geschilderde spiegelbeeld van de sluisdeuren is anders: dat volgt nu de schuine stand van de deuren. Er lag een driehoek
+licht water achter de deur, en in het slotbeeld een donkere rechthoek met kaarsrechte randen.
+- **Drie standen in de instellingen**, onder Beeld: automatisch, aan, uit. Bij ‘automatisch’ tekent het spel achter het doek een paar
+  hele beelden en klokt het hoe lang de telefoon erover doet (`Probe` in `canal/quality.ts`). Eerst zonder de extra’s: een telefoon
+  die daar al tijd voor nodig heeft, krijgt de vraag niet eens, en wacht dus ook niet langer. Tijdens het spelen kijkt `Quality` mee.
+  Zakt het beeld onder de 48 per seconde terwijl de extra’s nieuw zijn, dan gaat eerst de spiegel weg en dan de gloed. Dat wordt een
+  week onthouden, per spel. Zakt het later pas, dan is de telefoon warm geworden: dat geldt tot je de pagina opnieuw opent. Bij ‘aan’
+  blijven ze aan en geeft alleen de scherpte mee. Staat ‘hoge beeldkwaliteit’ uit, dan vraagt ‘automatisch’ niets.
+- **Alleen wat licht geeft, gloeit** (`canal/glow.ts`). De filmkleuring zit in de materialen, dus het beeld is al bewerkt als de
+  gloed eroverheen gaat. `unshown` in `canal/grade.ts` rekent het terug naar licht. Sneeuw en een witte muur gloeien daarom niet, een
+  zoeklicht en vuur wel. Rook laat vooral rood door: in Vluchtspoor kleurt de gloed oranje.
+- **De spiegel tekent de scène nog een keer**, ondersteboven en op halve grootte, met de afstand erbij (`canal/real.ts`). Water en
+  plassen buigen hun straal met de rimpels mee tot waar hij iets raakt; verder weg wordt het waziger. Een lamp die achter een muur of
+  een romp staat, geeft geen lichtpad meer in het water. Wat zelf op het water of de straat ligt (bladeren, lichtvlekken,
+  contactschaduw) staat op een eigen laag en komt niet in de spiegel. Over de daken heeft geen water of straat en krijgt alleen de gloed.
+- **Geen tweede set shaders.** Voor een gewoon tussenbeeld maakt three elk materiaal opnieuw, midden in het spel. Een tussenbeeld dat
+  zich voordoet als het scherm van een bril krijgt de shaders van het gewone beeld (`screenTarget` in `canal/fullscreen.ts`). Dat is een
+  achterdeur, dus `tests/extra.test.ts` kijkt in three zelf of hij er na een update nog is.
+- **Geen flits:** de extra’s komen en gaan in 0,4 seconde. In een filmpje van een seconde is het beeld met de extra’s niet onrustiger dan
+  zonder (gemeten in Nachtvaart en Vluchtspoor).
+- **Neemt de telefoon het beeld weg** terwijl er getekend wordt, dan was het te veel voor zijn geheugen. Het spel pauzeert, bouwt het
+  beeld opnieuw op en doet het een trap minder, ook als de speler ‘aan’ koos. Gebeurt het achter een andere app, dan zegt het niets.
+Gemeten met beide extra’s (schaduwen inbegrepen): Nachtvaart 144–277 draw calls en 211–396k driehoeken, Vluchtspoor 227–320 en
+278–392k, De rit 111–152 en 181–283k; Over de daken (alleen gloed) 130 en 156k. Niet gemeten: een echte telefoon. De grenzen van
+‘automatisch’ zijn dus een schatting, en de bewaking tijdens het spelen is het vangnet.
+
 ## Open vragen
+- Extra grafische stand: op een paar echte telefoons kijken of ‘automatisch’ de goede kiest, en wat het met de batterij doet.
 - Sloeg de Sint-Jan in oktober 1944 ’s avonds ook echt? Twee klokken hingen er nog, van het uurwerk weten we het niet.
 - Tijdsdruk in hoofdstuk 1: nu 3 schokgolven × 30 s. Te krap of te ruim voor 12-jarigen? Speeltest.
 - Blaeu-kaart: pin-posities zijn op het oog geplaatst. Georefereren met controlepunten in M8.
 - Alle vier de 3D-spellen zijn op gesimuleerde spelers afgesteld, niet op mensen. Speeltest.
-- Bloom, omgevingsschaduw over het hele beeld en een echte spiegel (zoals in de dronegame): alleen met een instelling voor snelle
-  telefoons, en dan moet regel 4 mee veranderen.
+- Omgevingsschaduw over het hele beeld, zoals in de dronegame: niet gevraagd. De contactschaduwen doen dat werk nu, zonder extra pas.
 - Krant in productie: achterhouden (nu) of het hoofdstuk pas vrijgeven als alles geverifieerd is?

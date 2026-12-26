@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { heroOf } from "@/game/hero";
 import { motion } from "motion/react";
+import { verdict } from "@/components/canal/quality";
 import { useGameStore, type Settings } from "@/store/useGameStore";
 import { canBuzz } from "@/lib/buzz";
 import { TextSize } from "./TextSize";
@@ -22,6 +24,56 @@ function Switch({ label, note, on, onChange }: { label: string; note: string; on
   );
 }
 
+/** One of a few: the buttons stand next to each other as long as the text fits. */
+function Choice<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (v: T) => void }) {
+  return (
+    <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={label}>
+      {options.map(([v, text]) => (
+        <button
+          key={v}
+          type="button"
+          role="radio"
+          aria-checked={value === v}
+          onClick={() => onChange(v)}
+          className={`h-11 min-w-fit flex-1 px-2 font-label ${t(13)} font-bold tracking-[0.12em] ${value === v ? "bg-ochre text-slate" : "border border-rule text-parchment"}`}
+        >
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const HERO = [["jongen", "EEN JONGEN"], ["meisje", "EEN MEISJE"]] as const;
+const EXTRA = [["auto", "AUTOMATISCH"], ["on", "AAN"], ["off", "UIT"]] as const;
+/** What came of "automatisch" on this phone (`verdict`). */
+const VERDICT = {
+  0: "Op deze telefoon loopt het spel zonder deze extra's soepeler, dus staan ze uit.",
+  1: "Op deze telefoon staat de gloed aan. Echte spiegelingen maken het spel te traag.",
+  2: "Op deze telefoon staan ze allebei aan.",
+  glow: "Op deze telefoon staat de gloed aan.",
+} as const;
+
+/** The extras for fast phones (`TUNING.gfx.extra`), and what the game itself thinks of this phone. */
+function Extras() {
+  const { extra, hifi } = useGameStore((s) => s.settings);
+  const set = useGameStore((s) => s.setSetting);
+  const [found] = useState(verdict);
+  const auto = !hifi ? "Nu uit, omdat hoge beeldkwaliteit uit staat." : found === null ? "Bij het eerste 3D-spel merkt het spel zelf of je telefoon dit aankan." : VERDICT[found];
+  return (
+    <div className="flex flex-col gap-2 pt-2">
+      <span className={`font-news ${t(16)} leading-tight`}>Gloed en echte spiegelingen</span>
+      <Choice label="Gloed en echte spiegelingen" value={extra} options={EXTRA} onChange={(v) => set("extra", v)} />
+      <span className={`font-news ${t(13.5)} leading-snug text-ash`}>
+        Lampen en vuur gloeien, en in water en plassen spiegelt wat er echt staat en beweegt. Alleen voor snelle telefoons, en het kost meer batterij.
+        {extra === "auto" && ` ${auto}`}
+      </span>
+    </div>
+  );
+}
+
+type Switches = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings];
+
 /**
  * Every setting in one place, reachable from the title screen, the satchel and the pause menu:
  * text size, sound, motion, and two ways to make the minigames easier to play.
@@ -31,7 +83,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const set = useGameStore((s) => s.setSetting);
   const muted = useGameStore((s) => s.muted);
   const toggleMute = useGameStore((s) => s.toggleMute);
-  const flip = (key: keyof Settings) => (v: boolean) => set(key, v);
+  const flip = (key: Switches) => (v: boolean) => set(key, v);
   const hero = useGameStore((s) => heroOf(s.flags));
   const setHero = useGameStore((s) => s.setHero);
 
@@ -63,20 +115,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         <div className="flex flex-col gap-5 overflow-y-auto px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-4">
           <section className="flex flex-col gap-2">
             <span className={`label ${t(11)} text-bone`}>Jij</span>
-            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Jij bent">
-              {(["jongen", "meisje"] as const).map((h) => (
-                <button
-                  key={h}
-                  type="button"
-                  role="radio"
-                  aria-checked={hero === h}
-                  onClick={() => setHero(h)}
-                  className={`h-11 font-label ${t(13)} font-bold tracking-[0.12em] ${hero === h ? "bg-ochre text-slate" : "border border-rule text-parchment"}`}
-                >
-                  {h === "jongen" ? "EEN JONGEN" : "EEN MEISJE"}
-                </button>
-              ))}
-            </div>
+            <Choice label="Jij bent" value={hero} options={HERO} onChange={setHero} />
             <span className={`font-news ${t(13.5)} text-ash`}>Een paar krantenkoppen en de brieven van je broer passen zich aan.</span>
           </section>
           <section className="flex flex-col gap-2 border-t border-rule pt-4">
@@ -98,6 +137,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           <section className="flex flex-col gap-1 border-t border-rule pt-4">
             <span className={`label ${t(11)} text-bone`}>Beeld</span>
             <Switch label="Hoge beeldkwaliteit" note="Echte baksteen, pannen en keien met reliëf, en scherpere schaduwen. Zet hem uit als de 3D-scènes haperen of je telefoon warm wordt." on={settings.hifi} onChange={flip("hifi")} />
+            <Extras />
           </section>
           <section className="flex flex-col gap-1 border-t border-rule pt-4">
             <span className={`label ${t(11)} text-bone`}>Spelen</span>

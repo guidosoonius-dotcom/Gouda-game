@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import { GLEAM } from "./cards";
 import { sway } from "./materials";
 import { rippleTexture } from "./mirror";
+import { UNMIRRORED } from "./real";
 
 const UP = new THREE.Vector3(0, 1, 0);
 const DIR = new THREE.Vector3();
@@ -66,12 +68,13 @@ export function useBeam(radius: number, power = 0.5, color = "#ffd98a", floor = 
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,
-      blending: THREE.AdditiveBlending,
+      ...GLEAM,
     });
     const mesh = new THREE.Mesh(g, m);
     mesh.frustumCulled = false;
     mesh.renderOrder = 5;
     mesh.userData.noMirror = true;
+    mesh.layers.set(UNMIRRORED); // a cone looks thick from the side; from under the water you would look right into it
     return mesh;
   }, [color, power, floor]);
   useEffect(() => () => (mesh.geometry.dispose(), mesh.material.dispose()), [mesh]);
@@ -130,7 +133,7 @@ export function usePool(band = false, power = 0.42, color = "#ffd48a") {
         uniforms: { uColor: { value: new THREE.Color(color) }, uPower: { value: power }, uBand: { value: band ? 1 : 0 }, uTime: sway.uTime, uRipple: { value: rippleTexture() } },
         transparent: true,
         depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        ...GLEAM,
       }),
     [band, power, color],
   );

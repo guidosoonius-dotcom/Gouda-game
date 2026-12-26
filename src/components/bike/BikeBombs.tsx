@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { Cards } from "@/components/canal/cards";
+import { UNMIRRORED } from "@/components/canal/real";
 import { TUNING } from "@/game/tuning";
 import { prefersStill } from "@/lib/still";
 import type { BikeSim } from "./sim";
@@ -209,7 +210,7 @@ export function BikeBombs({ sim }: { sim: React.RefObject<BikeSim> }) {
 
   return (
     <>
-      <instancedMesh ref={scars} args={[undefined, undefined, SCARS]} frustumCulled={false} userData={{ noMirror: true }}>
+      <instancedMesh ref={scars} args={[undefined, undefined, SCARS]} frustumCulled={false} userData={{ noMirror: true }} layers={UNMIRRORED}>
         <planeGeometry args={[7.5, 7.5]} />
         <meshBasicMaterial color="#0d0907" alphaMap={black} transparent opacity={0.62} depthWrite={false} />
       </instancedMesh>

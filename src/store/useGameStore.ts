@@ -19,13 +19,15 @@ export interface Settings {
   still: boolean;
   ambience: boolean;
   hifi: boolean;
+  /** Glow and real reflections in the 3D scenes (`TUNING.gfx.extra`): "auto" only on phones that keep up with it. */
+  extra: "auto" | "on" | "off";
   /** The music (`lib/music.ts`), separate from the sound effects. */
   music: boolean;
   /** Short taps in the hand on phones that can (`lib/buzz.ts`). */
   buzz: boolean;
 }
 /** High picture quality starts on everywhere; a player whose phone stutters turns it off (`SettingsSheet`). */
-export const DEFAULT_SETTINGS: Settings = { assist: false, oneButton: false, still: false, ambience: true, hifi: true, music: true, buzz: true };
+export const DEFAULT_SETTINGS: Settings = { assist: false, oneButton: false, still: false, ambience: true, hifi: true, extra: "auto", music: true, buzz: true };
 
 /** Where a reload brings the player back: a minigame restarts from its dossier page. */
 const RESUME: Record<View, View> = { title: "title", map: "map", dossier: "dossier", task: "dossier", mirror: "mirror", epilogue: "epilogue", walk: "walk", walkstop: "walkstop" };
@@ -44,7 +46,7 @@ interface GameState {
   /** Settings (see SettingsSheet). `assist`: gentler minigames (`TUNING.assist`); `oneButton`: a
    *  single button instead of holding two at once; `still`: less motion, on top of the system
    *  setting; `ambience`: the background sound beds; `hifi`: photo detail and relief in the 3D
-   *  scenes (`TUNING.gfx.hifi`). */
+   *  scenes (`TUNING.gfx.hifi`); `extra`: glow and real reflections on top of that. */
   settings: Settings;
   /** The player's "letter to later", written in the epilogue. Stays on this device. */
   letter: string;

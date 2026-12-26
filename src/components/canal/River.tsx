@@ -52,8 +52,11 @@ vec3 beyondLock(vec3 seen, vec3 p, vec3 r, float covered) {
     // mirrored, the bank is as dark as it stands there itself, in the haze over the river
     seen = mix(seen, mix(b.rgb * vec3(0.05, 0.07, 0.11), vec3(0.004, 0.013, 0.025), 0.45), b.a * (1.0 - covered));
   }
-  if (p.z > ${F(COURSE.lockZ)}) {
-    vec3 g = p + r * ((${F(COURSE.lockZ)} - p.z) / r.z);
+  // the gates: each door runs at an angle from its heel post to the point in the middle, toward the river
+  float side = p.x < 0.0 ? -${F(Math.tan(MITRE))} : ${F(Math.tan(MITRE))};
+  float foot = ${F(COURSE.lockZ - COURSE.halfWidth * Math.tan(MITRE))} + side * p.x;
+  if (p.z > foot) {
+    vec3 g = p + r * ((foot - p.z) / min(r.z - side * r.x, -0.02));
     float gap = uGate * step(-2.9, g.x) * step(g.x, 0.0);
     seen = mix(seen, vec3(0.013, 0.011, 0.009), (1.0 - smoothstep(1.7, 2.3, g.y)) * step(abs(g.x), ${F(COURSE.halfWidth + 0.4)}) * (1.0 - gap));
   }

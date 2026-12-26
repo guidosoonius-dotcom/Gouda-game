@@ -130,7 +130,7 @@ export function RoofGame() {
   );
   return (
     <div className="absolute inset-0 touch-none overflow-hidden bg-night">
-      <GameCanvas camera={camera} grade={GRADE}>
+      <GameCanvas id="roof" camera={camera} grade={GRADE}>
         {scene}
       </GameCanvas>
 

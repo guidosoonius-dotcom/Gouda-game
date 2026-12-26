@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { asset } from "@/lib/asset";
 import { stof } from "./library";
 import { sway } from "./materials";
+import { UNMIRRORED } from "./real";
 
 interface Props {
   /** Folder in `public/img/` with `sky.webp` (what the camera sees) and `sky_env.webp` (all around). */
@@ -111,7 +112,7 @@ export function Sky({ from, yaw = 0, turn = 0, dist, width, height, y, env = 1, 
 
   return (
     <group ref={rig}>
-      <mesh position={[0, y, -dist]} renderOrder={-10} material={material}>
+      <mesh position={[0, y, -dist]} renderOrder={-10} material={material} layers={UNMIRRORED}>
         <planeGeometry args={[width, height]} />
       </mesh>
     </group>

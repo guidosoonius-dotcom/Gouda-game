@@ -51,6 +51,46 @@ export const TUNING = {
     adaptWarmup: 2.5,
     /** Seconds without judging after a change (the resize itself costs a frame or two). */
     adaptCooldown: 2,
+    /**
+     * "Gloed en echte spiegelingen" (settings.extra), for fast phones: a glow around what shines (level 1), and
+     * a real mirror under water and wet streets (level 2). On top of the budget of the ordinary picture.
+     */
+    extra: {
+      /** "Automatisch": behind the curtain a whole picture must be ready within `plain` ms without the extras and
+       *  within `budget` ms with them, in at most this many tries. (Drawn at full speed the processor already works
+       *  on the next picture meanwhile, so 18 ms one after the other can still be 60 a second.) Rather a yes too
+       *  many: play itself corrects that within a second or two, a no nobody notices. */
+      plain: 12,
+      budget: 18,
+      tries: 8,
+      /** While they are new: seconds ignored, seconds per measurement, and below how many a second they go again. */
+      warmup: 0.8,
+      window: 0.6,
+      hold: 48,
+      /** After this many seconds they have proved themselves; what fails later is the heat, not the phone. */
+      proven: 20,
+      /** Seconds without judging after a level went, and seconds a level takes to fade in or out. */
+      cooldown: 0.5,
+      fade: 0.4,
+      /** Days before a phone that could not keep up is tried again. */
+      again: 7,
+      /** A canvas that is taken away within so many seconds after a picture went because of what was drawn. */
+      blame: 1.5,
+      /** Samples per pixel of the picture and of the mirror; the mirror's size against that of the picture. */
+      samples: 4,
+      mirrorSamples: 4,
+      mirrorScale: 0.5,
+      /**
+       * Per game: how much light glows (`from`, 1 is a white wall in the light of the scene), how strongly, how far it
+       * spreads (the weight of each of five sizes, small to wide), and the height of the water or street that mirrors.
+       */
+      scenes: {
+        roof: { from: 0.9, strength: 0.16, spread: [0.8, 1, 1, 0.9, 0.7], mirror: null },
+        canal: { from: 0.7, strength: 0.16, spread: [0.8, 1, 1, 0.9, 0.7], mirror: 0 },
+        bike: { from: 1, strength: 0.16, spread: [0.8, 1, 1, 0.9, 0.7], tint: [1, 0.74, 0.46], mirror: 0 },
+        ride: { from: 1.3, strength: 0.1, spread: [0.8, 1, 1, 0.8, 0.5], mirror: 0 },
+      },
+    },
   },
   /**
    * Hulpmodus (a setting): gentler minigames for younger or less practised players. Factors on

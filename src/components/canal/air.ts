@@ -42,10 +42,13 @@ export function applyAir(air: Air | undefined) {
     `{
     float airLen = length( vAir );
     vec3 airDir = vAir / max( airLen, 0.001 );
-    // mist that thins out with height, summed along the line of sight
+    // mist that thins out with height, summed along the line of sight; the eye of a mirror (real.ts) hangs
+    // below the water: its ray runs down to the surface first, and then up again
     float yp = max( cameraPosition.y + vAir.y, 0.0 );
-    float yc = max( cameraPosition.y, 0.0 );
-    float slab = abs( yc - yp ) < 0.05 ? exp( - yp / ${f(height)} ) : ${f(height)} * ( exp( - yp / ${f(height)} ) - exp( - yc / ${f(height)} ) ) / ( yc - yp );
+    float yc = abs( cameraPosition.y );
+    float ep = exp( - yp / ${f(height)} ), ec = exp( - yc / ${f(height)} );
+    float slab = cameraPosition.y < - 0.1 ? ${f(height)} * ( 2.0 - ep - ec ) / ( yc + yp )
+      : abs( yc - yp ) < 0.05 ? ep : ${f(height)} * ( ep - ec ) / ( yc - yp );
     vec2 airAt = ( cameraPosition + vAir ).xz;
     float drift = 0.8 + 0.35 * sin( airAt.x * 0.21 + airAt.y * 0.13 ) * sin( airAt.y * 0.17 - airAt.x * 0.09 );
     float haze = 1.0 - exp( - ${f(mist)} * slab * airLen * drift );

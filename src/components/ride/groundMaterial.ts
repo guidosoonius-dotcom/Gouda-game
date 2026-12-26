@@ -3,6 +3,7 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { stof } from "@/components/canal/library";
+import { real, REAL_GLSL } from "@/components/canal/real";
 import { NOISE, STOF } from "@/components/canal/surface";
 import { SLOPE } from "@/components/canal/library";
 import { TUNING } from "@/game/tuning";
@@ -18,6 +19,7 @@ varying vec3 vGround;
 varying float vUp;
 ${NOISE}
 ${STOF}
+${REAL_GLSL}
 uniform highp sampler2DArray uLand;
 #ifdef HIFI
 uniform highp sampler2DArray uLandRelief;
@@ -231,7 +233,7 @@ export function useGroundMaterial() {
     const m = new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.75 });
     m.defines = hifi ? { HIFI: "" } : {};
     m.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, stof, {
+      Object.assign(shader.uniforms, stof, real, {
         uLand: { value: land.colour },
         uLandRelief: { value: land.relief },
         uLandSize: { value: TUNING.ride.look.ground.map((l) => new THREE.Vector2(l.size[0], l.size[1])) },
@@ -263,6 +265,17 @@ export function useGroundMaterial() {
           if (vUp > 0.5) {
             vec2 s = gSlope + gTilt;
             normal = normalize((viewMatrix * vec4(-s.x, 1.0, s.y, 0.0)).xyz);
+          }`,
+        )
+        .replace(
+          "#include <lights_fragment_maps>",
+          `#include <lights_fragment_maps>
+          if (gPuddle > 0.01) {
+            // on a fast phone the horse and the wagon stand in the puddles too (canal/real.ts)
+            vec3 v = normalize(cameraPosition - vGround);
+            vec3 trust;
+            vec4 mirrored = realAt(vGround, v, vec3(-v.x, v.y, -v.z), 0.004, trust);
+            radiance = mix(radiance, radiance * (1.0 - mirrored.a) + mirrored.rgb, trust.x * gPuddle);
           }`,
         );
     };

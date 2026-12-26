@@ -130,7 +130,7 @@ export function CanalGame() {
 
   return (
     <div className="absolute inset-0 touch-none overflow-hidden bg-night">
-      <GameCanvas camera={CAMERA} grade={GRADE}>
+      <GameCanvas id="canal" camera={CAMERA} grade={GRADE}>
         {scene}
       </GameCanvas>
 

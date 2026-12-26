@@ -221,7 +221,7 @@ export function RideGame() {
 
   return (
     <div className="absolute inset-0 touch-none overflow-hidden bg-slate">
-      <GameCanvas camera={CAMERA} grade={GRADE}>
+      <GameCanvas id="ride" camera={CAMERA} grade={GRADE}>
         {scene}
       </GameCanvas>
       <Cinema vignette={0.42} shade="30,24,18" grain={0.09} />

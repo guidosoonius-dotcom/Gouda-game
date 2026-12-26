@@ -151,7 +151,7 @@ export function BikeGame() {
 
   return (
     <div className="absolute inset-0 touch-none overflow-hidden bg-night">
-      <GameCanvas camera={CAMERA} grade={GRADE}>
+      <GameCanvas id="bike" camera={CAMERA} grade={GRADE}>
         {scene}
       </GameCanvas>
       <Cinema warm grain={0.08} />

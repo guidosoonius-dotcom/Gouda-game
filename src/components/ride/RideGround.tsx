@@ -10,6 +10,7 @@ import { rng } from "@/components/canal/layout";
 import { stof } from "@/components/canal/library";
 import { MATERIALS, sway } from "@/components/canal/materials";
 import { rippleTexture } from "@/components/canal/mirror";
+import { real, REAL_GLSL, UNMIRRORED } from "@/components/canal/real";
 import { NOISE } from "@/components/canal/surface";
 import { TUNING } from "@/game/tuning";
 import { asset } from "@/lib/asset";
@@ -29,7 +30,7 @@ function useWaterMaterial() {
   return useMemo(() => {
     const m = new THREE.MeshStandardMaterial({ color: "#26302a", metalness: 0, roughness: 0.06, envMapIntensity: 1 });
     m.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, stof, { uTime: sway.uTime, uRipple: { value: rippleTexture() } });
+      Object.assign(shader.uniforms, stof, real, { uTime: sway.uTime, uRipple: { value: rippleTexture() } });
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", "#include <common>\nvarying vec3 vWater;")
         .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWater = (modelMatrix * vec4(transformed, 1.0)).xyz;");
@@ -39,6 +40,7 @@ function useWaterMaterial() {
         uniform float uTime;
         uniform sampler2D uRipple;
         ${NOISE}
+        ${REAL_GLSL}
         // sheets of ice: cells with straight cracks between them (distance to the nearest crack, and which sheet)
         vec2 sheets(vec2 p) {
           vec2 c = floor(p), f = p - c;
@@ -84,7 +86,10 @@ function useWaterMaterial() {
           sky += vec3(1.0, 0.74, 0.42) * 0.5 * pow(max(dot(seen, normalize(vec3(${SUN.map((v) => v.toFixed(1)).join(", ")}))), 0.0), 9.0);
           // along the bank it mirrors reeds and mud instead
           float under = gouwe * smoothstep(2.4, 0.1, off + slope.x * 9.0);
-          sky = mix(sky, vec3(0.075, 0.062, 0.038), under * 0.85);
+          // or, on a fast phone, what really stands on the bank (canal/real.ts)
+          vec3 trust;
+          vec4 mirrored = realAt(vWater, -eye, normalize(vec3(seen.x, abs(seen.y) + 0.02, seen.z)), 0.02, trust);
+          sky = mix(mix(sky, vec3(0.075, 0.062, 0.038), under * 0.85), sky * (1.0 - mirrored.a) + mirrored.rgb, trust.x);
           float look = 0.13 + 0.87 * pow(1.0 - max(dot(-eye, up3), 0.0), 3.0);
           outgoingLight = mix(outgoingLight, outgoingLight * 0.6 + sky * look, 1.0 - frost * 0.85);
           #include <opaque_fragment>`,
@@ -145,11 +150,11 @@ export function Ground() {
   const mid = (LAND.front + LAND.back) / 2;
   return (
     <>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0, mid]} receiveShadow material={ground}>
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0, mid]} receiveShadow material={ground} layers={UNMIRRORED}>
         <planeGeometry args={[280, len + 100]} />
       </mesh>
       <Pavements ground={ground} />
-      <mesh rotation-x={-Math.PI / 2} position={[0, -0.32, mid]} receiveShadow material={water}>
+      <mesh rotation-x={-Math.PI / 2} position={[0, -0.32, mid]} receiveShadow material={water} layers={UNMIRRORED}>
         <planeGeometry args={[280, len + 100]} />
       </mesh>
     </>

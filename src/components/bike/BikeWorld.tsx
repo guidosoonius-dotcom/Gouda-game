@@ -8,6 +8,7 @@ import { MATERIALS, setPlace } from "@/components/canal/materials";
 import { useMirror, type MirrorSpec } from "@/components/canal/mirror";
 import { CROWD, useRim } from "@/components/canal/Figure";
 import { preloadMoves } from "@/components/canal/moves";
+import { UNMIRRORED } from "@/components/canal/real";
 import { useWetStreet } from "@/components/canal/WetStreet";
 import { rng } from "@/components/canal/layout";
 import { TUNING } from "@/game/tuning";
@@ -61,7 +62,7 @@ function Street() {
   }, []);
   return (
     <>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0, -85]} receiveShadow userData={{ noMirror: true }}>
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0, -85]} receiveShadow userData={{ noMirror: true }} layers={UNMIRRORED}>
         <planeGeometry args={[HW * 2 + 0.6, 240]} />
         <primitive object={ground} attach="material" />
       </mesh>

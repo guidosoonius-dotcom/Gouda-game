@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { ModelName } from "./Kit";
+import { UNMIRRORED } from "./real";
 
 /**
  * Hardly any light gets to the ground right under a thing that stands on it. Without that dark spot wheels, hooves
@@ -114,6 +115,7 @@ export class ContactSpots {
         }`,
     });
     this.mesh = new THREE.Mesh(g, m);
+    this.mesh.layers.set(UNMIRRORED);
     this.mesh.frustumCulled = false;
     // before the other see-through things: smoke, spray, light
     this.mesh.renderOrder = -1;

@@ -4,6 +4,11 @@ Laatste update: 26 december 2026 (zes hoofdstukken, zeven zijsporen en de epiloo
 Kies "Speel thuis".
 
 ## Af
+- **Extra grafische stand voor snelle telefoons (26 december 2026):** lampen, zoeklichten en vuur gloeien, en water, plassen en
+  natte klinkers spiegelen wat er echt staat en beweegt. In te stellen onder Beeld (automatisch, aan, uit); bij automatisch merkt het
+  spel zelf of de telefoon het aankan, en stapt het terug als het te traag of te warm wordt. Op andere telefoons bleef het beeld
+  gelijk. Nog te doen: op echte telefoons kijken of automatisch goed kiest.
+- **Hoofdstuk 4 heet nu ‘Nachtvaart naar de Havensluis’**, naar de sluis waar het over gaat.
 - **Beeld op het niveau van de dronegame, en alles kritisch gespeeld (25 december 2026):** materialen uit
   Higgsfield-foto's met echt reliëf, kamers achter de ramen, riet en bomen uit uitsnedes, vuur en rook uit een
   filmpje; voorbijgangers, fietsers, boten en watervogels uit de eigen dronegame, aangekleed voor 1940–1945; een

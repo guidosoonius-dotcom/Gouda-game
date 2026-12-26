@@ -27,7 +27,10 @@ varying float vUp;
 #include <fog_pars_vertex>
 void main() {
   vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
-  vec3 up = normalize(mix(vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]), vec3(0.0, 1.0, 0.0), uUpright));
+  vec3 up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+  // a mirror looks at the world upside down (real.ts), but a flame keeps standing up: then turn it around instead
+  right *= 1.0 - 2.0 * uUpright * step(up.y, 0.0);
+  up = normalize(mix(up, vec3(0.0, 1.0, 0.0), uUpright));
   vec3 p = aPos.xyz + right * position.x * aShape.x + up * position.y * aShape.y;
   vec4 mvPosition = viewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mvPosition;
@@ -38,6 +41,9 @@ void main() {
   vUp = p.y;
   #include <fog_vertex>
 }`;
+
+/** Light on top of what is there. It covers nothing itself, so a mirror (`real.ts`) still shows the sky behind it. */
+export const GLEAM = { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor } as const;
 
 /** Each picture sets `col` (linear light) and `a`; `vUv` runs -0.5..0.5, `vCard` = strength, seed, age. */
 const LOOKS = {
@@ -143,8 +149,7 @@ export class Cards {
       transparent: true,
       depthWrite: false,
       // flames give light and also cover a little of what is behind them, so a stack of them does not burn out to white
-      blending: additive ? THREE.AdditiveBlending : flame ? THREE.CustomBlending : THREE.NormalBlending,
-      blendSrc: flame ? THREE.OneFactor : THREE.SrcAlphaFactor,
+      ...(additive ? GLEAM : flame ? { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor } : {}),
       fog: true,
     });
     if (flame) m.uniforms.uFlames = { value: pictures.flames };

@@ -10,6 +10,7 @@ import { spotOnly, useModel } from "./Kit";
 import { HW } from "./layout";
 import { COURSE, type Sim } from "./sim";
 import { useBeam, usePool } from "./Beam";
+import { UNMIRRORED } from "./real";
 
 type SimRef = React.RefObject<Sim>;
 const DECK = 1.3;
@@ -167,10 +168,10 @@ export function CanalGuards({ sim }: { sim: SimRef }) {
       <pointLight ref={point} color="#ffd27a" intensity={40} distance={9} decay={1.8} />
       <primitive object={beamA.mesh} />
       <primitive object={beamB.mesh} />
-      <mesh ref={disc} rotation-x={-Math.PI / 2} scale={COURSE.beam.radius * 2} material={poolA} renderOrder={2}>
+      <mesh ref={disc} rotation-x={-Math.PI / 2} scale={COURSE.beam.radius * 2} material={poolA} renderOrder={2} layers={UNMIRRORED}>
         <planeGeometry />
       </mesh>
-      <mesh ref={band} rotation-x={-Math.PI / 2} scale={[COURSE.halfWidth * 2, COURSE.band.half * 2, 1]} material={poolB} renderOrder={2}>
+      <mesh ref={band} rotation-x={-Math.PI / 2} scale={[COURSE.halfWidth * 2, COURSE.band.half * 2, 1]} material={poolB} renderOrder={2} layers={UNMIRRORED}>
         <planeGeometry />
       </mesh>
     </group>

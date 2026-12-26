@@ -1,103 +1,38 @@
 "use client";
 
-import { memo, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, Suspense, useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Canvas, useFrame, useThree, type CanvasProps } from "@react-three/fiber";
 import { useIsPresent } from "motion/react";
 import * as THREE from "three";
 import { DetailMaps } from "./DetailMaps";
-import { applyAir, type Air } from "./air";
-import { setCurtain, useCurtain, warmJobs } from "./curtain";
+import { applyAir } from "./air";
+import { setCurtain, useCurtain, warmAlso, warmJobs } from "./curtain";
+import { applyGrade, type Grade } from "./grade";
+import { Painter } from "./paint";
+import type { SceneId } from "./quality";
 import { TUNING } from "@/game/tuning";
 import { usePaused } from "@/lib/pause";
 import { letGo } from "@/lib/sound";
+import { useGameStore } from "@/store/useGameStore";
 
+export type { Grade };
 const G = TUNING.gfx;
 
-/** The film grade of a scene: contrast and saturation (as the CSS filter had them), plus split
- *  toning (warm highlights, cold shadows) for the burning street. */
-export interface Grade {
-  contrast: number;
-  saturate: number;
-  split?: number;
-  /** Seeing by moonlight: 0 to 1, how far colours fade to a cool grey where the picture is dark. What a lamp
-   *  or a searchlight falls on keeps its colour. */
-  night?: number;
-  /** Film toe: how far black is lifted (display space, per channel), so shadows read as dense film
-   *  rather than empty pixels, with a tint of their own (cool at night, warm by day). */
-  lift?: [number, number, number];
-  /** Low mist and light in the haze (see `air.ts`). */
-  air?: Air;
-}
-
-const BASE = THREE.ShaderChunk.tonemapping_pars_fragment;
-const HOOK = "vec3 CustomToneMapping( vec3 color ) { return color; }";
-const f = (v: number) => v.toFixed(3);
-
-/**
- * The grade runs inside the tone mapping of every material, so it costs a few instructions per
- * pixel and no extra pass. (As a CSS `filter` on the canvas it made the browser composite the whole
- * screen through an offscreen surface every frame.) Works in display space, like the CSS filter did.
- */
-function applyGrade({ contrast, saturate, split = 0, night = 0, lift = [0, 0, 0] }: Grade) {
-  THREE.ShaderChunk.tonemapping_pars_fragment = BASE.replace(
-    HOOK,
-    `vec3 CustomToneMapping( vec3 color ) {
-      color = ACESFilmicToneMapping( color );
-      vec3 c = pow( clamp( color, 0.0, 1.0 ), vec3( 1.0 / 2.2 ) );
-      float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
-      c = mix( vec3( l ), c, ${f(saturate)} );
-      ${night > 0 ? `c = mix( c, l * vec3( 0.82, 0.99, 1.24 ), ${f(night)} * ( 1.0 - smoothstep( 0.3, 0.7, l ) ) );` : ""}
-      c = ( c - 0.5 ) * ${f(contrast)} + 0.5;
-      c += ${f(split)} * mix( vec3( -0.03, 0.0, 0.06 ), vec3( 0.07, 0.025, -0.05 ), smoothstep( 0.08, 0.6, l ) );
-      vec3 toe = vec3( ${lift.map(f).join(", ")} );
-      c = toe + clamp( c, 0.0, 1.0 ) * ( 1.0 - toe );
-      return pow( c, vec3( 2.2 ) );
-    }`,
-  );
-}
-
-/**
- * Keeps the frame rate up: starts at a modest render resolution, raises it while frames keep coming
- * fast, and lowers it when they come too slowly. A resolution that proved too heavy twice is not tried again, so the
- * picture does not keep jumping between two sizes.
- */
-function AdaptiveQuality() {
-  const setDpr = useThree((s) => s.setDpr);
-  const q = useRef({ dpr: 0, max: 0, sum: 0, n: 0, warm: 0, good: 0, fails: new Map<number, number>() });
-
+/** Draws the scene, plain or with the extras for fast phones, at a resolution this phone can keep up with (`paint.ts`). */
+function Picture({ id, grade, by }: { id: SceneId; grade: Grade; by: RefObject<Painter | null> }) {
+  const { gl, setDpr } = useThree();
+  const extra = useGameStore((s) => s.settings.extra);
+  const hifi = useGameStore((s) => s.settings.hifi);
+  const [painter] = useState(() => new Painter(gl, id, grade, setDpr));
+  useEffect(() => painter.choose(extra, hifi), [painter, extra, hifi]);
   useEffect(() => {
-    const device = window.devicePixelRatio || 1;
-    q.current.max = Math.min(G.dprMax, device);
-    q.current.dpr = Math.min(G.dprStart, device);
-  }, []);
-
-  useFrame((_, dt) => {
-    const s = q.current;
-    if (dt > 0.25 || s.dpr === 0) return; // a background tab or a one-off stall says nothing
-    s.warm += dt;
-    if (s.warm < G.adaptWarmup) return;
-    s.sum += dt;
-    s.n++;
-    if (s.sum < G.adaptWindow) return;
-    const fps = s.n / s.sum;
-    s.sum = s.n = 0;
-    let next = s.dpr;
-    if (fps < G.fpsLow && s.dpr > G.dprMin) {
-      s.fails.set(s.dpr, (s.fails.get(s.dpr) ?? 0) + 1);
-      next = Math.max(G.dprMin, s.dpr - G.dprStep);
-      s.good = 0;
-    } else if (fps > G.fpsHigh && s.dpr < s.max) {
-      const up = Math.min(s.max, s.dpr + G.dprStep);
-      if (++s.good >= G.adaptRise && (s.fails.get(up) ?? 0) < 2) next = up;
-    } else s.good = 0;
-    if (next !== s.dpr) {
-      s.dpr = next;
-      s.good = 0;
-      s.warm = G.adaptWarmup - G.adaptCooldown;
-      setDpr(next);
-    }
-    if (process.env.NODE_ENV !== "production") Object.assign(window, { __quality: { dpr: s.dpr, fps: Math.round(fps) } });
-  });
+    const off = warmAlso(() => painter.warm());
+    by.current = painter;
+    if (process.env.NODE_ENV !== "production") Object.assign(window, { __painter: painter });
+    return () => (off(), painter.dispose());
+  }, [painter, by]);
+  // a priority above 0: from now on this draws the picture, not the library
+  useFrame(({ scene, camera }, dt) => painter.paint(scene, camera as THREE.PerspectiveCamera, dt), 1);
   return null;
 }
 
@@ -129,22 +64,15 @@ function Warmup({ onBuilt }: { onBuilt: () => void }) {
       .then(() => !gone && onBuilt());
     return () => ((gone = true), clearTimeout(late));
   }, [gl, scene, camera, onBuilt]);
-  // the first frames make the shadow maps, hand the pictures to the graphics chip and bake the reflections
-  const frames = useRef(0);
-  useFrame(() => {
-    if (++frames.current === BEHIND) setCurtain(true);
-  });
   return null;
 }
-/** Frames drawn before the curtain opens; the reflections are baked in the third (`mirror.ts`). */
-const BEHIND = 5;
 
 /**
  * The canvas of the 3D minigames: one place for resolution, antialiasing, shadows, the grade, the
- * adaptive resolution and the shader warm-up. Memoised: give it memoised children so that the HUD,
+ * extras for fast phones and the shader warm-up. Memoised: give it memoised children so that the HUD,
  * which updates ten times a second, never re-renders the scene.
  */
-export const GameCanvas = memo(function GameCanvas({ camera, grade, children }: { camera: CanvasProps["camera"]; grade: Grade; children: ReactNode }) {
+export const GameCanvas = memo(function GameCanvas({ id, camera, grade, children }: { id: SceneId; camera: CanvasProps["camera"]; grade: Grade; children: ReactNode }) {
   // the grade must be in place before the first shader compiles
   useState(() => (applyGrade(grade), applyAir(grade.air)));
   // a siren or an aircraft does not follow you to the map
@@ -159,8 +87,9 @@ export const GameCanvas = memo(function GameCanvas({ camera, grade, children }: 
   // a phone short of memory takes the picture away (often while another app is in front): build a new one behind
   // the curtain; the game itself is kept outside the canvas and goes on where it was
   const [life, setLife] = useState(0);
+  const painter = useRef<Painter>(null);
   useEffect(() => {
-    const lost = () => (setCurtain(false), setBuilt(false), setLife((n) => n + 1));
+    const lost = () => (painter.current?.lost(), setCurtain(false), setBuilt(false), setLife((n) => n + 1));
     document.addEventListener("webglcontextlost", lost, true);
     return () => (document.removeEventListener("webglcontextlost", lost, true), setCurtain(false));
   }, []);
@@ -180,9 +109,9 @@ export const GameCanvas = memo(function GameCanvas({ camera, grade, children }: 
         <Suspense fallback={null}>
           <DetailMaps />
           {children}
+          <Picture id={id} grade={grade} by={painter} />
           <Warmup onBuilt={onBuilt} />
         </Suspense>
-        <AdaptiveQuality />
       </Canvas>
       <Cloth />
     </>

@@ -6,6 +6,7 @@ import { useGameStore } from "@/store/useGameStore";
 import { stof } from "./library";
 import { glow, sway } from "./materials";
 import { MIRROR_GLSL, type useMirror } from "./mirror";
+import { real, REAL_GLSL } from "./real";
 import { BEND, NOISE, STOF } from "./surface";
 
 export interface StreetLook {
@@ -31,7 +32,7 @@ export function useWetStreet({ color, wall, rain = 0.5, scale = 1, mirror }: Str
     const m = new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0.02 });
     m.defines = { ...(hifi ? { HIFI: "" } : {}), ...(mirror ? { MIRROR: "" } : {}) };
     m.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, glow, stof, mirror, { uTimeS: sway.uTime, uWall: { value: wall ?? 1000 }, uLay: { value: new THREE.Vector2(rain, scale) } });
+      Object.assign(shader.uniforms, glow, stof, mirror, real, { uTimeS: sway.uTime, uWall: { value: wall ?? 1000 }, uLay: { value: new THREE.Vector2(rain, scale) } });
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", "#include <common>\nvarying vec3 vSPos;")
         .replace("#include <begin_vertex>", "#include <begin_vertex>\nvSPos = (modelMatrix * vec4(transformed, 1.0)).xyz;");
@@ -45,6 +46,7 @@ export function useWetStreet({ color, wall, rain = 0.5, scale = 1, mirror }: Str
           ${BEND}
           #ifdef MIRROR
             ${MIRROR_GLSL}
+            ${REAL_GLSL}
           #endif
           uniform vec3 uFire[4];
           uniform float uTimeS;
@@ -96,12 +98,25 @@ export function useWetStreet({ color, wall, rain = 0.5, scale = 1, mirror }: Str
             // standing water lies flat; the wet bricks around it tilt with their relief
             vec3 nw = normalize((vec4(normal, 0.0) * viewMatrix).xyz);
             nw = normalize(mix(nw, vec3(0.0, 1.0, 0.0) + (nw - vec3(0.0, 1.0, 0.0)) * 0.12, puddle));
+            #ifdef MIRROR
+              // whatever is really mirrored shows that it is water: the heat of the fires keeps it moving
+              nw.xz += (vec2(vnoise(vSPos.xz * 7.0 + uTimeS * 0.7), vnoise(vSPos.zx * 7.0 + 31.0 - uTimeS * 0.6)) - 0.5) * 0.012 * uRealOn.x;
+            #endif
             vec3 r = reflect(-v, nw);
             r.y = abs(r.y) + 0.01;
             r = normalize(r);
+            vec3 trust = vec3(0.0);
             #ifdef MIRROR
+              float clear = 0.55 + 0.45 * puddle;
               vec4 rows = mirrorAt(vSPos, r, mix(1.4, 0.18, puddle));
-              radiance = mix(radiance, rows.rgb, rows.a * (0.55 + 0.45 * puddle));
+              // on a fast phone also whatever moves there: the cyclist, the crowd, the flames (real.ts)
+              vec4 mirrored = realAt(vSPos, v, r, mix(0.35, 0.005, puddle), trust);
+              // a flame is far brighter than a screen can show: dimmed by the water it is still fire, not a dark yellow
+              mirrored.g = min(mirrored.g, mix(0.55 * mirrored.r, mirrored.r, clamp(mirrored.b / max(mirrored.r, 0.001), 0.0, 1.0)) + max(mirrored.g - mirrored.r, 0.0));
+              mirrored.rgb *= 1.0 + 2.2 * smoothstep(1.0, 4.0, mirrored.r);
+              vec3 whole = mix(radiance, radiance * (1.0 - mirrored.a) + mirrored.rgb, mix(0.15 + 0.35 * damp, 1.0, puddle));
+              whole *= 1.0 + 1.6 * puddle * max(1.0 - v.y * 1.6, 0.0);
+              radiance = mix(mix(radiance, rows.rgb, rows.a * clear), whole, trust.x);
             #endif
             // a fire is a standing column of light: aim at the height the reflected ray passes it
             float path = 0.0;
@@ -113,6 +128,7 @@ export function useWetStreet({ color, wall, rain = 0.5, scale = 1, mirror }: Str
               float s = max(dot(r, normalize(vec3(flat2.x, hit - vSPos.y, flat2.y))), 0.0);
               path += uFire[i].z * mix(pow(s, 26.0) * 0.13, pow(s, 260.0) * 1.3 + pow(s, 30.0) * 0.12, puddle) / (1.0 + away * 0.05);
             }
+            path *= 1.0 - 0.7 * trust.x * puddle; // the flames themselves are in it by then
             float fr = 0.12 + 0.88 * pow(1.0 - max(dot(v, nw), 0.0), 4.0);
             totalEmissiveRadiance += vec3(1.0, 0.42, 0.12) * path * fr * fl * 1.5;
           }`,

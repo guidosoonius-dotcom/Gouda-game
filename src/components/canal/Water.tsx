@@ -8,6 +8,7 @@ import { COURSE } from "./sim";
 import { BANK, HW, LAYOUT, QUAY, RIVER } from "./layout";
 import { sway } from "./materials";
 import { MIRROR_GLSL, rippleTexture, useMirror, type MirrorSpec } from "./mirror";
+import { real, REAL_GLSL, UNMIRRORED } from "./real";
 import { BANK_GLSL, openWater, useBank } from "./River";
 
 const MIRROR: MirrorSpec = { half: HW, depth: 2.8, from: RIVER, to: 20, height: 13, quay: QUAY, crossZ: COURSE.bridgeZ };
@@ -49,7 +50,7 @@ function useWater(moonAt: [number, number, number]) {
     const glints = { value: Array.from({ length: GLINTS }, () => new THREE.Vector4(0, 0, 0, 0)) };
     const m = new THREE.MeshStandardMaterial({ color: "#12262b", metalness: 0, roughness: 0.13 });
     m.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, mirror, surface, openWater, {
+      Object.assign(shader.uniforms, mirror, real, surface, openWater, {
         uBank: { value: bank },
         uTime: sway.uTime,
         uBoat: sway.uBoat,
@@ -79,6 +80,7 @@ function useWater(moonAt: [number, number, number]) {
           float wFoam;
           float wShade;
           ${MIRROR_GLSL}
+          ${REAL_GLSL}
           ${BANK_GLSL}`,
         )
         .replace(
@@ -154,25 +156,29 @@ function useWater(moonAt: [number, number, number]) {
               float stems = 0.6 + 0.4 * sin((vWater.x + wNormal.x * 1.6) * 17.0 + float(i));
               seen = mix(seen, vec3(0.012, 0.016, 0.012), k * stems * 0.85);
             }
+            // on a fast phone all of that is really mirrored, with the boat, the guards and their lamps (real.ts)
+            vec3 trust;
+            vec4 mirrored = realAt(vWater, v, r, 0.03, trust);
+            seen = mix(seen, sky * (1.0 - mirrored.a) + mirrored.rgb * 1.7 / (1.0 + dot(mirrored.rgb, vec3(0.3))), trust.x);
             float c = max(dot(v, wNormal), 0.0);
-            float fresnel = 0.09 + 0.91 * pow(1.0 - c, 4.0);
+            float fresnel = mix(0.09 + 0.91 * pow(1.0 - c, 4.0), 0.15 + 0.85 * pow(1.0 - c, 3.5), trust.x);
             vec3 light = seen * fresnel * 1.35;
             // every lamp near by, mirrored: the ripples break it into a path toward the viewer
             for (int i = 0; i < ${GLINTS}; i++) {
               vec3 d = uGlints[i].xyz - vWater;
               float dist = length(d);
               float s = max(dot(r, d / dist), 0.0);
-              light += vec3(1.0, 0.6, 0.25) * uGlints[i].w * fresnel * (pow(s, 380.0) * 5.0 + pow(s, 50.0) * 0.35) / (1.0 + dist * 0.05);
+              light += vec3(1.0, 0.6, 0.25) * uGlints[i].w * realFree(trust, dist) * fresnel * (pow(s, 380.0) * 5.0 + pow(s, 50.0) * 0.35) / (1.0 + dist * 0.05);
             }
             // the moon breaks into sparks on the crests, in a path that runs from it to the viewer
             vec3 rs = reflect(-v, wSpark);
             float moon = max(dot(normalize(vec3(rs.x, abs(rs.y) + 0.02, rs.z)), normalize(mix(uMoon, uLowMoon, river))), 0.0);
-            light += vec3(0.72, 0.85, 1.0) * (pow(moon, 1600.0) * 0.32 + pow(moon, 240.0) * 0.03 + pow(moon, 22.0) * 0.014) * (1.0 + river * uPath);
-            totalEmissiveRadiance += light * wShade + vec3(0.32, 0.4, 0.46) * wFoam * 0.5;
+            light += vec3(0.72, 0.85, 1.0) * (pow(moon, 1600.0) * 0.32 + pow(moon, 240.0) * 0.03 + pow(moon, 22.0) * 0.014) * (1.0 + river * uPath) * (1.0 - mirrored.a * trust.x);
+            totalEmissiveRadiance += light * mix(wShade, 1.0, trust.x) + vec3(0.32, 0.4, 0.46) * wFoam * 0.5;
             radiance = vec3(0.0);
             irradiance *= wShade;
             iblIrradiance *= wShade;
-            reflectedLight.directDiffuse *= wShade;
+            reflectedLight.directDiffuse *= wShade * (1.0 - 0.3 * trust.x);
             // the highlights above are drawn per ripple; three's own would add one big glare
             reflectedLight.directSpecular = vec3(0.0);
           }`,
@@ -205,6 +211,6 @@ export function Water({ moon }: { moon: [number, number, number] }) {
     });
   });
   return (
-    <mesh geometry={geometry} material={material} receiveShadow userData={{ noMirror: true }} />
+    <mesh geometry={geometry} material={material} receiveShadow userData={{ noMirror: true }} layers={UNMIRRORED} />
   );
 }

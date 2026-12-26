@@ -10,6 +10,7 @@ import { Cards } from "./cards";
 import { LENS, POST_A, POST_B } from "./CanalGuards";
 import { LANTERNS } from "./Water";
 import { CanalDucks } from "./CanalDucks";
+import { UNMIRRORED } from "./real";
 import { Things } from "./Things";
 
 type SimRef = React.RefObject<Sim>;
@@ -87,7 +88,7 @@ function Leaves({ sim }: { sim: SimRef }) {
     ref.current!.instanceMatrix.needsUpdate = true;
   });
   return (
-    <instancedMesh ref={ref} args={[undefined, undefined, LAYOUT.leaves.length]} frustumCulled={false} userData={{ noMirror: true }}>
+    <instancedMesh ref={ref} args={[undefined, undefined, LAYOUT.leaves.length]} frustumCulled={false} userData={{ noMirror: true }} layers={UNMIRRORED}>
       <primitive object={shape} attach="geometry" />
       <meshStandardMaterial roughness={0.7} side={THREE.DoubleSide} />
     </instancedMesh>
