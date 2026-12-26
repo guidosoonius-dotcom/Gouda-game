@@ -9,7 +9,7 @@ Kies "Speel thuis".
   filmpje; voorbijgangers, fietsers, boten en watervogels uit de eigen dronegame, aangekleed voor 1940–1945; een
   openingsshot per spel; De rit in lage winterzon; achter de Havensluis de Hollandse IJssel, met sluisdeuren die op
   een kier gaan en een boot die echt wegvaart (of, na een omweg, van opzij de rivier op komt); De rit eindigt op het erf van de molen, met een paard dat in een
-  lamoen loopt en echt stapt en draaft. Onder wielen, hoeven en voeten ligt schaduw, ook in de schaduw van een
+  lamoen loopt en echt stapt en draaft; geef je onderweg een zak weg, dan zie je wat ermee gebeurt. Onder wielen, hoeven en voeten ligt schaduw, ook in de schaduw van een
   huis; de soldaat bij de brug telt echt langs de zakken. Vluchtspoor eindigt bij een schuilkelder met een echte deur
   en trap, met een slotbeeld per afloop, en de man van het ingestorte huis is er nu ook te zien. Over de daken eindigt bij het
   dakraam van de drukkerij (drie tikken, en Hendrik kijkt op van de pers), erdoorheen, of in de steeg bij de achterdeur.
