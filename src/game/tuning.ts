@@ -221,6 +221,11 @@ export const TUNING = {
     /** Someone at the roadside steps up when the wagon is this close (m), and how the horse then comes to a stand (m/s²). */
     askAhead: 5,
     halt: 2.6,
+    /** A sack given away (`ride/gift.ts`): it falls in `fall` s to `beside` m from the middle of the wagon, `behind` m behind
+     *  the driver; the horse sets off after `wait` s. They come for it at `hurry` m/s, bend down in `bend` s, the man has
+     *  it on his shoulder in `lift` s, carries it at `carry` m/s and lays it in his cart in `lay` s. What is said about
+     *  the answer stays on the screen for `say` s. */
+    gift: { fall: 0.6, wait: 1.15, beside: 1.95, behind: -0.7, hurry: 1.9, bend: 0.45, lift: 0.7, carry: 1.2, lay: 0.6, say: 5 },
     /** After the finish the horse walks into the yard of the mill by itself (`ride/arrive.ts`), in one bend to
      *  `stop` (x, z): first `straight` m on, at the end `last` m straight at the doors, `turn` radians from the
      *  road. At `walk` m/s, braking over the last metres (`brake`, 1/s). The camera comes down in `down` s; the

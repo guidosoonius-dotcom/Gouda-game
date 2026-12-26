@@ -14,12 +14,24 @@ export interface RideHudState {
   ahead: "zand" | "keien" | "brug" | "post" | "molen";
   dist: number;
   creak: boolean;
+  /** Just answered somebody along the road, so many seconds ago. */
+  said: { who: number; gave: boolean; ago: number } | null;
 }
 
-export const RIDE_HUD_START: RideHudState = { onCart: TUNING.ride.sacks, paper: TUNING.ride.sacks, tilt: 0, fast: false, gait: "stil", ahead: "zand", dist: 0, creak: false };
+export const RIDE_HUD_START: RideHudState = { onCart: TUNING.ride.sacks, paper: TUNING.ride.sacks, tilt: 0, fast: false, gait: "stil", ahead: "zand", dist: 0, creak: false, said: null };
+
+/** What you see of them as you ride on, with a sack and without, and after how many seconds. */
+const SAID = [
+  { gave: [0.7, "‘Dank je. Vlug nu, voor iemand het ziet.’"], rode: [0.4, "Hij knikt, alsof hij het al wist. Het meisje kijkt je na."] },
+  { gave: [1.7, "Ze knielt en legt haar handen op de zak. Ze zegt niets."], rode: [0.4, "Ze laat de teugel los. Je kijkt niet om."] },
+] as const;
 
 function caption(h: RideHudState): string {
   if (Math.abs(h.tilt) > 0.6) return "De zakken schuiven! Houd in, dan zakt de lading terug.";
+  if (h.said) {
+    const [after, words] = SAID[h.said.who][h.said.gave ? "gave" : "rode"];
+    return h.said.ago < after ? "" : words;
+  }
   if (h.ahead === "post") return "Daar is de brug met de wachtpost. Houd op tijd in en sta stil voor de boom.";
   if (h.ahead === "molen") return "Rustig de stad in, naar de molen.";
   if (h.ahead === "brug" && h.fast) return "Een brug: stapvoets eroverheen.";

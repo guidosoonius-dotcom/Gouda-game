@@ -791,6 +791,10 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
 - **Ook de omweg in Nachtvaart is te zien** (`comeRound` in `canal/outro.ts`). Wie te vaak gezien werd, kreeg de tekst over Maries
   sloot terwijl het beeld in het zoeklicht bleef hangen. Nu wordt het zwart, en een uur later komt de boot van opzij de rivier op,
   door het maanlicht, voorbij de sluis die dicht blijft. Zo eindigt elke afloop van de vier 3D-spellen met beeld.
+- **Een zak weggeven is te zien** (`ride/gift.ts`, `Askers.tsx`). De belangrijkste keuze van De rit had geen beeld: de zak stond in
+  één tel op de handkar, en bij de vrouw lag hij buiten beeld terwijl zij met lege handen wegliep. Nu gaat hij over de zijplank,
+  laat een gat in de lading, neemt de man hem op zijn schouder mee naar zijn kar en knielt de vrouw erbij. Het paard wacht tot de
+  zak ligt. Wie doorrijdt, leest wat de achterblijvers doen; het spel oordeelt niet en het kost geen ster.
 - **Geen gat in de stoep.** Onder het wachthuisje en de zandzakken bij de slagboom lag één grote contactschaduw: het leek een
   zwarte kuil. Het hokje en de muur hebben nu elk hun eigen plek (`canal/contact.ts`).
 - **De drukkerij achter het glas is een plaatje** (Higgsfield, `assets/textures/bron/drukkerij.webp`; Hendrik is verzonnen). De shader

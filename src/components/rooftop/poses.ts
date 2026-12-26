@@ -1,16 +1,11 @@
 import * as THREE from "three";
 import type { Figure, Side } from "@/components/canal/Figure";
-import { before, sign } from "@/components/canal/poses";
+import { before, sign, wrist } from "@/components/canal/poses";
 
 /** Poses for the last pictures of Over de daken. Each starts from the rest pose (see `Figure.blend`). */
 const W = new THREE.Vector3();
 const POLE = new THREE.Vector3();
 const AXIS = new THREE.Vector3();
-
-/** Turns a hand over about the line of its forearm (radians). */
-function wrist(f: Figure, side: Side, angle: number) {
-  f.turn(`${side}Hand`, f.at(`${side}Hand`, AXIS).sub(f.at(`${side}ForeArm`, POLE)).normalize(), angle);
-}
 
 /**
  * On one knee beside the skylight, on tiles that rise `slope` metres per metre to their left: the upper knee down, the

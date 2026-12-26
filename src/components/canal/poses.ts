@@ -142,6 +142,11 @@ export function before(f: Figure, x: number, y: number, z: number, out = V) {
   return out.addScaledVector(f.dir(0, 0, 1, FACE), z).setY(HERE.y + y);
 }
 
+/** Turns a hand over about the line of its forearm (radians): after a reach the palm looks up. */
+export function wrist(f: Figure, side: Side, angle: number) {
+  f.turn(`${side}Hand`, f.at(`${side}Hand`, HERE).sub(f.at(`${side}ForeArm`, FACE)).normalize(), angle);
+}
+
 /** On their knees in the rubble, pulling it away with both hands in turn; `hard` 1: at work, 0: holding still. */
 export function dig(f: Figure, t: number, hard: number) {
   f.lift(-0.5);

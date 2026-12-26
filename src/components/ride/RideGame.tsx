@@ -74,6 +74,7 @@ function Loop({ sim, input, counting, running, oneButton, onHud, onEvent }: {
         else rideSfx.bang(e.strength, e.what === "boom");
         buzz(Math.round(30 + e.strength * 60));
       } else if (e.type === "fall") (sfx.settle(), sfx.reject(), buzz([40, 30, 40]));
+      else if (e.type === "gift") (sfx.settle(), buzz(30));
       else if (e.type === "creak") (rideSfx.creak(e.lean), (creak.current = 0.9));
       else if (e.type === "ask") onEvent("ask");
       else if (e.type === "control") onEvent("control");
@@ -94,6 +95,7 @@ function Loop({ sim, input, counting, running, oneButton, onHud, onEvent }: {
         ahead,
         dist: s.checked ? s.z - ROAD.millZ : toPost,
         creak: creak.current > 0,
+        said: s.answer && s.t < s.answer.t + TUNING.ride.gift.say ? { ...s.answer, ago: s.t - s.answer.t } : null,
       });
     }
   });
@@ -183,7 +185,7 @@ export function RideGame() {
 
   const answer = (give: boolean) => {
     resolveAsk(sim.current, give);
-    if (give) sfx.settle();
+    sfx.paper();
     running.current = true;
     setPhase("play");
   };

@@ -51,13 +51,22 @@ export type RideOutcome = "klopt" | "opgeschreven" | "ingehouden";
 export type AskerId = (typeof ROAD.askers)[number]["id"];
 
 export type RideEvent =
-  | { type: "fall" | "barrier" | "control" | "open" }
+  | { type: "fall" | "barrier" | "control" | "open" | "gift" }
   /** A jolt: what the wagon hit, and how hard (the added lean, about 0..0.8). */
   | { type: "knock"; what: "kuil" | "helling" | "boom"; strength: number }
   /** The ropes creak; `lean` is how far the load leans (creakAt..1). */
   | { type: "creak"; lean: number }
   | { type: "ask"; who: AskerId }
   | { type: "done"; outcome: RideOutcome };
+
+/** A sack given to whoever asked (`who`): seconds since it went over the side (below 0: the wagon still rolls), where it lay on the load and where it comes down. */
+export interface Gift {
+  who: number;
+  t: number;
+  from: { x: number; y: number; z: number };
+  x: number;
+  z: number;
+}
 
 export interface RideSim {
   status: "ready" | "play" | "ask" | "control" | "done";
@@ -74,8 +83,12 @@ export interface RideSim {
   paper: number;
   fallen: { x: number; z: number }[];
   given: number;
+  gifts: Gift[];
   asked: boolean[];
   asking: number;
+  /** The last answer, and when it was given; how long the horse still stands while a sack goes over the side. */
+  answer: { who: number; gave: boolean; t: number } | null;
+  wait: number;
   /** After the count: what the soldier kept, and the verdict. */
   checked: boolean;
   kept: number;
@@ -91,8 +104,8 @@ export interface RideSim {
 export function createRide(): RideSim {
   return {
     status: "ready", t: 0, x: 0, z: 0, v: 0, yaw: 0, tilt: 0,
-    onCart: T.sacks, paper: T.sacks, fallen: [], given: 0,
-    asked: ROAD.askers.map(() => false), asking: -1,
+    onCart: T.sacks, paper: T.sacks, fallen: [], given: 0, gifts: [],
+    asked: ROAD.askers.map(() => false), asking: -1, answer: null, wait: 0,
     checked: false, kept: 0, outcome: null,
     hit: ROAD.holes.map(() => false), rampHit: ROAD.ramps.map(() => false), nextCreak: 0,
     out: { t: 0, x: 0, z: ROAD.millZ, u: 0, front: 0, text: 0 },
@@ -124,10 +137,23 @@ export function rideDanger(s: RideSim): number {
   return Math.min(1, Math.max(lean * lean, post * 0.55));
 }
 
+/** The sack the driver can reach behind him, on either side: the top of the front row (see `RideCart.tsx`). */
+export const LOAD_TOP = { x: 0.42, y: 1.51, z: 0.2 };
+
 /** The player's answer to someone asking for a sack. */
 export function resolveAsk(s: RideSim, give: boolean) {
   if (s.status !== "ask") return;
-  if (give && s.onCart > 0) (s.onCart -= 1), (s.given += 1);
+  if (give && s.onCart > 0) {
+    s.onCart -= 1;
+    s.given += 1;
+    const side = Math.sign(ROAD.askers[s.asking].x);
+    // whoever answers at once: first the wagon has to stand
+    const stop = s.v / T.halt;
+    const z = s.z - (s.v * stop) / 2;
+    s.gifts.push({ who: s.asking, t: -stop, from: { x: s.x + side * LOAD_TOP.x, y: LOAD_TOP.y, z: z + LOAD_TOP.z }, x: s.x + side * T.gift.beside, z: z + T.gift.behind });
+    s.wait = T.gift.wait + stop;
+  }
+  s.answer = { who: s.asking, gave: give, t: s.t };
   s.asking = -1;
   s.status = "play";
 }
@@ -165,9 +191,19 @@ function halt(s: RideSim, dt: number) {
 
 export function stepRide(s: RideSim, input: RideInput, dt: number): RideEvent[] {
   const ev: RideEvent[] = [];
+  if (dt <= 0) return ev;
+  for (const g of s.gifts) {
+    if (g.t < T.gift.fall && g.t + dt >= T.gift.fall) ev.push({ type: "gift" });
+    g.t += dt;
+  }
   if (s.status === "ask") halt(s, dt);
-  if (s.status !== "play" || dt <= 0) return ev;
+  if (s.status !== "play") return ev;
   s.t += dt;
+  if (s.wait > 0) {
+    s.wait -= dt;
+    halt(s, dt);
+    return ev;
+  }
   const kind = surfaceAt(s.z);
 
   // The horse: slow to get going, slower still to stop.

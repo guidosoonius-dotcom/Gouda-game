@@ -12,7 +12,7 @@ import { sit } from "@/components/canal/poses";
 import { prefersStill } from "@/lib/still";
 import { wagonSound } from "@/lib/wagonSound";
 import { TUNING } from "@/game/tuning";
-import { surfaceAt, type RideSim } from "./sim";
+import { LOAD_TOP, ROAD, surfaceAt, type RideSim } from "./sim";
 import { lead } from "./arrive";
 import { Horse, type HorseState } from "./Horse";
 import { Reins } from "./reins";
@@ -25,7 +25,7 @@ const PALM = new THREE.Vector3(0, -0.02, 0.075);
 /** The load, 48 sacks: rows across the box, highest at the back, so from behind you see who holds the reins. */
 const ROWS = [5, 5, 4, 4, 3, 3];
 const BOX = { x: 0.42, back: -2.55, step: 0.47, floor: 1.0, layer: 0.255 };
-const SLOTS = (() => {
+export const SLOTS = (() => {
   const out: { at: THREE.Vector3; turn: THREE.Quaternion; tint: THREE.Color }[] = [];
   const r = rng(48);
   for (let layer = 0; layer < 5; layer++)
@@ -41,6 +41,11 @@ const SLOTS = (() => {
     });
   return out;
 })();
+/** The sack within reach behind the driver, on the side of each of the people who ask (the wagon looks the other way: +x is on its left). */
+export const GIVEN = ROAD.askers.map((a) => {
+  const row = SLOTS.filter((s) => Math.abs(s.at.z + LOAD_TOP.z) < 0.1 && Math.sign(s.at.x) !== Math.sign(a.x));
+  return SLOTS.indexOf(row[row.length - 1]);
+});
 const FALLEN_MAX = 24;
 /** What darkens the road under it: the box, and where each wheel stands. */
 const UNDER: Spot[] = [[0, -1.2, 2.6, 4.4, 0.62, 0.42], ...WHEELS.map((w): Spot => [w.x, w.z, 0.3, 0.85, 0.85])];
@@ -120,11 +125,11 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
     }
     const { m, q, e, one } = tmp;
     if (onCart.current) {
-      const n = Math.min(SLOTS.length, Math.round((s.onCart / TUNING.ride.sacks) * SLOTS.length));
+      const n = Math.min(SLOTS.length, Math.round((s.onCart / TUNING.ride.sacks) * SLOTS.length) + s.gifts.length);
       onCart.current.count = n;
-      for (let i = 0; i < n; i++) {
-        onCart.current.setMatrixAt(i, m.compose(SLOTS[i].at, SLOTS[i].turn, one));
-      }
+      for (let i = 0; i < n; i++) onCart.current.setMatrixAt(i, m.compose(SLOTS[i].at, SLOTS[i].turn, one));
+      // what was given away left a gap in the front row
+      for (const g of s.gifts) if (g.t > 0 && GIVEN[g.who] < n) onCart.current.setMatrixAt(GIVEN[g.who], m.makeScale(0, 0, 0));
       onCart.current.instanceMatrix.needsUpdate = true;
     }
     if (fallen.current) {
