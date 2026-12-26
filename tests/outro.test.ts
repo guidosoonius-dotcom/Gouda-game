@@ -1,5 +1,6 @@
+import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { GAP, lastView, outside, sail, sailed, sailing, shipped } from "@/components/canal/outro";
+import { GAP, lastView, MITRE, outside, sail, sailed, sailing, shipped, swing } from "@/components/canal/outro";
 import { COURSE, createSim, type Sim } from "@/components/canal/sim";
 import { TUNING } from "@/game/tuning";
 
@@ -9,17 +10,30 @@ function arrived(x: number, v: number, heading = 0, outcome: "stil" | "gezien" |
 }
 
 /** The gates: the shut one on the right, the open one on the left, as `build_sluisdeur.py` and `River.tsx` have them. */
-const LEAF = COURSE.halfWidth / Math.cos(0.3);
+const LEAF = COURSE.halfWidth / Math.cos(MITRE);
 function between(z: number, gate: number) {
   const d = COURSE.lockZ - z;
   if (d < 0 || d > 10) return [-Infinity, Infinity]; // in the canal the simulation keeps it off the quay; the river is wide
-  const turn = 0.3 + 0.78 * gate;
+  const turn = MITRE + swing(gate);
   const left = d < LEAF * Math.sin(turn) ? -COURSE.halfWidth + d / Math.tan(turn) : -COURSE.halfWidth;
-  const right = d < LEAF * Math.sin(0.3) ? COURSE.halfWidth - d / Math.tan(0.3) : COURSE.halfWidth;
+  const right = d < LEAF * Math.sin(MITRE) ? COURSE.halfWidth - d / Math.tan(MITRE) : COURSE.halfWidth;
   return [left, right];
 }
 
 describe("the way out of the lock", () => {
+  it("swings the left gate toward the river, where the boat and the lock keeper expect it", () => {
+    // the gate as it hangs in the scene: its heel post at the quay, its tip toward the river (-z)
+    const leaf = new THREE.Object3D();
+    leaf.position.x = -COURSE.halfWidth;
+    leaf.rotation.y = swing(1);
+    leaf.updateMatrixWorld();
+    const tip = leaf.localToWorld(new THREE.Vector3(LEAF * Math.cos(MITRE), 0, -LEAF * Math.sin(MITRE)));
+    expect(tip.z).toBeLessThan(-4);
+    expect(tip.x).toBeLessThan(GAP - 1);
+    // and the test below has it in the same place
+    expect(between(COURSE.lockZ + tip.z + 0.01, 1)[0]).toBeCloseTo(tip.x, 1);
+  });
+
   it.each([[-4.2, 3.5, -0.9], [-1.3, 1, 0], [0, 4.2, 0.4], [4.4, 3, 1.1], [4.4, 0.2, -1.1]])("takes a boat from x %d (%d m/s) through the gap without touching a gate", (x, v, heading) => {
     const s = arrived(x, v, heading);
     const log: string[] = [];

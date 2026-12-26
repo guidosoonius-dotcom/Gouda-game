@@ -13,6 +13,7 @@ import { useFigure } from "./Figure";
 import { useModel } from "./Kit";
 import { asset } from "@/lib/asset";
 import { BANK } from "./layout";
+import { MITRE, swing } from "./outro";
 import { crouch } from "./poses";
 import { COURSE, type Sim } from "./sim";
 
@@ -82,9 +83,6 @@ export function FarBank() {
   );
 }
 
-/** The gates stand at this angle when they are shut, and the left one swings this much further on a crack (radians). */
-const MITRE = 0.3;
-const AJAR = 0.78;
 const HEEL = -COURSE.halfWidth;
 /** Where the lock keeper has his hands on the beam, and where he stands behind it: metres from the heel post, metres back. */
 const GRIP = 1.75;
@@ -106,12 +104,12 @@ export function Lock({ sim }: { sim: React.RefObject<Sim> }) {
     const a = st.current;
     const open = s.out.gate;
     openWater.uGate.value = open;
-    left.rotation.y = -AJAR * open;
+    left.rotation.y = swing(open);
     // he crouches out of the light until the boat has come, then walks the beam round
     a.up += ((s.status === "done" && s.outcome !== "omweg" ? 1 : 0) - a.up) * (1 - Math.exp(-5 * Math.min(delta, 0.05)));
-    a.step += Math.abs(open - a.last) * AJAR * GRIP;
+    a.step += Math.abs(swing(open) - swing(a.last)) * GRIP;
     a.last = open;
-    const turn = MITRE + AJAR * open;
+    const turn = MITRE + swing(open);
     const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
     keeper.root.visible = s.z < COURSE.lockZ + 60;
     if (!keeper.root.visible) return;

@@ -7,6 +7,11 @@ import { bandSweep, beamSweep, COURSE, type Sim } from "./sim";
  */
 const T = TUNING.canal.outro;
 
+/** Shut, the gates stand at this angle, their point toward the river; on a crack the left one swings this much further that way (radians). */
+export const MITRE = 0.3;
+const AJAR = 0.78;
+/** The left gate about its heel post, as three.js turns it: its tip goes toward the river (-z). `open` runs from 0 to 1. */
+export const swing = (open: number) => AJAR * open;
 /** The middle of the gap between the open gate and the shut one, and how far the bow stays off a shut gate. */
 export const GAP = -1.32;
 const STOP = COURSE.lockZ + 2.9;

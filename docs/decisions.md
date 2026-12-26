@@ -750,6 +750,10 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
 - **Omlopen.** Wie in Vluchtspoor achter je aan loopt, gaat om het puin heen in plaats van erdoor (`around` in `bike/course.ts`,
   getest). In De rit blijven drie voorbijgangers staan voor de brug en voor de vrouw met de lege tas: bij een trage speler liepen
   ze anders door de leuning of door haar heen.
+- **De sluisdeur draaide de verkeerde kant op.** Eén minteken: het model zwaaide naar de stad, terwijl de boot, de sluiswachter en
+  de test uitgingen van een deur die naar de rivier opengaat. De boot voer er dus dwars doorheen. De hoek staat nu op één plek
+  (`swing` in `canal/outro.ts`) en de test hangt de deur op zoals het spel het doet. Les: een test die de vorm van een model
+  natekent, bewijst niets over het model zelf.
 - **Gemeten na deze ronde** (schaduwlaag inbegrepen; grens ongeveer 200 en 270k): vaart 96–170 draw calls en 152–252k driehoeken,
   bombardement 155 en 213k, De rit 68–93 en 143–181k (op het erf tot 193k), daken 112 en 153k. De modellen samen: 2860 KB.
 
