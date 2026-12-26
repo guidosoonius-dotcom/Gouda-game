@@ -57,7 +57,7 @@ class Model:
             x, y = x + (i % 2) * 256, y + ((i % 4) // 2) * 256
             self.mask = np.asarray(im.crop((x, y, x + 256, y + 256)).convert("L").resize((512, 512), Image.BILINEAR)).astype(np.float32) / 255
             im = im.crop(box(i))
-            if lod:
+            if lod in (1, 2):
                 # the lighter versions have a picture of 256 px of their own, four to a layer
                 u, v = (np.floor(self.uv.mean(0) * 2)).astype(int)
                 at = (u * 256, v * 256, u * 256 + 256, v * 256 + 256)
@@ -243,6 +243,8 @@ TORSO = {0, 1, 2, 3, 4, 6, 10}
 
 def grijs(m):
     m.dye(m.on(TORSO) * (m.mask < 0.5) * m.grey(), "#857c69", 0.8)
+    # it was so black that no fold could be seen from close by
+    m.dye(m.mask, "#565046", 0.8)
 
 
 def pak(m):
@@ -375,13 +377,14 @@ def moves():
     print(f"crowd.bin {os.path.getsize(file) / 1024:.0f} KB, {at} frames")
 
 
-# Children come close to the camera and keep the detailed version; the others are part of a crowd.
-CLOSE = {"meisje", "jongen"}
+# Children come close to the camera and keep the detailed version. In De rit two others are seen from close by: theirs
+# has fewer triangles in the coat (`NEAR` in unpack.mjs). The rest is part of a crowd.
+LOD = {"meisje": 0, "jongen": 0, "heer": "near", "baret": "near"}
 
 for name in sys.argv[3:] or [*PEOPLE, *THINGS, "moves"]:
     if name == "moves":
         moves()
     elif name in PEOPLE:
-        person(name, 0 if name in CLOSE else 1)
+        person(name, LOD.get(name, 1))
     else:
         thing(name, *THINGS[name])

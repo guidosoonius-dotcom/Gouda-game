@@ -66,12 +66,12 @@ for x in (-0.05, 0.05):
 # chain case
 b.box((0.035, 0.42, 0.1), (0.062, -0.38, 0.325), "Metal")
 b.cyl(0.095, 0.095, 0.036, (0.062, -0.2, 0.315), "Metal", segs=10, rot=(0, math.pi / 2, 0))
-# bars that sweep back to the grips, a bell, a hooded lamp
+# bars that sweep far back, as on every roadster: you sit upright and the grips come to you; a bell, a hooded lamp
 rod((0, 0.31, 0.98), (0, 0.3, 1.09), 0.024, "Lead")
 for x in (-1, 1):
-    rod((0, 0.3, 1.09), (x * 0.2, 0.41, 1.1), 0.02, "Lead")
-    rod((x * 0.2, 0.41, 1.1), (x * 0.25, 0.31, 1.07), 0.02, "Lead")
-    rod((x * 0.25, 0.33, 1.075), (x * 0.262, 0.2, 1.05), 0.032, "WoodDark")
+    rod((0, 0.3, 1.09), (x * 0.2, 0.37, 1.11), 0.02, "Lead")
+    rod((x * 0.2, 0.37, 1.11), (x * 0.262, 0.12, 1.1), 0.02, "Lead")
+    rod((x * 0.262, 0.14, 1.1), (x * 0.275, 0.0, 1.085), 0.032, "WoodDark")
 b.cyl(0.028, 0.02, 0.03, (0.1, 0.36, 1.12), "Lead", segs=7)
 b.cyl(0.045, 0.058, 0.09, (0, 0.47, 0.93), "Metal", segs=9, rot=(-math.pi / 2, 0, 0))
 b.box((0.12, 0.06, 0.012), (0, 0.54, 0.985), "Metal", rot=(-0.3, 0, 0))

@@ -3,6 +3,7 @@
 //   node assets/dronegame/unpack.mjs PATH_TO_DRONEGAME OUT
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { inflateRawSync } from "node:zlib";
+import { MeshoptSimplifier } from "meshoptimizer"; // comes along with @types/three
 const R = `${process.argv[2]}/src/`;
 const OUT = process.argv[3];
 mkdirSync(OUT, { recursive: true });
@@ -103,8 +104,23 @@ function glb(file, v, rest) {
   head.write("glTF"); head.writeUInt32LE(2, 4); head.writeUInt32LE(28 + js.length + bin.length, 8); a.writeUInt32LE(js.length, 0); a.write("JSON", 4); b.writeUInt32LE(bin.length, 0); b.write("BIN\0", 4);
   writeFileSync(file, Buffer.concat([head, a, js, b, bin]));
 }
+/** The detailed version with fewer triangles, for who comes close now and then: they go from the coat and the legs, face and hands stay as they are. */
+function lighter(v, triangles) {
+  const HEAD_AND_HANDS = [4, 5, 9, 13], lock = new Uint8Array(v.n), look = new Float32Array(v.n * 5);
+  for (let i = 0; i < v.n; i++) {
+    const [a, b, w] = v.bot.subarray(i * 4);
+    lock[i] = HEAD_AND_HANDS.includes(w > 127 ? a : b) ? 1 : 0;
+    look.set([...v.norm.subarray(i * 3, i * 3 + 3), ...v.uv.subarray(i * 2, i * 2 + 2)], i * 5);
+  }
+  const [ix] = MeshoptSimplifier.simplifyWithAttributes(Uint32Array.from(v.ix), v.pos, 3, look, 5, [0.4, 0.4, 0.4, 1, 1], lock, triangles * 3, 0.05);
+  const kept = [...new Set(ix)], to = new Map(kept.map((k, i) => [k, i])), n = kept.length;
+  const pick = (from, w) => { const out = new from.constructor(n * w); kept.forEach((k, i) => out.set(from.subarray(k * w, k * w + w), i * w)); return out; };
+  return { n, ix: Uint16Array.from(ix, (k) => to.get(k)), pos: pick(v.pos, 3), norm: pick(v.norm, 3), uv: pick(v.uv, 2), bot: pick(v.bot, 4) };
+}
 /** pack, picture, and the models taken from it */
 const THINGS = ["tjalk", "sloep", "zwaan", "eend", "eendin"];
+const NEAR = { grijs: 1600, wol: 1600 };
+await MeshoptSimplifier.ready;
 const PEOPLE = { "beeld/later/mensen": ["grijs", "jas", "kaasboer", "oma", "wol", "hijab", "meisje", "jongen"], "amstelveen/beeld/data/mensen": ["pak"] };
 for (const pack of ["beide", "goud", "pijpaarde"]) {
   const P = new Pack(`${R}beeld/later/spullen-${pack}.txt`);
@@ -120,7 +136,9 @@ for (const [pack, names] of Object.entries(PEOPLE)) {
   copyFileSync(`${R}${pack}.webp`, `${OUT}/${tag}.webp`);
   for (const w of P.kop.wie) w.lod.forEach(([laag, ...m], l) => {
     const v = P.vorm(m, true);
-    if (names.includes(w.naam)) glb(`${OUT}/${w.naam}_${l}@${tag}@${laag}.glb`, v, w.rust);
+    if (!names.includes(w.naam)) return;
+    glb(`${OUT}/${w.naam}_${l}@${tag}@${laag}.glb`, v, w.rust);
+    if (!l && NEAR[w.naam]) glb(`${OUT}/${w.naam}_near@${tag}@${laag}.glb`, lighter(v, NEAR[w.naam]), w.rust);
   });
   // the motions: per frame and per bone a rotation in the world, and the place of the hips
   const clips = P.kop.klips.map((k) => {

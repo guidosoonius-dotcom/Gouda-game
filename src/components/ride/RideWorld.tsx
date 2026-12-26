@@ -16,7 +16,7 @@ import { BRIDGE, DITCHES, HW, preloadLand, TOWN, WALK } from "./land";
 import { Ground, usePlanks } from "./RideGround";
 
 const GABLES: ModelName[] = ["gevel_trap", "gevel_klok", "gevel_tuit"];
-preload([...GABLES, "boom_kaal", "knotwilg", "boerderij", "wachtpost", "molen", "zak", "wagen", "lamoen", "wiel", "paard", "handkar", "lantaarn", "koerier", "soldaat", "moves", "slagboom", "schilderhuis", "zandzakken", "prikkeldraad", "zijspan", "aanplakbord", "baret", "hoofddoek", "meisje", "winterjas", "oma", "schipper", "fiets", "tjalk"]);
+preload([...GABLES, "boom_kaal", "knotwilg", "boerderij", "wachtpost", "molen", "zak", "wagen", "lamoen", "wiel", "paard", "handkar", "lantaarn", "koerier", "soldaat", "moves", "slagboom", "schilderhuis", "zandzakken", "prikkeldraad", "zijspan", "aanplakbord", "heer", "baret", "hoofddoek", "meisje", "winterjas", "oma", "schipper", "fiets", "tjalk"]);
 preloadMoves();
 preloadLand();
 

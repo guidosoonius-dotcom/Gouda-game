@@ -47,7 +47,7 @@ const QUEUE: { who: CrowdName; z: number; turn: number }[] = [
   { who: "oma", z: -224.2, turn: 0.2 },
   { who: "hoofddoek", z: -225.3, turn: -0.15 },
   { who: "winterjas", z: -226.5, turn: 0.35 },
-  { who: "baret", z: -227.6, turn: 0 },
+  { who: "schipper", z: -227.6, turn: 0 },
 ];
 const SEEN = { ahead: 48, behind: 13 };
 
@@ -55,10 +55,11 @@ const HAND = new THREE.Vector3();
 const POLE = new THREE.Vector3();
 const AXIS = new THREE.Vector3();
 
-/** Walking next to a bicycle: one hand on the bars, the other on the saddle. */
+/** Walking next to a bicycle: one hand on the near grip, the other at their side. */
 function lead(fig: Figure, bike: THREE.Object3D) {
   bike.updateWorldMatrix(true, false);
-  fig.reach("Arm", "Right", bike.localToWorld(HAND.set(-0.24, 1.08, -0.33)), fig.dir(-0.6, -1, -0.4, POLE));
+  fig.reach("Arm", "Right", bike.localToWorld(HAND.set(-0.27, 1.145, 0.04)), fig.dir(-0.6, -1, -0.4, POLE));
+  fig.turn("RightHand", fig.dir(1, 0, 0, POLE), 0.95);
   fig.reach("Arm", "Left", fig.at("LeftArm", HAND).addScaledVector(fig.dir(0.2, -1, 0.12, POLE), 0.62), fig.dir(0.5, 0, -1, POLE));
 }
 
@@ -138,7 +139,7 @@ function Walker({ sim, p, i }: { sim: SimRef; p: Passer; i: number }) {
       <primitive object={fig.root} />
       {/* models point toward -Z, people walk toward +Z */}
       {p.with === "bicycle" && (
-        <group position={[-0.5, 0, 0.12]} rotation-y={Math.PI}>
+        <group position={[-0.5, 0, 0.34]} rotation-y={Math.PI}>
           <Bicycle into={prop} />
         </group>
       )}

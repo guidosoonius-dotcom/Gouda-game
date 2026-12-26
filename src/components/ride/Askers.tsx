@@ -184,9 +184,9 @@ export function Askers({ sim }: { sim: SimRef }) {
   const [man, woman] = takers;
   return (
     <>
-      <Asker sim={sim} index={0} name="baret" me={man} />
+      <Asker sim={sim} index={0} name="heer" me={man} />
       <Asker sim={sim} index={0} name="meisje" me={girl} leader={man} dx={-0.75} dz={0.5} />
-      <Asker sim={sim} index={1} name="hoofddoek" me={woman} />
+      <Asker sim={sim} index={1} name="baret" me={woman} />
       <primitive object={cart} position={[CART.x, 0, CART.z]} rotation-y={CART.yaw} />
       <Sacks sim={sim} takers={takers} />
     </>

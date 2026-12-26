@@ -8,8 +8,10 @@ import { sit } from "./poses";
 /** Where a rider touches the bicycle (`fiets.glb`), in the bicycle's own frame (it points toward -Z). */
 const SADDLE = new THREE.Vector3(0, 1.05, 0.46);
 const CRANK = { y: 0.31, z: 0.2, r: 0.165, x: 0.11 };
-/** The wrist: a palm's length behind the grip (which is at y 1.08, z -0.33) and just above it. */
-const GRIP = { x: 0.25, y: 1.135, z: -0.25 };
+/** The wrist: a palm's length behind the grip (which is at y 1.09, z -0.07) and above it. */
+const GRIP = { x: 0.3, y: 1.185, z: 0.02 };
+/** The bar beside the stem, for who holds the bicycle from the front. */
+const BAR = { x: 0.14, y: 1.115, z: -0.34 };
 /** The left foot and the right one. The rider looks toward -Z, so the left side of the bicycle is at -X. */
 const FEET: [THREE.Vector3, THREE.Vector3] = [new THREE.Vector3(), new THREE.Vector3()];
 const SEAT = new THREE.Vector3();
@@ -49,8 +51,8 @@ export function cycle(fig: Figure, frame: THREE.Object3D, turn: number, lean = 0
 
 /** Where somebody who stands before the bicycle at `b` holds its handlebars; `side`: 1 for their left hand, -1 for the right. */
 export function barAt(b: { x: number; z: number; yaw: number }, side: number, out: THREE.Vector3) {
-  const [x, z, c, s] = [side * 0.14, GRIP.z - 0.09, Math.cos(b.yaw), Math.sin(b.yaw)];
-  return out.set(b.x + x * c + z * s, GRIP.y - 0.02, b.z - x * s + z * c);
+  const [x, z, c, s] = [side * BAR.x, BAR.z, Math.cos(b.yaw), Math.sin(b.yaw)];
+  return out.set(b.x + x * c + z * s, BAR.y, b.z - x * s + z * c);
 }
 
 /** Someone on the luggage carrier behind the rider: upright, knees apart, hands on the saddle or around the rider. */

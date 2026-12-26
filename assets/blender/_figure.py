@@ -21,6 +21,7 @@ import sys
 import bpy  # noqa: I001
 
 import bmesh  # noqa: E402
+import numpy as np  # noqa: E402
 from mathutils import Quaternion, Vector  # noqa: E402
 from mathutils.bvhtree import BVHTree  # noqa: E402
 
@@ -196,8 +197,76 @@ def hollow(bm, high, rim=0.07):
     bmesh.ops.delete(bm, geom=list(inside), context="FACES")
 
 
+def mend(mesh, most=9, wide=0.045):
+    """Closes the small holes that are left behind an ear or in a seam: the inside of a figure is dark in the game, so each
+    of them was a black spot. A hole has at most `most` edges and is at most `wide` of the height across; the openings of
+    clothes are bigger. A patch takes one spot of the texture, that of the middle one of its neighbours: spread out over
+    several pieces of the texture it would show all that lies between them."""
+    bm = bmesh.new()
+    bm.from_mesh(mesh.data)
+    uv = bm.loops.layers.uv.active
+    zs = [v.co.z for v in bm.verts]
+    high = max(zs) - min(zs)
+    tree = mesh.data.materials[0].node_tree
+    image = next(link.from_node.image for link in tree.links if link.to_socket.name == "Base Color" and link.from_node.type == "TEX_IMAGE")
+    (w, h), depth = image.size, image.channels
+    pixels = np.empty(w * h * depth, dtype=np.float32)
+    image.pixels.foreach_get(pixels)
+
+    def shade(at):
+        i = (int(at.y % 1 * h) % h * w + int(at.x % 1 * w) % w) * depth
+        return float(pixels[i:i + 3].sum())
+
+    rim = {}
+    for e in bm.edges:
+        if e.is_boundary:
+            for v in e.verts:
+                rim.setdefault(v, []).append(e)
+    seen, count = set(), 0
+    for start in list(rim):
+        if start in seen:
+            continue
+        ring, edges, todo = {start}, set(), [start]
+        while todo:
+            for e in rim[todo.pop()]:
+                edges.add(e)
+                for v in e.verts:
+                    if v not in ring:
+                        ring.add(v)
+                        todo.append(v)
+        seen |= ring
+        size = max(max(v.co[k] for v in ring) - min(v.co[k] for v in ring) for k in range(3))
+        if any(len(rim[v]) != 2 for v in ring) or len(edges) > most or size > wide * high:
+            continue
+        # the spots of the texture beside the hole, a little way into each neighbour
+        beside = []
+        for e in edges:
+            f = e.link_faces[0]
+            mid = sum((loop[uv].uv for loop in f.loops), Vector((0, 0))) / len(f.loops)
+            beside.append(mid)
+        beside.sort(key=shade)
+        spot = beside[len(beside) // 2].copy()
+        side = {e: next(loop.vert for loop in e.link_faces[0].loops if loop.edge == e) for e in edges}
+        like = next(iter(edges)).link_faces[0].material_index
+        faces = bmesh.ops.holes_fill(bm, edges=list(edges), sides=most)["faces"]
+        for f in faces:
+            # it has to run the other way along an edge than the face it meets there
+            e = next(e for e in f.edges if e in side)
+            if next(loop.vert for loop in f.loops if loop.edge == e) == side[e]:
+                f.normal_flip()
+        for f in bmesh.ops.triangulate(bm, faces=faces)["faces"] if faces else []:
+            f.smooth, f.material_index = True, like
+            for loop in f.loops:
+                loop[uv].uv = spot
+            count += 1
+    bm.to_mesh(mesh.data)
+    bm.free()
+    mesh.data.update()
+    print(f"MEND {count} triangles", file=sys.stderr)
+
+
 def simplify(mesh, target):
-    """Welds the split vertices, empties the clothes and decimates to about `target` triangles."""
+    """Welds the split vertices, empties the clothes, decimates to about `target` triangles and closes the small holes."""
     bm = bmesh.new()
     bm.from_mesh(mesh.data)
     zs = [v.co.z for v in bm.verts]
@@ -214,6 +283,7 @@ def simplify(mesh, target):
         while mesh.modifiers[0].name != "Decimate":
             bpy.ops.object.modifier_move_up(modifier="Decimate")
         bpy.ops.object.modifier_apply(modifier="Decimate")
+    mend(mesh)
     for p in mesh.data.polygons:
         p.use_smooth = True
     for m in mesh.data.materials:

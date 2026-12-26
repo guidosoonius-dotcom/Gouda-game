@@ -5,6 +5,7 @@
 // named nodes keep their pivots (oars, legs, heads); `flatten.ts` works them back into the vertices.
 // A model with a skeleton or motion clips keeps its positions (they belong to the bind pose); there the
 // weights, joints, colours and the turns of the bones get smaller, and a bone that never moves keeps one turn.
+// Corners that are the same in everything are kept once.
 //   node scripts/slim-glb.cjs [--still] FILE...   (--still drops motion clips the game does not play; a file that has been done before is left alone)
 const fs = require("node:fs");
 
@@ -197,10 +198,49 @@ function slim(file, still = false) {
   write(file, json, pack);
   return true;
 }
-module.exports = { slim };
+/** Corners that are the same in everything (place, normal, colour) are kept once: a model from a kit has a set of its own for every triangle. */
+function weld(file) {
+  const { json, bin } = read(file);
+  if (json.skins?.length || json.animations?.length || (json.images ?? []).length) return false;
+  const pack = packer(), done = new Map();
+  let gone = 0;
+  for (const p of (json.meshes ?? []).flatMap((m) => m.primitives)) {
+    if (p.indices === undefined) return false;
+    const key = JSON.stringify(p.attributes);
+    if (!done.has(key)) {
+      const parts = Object.entries(p.attributes).map(([name, i]) => {
+        const { bufferView, byteOffset, ...rest } = json.accessors[i], v = json.bufferViews[bufferView], one = WIDE[rest.type] * BYTES[rest.componentType];
+        return { name, rest, one, at: (v.byteOffset ?? 0) + (byteOffset ?? 0), step: v.byteStride ?? one };
+      });
+      const first = new Map(), kept = [], to = [];
+      for (let k = 0; k < parts[0].rest.count; k++) {
+        const same = parts.map((a) => bin.toString("latin1", a.at + k * a.step, a.at + k * a.step + a.one)).join("|");
+        if (!first.has(same)) first.set(same, kept.push(k) - 1);
+        to.push(first.get(same));
+      }
+      gone += to.length - kept.length;
+      const attributes = {};
+      for (const a of parts) {
+        const stride = Math.ceil(a.one / 4) * 4, out = Buffer.alloc(kept.length * stride);
+        kept.forEach((k, i) => bin.copy(out, i * stride, a.at + k * a.step, a.at + k * a.step + a.one));
+        attributes[a.name] = pack.add(out, { ...a.rest, count: kept.length }, 34962, stride);
+      }
+      done.set(key, { attributes, to, wide: kept.length > 65535 });
+    }
+    const { attributes, to, wide } = done.get(key), ix = numbers(json, bin, p.indices), out = Buffer.alloc(ix.length * (wide ? 4 : 2));
+    ix.forEach((v, i) => (wide ? out.writeUInt32LE(to[v], i * 4) : out.writeUInt16LE(to[v], i * 2)));
+    p.attributes = attributes;
+    p.indices = pack.add(out, { componentType: wide ? 5125 : U16, count: ix.length, type: "SCALAR" }, 34963);
+  }
+  // a handful of corners is not worth a new file: every phone would have to fetch it again
+  const smaller = gone > 0 && pack.size() < bin.length * 0.95;
+  if (smaller) write(file, json, pack);
+  return smaller;
+}
+module.exports = { slim: (file, still) => [slim(file, still), weld(file)].some(Boolean) };
 
 if (require.main === module)
   for (const file of process.argv.slice(2).filter((a) => a !== "--still")) {
     const before = fs.statSync(file).size;
-    if (slim(file, process.argv.includes("--still"))) console.log(file, `${(before / 1024).toFixed(0)} -> ${(fs.statSync(file).size / 1024).toFixed(0)} KB`);
+    if (module.exports.slim(file, process.argv.includes("--still"))) console.log(file, `${(before / 1024).toFixed(0)} -> ${(fs.statSync(file).size / 1024).toFixed(0)} KB`);
   }

@@ -581,7 +581,8 @@ omgevingsschaduw en een echte spiegel in, en die botsen met regel 4 (geen extra 
   1940–1945: donkere wol, kousen, leren schoenen, geteerde romp. De fietsers rijden op onze eigen opoefiets: de
   fiets van de dronegame is een Polyfork-model en veel te modern.
 - **Kleiner zonder decoder** (`scripts/slim-glb.cjs`): posities in 16 bits, normalen in 8 bits. De kit ging van
-  2964 naar 2834 KB terwijl er zeventien modellen bij kwamen.
+  2964 naar 2834 KB terwijl er zeventien modellen bij kwamen. Later ook: hoekpunten die in alles gelijk zijn, staan er nog maar één
+  keer in (`weld`). Dat scheelde 176 KB, vooral bij de Polyfork-modellen, en elk model bleef tot op de driehoek gelijk.
 - **Eén openingsshot per spel** (`canal/crane.ts`): de camera staat laag of ver weg terwijl je de uitleg leest en
   zwaait daarna naar het speelbeeld. Klok en gevaar wachten tot je iets kunt zien of zelf begint (`wakeUp`).
   Onder ‘minder beweging’ is er geen zwaai.
@@ -811,6 +812,19 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
   geen teugel vast, en de man laat zijn handkar staan. Wat de soldaat houdt, verdwijnt niet meer in één beeld van de wagen maar
   zak voor zak, terwijl de stapel bij zijn hokje groeit. De voerman kijkt mee (`whom`): naar wie iets vraagt, naar de zak die
   over de zijplank gaat en over zijn schouder naar de soldaat.
+- **Wie dichtbij komt, heeft een gezicht.** De vrouw langs de weg was gemaakt voor een menigte: 680 driehoeken en een plaatje van
+  256 beeldpunten, haar gezicht was van dichtbij een vlek. En ‘de man’ met de handkar was het model van een vrouw met een baret.
+  Nu komen zij en de man uit de gedetailleerde versie van de dronegame (`LOD` in `assets/dronegame/dress.py`), met een derde minder
+  driehoeken in jas en benen; hoofd en handen bleven zoals ze waren (`lighter` in `unpack.mjs`). De man heeft een grijze wollen jas,
+  de vrouw is de vrouw met de baret. Haar hoofddoek leek van dichtbij te veel op een sluier van nu. De handkar kreeg spaakwielen in
+  plaats van grijze schijven. In de rij voor de winkel staat nu iemand anders dan de vrouw die je net sprak.
+- **De voerman heeft armen.** Van achteren zag je alleen een romp: zijn armen staken gestrekt vooruit. Nu houdt hij de teugels voor
+  zijn buik, met gebogen ellebogen. En achter zijn oren zaten twee gaatjes in het model; sinds de binnenkant van een figuur donker
+  is, waren dat zwarte ruitjes. `mend` in `assets/blender/_figure.py` maakt zulke gaatjes dicht bij alle vier onze eigen figuren
+  (48 driehoeken samen, de rest van de modellen bleef gelijk). Het koper op het tuig is nu zo groot als een gesp en glimt.
+- **Een opoefiets heeft een stuur dat naar je toe komt.** Gemeten: niemand op de fiets kon bij de handvatten, ook de koerier niet.
+  Ze zaten 20 cm te ver weg, dus alle armen stonden strak en de handen van de voorbijgangers hingen boven het stuur. Het stuur
+  buigt nu ver naar achteren, zoals bij elke fiets waarop je rechtop zit (`build_fiets.py`, `GRIP` in `canal/cycling.ts`).
 - **Een zak gaat om je hoofd heen.** Van dichtbij viel op dat de man de zak recht omhoog tilde, dwars door zijn hoofd (gemeten: bijna
   het hele hoofd zat er even in). Nu zwaait hij hem langs zijn rechterkant omhoog, met beide handen eronder en zijn hoofd opzij
   (`held` in `ride/gift.ts`, `GRIPS` in `Askers.tsx`), en legt hij hem met beide handen in de kar. Wie om moet draaien, doet dat
@@ -829,8 +843,8 @@ Losse foto's van het spel waren goed, maar bij het opnemen van een doorlopend fi
 - **De binnenkant van een jas ligt in het donker.** Bij elke plooi scheen het verlichte binnenste er als een stippellijntje doorheen
   (`rimmed` in `canal/Figure.ts`).
 - **Gemeten na deze ronde** (schaduwlaag inbegrepen; grens ongeveer 200 en 270k): vaart 96–173 draw calls en 152–253k driehoeken,
-  bombardement 143–190 en 182–235k (de slotbeelden 92–99 en 110–124k), De rit 64–94 en 138–211k (het meest van dichtbij, bij de
-  vrouw), daken 120 en 156k (de slotbeelden 65–77 en 89–117k). De modellen samen: 2906 KB.
+  bombardement 143–195 en 182–253k (de slotbeelden 92–99 en 110–124k), De rit 64–94 en 138–211k (het meest van dichtbij, bij de
+  vrouw), daken 120 en 156k (de slotbeelden 65–77 en 89–117k). De modellen samen: 2821 KB.
 
 ## Open vragen
 - Sloeg de Sint-Jan in oktober 1944 ’s avonds ook echt? Twee klokken hingen er nog, van het uurwerk weten we het niet.

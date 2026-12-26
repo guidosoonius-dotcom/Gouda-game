@@ -21,7 +21,7 @@ import { Breath, Splash } from "./RideFx";
 import { Wheels, WHEELS } from "./Wheels";
 
 /** The driver on the seat across the front of the box, feet on the board before it (`build_lamoen.py`): hips, ankles, wrists. */
-const SEAT = { hip: [1.97, 0.19], foot: [0.17, 1.533, 0.817], hand: [0.14, 2.14, 0.62] } as const;
+const SEAT = { hip: [1.97, 0.19], foot: [0.17, 1.533, 0.817], hand: [0.16, 2.15, 0.49] } as const;
 const PALM = new THREE.Vector3(0, -0.02, 0.075);
 const UP = new THREE.Vector3(0, 1, 0);
 /** The load, 48 sacks: rows across the box, highest at the back, so from behind you see who holds the reins. */
@@ -174,9 +174,9 @@ export function RideCart({ sim }: { sim: React.RefObject<RideSim> }) {
     fig.turn("Head", UP, eye.round * 0.6);
     fig.turn("Head", fig.dir(Math.cos(eye.round), 0, -Math.sin(eye.round), seat.pole), eye.down);
     ([[1, "Left"], [-1, "Right"]] as const).forEach(([out, side], i) => {
-      const give = (s.v / TUNING.ride.trot) * 0.05 + rattle * 0.8 - held * 0.15;
-      const hand = seat.hand.set(out * SEAT.hand[0], SEAT.hand[1] + bedY + held * 0.05, SEAT.hand[2] + give);
-      fig.reach("Arm", side, g.localToWorld(seat.at.copy(hand)), fig.dir(out, -1, -0.2, seat.pole));
+      const give = (s.v / TUNING.ride.trot) * 0.05 + rattle * 0.8 - held * 0.11;
+      const hand = seat.hand.set(out * SEAT.hand[0], SEAT.hand[1] + bedY + held * 0.07, SEAT.hand[2] + give);
+      fig.reach("Arm", side, g.localToWorld(seat.at.copy(hand)), fig.dir(out * 0.65, -1, -0.3, seat.pole));
       fig.turn(`${side}Hand`, fig.dir(1, 0, 0, seat.pole), 0.35);
       // through the palm, a hand's breadth past the wrist
       if (horse.current) reins.lay(i as 0 | 1, g.worldToLocal(horse.current.end(out, seat.at)), hand.add(PALM), 0.09 - held * 0.06);
