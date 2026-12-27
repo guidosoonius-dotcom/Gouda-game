@@ -29,7 +29,7 @@ describe("clickable sources (feedback point 3)", () => {
   });
 
   it("counts a source only when somebody has read it, and texts that lean on one another once", () => {
-    expect([...voicesOf(["diegoude.sintjan", "sintjan"])]).toEqual(["van den berg"]); // the church's own site was not opened
+    expect([...voicesOf(["nos.voetbalstop", "knvb"])]).toEqual(["NOS"]); // the football association's leaflet was not opened
     expect([...voicesOf(["boek.vandam"])]).toEqual([]); // the catalogue
     expect([...voicesOf(["vandam.inkijk", "boek.vandam"])]).toEqual(["van dam"]); // the pages that are online
     expect([...voicesOf(["anderetijden", "nos.brood"])]).toEqual(["andere tijden"]); // the one names the other as its source

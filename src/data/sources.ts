@@ -217,15 +217,21 @@ export const FACTS = {
   },
   "stadhuis.refuse": {
     claim: "1940. Gouda is bezet. Burgemeester K.F.O. James weigert met de Duitsers mee te werken.",
-    source: "Canon van Gouda, ‘Tweede Wereldoorlog’ (hij ‘weigert alle medewerking’); Die Goude, ‘Gouda 1901–1965, Kroniek van Gouda’ (1940)",
-    refs: ["canon.gouda", "diegoude.kroniek"],
+    source: "Canon van Gouda, ‘Tweede Wereldoorlog’ (hij ‘weigert alle medewerking’); Die Goude, ‘Gouda 1901–1965, Kroniek van Gouda’ (1940); A. Dubois, ‘De muren spreken’ (1946), p. 15 (gesprek met James)",
+    refs: ["canon.gouda", "diegoude.kroniek", "boek.dubois"],
     verified: true,
   },
   "stadhuis.ypenburg": {
-    claim: "De bezetter wil arbeiders uit Gouda om vliegveld Ypenburg te herstellen. James beroept zich op het Landoorlogreglement.",
+    claim: "De bezetter wil arbeiders uit Gouda voor werk aan een vliegveld. James weigert ze te leveren.",
+    source: "Die Goude, ‘Gouda 1901–1965, Kroniek van Gouda’ (1940); A. Dubois, ‘De muren spreken’ (1946), p. 15 (gesprek met James)",
+    refs: ["diegoude.kroniek", "boek.dubois"],
+    verified: true,
+  },
+  "stadhuis.landoorlog": {
+    claim: "Het ging om vliegveld Ypenburg. James beriep zich op het Landoorlogreglement.",
     source: "Die Goude, ‘Gouda 1901–1965, Kroniek van Gouda’ (1940); L. de Jong, Het Koninkrijk der Nederlanden in de Tweede Wereldoorlog, deel 4",
     refs: ["diegoude.kroniek", "boek.dejong4"],
-    todo: "dit lazen we tot nu toe in één bron; De Jong nog nalezen",
+    todo: "de naam van het vliegveld en het beroep op het Landoorlogreglement lazen we tot nu toe in één bron; De Jong nog nalezen",
     verified: false,
   },
   "stadhuis.paratrooper": {
@@ -237,8 +243,8 @@ export const FACTS = {
   },
   "stadhuis.arrest": {
     claim: "Op 7 juni 1940 werd burgemeester James gearresteerd, omdat hij een Duitse militair had beledigd. Hij kreeg een jaar gevangenisstraf en zat die uit in Scheveningen, in het ‘Oranjehotel’. Na zijn vrijlating in juni 1941 dook hij onder.",
-    source: "Digitaal Namenregister Oranjehotel (K.F.O. James); J.E.J. Geselschap, ‘Negenentwintig burgemeesters en hun portretten’ (1963); Canon van Gouda, ‘Tweede Wereldoorlog’; Die Goude, ‘Bekende Gouwenaars’ (over zijn onderduiktijd)",
-    refs: ["oranjehotel", "diegoude.burgemeesters", "canon.gouda", "diegoude.bekend"],
+    source: "Digitaal Namenregister Oranjehotel (K.F.O. James); A. Dubois, ‘De muren spreken’ (1946), p. 15–25 (gesprek met James); J.E.J. Geselschap, ‘Negenentwintig burgemeesters en hun portretten’ (1963); Canon van Gouda, ‘Tweede Wereldoorlog’; Die Goude, ‘Bekende Gouwenaars’ (over zijn onderduiktijd)",
+    refs: ["oranjehotel", "boek.dubois", "diegoude.burgemeesters", "canon.gouda", "diegoude.bekend"],
     verified: true,
   },
   "stadhuis.nsb": {
@@ -256,8 +262,8 @@ export const FACTS = {
   },
   "stadhuis.return": {
     claim: "James kwam op 5 mei 1945 terug op het stadhuis en werd weer burgemeester.",
-    source: "Canon van Gouda, ‘Tweede Wereldoorlog’; J.E.J. Geselschap, ‘Negenentwintig burgemeesters en hun portretten’ (1963); Digitaal Namenregister Oranjehotel (K.F.O. James); toespraak van burgemeester Verhoeve, 4 mei 2023 (Gouds Dagblad)",
-    refs: ["canon.gouda", "diegoude.burgemeesters", "oranjehotel", "gd.verhoeve"],
+    source: "Canon van Gouda, ‘Tweede Wereldoorlog’; J.E.J. Geselschap, ‘Negenentwintig burgemeesters en hun portretten’ (1963); Digitaal Namenregister Oranjehotel (K.F.O. James); A. Dubois, ‘De muren spreken’ (1946), p. 26; toespraak van burgemeester Verhoeve, 4 mei 2023 (Gouds Dagblad)",
+    refs: ["canon.gouda", "diegoude.burgemeesters", "oranjehotel", "boek.dubois", "gd.verhoeve"],
     verified: true,
   },
   "stadhuis.aanwijzingen": {
@@ -877,11 +883,17 @@ export const FACTS = {
     refs: ["vzm.voetbal", "nos.voetbal"],
     verified: true,
   },
+  "voetbal.schoenen": {
+    claim: "Ook voetbalschoenen gingen op de bon.",
+    source: "NOS, Het bevrijdingsjaar, over voetbal in de bezettingstijd; Verzetsmuseum, kennisbank ‘Schaarste’ (een jongen koopt ze op zijn schoenenbon)",
+    refs: ["nos.voetbal", "vzm.schaarste"],
+    verified: true,
+  },
   "voetbal.stop": {
     claim: "Na Dolle Dinsdag, in september 1944, legde de voetbalbond de competitie stil.",
     source: "NOS, Het bevrijdingsjaar, over de voetbalcompetitie; KNVB, spreekbeurtpakket ‘Voetbal in de Tweede Wereldoorlog’",
     refs: ["nos.voetbalstop", "knvb"],
-    todo: "het pakket van de KNVB zelf nalezen",
+    todo: "een tweede bron: legde de bond zelf het voetbal stil, of deed de bezetter dat? Het pakket van de KNVB nog nalezen",
     verified: false,
   },
   "voetbal.leer": {
@@ -891,14 +903,20 @@ export const FACTS = {
     todo: "een tweede bron, en het jaar",
     verified: false,
   },
-  "voetbal.koninklijk": {
-    claim: "Van de bezetter mocht de voetbalbond zich niet meer ‘Koninklijk’ noemen. En vanaf oktober 1941 mochten Joden geen lid meer zijn van een vereniging, dus ook niet van een voetbalclub.",
-    source: "Verzetsmuseum, kennisbank ‘Voetbal gaat door’ en NOS, Het bevrijdingsjaar (over de naam); J. Presser, ‘Ondergang’ (1965), over de verordening van 22 oktober 1941; Anne Frank Stichting, ‘Verboden voor Joden’",
-    refs: ["vzm.voetbal", "nos.voetbal", "boek.presser", "annefrank.verboden"],
+  "voetbal.joden": {
+    claim: "Vanaf oktober 1941 mochten Joden geen lid meer zijn van een vereniging, dus ook niet van een voetbalclub.",
+    source: "J. Presser, ‘Ondergang’ (1965), over de verordening van 22 oktober 1941; Anne Frank Stichting, ‘Verboden voor Joden’; NOS, Het bevrijdingsjaar, over voetbal in de bezettingstijd",
+    refs: ["boek.presser", "annefrank.verboden", "nos.voetbal"],
+    verified: true,
+  },
+  "voetbal.eenbond": {
+    claim: "In de zomer van 1940 gingen de verschillende voetbalbonden samen verder als één bond. Die raakte de titel ‘Koninklijk’ kwijt.",
+    source: "Nationaal Archief, inventaris van het archief van de KNVB (2.19.123), p. 22–24 (31 juli 1940); Verzetsmuseum, kennisbank ‘Voetbal gaat door’; NOS, Het bevrijdingsjaar, over voetbal in de bezettingstijd",
+    refs: ["na.knvb", "vzm.voetbal", "nos.voetbal"],
     verified: true,
   },
   "voetbal.jodanboys": {
-    claim: "De Goudse club Jodan Boys speelde op zaterdag. Vanaf het seizoen 1940-41 moest de club lid worden van de KNVB; ze ging spelen in de Rotterdamsche Voetbalbond, om haar zaterdag te houden.",
+    claim: "De Goudse club Jodan Boys speelde op zaterdag. Vanaf het seizoen 1940-41 moest ook die club bij de grote voetbalbond. Ze ging spelen in de Rotterdamsche Voetbalbond, om haar zaterdag te houden.",
     source: "Wikipedia, ‘CVV De Jodan Boys’",
     refs: ["w.jodanboys"],
     todo: "tweede bron (clubgeschiedenis)",
@@ -927,7 +945,7 @@ export const FACTS = {
     verified: false,
   },
   "zeil.elfhoeven": {
-    claim: "Zeilvereniging Elfhoeven schrijft dat het clubleven in 1940–1945 laag lag en dat er in 1944 boten werden gevorderd.",
+    claim: "Zeilvereniging Elfhoeven schrijft dat het clubleven in 1940–1945 laag lag, en dat er in 1944 boten werden gevorderd en naar Duitsland gingen.",
     source: "Zeilvereniging Elfhoeven, ‘Historie’",
     refs: ["elfhoeven"],
     todo: "een tweede bron",

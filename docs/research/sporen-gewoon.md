@@ -138,8 +138,9 @@ Burgemeester Jamesplein, voor het Huis van de Stad, naast het station.
 - In 1937 kwam er 4,5 miljoen kilo kaas op de Goudse markt, met 15.245 wagens. (Die Goude, Kroniek.)
 - Vanaf maandag 21 oktober 1940 ging alle kaas op de bon: één ons per persoon per week (kwark niet).
   (Middelburgsche Courant 23-10-1940, via Zuivelhistorie Nederland.)
-- 28 augustus 1940: de Kaashandel Maatschappij ‘Gouda’ gaat op in een Zuivelcentrale. (Streekarchief,
-  inventaris.)
+- 28 augustus 1940: alle kaas moet via de groothandel, en de Zuivelcentrale bepaalt wat er ingeleverd wordt.
+  (Leeuwarder Courant 28-8-1940, via Zuivelhistorie Nederland. Hier stond eerst dat de Kaashandel Maatschappij
+  ‘Gouda’ die dag opging in een Zuivelcentrale: dat klopt niet, het bedrijf bestond tot 1972. ADC Rapport 5312.)
 - Na de oorlog stortte de echte handel op de Markt in. (Die Goude, ‘Het ontstaan van de Goudse kaasmarkt’.)
 - Het verhaal: de kaasstad krijgt één ons per week.
 - Nog zoeken: liep de kaasmarkt in de oorlog door? (Alleen een Instagram-bericht zegt van wel: niet

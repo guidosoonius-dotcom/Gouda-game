@@ -210,10 +210,16 @@ export const SPOREN_FACTS = {
   // Gewoon leven · the bicycle
   "gewoon.fiets.banden": {
     claim: "Vanaf maart 1941 gingen fietsbanden op de bon. Een nieuwe kreeg je alleen als je je oude inleverde en minstens vijf kilometer van je werk woonde. Omdat er bijna geen auto’s meer reden, werd er in 1941 juist veel meer gefietst: ruim 30 procent meer dan in 1938.",
-    source: "Wikipedia, ‘Geschiedenis van het fietsen in Nederland’",
-    refs: ["w.fietsen"],
-    todo: "tweede bron",
+    source: "Nationaal Archief, inventaris van het Rijksbureau voor Rubber (2.06.076.12), p. 10 (het besluit over fietsbanden, 1941); Wikipedia, ‘Geschiedenis van het fietsen in Nederland’ (de maand, de regels en de groei)",
+    refs: ["na.rubber", "w.fietsen"],
+    todo: "een tweede bron voor de regels en de groei: die staan tot nu toe alleen op Wikipedia",
     verified: false,
+  },
+  "gewoon.fiets.rubber": {
+    claim: "Door de oorlog kwam er bijna geen rubber meer van overzee. Fietsbanden werden schaars.",
+    source: "Nationaal Archief, inventaris van het Rijksbureau voor Rubber (2.06.076.12), p. 8; Verzetsmuseum, kennisbank ‘Schaarste’",
+    refs: ["na.rubber", "vzm.bonnen"],
+    verified: true,
   },
   "gewoon.fiets.vordering": {
     claim: "In juli 1942 vorderde de bezetter in veel steden herenfietsen.",
@@ -251,17 +257,24 @@ export const SPOREN_FACTS = {
     todo: "een tweede bron",
     verified: false,
   },
+  "gewoon.kaas.opdebon": {
+    claim: "In 1940 ging ook kaas op de bon.",
+    source: "Verzetsmuseum, kennisbank ‘1940-1941: De vervanging van vlees’; Middelburgsche Courant, oktober 1940, via Zuivelhistorie Nederland",
+    refs: ["vzm.vlees", "zuivel.knipsels"],
+    verified: true,
+  },
   "gewoon.kaas.bon": {
-    claim: "Vanaf maandag 21 oktober 1940 ging alle kaas op de bon: één ons per persoon per week. Kwark viel erbuiten.",
-    source: "Middelburgsche Courant, 23 oktober 1940, via Zuivelhistorie Nederland",
+    claim: "Vanaf maandag 21 oktober 1940 mocht je één ons kaas per week kopen. Kwark viel erbuiten.",
+    source: "Middelburgsche Courant, oktober 1940, via Zuivelhistorie Nederland",
     refs: ["zuivel.knipsels"],
     todo: "een tweede krant uit die week",
     verified: false,
   },
   "gewoon.kaas.centrale": {
-    claim: "Op 28 augustus 1940 ging de Kaashandel Maatschappij ‘Gouda’ op in een Zuivelcentrale.",
-    source: "nog te bepalen (Streekarchief Midden-Holland, inventaris van de Kaashandel Maatschappij ‘Gouda’)",
-    todo: "toegang en inventarisnummer opzoeken",
+    claim: "Vanaf 28 augustus 1940 moest alle kaas via de groothandel. Een boer mocht zijn kaas niet meer zelf aan klanten verkopen. De Zuivelcentrale bepaalde elke week welk deel moest worden ingeleverd, onder meer voor het buitenland.",
+    source: "Leeuwarder Courant, 28 augustus 1940, via Zuivelhistorie Nederland",
+    refs: ["zuivel.knipsels"],
+    todo: "een tweede bron; en hoe de Goudse kaashandel hiermee omging: haar archief ligt in het Streekarchief Midden-Holland",
     verified: false,
   },
   "gewoon.kaas.bonnen": {
@@ -301,8 +314,14 @@ export const SPOREN_FACTS = {
     verified: false,
   },
   "gewoon.pijpen.teelt": {
-    claim: "Mensen gingen hun eigen tabak telen. Goedewaagen beschilderde in 1944 pijpen met ‘Eigen Teelt’ en een tabaksplant.",
-    source: "R. Stam, ‘De ontwikkeling van de Goudse pijpenindustrie in de 20e eeuw’ (Pijpelogische Kring Nederland, jaarboek 2020)",
+    claim: "Tabak werd schaars, en veel mensen gingen zelf tabak telen. Dat mocht, op een stukje van hoogstens honderd vierkante meter. Een fabriek maakte de bladeren rookklaar.",
+    source: "Centraal Bureau voor de Statistiek, ‘De droge roes’ (Index nr. 10, 1999), p. 28 en 30; R. Stam, ‘De ontwikkeling van de Goudse pijpenindustrie in de 20e eeuw’ (Pijpelogische Kring Nederland, jaarboek 2020), p. 126",
+    refs: ["cbs.tabak", "pkn.stam"],
+    verified: true,
+  },
+  "gewoon.pijpen.eigenteelt": {
+    claim: "Goedewaagen beschilderde in 1944 pijpen met de woorden ‘Eigen Teelt’ en een tabaksplant.",
+    source: "R. Stam, ‘De ontwikkeling van de Goudse pijpenindustrie in de 20e eeuw’ (Pijpelogische Kring Nederland, jaarboek 2020), p. 126",
     refs: ["pkn.stam"],
     todo: "een tweede bron, of een foto van zo’n pijp",
     verified: false,

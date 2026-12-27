@@ -1,11 +1,11 @@
 # Voortgang
 
-Laatste update: 26 december 2026 (zes hoofdstukken, zeven zijsporen en de epiloog speelbaar). Start: `npm install && npm run dev` → http://localhost:3000.
+Laatste update: 27 december 2026 (zes hoofdstukken, zeven zijsporen en de epiloog speelbaar). Start: `npm install && npm run dev` → http://localhost:3000.
 Kies "Speel thuis".
 
 ## Af
-- **Alle bronnen nagelopen (26 december 2026):** 120 van de 205 feiten staan nu in minstens twee betrouwbare bronnen die los van elkaar zijn, en gelden als
-  gecontroleerd. Twee echte fouten hersteld (het bioscoopverbod en het inleveren van de fietsen), veel zinnen ingekort tot wat de bronnen zeggen, vier nieuwe
+- **Alle bronnen nagelopen (27 december 2026):** 126 van de 211 feiten staan nu in minstens twee betrouwbare bronnen die los van elkaar zijn, en gelden als
+  gecontroleerd. Drie echte fouten hersteld (het bioscoopverbod, het inleveren van de fietsen en de kaashandel), veel zinnen ingekort tot wat de bronnen zeggen, vier nieuwe
   kaarten ‘Bronnen verschillen’, en in hoofdstuk 3 de 64 namen van de bewoners. Wat er nog openstaat en wat het zou oplossen, met leestips:
   `docs/research/feitencontrole.md`. Nog te doen: de bladzijden uit het boek van Van Dam, en een historicus laten meelezen.
 - **Extra grafische stand voor snelle telefoons (26 december 2026):** lampen, zoeklichten en vuur gloeien, en water, plassen en

@@ -91,7 +91,7 @@ export const REFS = {
   "w.kaarsen": wiki("Stearine_Kaarsenfabriek_(Gouda)", "Stearine Kaarsenfabriek (Gouda)"),
   "w.jodanboys": wiki("CVV_De_Jodan_Boys", "CVV De Jodan Boys"),
   "w.station": { title: "Gouda railway station", by: "Wikipedia (Engels)", kind: "web", url: "https://en.wikipedia.org/wiki/Gouda_railway_station" },
-  ngv: { title: "‘The Interior of St Janskerk at Gouda’", by: "National Gallery of Victoria", kind: "web", url: "https://www.ngv.vic.gov.au/essay/the-interior-of-st-janskerk-at-gouda-by-hendrick-cornelisz-van-der-vliet", unopened: true },
+  ngv: { title: "‘The Interior of St Janskerk at Gouda’", by: "National Gallery of Victoria", kind: "web", url: "https://www.ngv.vic.gov.au/essay/the-interior-of-st-janskerk-at-gouda-by-hendrick-cornelisz-van-der-vliet" },
   "canon.glazen": { title: "‘Goudse glazen in WOII’", by: "Canon van Nederland", voice: "canon", kind: "web", url: "https://www.canonvannederland.nl/nl/page/105957/goudse-glazen-in-woii" },
   "canon.gouda": { title: "Canon van Gouda: ‘Tweede Wereldoorlog’", by: "Canon van Nederland", voice: "canon", kind: "web", url: "https://www.canonvannederland.nl/nl/page/441133/tweede-wereldoorlog" },
   "rce.klokken": { title: "‘Parels uit het depot: De klokkenvordering in Nederland (1942-1943)’", by: "Rijksdienst voor het Cultureel Erfgoed", kind: "web", url: "https://www.cultureelerfgoed.nl/actueel/weblogs/bibliotheek/2026/parels-uit-het-depot-klokkenvordering" },
@@ -128,11 +128,11 @@ export const REFS = {
   "knmi.koudegolf": { title: "‘Koudegolf’", by: "KNMI", kind: "web", url: "https://www.knmi.nl/kennis-en-datacentrum/uitleg/koudegolf" },
   knvb: { title: "Spreekbeurtpakket ‘Voetbal’", by: "KNVB", kind: "web", url: "https://knvb.nl/downloads/sites/bestand/knvb/22873/spreekbeurtpakket-voetbal-knvb", unopened: true },
   goudakaarsen: { title: "‘Historie’", by: "Gouda Kaarsen", kind: "web", url: "https://www.goudakaarsen.nl/over-gouda/historie" },
-  roeienzeil: { title: "‘Vereniging’", by: "Roei- en Zeilvereniging Gouda", kind: "web", url: "https://www.roeienzeil.nl/vereniging", unopened: true },
-  elfhoeven: { title: "‘Historie’", by: "Zeilvereniging Elfhoeven", kind: "web", url: "https://www.elfhoeven.nl/historie", unopened: true },
+  roeienzeil: { title: "‘Vereniging’", by: "Roei- en Zeilvereniging Gouda", kind: "web", url: "https://www.roeienzeil.nl/vereniging" },
+  elfhoeven: { title: "‘Historie’", by: "Zeilvereniging Elfhoeven", kind: "web", url: "https://www.elfhoeven.nl/historie" },
   vvv: { title: "‘Het oude Stadhuis’", by: "VVV Gouda", kind: "web", url: "https://welkomingouda.nl/locaties/het-oude-stadhuis-gouda" },
   "vvv.sintjan": { title: "‘Sint-Janskerk’", by: "VVV Gouda", kind: "web", url: "https://welkomingouda.nl/locaties/sint-janskerk" },
-  sintjan: { title: "Sint-Jan Gouda", by: "Sint-Janskerk Gouda", kind: "web", url: "https://sintjan.com", unopened: true },
+  sintjan: { title: "Sint-Jan Gouda", by: "Sint-Janskerk Gouda", kind: "web", url: "https://sintjan.com" },
   "omd.tolhuis": { title: "‘Tolhuis’", by: "Open Monumentendag", kind: "web", url: "https://www.openmonumentendag.nl/monument/tolhuis-5" },
 
   // Sporen and Gewoon leven, December 2026 (docs/research/sporen-gewoon.md)
@@ -142,7 +142,8 @@ export const REFS = {
   "metaheerhuis.route10": { title: "‘Stolpersteine route 10: Oosthaven 31’", by: "Stichting Gouds Metaheerhuis", kind: "web", url: "https://www.goudsmetaheerhuis.nl/stolpersteine-route-10-oosthaven-31" },
   "joodsmonument.huis": { title: "‘Centraal Israëlitisch Oude Mannen- en Vrouwenhuis’, met alle bewoners", by: "Joods Monument", kind: "web", url: "https://www.joodsmonument.nl/nl/page/45346/centraal-israelitisch-oude-mannen-en-vrouwenhuis" },
   "joodsmonument.cetin": { title: "‘Over het Israëlitisch Oude Mannen- en Vrouwenhuis’", by: "Joods Monument", kind: "web", url: "https://www.joodsmonument.nl/nl/page/668917/over-het-isra%C3%ABlitisch-oude-mannen--en-vrouwenhuis" },
-  "stolpersteine.guide": { title: "Oosthaven 31", by: "Stolpersteine Guide", kind: "web", url: "https://stolpersteine-guide.de/de/biografie/4025/oosthaven-31", unopened: true },
+  // written by the maker of the walking route of the Metaheerhuis: one voice
+  "stolpersteine.guide": { title: "Oosthaven 31", by: "Stolpersteine Guide", voice: "Stichting Gouds Metaheerhuis", kind: "web", url: "https://stolpersteine-guide.de/de/biografie/4025/oosthaven-31" },
   "zogouds.stolpersteine": { title: "‘Gunter Demnig plaatst laatste twee van in totaal 389 Stolpersteine’", by: "ZoGouds", kind: "web", url: "https://zogouds.nl/nieuws/gunter-demnig-plaatst-laatste-twee-van-in-totaal-389-stolpersteine" },
   "4en5mei.sintjoris": { title: "‘Gouda, Sint Joris en de draak’", by: "Nationaal Comité 4 en 5 mei", kind: "web", url: "https://www.4en5mei.nl/oorlogsmonumenten/zoeken/697/gouda-sint-joris-en-de-draak" },
   "vanberkel.sintjoris": { title: "‘Oswald Wenckebach: Sint Joris en de draak’", by: "Van Berkel Beelden", kind: "web", url: "https://vanberkelbeelden.pictures/beeldhouwers/s-z/oswald-wenckebach/sint-joris-en-de-draak" },
@@ -155,7 +156,7 @@ export const REFS = {
   "zogouds.pille": { title: "‘Herdenkingssteen Toon Pille verdient plek met meer allure’", by: "ZoGouds", kind: "web", url: "https://zogouds.nl/nieuws/herdenkingssteen-toon-pille-verdient-plek-met-meer-allure" },
   "w.fietsen": wiki("Geschiedenis_van_het_fietsen_in_Nederland", "Geschiedenis van het fietsen in Nederland"),
   "nos.radio": { title: "Bevrijdingsjaar: het inleveren van de radio", by: "NOS", kind: "web", url: "https://nos.nl/bevrijdingsjaar/bericht/2334060" },
-  "zuivel.knipsels": { title: "Knipsels zuivel 1940–1945", by: "Zuivelhistorie Nederland", kind: "web", url: "https://zuivelhistorienederland.nl/_wp_pdf/MAP_1940-45-Zuivelhistorienederland-WOII-knipsels_2012-06-14.pdf", unopened: true },
+  "zuivel.knipsels": { title: "Knipsels zuivel 1940–1945", by: "Zuivelhistorie Nederland", kind: "web", url: "https://zuivelhistorienederland.nl/_wp_pdf/MAP_1940-45-Zuivelhistorienederland-WOII-knipsels_2012-06-14.pdf" },
   "diegoude.kaasmarkt": { title: "‘Het ontstaan van de Goudse kaasmarkt’", by: `E. Kooistra, ${GOUDE}`, voice: "kooistra", kind: "web", url: "https://www.diegoude.nl/publicaties/oud-gouda/ontstaan-goudse-kaasmarkt" },
   "pkn.stam": { title: "‘De ontwikkeling van de Goudse pijpenindustrie in de 20e eeuw’ (jaarboek 2020)", by: "R. Stam, Pijpelogische Kring Nederland", kind: "boek", url: "https://s9b788c95abb802be.jimcontent.com/download/version/1750508938/module/9467976876/name/PKN%20JB%202020%20%5Bcompressed%5D%20De%20ontwikkeling%20van%20de%20Goudse%20pijpenindustrie%20in%20de%2020e%20eeuw%2C%20in%20economisch%20perspectief%20-%20R%20Stam.pdf" },
   "w.winterhulp": wiki("Winterhulp_Nederland", "Winterhulp Nederland"),
@@ -241,6 +242,12 @@ export const REFS = {
   "portaal.winterhulp": portaal("winterhulp", "Winterhulp"),
   "portaal.avondklok": portaal("avondklok-en-verduistering", "Avondklok en verduistering"),
   "boek.oltmans": dbnl("oltm003memo16_01/oltm003memo16_01_0003.php", "Memoires 1973-1974", "W. Oltmans", "oltmans"),
+  "boek.dubois": { title: "De muren spreken (1946), ‘De burgemeester van Gouda in de cel’: een gesprek met James", by: "A. Dubois", kind: "boek", url: "https://www.nmkampvught.nl/media/hzanuktb/de-muren-spreken-als-pdf.pdf" },
+  "na.knvb": { title: "Inventaris van het archief van de KNVB (toegang 2.19.123)", by: "Nationaal Archief", kind: "archief", url: "https://www.nationaalarchief.nl/onderzoeken/archief/2.19.123/download/pdf" },
+  "na.rubber": { title: "Inventaris van het archief van het Rijksbureau voor Rubber (toegang 2.06.076.12)", by: "Nationaal Archief", kind: "archief", url: "https://www.nationaalarchief.nl/onderzoeken/archief/2.06.076.12/download/pdf" },
+  "cbs.tabak": { title: "‘De droge roes: commerciële tabaksteelt in ons land duurt tot 1974’ (Index nr. 10, 1999)", by: "Centraal Bureau voor de Statistiek", kind: "boek", url: "https://www.cbs.nl/-/media/imported/documents/1999/47/index1455.pdf" },
+  "vzm.bonnen": vzm("schaarste-1", "Schaarste"),
+  "vzm.vlees": vzm("1940-1941-de-vervanging-van-vlees", "1940-1941: De vervanging van vlees"),
 } as const satisfies Record<string, Ref>;
 
 export type RefId = keyof typeof REFS;

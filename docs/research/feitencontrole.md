@@ -1,7 +1,7 @@
 # Feitencontrole: alle bronnen nagelopen
 
-Stand: 26 december 2026. Alle feiten in het register (`src/data/sources.ts`, `facts-sporen.ts`, `facts-natura.ts`) zijn
-nagelopen. Het waren er 168, geen ervan gecontroleerd. Nu zijn het er 205: **120 gecontroleerd, 85 open**. Het totaal groeide doordat
+Stand: 27 december 2026. Alle feiten in het register (`src/data/sources.ts`, `facts-sporen.ts`, `facts-natura.ts`) zijn
+nagelopen. Het waren er 168, geen ervan gecontroleerd. Nu zijn het er 211: **126 gecontroleerd, 85 open**. Het totaal groeide doordat
 samengestelde feiten zijn gesplitst: het deel met twee bronnen is gecontroleerd, het detail met één bron staat er nu apart en gemarkeerd naast.
 Welke dat zijn, staat niet hier maar in het register zelf; de bronnenlijst in het spel telt ze altijd actueel.
 
@@ -18,8 +18,8 @@ Afgesproken met de maker: een feit is gecontroleerd als minstens twee betrouwbar
   Wie er een heeft gelezen, haalt de vlag weg.
 - **Wikipedia telt nooit mee**, een catalogusregel zonder het stuk zelf ook niet.
 - **Een precieze datum** mag uit één bron komen als dat een officieel register of het archiefstuk zelf is, en een tweede
-  bron de gebeurtenis en de tijd eromheen bevestigt. Dat geldt nu voor de arrestatie van James op 7 juni 1940, en voor de nacht van de
-  bommen op de Nobelstraat (18 op 19 september 1944, uit het dagrapport van de politie).
+  bron de gebeurtenis en de tijd eromheen bevestigt. Dat geldt nu voor de nacht van de bommen op de Nobelstraat (18 op 19 september 1944, uit het
+  dagrapport van de politie). De arrestatie van James op 7 juni 1940 had die regel niet meer nodig: hij noemt de dag zelf ook (Dubois, 1946).
 - Wat als betrouwbaar gold: archieven en musea, officiële registers, het Nationaal Comité 4 en 5 mei, de Rijksdienst voor
   het Cultureel Erfgoed, wetenschappelijke boeken en artikelen, kranten en dagboeken uit de tijd zelf, de historische
   vereniging Die Goude, de Canon van Gouda, en voor zaken van nu ook nieuws met een redactie.
@@ -27,10 +27,12 @@ Afgesproken met de maker: een feit is gecontroleerd als minstens twee betrouwbar
 `tests/content.test.ts` bewaakt dit: `verified: true` kan alleen met twee stemmen in `refs`, een open feit moet zeggen
 wat er nog ontbreekt (`todo`), en wat op een kaart ‘Bronnen verschillen’ vaststaat, moet gecontroleerd zijn.
 
-**Drie rondes.** Na het verzamelen zijn alle gecontroleerde feiten nog eens zin voor zin naast de tekst van hun bronnen gelegd. Dat haalde er
+**Vier rondes.** Na het verzamelen zijn alle gecontroleerde feiten nog eens zin voor zin naast de tekst van hun bronnen gelegd. Dat haalde er
 fouten uit die in de eerste ronde waren blijven staan: het kavel van het stadhuis, de acht doden van 6 november, en de NOS en Andere Tijden,
 die als twee stemmen telden terwijl de NOS dat programma als bron noemt. De derde ronde bracht vooral de oorlogskaart van het Streekarchief: elk
-verhaal daar noemt het boek of artikel waar het op rust, en die schrijver telt als de stem.
+verhaal daar noemt het boek of artikel waar het op rust, en die schrijver telt als de stem. De vierde ronde las de laatste sites en twee
+inventarissen van het Nationaal Archief (de voetbalbond, het Rijksbureau voor Rubber). Dat leverde zes gecontroleerde feiten meer op, en in het
+kaasverhaal kwam nog een echte fout boven.
 
 **De grens van deze meetlat.** Lokale teksten kunnen allebei op hetzelfde boek leunen, vaak dat van Rinus van Dam, zonder het
 te zeggen. En een historicus heeft het spel nog niet nagelezen. Dat laatste staat ook in ‘Over dit spel’.
@@ -43,10 +45,13 @@ Alleen de wijzigingen die ertoe doen. Bij de overige feiten is ingekort tot wat 
 |---|---|---|---|
 | `gewoon.film.joden` | bioscoopverbod vanaf september 1941 | vanaf januari 1941 | Presser: het verbod kwam in januari; september was een latere, bredere maatregel |
 | `spoor.turfmarkt.fietsen` | fietsen inleveren op 24 juli 1942 | in juni 1942 | de Anne Frank Stichting en Presser noemen juni; 24 juli staat alleen bij het Metaheerhuis |
+| `gewoon.kaas.centrale` | de Kaashandel Maatschappij ‘Gouda’ ging op 28 augustus 1940 op in een Zuivelcentrale | vanaf die dag moest alle kaas via de groothandel | het bedrijf bestond tot 1 januari 1972 (J. Dijkstra, ADC Rapport 5312, naar het familiearchief). Wat er die dag wél veranderde, staat in de Leeuwarder Courant |
 | `glazen.removed` | de werklieden beginnen direct na 28 augustus 1939 | ‘in de maanden daarna’ | geen bron zegt dat het meteen begon |
 | `oosthaven.deportation` | ‘bijna niemand’ overleefde | alleen de directrice | drie bronnen zeggen het zo |
 | `weeshuis.arrival` | 3 april, veertig jongens | begin april, veertig kinderen, de meesten jongens | de bronnen noemen 3 en 4 april, en er waren meisjes bij |
 | `sintjan.klokken` | de klokken van de Sint-Jan gevorderd in 1943 | overal in Nederland; ook Gabriël uit het stadhuis | wat er in de toren bleef hangen, staat apart en gemarkeerd (`sintjan.toren`) |
+| `stadhuis.ypenburg` | arbeiders voor vliegveld Ypenburg; James beroept zich op het Landoorlogreglement | arbeiders voor een vliegveld; James weigert ze | dat zeggen de Kroniek en James zelf. De naam en het reglement staan apart (`stadhuis.landoorlog`) |
+| `voetbal.eenbond` | van de bezetter mocht de voetbalbond niet meer ‘Koninklijk’ heten | de bonden werden in de zomer van 1940 één bond, en die raakte de titel kwijt | het Verzetsmuseum schrijft dat de Duitsers het verboden, de inventaris van het KNVB-archief dat de bonden zelf fuseerden om de bezetter voor te zijn |
 | `stadhuis.liera` | Liera wordt burgemeester | de Canon noemt Liera, op 5 mei 1945 zat er Acket | elders staat ook Draaijer |
 | `locks.route` | in 1943 staan de polders onder water | de linie en het plan | of het water echt kwam, is omstreden: nu een kaart ‘Bronnen verschillen’. De naam ‘Vordere Wasserstellung’ staat apart en is gecontroleerd (`locks.naam`) |
 | `raid.6nov` | acht Gouwenaars komen om | doden en gewonden | acht staat bij Kooistra; Gouda 40-45 schrijft ‘acht personen uit Gouda’ en elders ‘uiteindelijk meer dan tien’: nu een kaart ‘Bronnen verschillen’ |
@@ -115,7 +120,7 @@ Het spel kiest niet. Wat hier vet staat, heeft een kaart ‘Bronnen verschillen�
   personen uit Gouda’: misschien tellen ze niet dezelfde mensen. Ook het aantal vliegtuigen verschilt (80 of 138).
 - **Kinderen en honger**, **aantal namen bij Sint-Joris** (521, 523, ‘meer dan vijfhonderd’), **jaar van de Wielrijdersbank** (1941 of
   1947; de politie noemt de bank al in een rapport van 13 juni 1941), **Goudse Zeilweek in 1942**.
-- Zonder kaart: vier of vijf luidklokken; vertrek van de mannen uit Rotterdam om vijf of zeven uur; Havensluis dicht in 1954 of 1956;
+- Zonder kaart: wie de voetbalbonden in 1940 samenvoegde (de Duitsers, of de bonden zelf om hen voor te zijn); vier of vijf luidklokken; vertrek van de mannen uit Rotterdam om vijf of zeven uur; Havensluis dicht in 1954 of 1956;
   Lazaruspoortje terug in 1964 of 1965; synagoge ingewijd in 1827 of 1832; 257, bijna 300 of ongeveer 500 Joodse Gouwenaars vóór de
   deportaties; 385 tot 390 slachtoffers; 64 of 65 stenen voor het huis; fietsen inleveren op 12 juni, 24 juni of 24 juli 1942; Blaeu 1648 of 1649;
   Duitse doden op 26 november 1944: vijftien (Canon) of nooit bekendgemaakt (Gouda 40-45, Nationaal Comité); varkensmarkt weg van de Turfmarkt in
@@ -132,10 +137,12 @@ Het spel kiest niet. Wat hier vet staat, heeft een kaart ‘Bronnen verschillen�
   285–298 (het kamp: hoeveel mensen, tot wanneer, en `gewoon.kamp.namen`). Natura heeft daarna nog een tweede bron nodig.
 - **Het Streekarchief Midden-Holland:** toegang 0196 (LO Gouda en De Flitspuit), 0198 (gastenboek van het soldatentehuis), 0200 (zeilweek), het archief van
   het vluchtelingencomité (weeshuis), het adresboek 1940–1945 (Hoge of Lage Gouwe 30), bekendmakingen (spertijd in Gouda) en de dagrapporten van de
-  politie (Ac 346, doos 300–304): daarin staat elke bom, met tijd en huisnummer.
+  politie (Ac 346, doos 300–304): daarin staat elke bom, met tijd en huisnummer. En het archief van de Kaashandel Maatschappij ‘Gouda’
+  ([0470, inventaris](https://samh.nl/images/PDF/AC0470_Archief_van_de_Kaashandel_Maatschappij_Gouda_NV_1870-1970.pdf)): hoe de kaasstad de oorlog doorkwam.
 - **Tidinge 2025 nr. 2:** het interneringskamp op het terrein van de kaarsenfabriek (de namen van de loodsen, het aantal mensen), en de burgemeesters.
 - **Sijes, ‘De razzia van Rotterdam’:** de nacht van 10 op 11 november 1944 in de Sint-Jan.
-- **Kranten uit de tijd zelf:** kaas en fietsbanden op de bon, de Winterhulp in Gouda, het voetbal en de spertijd in 1944.
+- **Kranten uit de tijd zelf:** het ons kaas per week, de kaasmarkt van 1937, de regels voor fietsbanden, de Winterhulp in Gouda, het voetbal en de
+  spertijd in 1944. Naast Delpher is er de krantenbank van Leiden (leiden.courant.nu, met het Leidsch Dagblad): nog niet geprobeerd.
 - **Ter plekke kijken:** de inslagen op het station, de tekst op de Wielrijdersbank, de tegels van Bonera, de panelen bij Sint-Joris.
 - **Het stuk zelf is de bron:** vier affiches (bonnen, eenpansmaaltijd, brandstof, ‘Spaar deze boom’), de programma’s van de zeilweek, het
   gastenboek en de toespraak van burgemeester Verhoeve. Daar komt waarschijnlijk nooit een tweede bron bij. Ze blijven gemarkeerd,
@@ -145,14 +152,19 @@ Het spel kiest niet. Wat hier vet staat, heeft een kaart ‘Bronnen verschillen�
 **Zelf te openen in een browser.** Deze sites laten zich niet automatisch lezen, dus zijn ze niet gebruikt. Een mens kan er wel terecht:
 - [Het hoofdstuk over de politiek uit ‘Duizend jaar Gouda’](https://oudewebsite.diegoude.nl/wp-content/uploads/2016/03/Duizend-Jaar-Gouda-Politiek-17.pdf): de verzetsgroepen, de LO en ‘Natura’ (`natura.lo`, `natura.papieren`).
 - [Leden van het Natura-netwerk](https://www.natura-apparaat.nl/leden-van-het-natura-netwerk/): Bennis, Haring en Aantjes (`natura.gouwe30`, `natura.boskoop`, `natura.papieren`).
-- [De Jong, deel 4](https://resolver.loedejongdigitaal.nl/nl.vk.d.4-1?view=html), doorzoekbaar: burgemeester James en Ypenburg (`stadhuis.ypenburg`, `stadhuis.paratrooper`).
-- [Delpher](https://www.delpher.nl), de kranten van toen: ‘fietsbanden’ in maart 1941, ‘kaas’ in oktober 1940, ‘Winterhulp Gouda’, ‘voetbal’ en ‘spertijd’ in september 1944.
+- [De Jong, deel 4](https://resolver.loedejongdigitaal.nl/nl.vk.d.4-1?view=html), doorzoekbaar: burgemeester James en Ypenburg (`stadhuis.landoorlog`, `stadhuis.paratrooper`).
+- [Delpher](https://www.delpher.nl), de kranten van toen: ‘fietsbanden’ in maart 1941, ‘kaas’ op 21 oktober 1940, ‘Winterhulp Gouda’, ‘voetbal’ en ‘spertijd’ in september 1944.
 - Verder: samh.nl, kranten.samh.nl, beeldbankwo2.nl, oorlogsbronnen.nl, historiek.net, tracesofwar.com, wetten.overheid.nl, veggouda.nl, verbum.nl, pure.uva.nl
-  en stadsarchief.rotterdam.nl (controle op robots of dicht voor programma’s), goudsepost.nl (de site vraagt dit soort programma’s weg te blijven) en indebuurt.nl (niet toe te voegen).
+  en stadsarchief.rotterdam.nl (controle op robots of dicht voor programma’s), goudsepost.nl, geschiedenislokaalmiddenholland.nl en tracesofwar.nl (de sites vragen dit
+  soort programma’s weg te blijven), knvb.nl en rsssf.org (het voetbal van 1944, `voetbal.stop`), vergetenkinderen.eu (gaf geen antwoord) en indebuurt.nl (niet toe te voegen).
 
 ## Leestips
 
 **Eerst dit**
+- [De muren spreken](https://www.nmkampvught.nl/media/hzanuktb/de-muren-spreken-als-pdf.pdf) van dominee A. Dubois (1946), gratis bij Nationaal Monument Kamp Vught. Hij vroeg stadgenoten die gevangen hadden
+  gezeten om hun verhaal. Burgemeester James vertelt (blz. 15–26) hoe de Duitse commandant opbelde: binnen een uurtje zou hij terug zijn. Het werd een jaar. Hij gooide een speld weg en ging
+  hem weer zoeken, om de tijd door te komen, en tekende op wc-papier, dat in beslag werd genomen als eigendom van de staat. Briefjes van een
+  medegevangene gingen mee naar buiten in een afscheidskus. Mevrouw van der Stam (blz. 27) zat vast voor hulp aan Joden, wethouder Polet (blz. 29–58) kwam in Buchenwald.
 - [WO2 Midden-Holland op de kaart](https://www.wo2-middenholland.nl) van het Streekarchief: 739 plekken, 522 in en bij Gouda. De meeste zijn slachtoffers, met naam en huis; bij de verhalen staat de bron. De mooiste voor dit spel:
   - [Christina van der Stam-van de Water](https://www.wo2-middenholland.nl/verzet/verzet-gouda/christina-van-der-stam-van-de-water/pointofinterest/detail): zij bracht Joodse onderduikers naar hun adres. Bij haar
     arrestatie in 1944 vroeg ze de SD’er of hij zich kon legitimeren. Hij bleef een kwartier weg om dat te regelen, en zo lang hadden haar onderduikers om zich te verstoppen.
@@ -166,6 +178,9 @@ Het spel kiest niet. Wat hier vet staat, heeft een kaart ‘Bronnen verschillen�
   lezen. Daarin staat glas voor glas waar de ramen van de Sint-Jan verstopt lagen.
 
 **Mensen**
+- [Ies Cohen en Oosthaven 31](https://stolpersteine-guide.de/de/biografie/4025/oosthaven-31) (Stolpersteine Guide, Nederlandse tekst): de jongen stond aan de overkant van het water en zag van twee kanten een agent het
+  huis in gaan. Zijn vader, die er tijdelijk werkte, ontsnapte over een schutting. Ook familie van de dichter Leo Vroman woonde in het huis.
+- [Een schip met 45 kinderen uit Reeuwijk](https://nos.nl/bevrijdingsjaar/bericht/2327905) (NOS): dominee Warmenhoven voer met ondervoede kinderen naar Hoogeveen, zonder te weten of daar iemand op hen wachtte.
 - [Vrouwen in Gouda in het verzet? Een oproep](https://www.diegoude.nl/wp-content/uploads/2024/10/Nieuwsbrief-nr.140-oktober-2024-bronbestand.pdf) (Nieuwsbrief 140, blz. 25): vrouwen lopen op 16 juni 1945 mee in
   de parade van de Binnenlandse Strijdkrachten op de Fluwelensingel. Vijf Goudse namen zijn bekend, hun verhaal nog niet. Die Goude zoekt wie meer weet.
 - [Hannie Sierink en Mieke Steensma](https://www.diegoude.nl/nr-145-september-2025/) (Nieuwsbrief 145): een echte Goudse koerierster, ‘Jopie’, met illegale
@@ -183,6 +198,13 @@ Het spel kiest niet. Wat hier vet staat, heeft een kaart ‘Bronnen verschillen�
   [Stolpersteineroute](https://www.goudsmetaheerhuis.nl/stolpersteine-route-10-oosthaven-31) van het Metaheerhuis met zestien haltes.
 
 **Om te lezen**
+- [De kaaspakhuizen aan de Kattensingel](https://www.ruimtelijkeplannen.nl/documents/NL.IMRO.0513.0501DeBlaauweHaan-DF01/b_NL.IMRO.0513.0501DeBlaauweHaan-DF01_tb1.pdf) (J. Dijkstra, ADC Rapport 5312, 2021): de Kaashandel Maatschappij ‘Gouda’ van
+  1870 tot 1972, met oude foto’s en tekeningen.
+- [Zuivel in de krant, 1940–1945](https://zuivelhistorienederland.nl/_wp_pdf/MAP_1940-45-Zuivelhistorienederland-WOII-knipsels_2012-06-14.pdf) (Zuivelhistorie Nederland): 142 bladzijden berichten over melk, boter en kaas.
+- [Het archief van de voetbalbond](https://www.nationaalarchief.nl/onderzoeken/archief/2.19.123/download/pdf) (inventaris van het Nationaal Archief): hoe de bonden in juli 1940 één werden. De afdeling Gouda heeft er een eigen
+  hoofdstuk, met de berichten uit de Goudsche Courant van 1941, 1942 en 1943.
+- [De droge roes](https://www.cbs.nl/-/media/imported/documents/1999/47/index1455.pdf) (CBS, 1999): waarom er in de oorlog in zoveel tuinen tabak stond.
+- [Het enige schilderij van de Sint-Jan van binnen](https://www.ngv.vic.gov.au/essay/the-interior-of-st-janskerk-at-gouda-by-hendrick-cornelisz-van-der-vliet) (National Gallery of Victoria): uit 1662, en herkend door de koster van Gouda.
 - [Een tankval van de Vordere Wasserstellung](https://www.ruimtelijkeplannen.nl/documents/NL.IMRO.0627.HospiceWveen-0401/b_NL.IMRO.0627.HospiceWveen-0401_tb3.pdf) (RAAP, 2011): wat archeologen
   van de Duitse linie terugvonden, en wat er van de plannen terechtkwam.
 - [Waddinxveen in de oorlog](https://www.odmh.nl/publish/pages/1119/ro-210270_74311_actualisatie_hvo-oo_gemeente_waddinxveen_versie_1-0.pdf) (2021): ooggetuigen van 11 mei 1940, en karabijnen die uit de Reeuwijkse plassen zijn gevist.
@@ -206,9 +228,8 @@ Het spel kiest niet. Wat hier vet staat, heeft een kaart ‘Bronnen verschillen�
 - L.E. Winkel, ‘De ondergrondse pers’, gratis als pdf (adres in `boek.winkel`), met De Vrije Gedachte en haar lege grafkelder.
 
 **Gevonden, nog niet geopend**
-- A. Dubois, [‘De muren spreken’](https://www.nmkampvught.nl/media/hzanuktb/de-muren-spreken-als-pdf.pdf) (1946), als pdf bij Nationaal Monument Kamp Vught: een Goudse dominee vroeg in mei 1945 alle
-  stadgenoten die gevangen hadden gezeten hun verhaal op te schrijven. Dertig gewone Gouwenaars staan erin, en burgemeester James over zijn cel. De Koninklijke Bibliotheek heeft het boek niet.
-- De brieven van 54 Goudse oorlogsgevangenen die op die oproep volgden, en de [podcasts van Peter Beukema](https://www.triplers.nl/blog/2025/04/03/podcast-willem-knecht-illegale-pers/) daarover.
+- De brieven van 54 Goudse oorlogsgevangenen aan dominee Dubois, en de podcasts van Peter Beukema daarover, onder meer over [Willem Knecht](https://www.triplers.nl/blog/2025/04/03/podcast-willem-knecht-illegale-pers/) en
+  [Christina van der Stam](https://www.triplers.nl/blog/2025/04/17/podcast-christina-vd-stam-vd-de-water-jodenhulp/) (de tekst is gelezen, het geluid niet beluisterd).
 - ‘Omzien naar kinderen’ (Horstra), over de kindertransporten uit Gouda ([catalogus](https://www.bibliotheek.nl/catalogus/titel.061479497.html/omzien-naar-kinderen/)), en [vergetenkinderen.eu](https://www.vergetenkinderen.eu) over 45 kinderen
   uit Reeuwijk die per schip naar Drenthe gingen: misschien de tweede bron voor `hongerwinter.vuilnisauto` en `kinderen.ikb`.
 - Tidinge 2025 nr. 2, een themanummer over de oorlog (NSB, luchtbescherming, oorlogskinderen, het interneringskamp).
@@ -221,6 +242,7 @@ Het spel kiest niet. Wat hier vet staat, heeft een kaart ‘Bronnen verschillen�
 - De Joodse school. Vanaf september 1941 mochten Joodse kinderen niet meer naar de openbare school; in Gouda kwam er een eigen schooltje, in de tuin achter de synagoge
   (kaart van het Streekarchief), tot april 1943 ([Joods Cultureel Kwartier](https://jck.nl/joodse-gemeenten/gouda)). Past bij het zijspoor over de synagoge.
 - Agent Willem Knecht: het verzet zat ook bij de politie (kaart van het Streekarchief, en de lezing van Ronald van der Wal). Past bij ‘Gouda drukt door’.
+- Christina van der Stam, die Joodse onderduikers hielp en verraden werd door iemand uit haar eigen groep (kaart van het Streekarchief, en Dubois).
 - Het pakhuis van Abraham de Korte op de Punt (Gouda 40-45, Van Dam, en het straatnaambord in Oosterwei).
 
 **Mogelijke nieuwe sporen in de stad**: de gevelsteen van molen De Korenbloem in een muur van de Koningshof; de resten van een Duitse bunker aan de Oostringdijk

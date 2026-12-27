@@ -104,7 +104,7 @@ export const GEWOON: Gewoon[] = [
     coords: { lat: 52.0121, lng: 4.7083 },
     map: { x: 35, y: 44 },
     intro: "Een fiets bracht je naar je werk, naar school en naar familie. Eerst werden de banden schaars, daarna de fietsen zelf.",
-    facts: ["gewoon.fiets.banden", "spoor.turfmarkt.fietsen", "spoor.turfmarkt.stadserf", "gewoon.fiets.vordering"],
+    facts: ["gewoon.fiets.rubber", "gewoon.fiets.banden", "spoor.turfmarkt.fietsen", "spoor.turfmarkt.stadserf", "gewoon.fiets.vordering"],
   },
   {
     id: "radio",
@@ -125,7 +125,7 @@ export const GEWOON: Gewoon[] = [
     map: { x: 51.5, y: 28.5 },
     photo: ARCHIVE.afficheBonnen,
     intro: "De stad van de kaas kreeg haar kaas voortaan op de bon.",
-    facts: ["gewoon.kaas.markt", "gewoon.kaas.bon", "gewoon.kaas.centrale", "gewoon.kaas.bonnen", "gewoon.kaas.later"],
+    facts: ["gewoon.kaas.markt", "gewoon.kaas.centrale", "gewoon.kaas.opdebon", "gewoon.kaas.bon", "gewoon.kaas.bonnen", "gewoon.kaas.later"],
     look: "Sta bij de Waag en kijk over het plein. Stel je het vol wagens met kaas voor, en daarna leeg.",
   },
   {
@@ -138,7 +138,7 @@ export const GEWOON: Gewoon[] = [
     map: { x: 11, y: 31 },
     photo: ARCHIVE.pijproker,
     intro: "Gouda staat bekend om zijn kleipijpen. Maar wie koopt er een pijp als het oorlog is?",
-    facts: ["gewoon.pijpen.meer", "gewoon.pijpen.duitsland", "gewoon.pijpen.onmisbaar", "gewoon.pijpen.teelt", "gewoon.pijpen.stil"],
+    facts: ["gewoon.pijpen.meer", "gewoon.pijpen.duitsland", "gewoon.pijpen.onmisbaar", "gewoon.pijpen.teelt", "gewoon.pijpen.eigenteelt", "gewoon.pijpen.stil"],
     grey: true,
     question: "Stel: werken voor de Duitse markt houdt je mensen uit Duitsland. Is dat verstandig, of fout, of allebei?",
   },

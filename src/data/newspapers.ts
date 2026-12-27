@@ -141,7 +141,7 @@ export const PAPERS: Record<number, Article[]> = {
       headline: "De burgemeester zegt nee",
       deck: "Wat doe je als de bezetter iets vraagt wat je niet wilt geven?",
       drawing: draw("stadhuis", "Tekening: het stadhuis van Gouda op een bijna leeg plein, een motor met zijspan bij de trap"),
-      paras: ["stadhuis.refuse", "stadhuis.ypenburg", "stadhuis.vorderen", "stadhuis.aanwijzingen", "stadhuis.arrest", { say: "En wie zit er dan op zijn stoel?" }, "stadhuis.nsb", "stadhuis.liera", "stadhuis.return"],
+      paras: ["stadhuis.refuse", "stadhuis.ypenburg", "stadhuis.landoorlog", "stadhuis.vorderen", "stadhuis.aanwijzingen", "stadhuis.arrest", { say: "En wie zit er dan op zijn stoel?" }, "stadhuis.nsb", "stadhuis.liera", "stadhuis.return"],
     },
     {
       headline: "Een commandant in De Zalm",
@@ -174,15 +174,15 @@ export const PAPERS: Record<number, Article[]> = {
       headline: "Het voetbal ging door",
       deck: "Wat doe je op zondag, in een bezet land?",
       drawing: draw("voetbal", "Tekening: toeschouwers in jassen leunen op een houten hek langs een modderig veld, van achteren gezien"),
-      paras: ["voetbal.door", { say: "Maar waar haal je nog voetbalschoenen vandaan?" }, "voetbal.leer", "voetbal.stop"],
+      paras: ["voetbal.door", { say: "Maar waar haal je nog voetbalschoenen vandaan?" }, "voetbal.schoenen", "voetbal.leer", "voetbal.stop"],
     },
     {
       headline: "Wie mocht er nog meedoen?",
-      paras: ["voetbal.koninklijk"],
+      paras: ["voetbal.joden"],
     },
     {
       headline: "Voetbal op zaterdag",
-      paras: ["voetbal.jodanboys"],
+      paras: ["voetbal.eenbond", "voetbal.jodanboys"],
     },
   ],
   17: [
