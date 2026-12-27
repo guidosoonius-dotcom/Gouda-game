@@ -48,16 +48,17 @@ describe("side stories (zijsporen)", () => {
     expect(syn.mirror).toBeUndefined();
     expect(syn.memorial).toBeDefined();
     expect(syn.pages.every((p) => p.image === "")).toBe(true);
-    // three stones, each for somebody the page tells about: name and age as in a checked fact, nobody added by hand
-    const checked = memorialFacts(syn.memorial!).map((id) => FACTS[id]).filter((f) => f.verified);
-    expect(syn.memorial!.names.map((n) => n.name)).toEqual(["Moses Schenkolewski", "Jetje Carla Mogendorff", "Margarete Dieckhoff"]);
+    // six stones, each for somebody the page tells about: name, age and death as in a checked fact
+    const said = memorialFacts(syn.memorial!).map((id) => FACTS[id]).filter((f) => f.verified && /vermoord|kwam om/.test(f.claim)).map((f) => f.claim);
+    const words: Record<number, string> = { 8: "acht", 9: "negen", 10: "tien" };
+    expect(syn.memorial!.names).toHaveLength(6);
     for (const { name, age } of syn.memorial!.names) {
-      const said = [String(age), age === 8 ? "acht" : ""].filter(Boolean);
-      expect(checked.some((f) => /vermoord/.test(f.claim) && name.split(" ").some((n) => f.claim.includes(n)) && said.some((a) => f.claim.includes(a))), name).toBe(true);
+      const ages = [String(age), words[age]].filter(Boolean);
+      expect(said.some((c) => name.split(" ").some((n) => c.includes(n)) && ages.some((a) => c.includes(a))), name).toBe(true);
     }
   });
 
-  it("the synagogue's page names nobody as the one who gave Mieke away, and says of every open fact what is missing", () => {
+  it("the synagogue's page points at nobody, and says of every open fact what is missing", () => {
     const syn = SIDES.find((s) => s.place === "De Synagoge")!;
     for (const id of memorialFacts(syn.memorial!)) {
       const fact: Fact = FACTS[id];

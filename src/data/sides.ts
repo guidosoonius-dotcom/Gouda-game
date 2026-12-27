@@ -239,24 +239,13 @@ export const SIDES: Chapter[] = [
       facts: ["synagoge.building", "synagoge.war", "synagoge.thora", "synagoge.after", "synagoge.plaque", "synagoge.prins"],
       photo: { label: "FOTO · de plaquette op de deur", credit: "Zelf maken bij veldbezoek, of rechten aanvragen", image: shown(ARCHIVE.plaquette) },
       stories: [
-        { title: "Het Joodse schooltje", paras: [["school.joods", "school.tuin", "carla.juf"], ["school.moses"]] },
-        {
-          title: "Twee vriendinnen",
-          paras: [
-            ["carla.mieke", "waag.padvindsters"],
-            ["carla.onderduik", "mieke.afscheid", "carla.gezocht", "mieke.hulp"],
-          ],
-        },
-        {
-          title: "Hoe het afliep",
-          paras: [
-            ["mieke.gepakt", "mieke.kampen", "mieke.straat"],
-            ["carla.dood", "carla.familie", "dieckhoff.huis", "dieckhoff.dood"],
-          ],
-        },
+        { title: "Het Joodse schooltje", paras: [["school.joods", "school.tuin", "carla.juf"], ["school.klas", "school.kinderen"]] },
+        { title: "Twee vriendinnen", paras: [["carla.mieke", "carla.onderduik", "mieke.belofte"], ["carla.gezocht", "mieke.bonnen", "mieke.trein"]] },
+        { title: "Wat Mieke later vertelde", paras: [["mieke.gepakt", "mieke.tas"], ["mieke.maleis"], ["mieke.kampen", "mieke.straat"]] },
+        { title: "Carla en Margarete", paras: [["carla.auschwitz", "carla.dood", "carla.familie"], ["dieckhoff.huis", "dieckhoff.dood"]] },
       ],
       names: SCHOOL_NAMES,
-      namesFact: "stenen.gouda",
+      namesFact: "stenen.carla",
       namesNote: "De namen van alle vermoorde Joodse Gouwenaars staan op de panelen aan het stadhuis, in het Metaheerhuis aan de Oosthaven en in het Joods Monument.",
     },
   },

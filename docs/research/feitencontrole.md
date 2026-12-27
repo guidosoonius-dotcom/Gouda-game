@@ -1,9 +1,9 @@
 # Feitencontrole: alle bronnen nagelopen
 
-Stand: 27 december 2026. Alle feiten in het register (`src/data/sources.ts`, `facts-sporen.ts`, `facts-natura.ts`, `facts-verzet.ts`) zijn
-nagelopen. Het waren er 168, geen ervan gecontroleerd. Nu zijn het er 223: **134 gecontroleerd, 89 open**. Het totaal groeide doordat
-samengestelde feiten zijn gesplitst (het deel met twee bronnen is gecontroleerd, het detail met één bron staat er nu apart en gemarkeerd naast),
-en door twaalf nieuwe feiten over twee Goudse vrouwen in het verzet (zie hieronder).
+Stand: 27 december 2026. Alle feiten in het register (`src/data/sources.ts`, `facts-sporen.ts`, `facts-natura.ts`, `facts-verzet.ts`,
+`facts-schooltje.ts`) zijn nagelopen. Het waren er 168, geen ervan gecontroleerd. Nu zijn het er 245: **149 gecontroleerd, 96 open**. Het totaal
+groeide doordat samengestelde feiten zijn gesplitst (het deel met twee bronnen is gecontroleerd, het detail met één bron staat er nu apart en gemarkeerd
+naast), door twaalf nieuwe feiten over twee Goudse vrouwen in het verzet, en door 22 over het Joodse schooltje, Carla en Mieke (zie hieronder).
 Welke dat zijn, staat niet hier maar in het register zelf; de bronnenlijst in het spel telt ze altijd actueel.
 
 ## De meetlat
@@ -102,6 +102,29 @@ Nieuw in de krant sinds 27 december 2026 (`src/data/facts-verzet.ts`): Hannie Si
   politierapport vond ([Nieuwsbrief 150](https://www.diegoude.nl/nr-150-juni-2026/)). Ze zat vier en een halve week vast (Dubois) of van 10 februari tot 6 maart 1944 (Beukema); de
   man aan de deur was van de NSB-politie (Dubois) of van de SD (Beukema). Het kwartier staat alleen bij Beukema en is gemarkeerd.
 - De naam van degene die haar verried, staat bewust niet in het spel: één bron, en hij en zijn gezin zijn zelf vermoord.
+
+## Het Joodse schooltje, Carla en Mieke
+
+Sinds 27 december 2026 op de gedenkpagina van het zijspoor over de synagoge (`src/data/facts-schooltje.ts`): vijftien van de 22 feiten staan in twee bronnen.
+
+- **Twee kanten die los van elkaar werkten.** Soesja Citroen zocht voor de struikelstenen iedereen op in de archieven, met hulp van historicus Hans Suijs
+  ([Metaheerhuis, 2016](https://www.goudsmetaheerhuis.nl/stolpersteine/plaatsingen-2016)). Mieke Steensma vertelde het zelf: in een
+  [interview uit 2002](https://www.philips-kommando.nl/erfgoed/interviews.php?tonen=Ja&pagina=totaal&id_interview=66&interview=24&personalia=16), met geluid en tekst, en in haar boek ‘Zo was het ongeveer’ (1984).
+- **Alles over wat Mieke deed, komt van Mieke.** De [toespraak van haar dochter](https://www.nmkampvught.nl/media/wepb1zzf/toespraak-jetske-van-den-burger-892024-nm-kamp-vught.pdf) (2024), het Gemeenteblad, Nieuwsbrief 145 en de
+  [scriptie van Lieke van Eerdt](https://www.eur.nl/sites/corporate/files/VanEerdtThesis.pdf) (2009, blz. 70–74; daar zegt ze dat ze gewoon haar vriendinnetje had willen helpen) volgen haar. Samen zijn ze één stem. Ook het paneel in haar straat doet dat waarschijnlijk: daarom staat het jaartal van haar arrestatie
+  (1943) in het gemarkeerde deel.
+- **De tas en de Goudse Glazen.** Mieke werd opgehaald in de apotheek waar ze werkte. De apothekeres vond verboden krantjes in haar tas en verstopte ze in een kist met Goudse Glazen,
+  ‘onder het stro’, in de spoelkelder. Van Dam somt op waar alle ramen lagen (blz. 27); de apotheek staat er niet bij. Het blijft dus open, met die opmerking erbij. De apotheek zat volgens Mieke in het gebouw van
+  het huidige Museum Gouda.
+- **Carla’s dood.** Het Joods Monument en het Metaheerhuis: 30 september 1944, ‘Midden-Europa’. Mieke hoorde dat het tyfus was. Daarom staat er ‘kwam om’, en niet ‘werd vermoord’.
+- **De padvindsters.** [Scouting Nederland](https://vrijheid.scouting.nl/~documents/scouts-in-de-oorlog/joodse-scouts/joodse-scouts-carla-mogendorff/?layout=file) vond Carla terug in het blad De Padvindster van 15 maart 1940: het hoofd van de Finse padvindsters bedankte haar voor de hulp aan Finland. Voor wat Mieke deed
+  volgt ook dat stuk het interview.
+- **De klas.** Ies Cohen overleefde, en schreef: ‘Ik gedenk hier mijn klasgenootjes’. Zijn herinneringen heten ‘De oorlogsjaren van Ies Cohen’. We kennen ze alleen uit de aanhalingen van het Metaheerhuis.
+  Een exemplaar ligt waarschijnlijk bij [Yad Vashem](https://collections.yadvashem.org/en/documents/14383555) (nog niet geopend). Wie ze leest, kan twee open feiten oplossen: `school.tuin` en `school.klas`.
+- **Bewust niet in het spel:** hoe de politie bij Mieke, Carla en Margarete kwam. De bronnen spreken elkaar daarin tegen en noemen namen. Ook de namen van helpers en buren uit het interview staan nergens in het
+  spel of in deze documenten.
+- **Niet gebruikt:** de padvindsters op de zolder van de Waag, ‘lange tijd geleid door Mieke Steensma’ (Dicky ten Bergen in [Tidinge 2016 nr. 4](https://www.diegoude.nl/jaargang-34-n-4-2016/)). Welke jaren dat waren, staat er niet bij.
+  Als dat duidelijk wordt, past het bij het spoor over de Waag.
 
 ## De namen op de gedenkpagina van hoofdstuk 3
 
@@ -206,6 +229,11 @@ Het spel kiest niet. Wat hier vet staat, heeft een kaart ‘Bronnen verschillen�
   de parade van de Binnenlandse Strijdkrachten op de Fluwelensingel. Vijf Goudse namen zijn bekend, hun verhaal nog niet. Die Goude zoekt wie meer weet.
 - [Hannie Sierink en Mieke Steensma](https://www.diegoude.nl/nr-145-september-2025/) (Nieuwsbrief 145): een echte Goudse koerierster, ‘Jopie’, en een
   apothekersassistente die Vught en Ravensbrück overleefde. Zij kregen allebei een straatnaam in Oosterwei.
+- [Mieke Steensma vertelt zelf](https://www.philips-kommando.nl/erfgoed/interviews.php?tonen=Ja&pagina=totaal&id_interview=66&interview=24&personalia=16) (Stichting Geschiedschrijving Philips-Kommando, 2002): ruim drieënhalf uur, te
+  beluisteren en te lezen. Over Carla, de tas in de kist met Goudse Glazen, het zingen in het Maleis, en de kampen. De mooiste vondst van deze ronde.
+- [Carla Mogendorff](https://vrijheid.scouting.nl/~documents/scouts-in-de-oorlog/joodse-scouts/joodse-scouts-carla-mogendorff/?layout=file) (Scouting Nederland): de juf van het Joodse schooltje als padvindster.
+- [Plaatsingen 2016](https://www.goudsmetaheerhuis.nl/stolpersteine/plaatsingen-2016) (Gouds Metaheerhuis): Helga Kahlenberg, Carla Mogendorff en Margarete Dieckhoff, met wat Ies Cohen over zijn klas schreef.
+- [Het Joodse schooltje in Gouda](https://www.joodsmonument.nl/nl/page/709698/het-joodse-schooltje-in-gouda.) (Joods Monument): de schoolfoto. Mooi om toestemming voor te vragen, voor de gedenkpagina.
 - [De stencilpost van Stolwijkersluis](https://www.documentatiegroep40-45.nl/stencilpost-stolwijkersluis-ontmaskerd/) (Reformatorisch Dagblad, 2009): onderwijzer Theo de Kool, 97, ziet zijn koerierster Jopie na
   meer dan zestig jaar terug. Bij een razzia werd zijn huis per ongeluk overgeslagen.
 - [Sara Teixeira de Mattos](https://www.diegoude.nl/nr-146-oktober-2025/) (Nieuwsbrief 146): de directrice van Oosthaven 31. Zij verbrandde haar valse
@@ -262,12 +290,7 @@ Het spel kiest niet. Wat hier vet staat, heeft een kaart ‘Bronnen verschillen�
 - [Het verhaal achter de steen van Toon Pille](https://gereformeerdekerken.info/2018/05/04/het-verhaal-achter-de-steen-van-toon-pille/).
 
 **Al twee bronnen, nog niet in het spel**
-- De Joodse school. Vanaf september 1941 mochten Joodse kinderen niet meer naar de openbare school; in Gouda kwam er een eigen schooltje, in de tuin achter de synagoge
-  (kaart van het Streekarchief), tot april 1943 ([Joods Cultureel Kwartier](https://jck.nl/joodse-gemeenten/gouda)). Past bij het zijspoor over de synagoge.
 - Agent Willem Knecht: het verzet zat ook bij de politie (kaart van het Streekarchief, en de lezing van Ronald van der Wal). Past bij ‘Gouda drukt door’.
-- Mieke Steensma, apothekersassistente. Zij hielp haar Joodse vriendin Carla Mogendorff, ondergedoken in Amsterdam, met brieven en bonnen, werd in 1943 in de
-  apotheek opgepakt en overleefde Vught, Ravensbrück en Reichenbach ([haar dochter Jetske van den Burger in Vught, 2024](https://www.nmkampvught.nl/media/wepb1zzf/toespraak-jetske-van-den-burger-892024-nm-kamp-vught.pdf);
-  het Gemeenteblad van 2022; Nieuwsbrief 145).
 - Het pakhuis van Abraham de Korte op de Punt (Gouda 40-45, Van Dam, en het straatnaambord in Oosterwei).
 
 **Mogelijke nieuwe sporen in de stad**: de gevelsteen van molen De Korenbloem in een muur van de Koningshof; de resten van een Duitse bunker aan de Oostringdijk

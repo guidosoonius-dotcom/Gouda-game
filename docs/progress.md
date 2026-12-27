@@ -4,9 +4,12 @@ Laatste update: 27 december 2026 (zes hoofdstukken, zeven zijsporen en de epiloo
 Kies "Speel thuis".
 
 ## Af
+- **Het Joodse schooltje, Carla en Mieke (27 december 2026):** de gedenkpagina van het zijspoor over de synagoge vertelt nu over de mensen die er hoorden:
+  de klas van Ies Cohen, juf Carla Mogendorff, haar hartsvriendin Mieke Steensma die haar hielp, en Margarete Dieckhoff. Zes struikelstenen, 22 feiten, waarvan
+  vijftien in twee bronnen (`src/data/facts-schooltje.ts`). Nog te doen: toestemming vragen voor de schoolfoto, en de herinneringen van Ies Cohen lezen.
 - **Twee Goudse vrouwen in de krant (27 december 2026):** koerierster Hannie Sierink (hoofdstuk 2) en Christina van der Stam, die Joodse onderduikers hielp
-  (hoofdstuk 6), met twaalf feiten waarvan acht in twee bronnen. Mieke Steensma kan er zo bij, als de maker dat wil (zie `docs/research/feitencontrole.md`).
-- **Alle bronnen nagelopen (27 december 2026):** 134 van de 223 feiten staan nu in minstens twee betrouwbare bronnen die los van elkaar zijn, en gelden als
+  (hoofdstuk 6), met twaalf feiten waarvan acht in twee bronnen.
+- **Alle bronnen nagelopen (27 december 2026):** 149 van de 245 feiten staan nu in minstens twee betrouwbare bronnen die los van elkaar zijn, en gelden als
   gecontroleerd. Drie echte fouten hersteld (het bioscoopverbod, het inleveren van de fietsen en de kaashandel), veel zinnen ingekort tot wat de bronnen zeggen, vier nieuwe
   kaarten ‘Bronnen verschillen’, en in hoofdstuk 3 de 64 namen van de bewoners. Wat er nog openstaat en wat het zou oplossen, met leestips:
   `docs/research/feitencontrole.md`. Nog te doen: de bladzijden uit het boek van Van Dam, en een historicus laten meelezen.
@@ -460,11 +463,11 @@ Kies "Speel thuis".
   geprobeerd, alleen met een nagebootste gps (`node scripts/location-check.cjs`, na `npm run build`).
 - De bureau- en kamerpuzzels zijn op een bot en op het oog afgesteld, niet op 12-jarigen.
 - De zijsporen Synagoge en Markt hebben nog geen sfeerbeeld (Higgsfield-tegoed op).
-- 89 feiten hebben nog geen tweede bron. Elk open feit zegt in `todo` wat er ontbreekt; per vindplaats staan ze in
+- 96 feiten hebben nog geen tweede bron. Elk open feit zegt in `todo` wat er ontbreekt; per vindplaats staan ze in
   `docs/research/feitencontrole.md`. De kaart van Blaeu: 1648 of 1649, de bronnen verschillen.
 
 ## Controle
-- `npm run build` · `npm test` (313 tests) · `npm run test:e2e` (speelt hoofdstuk 1 door op 390×844,
+- `npm run build` · `npm test` (314 tests) · `npm run test:e2e` (speelt hoofdstuk 1 door op 390×844,
   speelt het dossier van hoofdstuk 4 tot in de vaart en zet screenshots in `test-results/`) · `npm run assets`.
 - Ontwikkelhulp (alleen in dev): `/?canal=1` opent de vaart direct, `&z=-60` start verderop;
   `/?roof=1` opent de daken, `&cover=8` start verderop; `/?bike=1` opent de fietstocht (`&bomb=1` laat direct een bom vallen, `&plane=1` toont een

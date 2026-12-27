@@ -80,12 +80,16 @@ export const OOSTHAVEN_NAMES: Remembered[] = [
 ];
 
 /**
- * The three murdered people the page of the synagogue tells about: a pupil and the teacher of the little Jewish
- * school, and the woman who worked in the teacher's home. Names and ages as in the Joods Monument (Moses, Carla),
- * the Gouds Metaheerhuis and Gouda 40-45 (all three); facts `school.moses`, `carla.dood`, `dieckhoff.dood`.
+ * The six people the page of the synagogue tells about who did not come back: four children from the little Jewish
+ * school, their teacher, and the woman who worked in the teacher's home. Names and ages stand in the Joods Monument
+ * and in Gouda 40-45 (Margarete: Gouds Metaheerhuis and Gouda 40-45); facts `school.kinderen`, `carla.dood` and
+ * `dieckhoff.dood`. Children first, then by age.
  */
 export const SCHOOL_NAMES: Remembered[] = [
   { name: "Moses Schenkolewski", age: 8 },
+  { name: "Mirjam Schenkolewski", age: 9 },
+  { name: "Helga Kahlenberg", age: 10 },
+  { name: "John Beek", age: 10 },
   { name: "Jetje Carla Mogendorff", age: 23 },
   { name: "Margarete Dieckhoff", age: 38 },
 ];

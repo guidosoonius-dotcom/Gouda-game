@@ -882,10 +882,10 @@ Gemeten met beide extra’s (schaduwen inbegrepen): Nachtvaart 144–277 draw ca
 ‘automatisch’ zijn dus een schatting, en de bewaking tijdens het spelen is het vangnet.
 
 ## Twee bronnen maken een feit (27 december 2026)
-De maker vroeg alle bronnen na te lopen: wat door minstens twee betrouwbare bronnen wordt gedekt, mag als gecontroleerd gelden. Van de 223
-feiten zijn er nu 134 gecontroleerd. De meetlat, wat er fout was, waar bronnen elkaar tegenspreken en wat nog open staat:
+De maker vroeg alle bronnen na te lopen: wat door minstens twee betrouwbare bronnen wordt gedekt, mag als gecontroleerd gelden. Van de 245
+feiten zijn er nu 149 gecontroleerd. De meetlat, wat er fout was, waar bronnen elkaar tegenspreken en wat nog open staat:
 `docs/research/feitencontrole.md`.
-- **De hele zin telt.** Zegt een tweede bron maar de helft, dan wordt het feit gesplitst. Daarom groeide het register van 168 naar 211 feiten (later kwamen er twaalf bij), en
+- **De hele zin telt.** Zegt een tweede bron maar de helft, dan wordt het feit gesplitst. Daarom groeide het register van 168 naar 211 feiten (later kwamen er 34 bij, over nieuwe mensen), en
   staan er meer open dan je zou verwachten: elk los detail heeft nu zijn eigen vraagteken in plaats van een heel stuk tekst.
 - **Stemmen, geen links.** `voicesOf` in `refs.ts` telt makers. Twee teksten van één onderzoeker, of een bericht dat een ander bericht als bron
   noemt, zijn samen één stem (`voice`). Wikipedia, een catalogusregel en een bron die niemand heeft geopend (`unopened`) tellen niet. Een test
@@ -911,6 +911,15 @@ feiten zijn er nu 134 gecontroleerd. De meetlat, wat er fout was, waar bronnen e
 - **Echte vrouwen naast een verzonnen koerier.** De krant van hoofdstuk 2 vertelt over Hannie Sierink, die van hoofdstuk 6 over Christina van der Stam: wat zij
   deden staat in twee bronnen, en het past bij wat de speler net heeft nagespeeld. Ze komen niet in het spel als personage en zeggen niets wat ze niet echt
   hebben gezegd. Wie Christina verried, noemen we niet (zie `feitencontrole.md`).
+- **Mieke Steensma staat op de gedenkpagina, niet in een krant.** Haar verhaal hoort bij dat van haar vriendin Carla, de juf van het Joodse schooltje achter de synagoge. Een kop en een
+  krantenstuk maken er een avontuur van; de gedenkpagina vertelt het rustig, na de plek en vóór de namen. Een gedenkpagina kan daarom nu verhalen hebben (`stories`): korte stukken met een tussenkop, elk
+  opgebouwd uit feiten, zodat elk vraagteken op zijn eigen zin staat.
+- **Haar eigen woorden, met een vraagteken.** Wat alleen Mieke zelf vertelde, blijft gemarkeerd, ook al herhalen vijf teksten het. Een vraagteken betekent hier ‘nog één bron’, niet ‘niet waar’: het
+  bronvenster zegt dat er een interview is dat je zelf kunt beluisteren.
+- **Alleen stenen voor wie niet terugkwam, en alleen voor wie de pagina vertelt.** Zes namen, de jongste eerst. De bijna vierhonderd anderen staan op de panelen bij het stadhuis en in het Joods Monument; de
+  pagina wijst daarheen.
+- **De schoolkinderen zeggen niets.** Alleen wie het overleefde en het zelf opschreef, wordt aangehaald: Ies Cohen over zijn klas, en Mieke over de vraag van Carla’s vader.
+- **Bij de wandelstop blijft het kort.** Buiten, bij de deur, toont de stop alleen de feiten over het gebouw. De verhalen lees je op de pagina zelf.
 - **Een lang stuk krijgt de hele breedte.** In twee smalle kolommen liep een lang verhaal ver door naast een half lege kolom. `wide` op een artikel geeft het
   beide kolommen, en `fullWidth` zorgt dat er nooit een halve rij leeg blijft.
 - **Eén bronvenster voor alles.** Het venster ‘Bronnen verschillen’ zat in de krant zelf en werd onderaan afgesneden. Het hangt nu, net als het bronvenster,

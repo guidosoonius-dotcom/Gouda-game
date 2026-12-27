@@ -89,7 +89,7 @@ Read only the section you need; do not load whole documents by default.
 
 ## Where things are
 - Content: `src/data/chapters.ts`, side stories `src/data/sides.ts` (puzzles in
-  `src/components/puzzles/*`, desk and rooms logic in `src/game/bureau.ts` and `src/game/rooms.ts`, all places in `src/data/places.ts`), facts `src/data/sources.ts` (plus `facts-sporen.ts`, `facts-natura.ts`, `facts-verzet.ts`; their sources `refs.ts`, where these disagree `disputes.ts`, the residents of Oosthaven 31 `names.ts`), choices and echoes `src/game/choices.ts`.
+  `src/components/puzzles/*`, desk and rooms logic in `src/game/bureau.ts` and `src/game/rooms.ts`, all places in `src/data/places.ts`), facts `src/data/sources.ts` (plus `facts-sporen.ts`, `facts-natura.ts`, `facts-verzet.ts`, `facts-schooltje.ts`; their sources `refs.ts`, where these disagree `disputes.ts`, the residents of Oosthaven 31 `names.ts`), choices and echoes `src/game/choices.ts`.
 - Screens: `src/components/screens/*`; chapter 1 puzzle `src/components/packing/*`;
   Nachtvaart `src/components/canal/*`, Over de daken `src/components/rooftop/*`, Vluchtspoor
   `src/components/bike/*`

@@ -8,6 +8,7 @@
 import type { RefId } from "./refs";
 import { SPOREN_FACTS } from "./facts-sporen";
 import { NATURA_FACTS } from "./facts-natura";
+import { SCHOOLTJE_FACTS } from "./facts-schooltje";
 import { VERZET_FACTS } from "./facts-verzet";
 
 export interface Fact {
@@ -956,6 +957,7 @@ export const FACTS = {
   ...SPOREN_FACTS,
   ...NATURA_FACTS,
   ...VERZET_FACTS,
+  ...SCHOOLTJE_FACTS,
 } as const satisfies Record<string, Fact>;
 
 export type FactId = keyof typeof FACTS;
