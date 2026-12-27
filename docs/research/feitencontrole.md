@@ -142,7 +142,8 @@ Het spel kiest niet. Wat hier vet staat, heeft een kaart ‘Bronnen verschillen�
 - **Tidinge 2025 nr. 2:** het interneringskamp op het terrein van de kaarsenfabriek (de namen van de loodsen, het aantal mensen), en de burgemeesters.
 - **Sijes, ‘De razzia van Rotterdam’:** de nacht van 10 op 11 november 1944 in de Sint-Jan.
 - **Kranten uit de tijd zelf:** het ons kaas per week, de kaasmarkt van 1937, de regels voor fietsbanden, de Winterhulp in Gouda, het voetbal en de
-  spertijd in 1944. Naast Delpher is er de krantenbank van Leiden (leiden.courant.nu, met het Leidsch Dagblad): nog niet geprobeerd.
+  spertijd in 1944. Naast Delpher is er de krantenbank van Leiden (leiden.courant.nu, met het Leidsch Dagblad), en voor het voetbal
+  rsssf.org: allebei nog niet geprobeerd.
 - **Ter plekke kijken:** de inslagen op het station, de tekst op de Wielrijdersbank, de tegels van Bonera, de panelen bij Sint-Joris.
 - **Het stuk zelf is de bron:** vier affiches (bonnen, eenpansmaaltijd, brandstof, ‘Spaar deze boom’), de programma’s van de zeilweek, het
   gastenboek en de toespraak van burgemeester Verhoeve. Daar komt waarschijnlijk nooit een tweede bron bij. Ze blijven gemarkeerd,
@@ -156,7 +157,7 @@ Het spel kiest niet. Wat hier vet staat, heeft een kaart ‘Bronnen verschillen�
 - [Delpher](https://www.delpher.nl), de kranten van toen: ‘fietsbanden’ in maart 1941, ‘kaas’ op 21 oktober 1940, ‘Winterhulp Gouda’, ‘voetbal’ en ‘spertijd’ in september 1944.
 - Verder: samh.nl, kranten.samh.nl, beeldbankwo2.nl, oorlogsbronnen.nl, historiek.net, tracesofwar.com, wetten.overheid.nl, veggouda.nl, verbum.nl, pure.uva.nl
   en stadsarchief.rotterdam.nl (controle op robots of dicht voor programma’s), goudsepost.nl, geschiedenislokaalmiddenholland.nl en tracesofwar.nl (de sites vragen dit
-  soort programma’s weg te blijven), knvb.nl en rsssf.org (het voetbal van 1944, `voetbal.stop`), vergetenkinderen.eu (gaf geen antwoord) en indebuurt.nl (niet toe te voegen).
+  soort programma’s weg te blijven), knvb.nl (het voetbal van 1944, `voetbal.stop`), vergetenkinderen.eu (gaf geen antwoord) en indebuurt.nl (niet toe te voegen).
 
 ## Leestips
 
