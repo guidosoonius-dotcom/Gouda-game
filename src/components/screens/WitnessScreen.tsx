@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { memorialFacts } from "@/data/chapters";
 import { chapterById } from "@/data/places";
 import { useGameStore } from "@/store/useGameStore";
 import { sfx } from "@/lib/sound";
@@ -59,8 +60,10 @@ export function WitnessScreen() {
 }
 
 const HOLD_SECONDS = 5;
+const text = "m-0 font-news text-[length:calc(15.5px*var(--ts,1))] leading-[1.6] text-[#ddd5c2]";
+const note = "-mt-1 font-news text-[length:calc(13.5px*var(--ts,1))] italic leading-snug text-bone";
 
-/** A page of remembrance (chapter 3 and the synagogue): what happened here, the names where we have them, a moment of silence. */
+/** A page of remembrance (chapter 3 and the synagogue): what happened here and to whom, the names where we have them, a moment of silence. */
 export function MemorialScreen() {
   const { chapter: chapterId, rereading, completeChapter } = useGameStore();
   const memorial = chapterById(chapterId).memorial!;
@@ -86,14 +89,27 @@ export function MemorialScreen() {
       <h1 className="m-0 font-fell text-[length:calc(36px*var(--ts,1))] font-normal leading-[1.05]">{memorial.title}</h1>
       <p className="m-0 font-news text-[length:calc(17px*var(--ts,1))] italic leading-[1.45] text-[#cfc7b4]">{memorial.lead}</p>
       {(memorial.photo.image || SHOW_UNVERIFIED) && <ArchivePlaceholder slot={memorial.photo} className="h-[130px] flex-none border border-rule" />}
-      <p className="m-0 font-news text-[length:calc(15.5px*var(--ts,1))] leading-[1.6] text-[#ddd5c2]">
+      <p className={text}>
         <FactBlock ids={memorial.facts} dark />
       </p>
+      {memorial.stories?.map(({ title, paras }) => (
+        <section key={title} className="flex flex-col gap-2 border-t border-rule pt-4">
+          <h2 className="m-0 font-fell text-[length:calc(24px*var(--ts,1))] font-normal leading-[1.1]">{title}</h2>
+          {paras.map((facts) => (
+            <p key={facts[0]} className={text}>
+              <FactBlock ids={facts} dark />
+            </p>
+          ))}
+        </section>
+      ))}
       {memorial.names.length > 0 && <Stones names={memorial.names} />}
-      <span className="-mt-1 font-news text-[length:calc(13.5px*var(--ts,1))] italic leading-snug text-bone">
-        {memorial.namesFact ? <FactText id={memorial.namesFact} dark /> : memorial.namesNote}
-      </span>
-      <FactLegend ids={memorial.facts} dark />
+      {memorial.namesFact && (
+        <span className={note}>
+          <FactText id={memorial.namesFact} dark />
+        </span>
+      )}
+      {memorial.namesNote && <span className={note}>{memorial.namesNote}</span>}
+      <FactLegend ids={memorialFacts(memorial)} dark />
 
       <div className="mt-auto flex flex-col gap-2.5 pt-2">
         <button

@@ -7,6 +7,7 @@
  */
 import { yearPos, type Chapter } from "./chapters";
 import { ARCHIVE, shown } from "./archive";
+import { SCHOOL_NAMES } from "./names";
 
 export const SIDES: Chapter[] = [
   {
@@ -237,8 +238,26 @@ export const SIDES: Chapter[] = [
       lead: "Hier kwam de Joodse gemeente van Gouda samen. Na de oorlog was er bijna niemand meer om terug te komen.",
       facts: ["synagoge.building", "synagoge.war", "synagoge.thora", "synagoge.after", "synagoge.plaque", "synagoge.prins"],
       photo: { label: "FOTO · de plaquette op de deur", credit: "Zelf maken bij veldbezoek, of rechten aanvragen", image: shown(ARCHIVE.plaquette) },
-      names: [],
-      namesNote: "De namen van de vermoorde Joodse Gouwenaars staan op de panelen aan het stadhuis, in het Metaheerhuis aan de Oosthaven en in het Joods Monument.",
+      stories: [
+        { title: "Het Joodse schooltje", paras: [["school.joods", "school.tuin", "carla.juf"], ["school.moses"]] },
+        {
+          title: "Twee vriendinnen",
+          paras: [
+            ["carla.mieke", "waag.padvindsters"],
+            ["carla.onderduik", "mieke.afscheid", "carla.gezocht", "mieke.hulp"],
+          ],
+        },
+        {
+          title: "Hoe het afliep",
+          paras: [
+            ["mieke.gepakt", "mieke.kampen", "mieke.straat"],
+            ["carla.dood", "carla.familie", "dieckhoff.huis", "dieckhoff.dood"],
+          ],
+        },
+      ],
+      names: SCHOOL_NAMES,
+      namesFact: "stenen.gouda",
+      namesNote: "De namen van alle vermoorde Joodse Gouwenaars staan op de panelen aan het stadhuis, in het Metaheerhuis aan de Oosthaven en in het Joods Monument.",
     },
   },
   {

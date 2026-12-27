@@ -76,13 +76,18 @@ export interface Memorial {
   lead: string;
   facts: FactId[];
   photo: ArchiveSlot;
+  /** From the place to the people who belonged there: short true stories, each under its own heading, in paragraphs. */
+  stories?: { title: string; paras: FactId[][] }[];
   /** Real people, shown only once their names are in two sources (`names.ts`); until then the stones stay blank. */
   names: Remembered[];
   /** Who they were, from the register: one tap from the lists the names come from. */
   namesFact?: FactId;
-  /** Instead of names: where to find them. */
+  /** Where to find the names of all the others. */
   namesNote?: string;
 }
+
+/** Everything a memorial page claims, in reading order: the place, the people, the stones. */
+export const memorialFacts = (m: Memorial): FactId[] => [...m.facts, ...(m.stories ?? []).flatMap((s) => s.paras.flat()), ...(m.namesFact ? [m.namesFact] : [])];
 
 export interface Witness {
   /** Quiet moments, read one by one. Fiction, and labelled as such. */

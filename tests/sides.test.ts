@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { SIDES } from "@/data/sides";
-import { CHAPTERS } from "@/data/chapters";
+import { CHAPTERS, memorialFacts } from "@/data/chapters";
 import { PLACES, openSides } from "@/data/places";
-import { FACTS } from "@/data/sources";
+import { FACTS, type Fact } from "@/data/sources";
 import { satchelItems } from "@/data/satchel";
 import { paperFacts } from "@/data/newspapers";
 
@@ -20,7 +20,7 @@ describe("side stories (zijsporen)", () => {
     for (const s of SIDES) {
       expect(s.task, s.title).toBe("puzzle");
       expect(s.puzzle, s.title).toBeDefined();
-      const facts = s.mirror ? [...paperFacts(s.id), s.mirror.notice.fact] : s.memorial!.facts;
+      const facts = s.mirror ? [...paperFacts(s.id), s.mirror.notice.fact] : memorialFacts(s.memorial!);
       expect(facts.length, s.title).toBeGreaterThan(0);
       for (const id of facts) expect(FACTS[id], id).toBeDefined();
     }
@@ -48,7 +48,22 @@ describe("side stories (zijsporen)", () => {
     expect(syn.mirror).toBeUndefined();
     expect(syn.memorial).toBeDefined();
     expect(syn.pages.every((p) => p.image === "")).toBe(true);
-    expect(syn.memorial!.names).toEqual([]);
+    // three stones, each for somebody the page tells about: name and age as in a checked fact, nobody added by hand
+    const checked = memorialFacts(syn.memorial!).map((id) => FACTS[id]).filter((f) => f.verified);
+    expect(syn.memorial!.names.map((n) => n.name)).toEqual(["Moses Schenkolewski", "Jetje Carla Mogendorff", "Margarete Dieckhoff"]);
+    for (const { name, age } of syn.memorial!.names) {
+      const said = [String(age), age === 8 ? "acht" : ""].filter(Boolean);
+      expect(checked.some((f) => /vermoord/.test(f.claim) && name.split(" ").some((n) => f.claim.includes(n)) && said.some((a) => f.claim.includes(a))), name).toBe(true);
+    }
+  });
+
+  it("the synagogue's page names nobody as the one who gave Mieke away, and says of every open fact what is missing", () => {
+    const syn = SIDES.find((s) => s.place === "De Synagoge")!;
+    for (const id of memorialFacts(syn.memorial!)) {
+      const fact: Fact = FACTS[id];
+      expect(`${fact.claim} ${fact.source} ${fact.todo ?? ""}`, id).not.toMatch(/verra(ad|den|der)/i);
+      if (!fact.verified) expect(fact.todo, id).toBeTruthy();
+    }
   });
 
   it("lies on the map and inside the old town", () => {
