@@ -1,8 +1,9 @@
 # Feitencontrole: alle bronnen nagelopen
 
-Stand: 27 december 2026. Alle feiten in het register (`src/data/sources.ts`, `facts-sporen.ts`, `facts-natura.ts`) zijn
-nagelopen. Het waren er 168, geen ervan gecontroleerd. Nu zijn het er 211: **126 gecontroleerd, 85 open**. Het totaal groeide doordat
-samengestelde feiten zijn gesplitst: het deel met twee bronnen is gecontroleerd, het detail met één bron staat er nu apart en gemarkeerd naast.
+Stand: 27 december 2026. Alle feiten in het register (`src/data/sources.ts`, `facts-sporen.ts`, `facts-natura.ts`, `facts-verzet.ts`) zijn
+nagelopen. Het waren er 168, geen ervan gecontroleerd. Nu zijn het er 223: **134 gecontroleerd, 89 open**. Het totaal groeide doordat
+samengestelde feiten zijn gesplitst (het deel met twee bronnen is gecontroleerd, het detail met één bron staat er nu apart en gemarkeerd naast),
+en door twaalf nieuwe feiten over twee Goudse vrouwen in het verzet (zie hieronder).
 Welke dat zijn, staat niet hier maar in het register zelf; de bronnenlijst in het spel telt ze altijd actueel.
 
 ## De meetlat
@@ -87,6 +88,21 @@ Alleen de wijzigingen die ertoe doen. Bij de overige feiten is ingekort tot wat 
 Ook de eigen zinnen van het spel (intro’s, tussenkopjes, vragen) zijn nagelezen: een zin zonder streepje mag geen feit
 herhalen dat nog open staat.
 
+## Twee Goudse vrouwen in het verzet
+
+Nieuw in de krant sinds 27 december 2026 (`src/data/facts-verzet.ts`): Hannie Sierink in die van hoofdstuk 2, Christina van der Stam in die van hoofdstuk 6.
+
+- **Hannie Sierink** (‘Jopie’) bracht Trouw rond. Twee stemmen: Trouw zelf, met haar interview uit 2010 en het bericht na haar overlijden
+  ([overgenomen in het Gemeenteblad](https://repository.officiele-overheidspublicaties.nl/officielepublicaties/gmb/2022/gmb-2022-494120/1/pdf/gmb-2022-494120.pdf) bij het besluit over haar straat), en de man die
+  de kranten stencilde, Theo de Kool ([Reformatorisch Dagblad, 2009](https://www.documentatiegroep40-45.nl/stencilpost-stolwijkersluis-ontmaskerd/)). Wanneer ze begon, verschilt: 1943 (Trouw) of op haar zeventiende, dus op
+  zijn vroegst in 1944 ([het paneel in haar straat](https://zogouds.nl/nieuws/onthulling-infopanelen-over-goudse-verzetsvrouwen-in-oosterwei)); de stencilpost begon in september 1944. Het spel zegt ‘in het laatste oorlogsjaar’.
+- Nieuwsbrief 145 schrijft dat zij de kranten in het frame van haar fiets verstopte. In het bericht van Trouw, dat de Nieuwsbrief volgt, gaat die zin over
+  alle koeriersters. Daarom staat het niet in het spel.
+- **Christina van der Stam** hielp Joodse onderduikers. Twee stemmen: dominee Dubois (1946) en historicus Peter Beukema, die haar brief uit 1945 en het
+  politierapport vond ([Nieuwsbrief 150](https://www.diegoude.nl/nr-150-juni-2026/)). Ze zat vier en een halve week vast (Dubois) of van 10 februari tot 6 maart 1944 (Beukema); de
+  man aan de deur was van de NSB-politie (Dubois) of van de SD (Beukema). Het kwartier staat alleen bij Beukema en is gemarkeerd.
+- De naam van degene die haar verried, staat bewust niet in het spel: één bron, en hij en zijn gezin zijn zelf vermoord.
+
 ## De namen op de gedenkpagina van hoofdstuk 3
 
 De pagina toont nu de 64 namen van de Stolpersteine voor Oosthaven 31 (`src/data/names.ts`). Drie lijsten zijn naast elkaar
@@ -98,6 +114,8 @@ gelegd: het Gouds Metaheerhuis (route, halte 10), Gouda 40-45 en de bewonerslijs
   (het Metaheerhuis schrijft 79), **Lilli Marie de Leeuw-Dreijfus** 23 (Gouda 40-45 schrijft 22). Fijn om door te geven.
 - Niet iedereen is op 9 april 1943 uit het huis gehaald: Bertus en Jacoba Meijer waren eerder naar Amsterdam gegaan. Daarom staat
   er ‘zij woonden of werkten in dit huis’.
+- Basia Austeiczer-Udler, de moeder van een van Christina’s onderduikers, staat er terecht niet bij. Zij woonde er vanaf november 1942, maar verhuisde op
+  27 februari 1943 naar de Sophiastraat; haar steen ligt aan de Graaf Florisweg 98 ([Metaheerhuis](https://www.goudsmetaheerhuis.nl/verhaal-van-basia-austeiczer-udler-en-haar-dochter-bertha)). Nieuwsbrief 150 schrijft dat ze er in april nog woonde.
 - Volgens Gouda 40-45 zijn 55 van de 64 in Sobibor vermoord. De anderen stierven in Auschwitz (vijf), Westerbork, Dachau,
   Bergen-Belsen, en één in ‘Midden-Europa’.
 
@@ -139,6 +157,8 @@ Het spel kiest niet. Wat hier vet staat, heeft een kaart ‘Bronnen verschillen�
   het vluchtelingencomité (weeshuis), het adresboek 1940–1945 (Hoge of Lage Gouwe 30), bekendmakingen (spertijd in Gouda) en de dagrapporten van de
   politie (Ac 346, doos 300–304): daarin staat elke bom, met tijd en huisnummer. En het archief van de Kaashandel Maatschappij ‘Gouda’
   ([0470, inventaris](https://samh.nl/images/PDF/AC0470_Archief_van_de_Kaashandel_Maatschappij_Gouda_NV_1870-1970.pdf)): hoe de kaasstad de oorlog doorkwam.
+- **De vrouwen in het verzet:** het boek ‘Frits S.S. van Stolwijkersluis’ van Corrie de Kool (2009) en de bijlage ‘De laatsten van Trouw’ (1 mei 2010) voor
+  Hannie Sierink (`sierink.kool`, `sierink.voorzichtig`), de brief van Christina van der Stam uit 1945 in het Streekarchief (`stam.kwartier`, `stam.vrouwen`).
 - **Tidinge 2025 nr. 2:** het interneringskamp op het terrein van de kaarsenfabriek (de namen van de loodsen, het aantal mensen), en de burgemeesters.
 - **Sijes, ‘De razzia van Rotterdam’:** de nacht van 10 op 11 november 1944 in de Sint-Jan.
 - **Kranten uit de tijd zelf:** het ons kaas per week, de kaasmarkt van 1937, de regels voor fietsbanden, de Winterhulp in Gouda, het voetbal en de
@@ -184,8 +204,10 @@ Het spel kiest niet. Wat hier vet staat, heeft een kaart ‘Bronnen verschillen�
 - [Een schip met 45 kinderen uit Reeuwijk](https://nos.nl/bevrijdingsjaar/bericht/2327905) (NOS): dominee Warmenhoven voer met ondervoede kinderen naar Hoogeveen, zonder te weten of daar iemand op hen wachtte.
 - [Vrouwen in Gouda in het verzet? Een oproep](https://www.diegoude.nl/wp-content/uploads/2024/10/Nieuwsbrief-nr.140-oktober-2024-bronbestand.pdf) (Nieuwsbrief 140, blz. 25): vrouwen lopen op 16 juni 1945 mee in
   de parade van de Binnenlandse Strijdkrachten op de Fluwelensingel. Vijf Goudse namen zijn bekend, hun verhaal nog niet. Die Goude zoekt wie meer weet.
-- [Hannie Sierink en Mieke Steensma](https://www.diegoude.nl/nr-145-september-2025/) (Nieuwsbrief 145): een echte Goudse koerierster, ‘Jopie’, met illegale
-  kranten onder haar kleren en in haar fietsframe, en een apothekersassistente die Vught en Ravensbrück overleefde. In 2025 kregen zij een straatnaam.
+- [Hannie Sierink en Mieke Steensma](https://www.diegoude.nl/nr-145-september-2025/) (Nieuwsbrief 145): een echte Goudse koerierster, ‘Jopie’, en een
+  apothekersassistente die Vught en Ravensbrück overleefde. Zij kregen allebei een straatnaam in Oosterwei.
+- [De stencilpost van Stolwijkersluis](https://www.documentatiegroep40-45.nl/stencilpost-stolwijkersluis-ontmaskerd/) (Reformatorisch Dagblad, 2009): onderwijzer Theo de Kool, 97, ziet zijn koerierster Jopie na
+  meer dan zestig jaar terug. Bij een razzia werd zijn huis per ongeluk overgeslagen.
 - [Sara Teixeira de Mattos](https://www.diegoude.nl/nr-146-oktober-2025/) (Nieuwsbrief 146): de directrice van Oosthaven 31. Zij verbrandde haar valse
   persoonsbewijs op de avond van de deportatie, omdat ze haar mensen niet alleen wilde laten.
 - [Jopie van der Laan](https://gouda4045.nl/lijst/johanna-antonia-van-der-laan/), twee jaar, en [Wimpie Kleinherenbrink](https://gouda4045.nl/lijst/wilhelmus-kleinherenbrink/), twaalf: de bommen van
@@ -243,7 +265,9 @@ Het spel kiest niet. Wat hier vet staat, heeft een kaart ‘Bronnen verschillen�
 - De Joodse school. Vanaf september 1941 mochten Joodse kinderen niet meer naar de openbare school; in Gouda kwam er een eigen schooltje, in de tuin achter de synagoge
   (kaart van het Streekarchief), tot april 1943 ([Joods Cultureel Kwartier](https://jck.nl/joodse-gemeenten/gouda)). Past bij het zijspoor over de synagoge.
 - Agent Willem Knecht: het verzet zat ook bij de politie (kaart van het Streekarchief, en de lezing van Ronald van der Wal). Past bij ‘Gouda drukt door’.
-- Christina van der Stam, die Joodse onderduikers hielp en verraden werd door iemand uit haar eigen groep (kaart van het Streekarchief, en Dubois).
+- Mieke Steensma, apothekersassistente. Zij hielp haar Joodse vriendin Carla Mogendorff, ondergedoken in Amsterdam, met brieven en bonnen, werd in 1943 in de
+  apotheek opgepakt en overleefde Vught, Ravensbrück en Reichenbach ([haar dochter Jetske van den Burger in Vught, 2024](https://www.nmkampvught.nl/media/wepb1zzf/toespraak-jetske-van-den-burger-892024-nm-kamp-vught.pdf);
+  het Gemeenteblad van 2022; Nieuwsbrief 145).
 - Het pakhuis van Abraham de Korte op de Punt (Gouda 40-45, Van Dam, en het straatnaambord in Oosterwei).
 
 **Mogelijke nieuwe sporen in de stad**: de gevelsteen van molen De Korenbloem in een muur van de Koningshof; de resten van een Duitse bunker aan de Oostringdijk

@@ -9,7 +9,7 @@ import { sfx } from "@/lib/sound";
 import { Arrow, Satchel } from "@/components/ui/icons";
 import { ArchivePlaceholder } from "@/components/ui/ArchivePlaceholder";
 import { checkedOf, FACTS, SHOW_UNVERIFIED, type FactId } from "@/data/sources";
-import { PAPERS, paperFacts } from "@/data/newspapers";
+import { PAPERS, fullWidth, paperFacts } from "@/data/newspapers";
 import { encodeSave } from "@/game/save";
 import { SPOREN } from "@/data/sporen";
 import { SpoorTeaser } from "@/components/map/SpoorTeaser";
@@ -57,6 +57,7 @@ export function MirrorScreen() {
   const raw = mirror.story(flags);
   const story = { headline: heroText(raw.headline, flags), body: heroText(raw.body, flags) };
   const [lead, ...side] = PAPERS[chapter.id] ?? [];
+  const full = fullWidth(side);
   // a placeholder for a missing scan is a note for us, not for players: only in dev and preview builds
   const showScan = !!mirror.scan.image || SHOW_UNVERIFIED;
   const teasers = SPOREN.filter((s) => s.chapter === chapter.id && s.teaser);
@@ -132,10 +133,10 @@ export function MirrorScreen() {
               <div aria-hidden="true" className={`flex-none overflow-hidden whitespace-nowrap text-center ${TS[12]}`}>
                 {"- ".repeat(40)}
               </div>
-              {/* two columns, or one when the letters are too large for that; an odd one out gets the full width; the rules between them hang in the gaps */}
+              {/* two columns, or one when the letters are too large for that; a long one and an odd one out get the full width; the rules between them hang in the gaps */}
               <div className="grid flex-none grid-cols-[repeat(auto-fit,minmax(min(100%,calc(148px*var(--ts,1))),1fr))] gap-x-4 gap-y-6 overflow-hidden">
-                {side.map((a) => (
-                  <div key={a.headline} className="relative last:odd:col-span-full before:absolute before:inset-y-0 before:-left-2 before:w-px before:bg-[#1c1c1a] after:absolute after:inset-x-0 after:-top-3 after:h-px after:bg-[#1c1c1a]">
+                {side.map((a, i) => (
+                  <div key={a.headline} className={`relative ${full[i] ? "col-span-full" : ""} before:absolute before:inset-y-0 before:-left-2 before:w-px before:bg-[#1c1c1a] after:absolute after:inset-x-0 after:-top-3 after:h-px after:bg-[#1c1c1a]`}>
                     <ArticleView article={a} onPick={setSource} />
                   </div>
                 ))}

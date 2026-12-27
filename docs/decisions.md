@@ -882,10 +882,10 @@ Gemeten met beide extra’s (schaduwen inbegrepen): Nachtvaart 144–277 draw ca
 ‘automatisch’ zijn dus een schatting, en de bewaking tijdens het spelen is het vangnet.
 
 ## Twee bronnen maken een feit (27 december 2026)
-De maker vroeg alle bronnen na te lopen: wat door minstens twee betrouwbare bronnen wordt gedekt, mag als gecontroleerd gelden. Van de 211
-feiten zijn er nu 126 gecontroleerd. De meetlat, wat er fout was, waar bronnen elkaar tegenspreken en wat nog open staat:
+De maker vroeg alle bronnen na te lopen: wat door minstens twee betrouwbare bronnen wordt gedekt, mag als gecontroleerd gelden. Van de 223
+feiten zijn er nu 134 gecontroleerd. De meetlat, wat er fout was, waar bronnen elkaar tegenspreken en wat nog open staat:
 `docs/research/feitencontrole.md`.
-- **De hele zin telt.** Zegt een tweede bron maar de helft, dan wordt het feit gesplitst. Daarom groeide het register van 168 naar 211 feiten, en
+- **De hele zin telt.** Zegt een tweede bron maar de helft, dan wordt het feit gesplitst. Daarom groeide het register van 168 naar 211 feiten (later kwamen er twaalf bij), en
   staan er meer open dan je zou verwachten: elk los detail heeft nu zijn eigen vraagteken in plaats van een heel stuk tekst.
 - **Stemmen, geen links.** `voicesOf` in `refs.ts` telt makers. Twee teksten van één onderzoeker, of een bericht dat een ander bericht als bron
   noemt, zijn samen één stem (`voice`). Wikipedia, een catalogusregel en een bron die niemand heeft geopend (`unopened`) tellen niet. Een test
@@ -908,6 +908,11 @@ feiten zijn er nu 126 gecontroleerd. De meetlat, wat er fout was, waar bronnen e
   van elkaar, dus het feit zegt ‘volgens het dagrapport’ en is gecontroleerd (`station.tijd`).
 - **Een beter verhaal boven een los weetje.** Waar een detail geen tweede bron kreeg maar de zaak eromheen wel, staat nu die zaak er: in ‘Naar de film’ hoe
   het gejoel bij het journaal tot het verbod voor Joden leidde, in ‘IJs op de singels’ een dagboek van de dag van de tocht.
+- **Echte vrouwen naast een verzonnen koerier.** De krant van hoofdstuk 2 vertelt over Hannie Sierink, die van hoofdstuk 6 over Christina van der Stam: wat zij
+  deden staat in twee bronnen, en het past bij wat de speler net heeft nagespeeld. Ze komen niet in het spel als personage en zeggen niets wat ze niet echt
+  hebben gezegd. Wie Christina verried, noemen we niet (zie `feitencontrole.md`).
+- **Een lang stuk krijgt de hele breedte.** In twee smalle kolommen liep een lang verhaal ver door naast een half lege kolom. `wide` op een artikel geeft het
+  beide kolommen, en `fullWidth` zorgt dat er nooit een halve rij leeg blijft.
 - **Eén bronvenster voor alles.** Het venster ‘Bronnen verschillen’ zat in de krant zelf en werd onderaan afgesneden. Het hangt nu, net als het bronvenster,
   één keer boven elk scherm (`SourceSheets` in `Game.tsx`).
 

@@ -5,7 +5,7 @@ import { FACTS, type Fact } from "@/data/sources";
 import { voicesOf } from "@/data/refs";
 import { DISPUTES } from "@/data/disputes";
 import { ARCHIVE } from "@/data/archive";
-import { PAPERS, paperFacts } from "@/data/newspapers";
+import { PAPERS, fullWidth, paperFacts } from "@/data/newspapers";
 import { CHOICES, OUTCOMES } from "@/game/choices";
 import { LEVELS, canPlace, initPieces, isPacked, dims } from "@/components/packing/levels";
 
@@ -35,6 +35,15 @@ describe("history rules", () => {
         }
       }
     }
+  });
+
+  it("never leaves half a newspaper row empty: a long article takes both columns, and so does one that is left alone", () => {
+    const rows = (...wide: boolean[]) => fullWidth(wide.map((w) => ({ wide: w })));
+    expect(rows(false)).toEqual([true]);
+    expect(rows(false, false)).toEqual([false, false]);
+    expect(rows(false, false, false)).toEqual([false, false, true]);
+    expect(rows(true, false)).toEqual([true, true]);
+    expect(rows(false, true, false, false)).toEqual([true, true, false, false]);
   });
 
   it("calls a fact checked only when two reliable sources say it that do not lean on one another", () => {

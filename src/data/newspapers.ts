@@ -34,6 +34,19 @@ export interface Article {
   paras: Para[];
   /** Where the sources disagree: a "Bronnen verschillen" card under the article. */
   dispute?: DisputeId;
+  /** A smaller article that is too long for half the page: it takes both columns. */
+  wide?: boolean;
+}
+
+/** Which of the smaller articles take both columns: a long one, and one that would stand alone in its row. */
+export function fullWidth(side: readonly Pick<Article, "wide">[]): boolean[] {
+  const full = side.map((a) => !!a.wide);
+  for (let i = 0; i < side.length; i++) {
+    if (full[i]) continue;
+    if (i + 1 < side.length && !full[i + 1]) i++; // these two share a row
+    else full[i] = true;
+  }
+  return full;
 }
 
 const draw = (name: string, alt: string) => ({ src: `/img/krant/${name}.webp`, alt });
@@ -64,6 +77,12 @@ export const PAPERS: Record<number, Article[]> = {
       deck: "Wie een verboden krant maakt, heeft papier nodig, inkt, en een plek waar niemand komt kijken.",
       drawing: draw("pers", "Tekening: in een kelder draait een man aan een stencilmachine, stapels papier op tafel"),
       paras: ["press.gouda", "press.flitspuit", { say: "Maar waar maak je een krant die niemand mag zien?" }, "press.grafkelder", "press.verzijl"],
+    },
+    {
+      headline: "Jopie brengt de krant",
+      deck: "De koerier in dit spel is verzonnen. Deze was echt.",
+      wide: true,
+      paras: ["sierink.koerier", { say: "Waarom juist een meisje op de fiets?" }, "koerier.vrouwen", "sierink.voorzichtig", "sierink.kool", "sierink.straat"],
     },
     {
       headline: "De lamp die de bommen trok",
@@ -122,6 +141,12 @@ export const PAPERS: Record<number, Article[]> = {
       headline: "Eten zonder bon",
       deck: "Hoe geef je eten aan mensen die officieel niet bestaan?",
       paras: ["natura.lo.gouda", "natura.lo", "natura.gouwe30", "natura.adres", { say: "Maar waar haal je dat eten vandaan, en hoe kom je ermee langs de controles?" }, "natura.boskoop", "natura.papieren", "natura.molen", "natura.uitdelen"],
+    },
+    {
+      headline: "Ze hielden hun mond",
+      deck: "Wat zeg je als ze vragen wie er bij jou thuis verstopt zit?",
+      wide: true,
+      paras: ["stam.hulp", "stam.kwartier", "stam.gevangen", "stam.zonen", "stam.einde", "stam.vrouwen", { say: "Hoe weten we wat Christina meemaakte?" }, "stam.boek"],
     },
     {
       headline: "De molen aan de Vest",
