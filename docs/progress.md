@@ -489,6 +489,7 @@ Kies "Speel thuis".
 0000. Bronnen: lees in een gewone browser wat in `data/refs.ts` nog `unopened: true` heeft (die sites laten geen
    programma’s toe of zijn vanuit de ontwikkelomgeving niet te openen), haal de vlag weg en kijk of een open feit
    daarmee zijn tweede bron krijgt. Zoek een adres voor het AD-artikel over Bonera.
+   Kranten uit de tijd zelf: open de links uit `docs/research/krantenlijst.md` en plak de berichten in de chat.
 000. Gewoon leven: lees de Tidinge 2025 nr. 2 over het kamp op het kaarsenfabriekterrein, zoek een bron voor
    schaatsen op de Goudse singels in 1940–1942, zie Collectie varia 0200 inv.nr. 307 (zeilweek) in, en vraag
    waar in 1942 werd gezeild. Herinneringen van Gouwenaars (met toestemming) kunnen hier later bij.
