@@ -261,7 +261,7 @@ export const CHAPTERS: Chapter[] = [
         image: "/img/scenes/daken.webp",
         title: "Over de daken naar de drukkerij",
         brief:
-          "Van schoorsteen naar schoorsteen, als het zoeklicht weg is. Wie in het licht blijft staan, wordt gezien. Om acht uur slaat de klok: dan moet Hendrik het weten.",
+          "Over de nok gaat het snel, maar daar zien ze je. Eronder is het donker, en liggen de pannen los. Wie rent, wordt gehoord. Om acht uur slaat de klok: dan moet Hendrik het weten.",
         cta: "Het dak op",
       },
     ],

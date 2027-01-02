@@ -1,8 +1,10 @@
 import * as THREE from "three";
 import type { Figure } from "@/components/canal/Figure";
-import { crouch, stand } from "@/components/canal/poses";
+import { stand } from "@/components/canal/poses";
 import { ALLEY, OPEN, SKYLIGHT, glance, knock, type RoofEnd } from "./arrive";
 import { HOUSES, RIDGE_Z, houseAt, roofAt } from "./layout";
+import type { Courier } from "./moves/courier";
+import type { Wearer } from "./moves/wear";
 import { bang, kneel, lower } from "./poses";
 
 const { smoothstep } = THREE.MathUtils;
@@ -13,8 +15,6 @@ const steep = HOUSES[houseAt(SKYLIGHT.x)].slope;
 const pitch = Math.atan(steep);
 /** The upper face of the casement, straight up from the tiles (m). */
 const GLASS = 0.34;
-/** How far they step out on the tiles, compared with a run. */
-const STEP = 0.6;
 /** A point on the skylight: metres to the right of its middle, metres nearer to the street, metres above the tiles there. */
 const on = (out: THREE.Vector3, x: number, z: number, high: number) => out.set(SKYLIGHT.x + x, roofAt(SKYLIGHT.x, SKYLIGHT.down + z) + high, RIDGE_Z + SKYLIGHT.down + z);
 
@@ -26,19 +26,17 @@ function onCasement(out: THREE.Vector3, side: number, up: number) {
   return on(out, side * SKYLIGHT.w * 0.47, 0, 0).add(C.set(0, above * Math.cos(pitch) - along * Math.sin(pitch), above * Math.sin(pitch) + along * Math.cos(pitch)));
 }
 
-/** The courier (0) and Kees (1) in the last pictures: down the tiles, beside the glass, through it, or at the back door. */
-export function finale(group: THREE.Object3D, fig: Figure, e: RoofEnd, i: 0 | 1) {
+/** The courier (0) and Kees (1) in the last pictures: on their way to the glass, beside it, through it, or at the back door. */
+export function finale(group: THREE.Object3D, fig: Figure, wearer: Wearer, c: Courier, e: RoofEnd, i: 0 | 1) {
   const w = e.who[i];
   group.visible = w.on;
   if (!w.on) return;
   group.position.set(w.x, w.y, w.z);
   group.rotation.y = w.yaw;
-  fig.root.rotation.x = 0;
-  fig.root.position.y = 0;
   group.updateMatrixWorld(true);
-  fig.begin();
   const far = knock(e);
   if (e.kind === "steeg") {
+    fig.begin();
     if (i === 1) return stand(fig);
     A.set(ALLEY.door.x - 0.14 - 0.24 * far, 1.4 + 0.08 * far, ALLEY.door.z + 0.12);
     B.set(ALLEY.door.x - 0.17, 1.2, ALLEY.door.z - 0.5);
@@ -46,8 +44,7 @@ export function finale(group: THREE.Object3D, fig: Figure, e: RoofEnd, i: 0 | 1)
   }
   // you to the right of the glass, he to the left; the street side is on your left and on his right
   const side = i ? -1 : 1;
-  fig.clip("run", fig.steps("run", w.walked, STEP), STEP * w.going * (1 - w.knee));
-  fig.blend(0.6 * (1 - w.knee) * (1 - w.hang), crouch);
+  wearer.wear(c.now().pose);
   on(A, side * SKYLIGHT.w * 0.5, 0.34, GLASS);
   if (i) on(B, side * SKYLIGHT.w * 0.5, -0.3, GLASS);
   else if (e.kind === "klep") onCasement(B, side, e.casement);

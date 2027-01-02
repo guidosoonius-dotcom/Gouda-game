@@ -335,6 +335,10 @@ export const TUNING = {
     /** The painted skyline beyond the row (RoofSkyline): metres ahead of the camera, sideways
      *  (negative: left), height of its centre and width, in metres; its tint. */
     skyline: { dist: 300, side: -75, y: 8, width: 300, tint: "#aab4c4" },
+    /** The camera: behind and above the courier (m), to the side of them (more with Kees, who walks in between), where it
+     *  looks (ahead, above their feet, and how far it turns along with them toward the street), its angle (degrees), wider in
+     *  the last stretch and narrower in the last pictures; and how much it shakes when somebody has seen you (m). */
+    camera: { back: 5.4, up: 2.75, beside: 0.75, ahead: 7, high: 0.55, along: 0.72, fov: 62, rush: 9, close: 4, shake: 0.05 },
     /** Seconds until curfew (19:52 to 20:00 on the clock). */
     time: 130,
     /** Seconds in the full light until the guard is sure. */
@@ -375,7 +379,7 @@ export const TUNING = {
       birds: 0.8,
       /** On zinc, and by Kees. */
       gutter: 1.3,
-      kees: 0.3,
+      kees: 0.4,
       /** The engine of the van drowns most of it. */
       engine: 0.35,
     },
@@ -431,13 +435,22 @@ export const TUNING = {
       wander: 1.5,
       turn: 3.2,
     },
-    /** The raid van: it turns into the street when you are this far (m along the roofs) and is at the door after so many seconds. */
-    raid: { from: 90, time: 11.5 },
-    kees: { gap: 1.7, speed: 4.9, ahead: 57 },
+    /** The raid van: it turns into the street when you are this far (m along the roofs) and is at the door (x) after so many
+     *  seconds; it comes from the other end, this far beyond the door (m), on this side of the street (z). */
+    raid: { from: 90, time: 11.5, door: 117.6, far: 54, z: 9.4 },
+    /** Kees goes this far ahead of you (m), this far beside your line and further when you come past him, and round sleeping
+     *  pigeons; he looks this far ahead for what stands in the way; his speed (m/s). From `ahead` (x) on he runs to the widest alley, where he climbs up this many times as quick
+     *  as you would alone; near the skylight he stops at `last`. */
+    kees: { lead: 2.9, aside: 0.5, way: 0.45, birds: 0.95, sees: 6, speed: 5.2, ahead: 53.6, hand: 1.9, last: 115.5 },
     /** The last pictures (`rooftop/arrive.ts`), in seconds after the run unless it says otherwise. */
     end: {
-      /** Down the tiles to the skylight, and how long the camera takes to come round. */
+      /** From where the run ended to the skylight: this fast at most (m/s), and for so long at most (s). */
+      pace: 3,
+      patience: 4.5,
+      /** The clock of these pictures waits here until they are at the glass; then they go down on a knee. */
+      there: 0.95,
       walk: 1.2,
+      /** How long the camera takes to come round. */
       swing: 1.9,
       /** At the glass: three taps, the press (one turn every `beat`) falls silent, the curtain goes, the lamp goes out, the text. */
       taps: [1.8, 2.06, 2.32],

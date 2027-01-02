@@ -201,13 +201,18 @@ async function packCrate(page, crateNo) {
     await expectText("Over de daken naar de drukkerij");
     await expectText("sleutel van de kerkzolder");
     await page.getByRole("button", { name: /Het dak op/i }).click();
-    await expectText("Kees loopt achter je aan");
+    await expectText("Kees gaat voorop");
     await page.getByRole("button", { name: /Het dak op/i }).click();
     await page.waitForSelector("canvas");
-    await page.keyboard.press("Space");
+    // one thumb, anywhere on the screen: up is ahead
+    await page.mouse.move(200, 560);
+    await page.mouse.down();
+    await page.mouse.move(200, 520, { steps: 4 });
     await page.waitForTimeout(1500);
     await expectText("Spertijd om acht uur");
+    await expectText("Geluid");
     await shot("09-over-de-daken");
+    await page.mouse.up();
     // A reload in the middle of a minigame brings the player back to its dossier (iOS discards
     // background tabs); from there the back arrow leads to the map.
     await page.goto(base);

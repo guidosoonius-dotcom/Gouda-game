@@ -60,3 +60,17 @@ export function torchOn(p: Patrol, b: Body, still: boolean): number {
   if (off >= 1 || b.z - RIDGE_Z < GUTTER - 0.55) return 0;
   return p.on * clamp((1 - off) / 0.4, 0, 1) * (still ? 0.1 : 1);
 }
+
+/** How many boots came down between two places along the street: two men, the second a third of a pace behind. */
+export function boots(was: number, x: number): number {
+  const paces = (off: number) => Math.abs(Math.floor(x / 0.75 + off) - Math.floor(was / 0.75 + off));
+  return paces(0) + paces(0.36);
+}
+
+/** Where the raid van is, so many seconds after it turned into the street: it drives up, brakes and stops at the door. */
+export function vanX(raid: number): number {
+  const { time, door, far } = TUNING.rooftop.raid;
+  const k = clamp(raid / time, 0, 1);
+  // steady for the first 60% of the time and 75% of the way, then slower and slower
+  return door + far * (k < 0.6 ? 1 - k / 0.8 : ((1 - k) ** 2 * 0.25) / 0.16);
+}

@@ -19,7 +19,7 @@ const OUT = path.join(__dirname, "..", "test-results");
     ["canal", "", /Afvaren/i, "40-nacht-kanaal"],
     ["canal", "&z=-60", /Afvaren/i, "41-nacht-brug"],
     ["roof", "", /Het dak op/i, "42-nacht-daken"],
-    ["roof", "&cover=8", /Het dak op/i, "43-nacht-toren"],
+    ["roof", "&x=78&dz=1.8", /Het dak op/i, "43-nacht-toren"],
   ];
   if (process.env.ONLY) shots.splice(0, shots.length, ...shots.filter((s) => s[3].includes(process.env.ONLY)));
   for (const [scene, q, btn, name] of shots) {

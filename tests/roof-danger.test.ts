@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CHIMNEYS, SHEETS, TOWER, TOWERS } from "@/components/rooftop/course";
 import { GUTTER, RIDGE_Z } from "@/components/rooftop/layout";
 import { SHEET_Z, createLight, hears, litBy, shadeAt, stepLight, type Body, type Light } from "@/components/rooftop/light";
-import { createPatrol, patrolHears, stepPatrol, torchOn, type Patrol } from "@/components/rooftop/street";
+import { boots, createPatrol, patrolHears, stepPatrol, torchOn, vanX, type Patrol } from "@/components/rooftop/street";
 import { TUNING } from "@/game/tuning";
 
 const T = TUNING.rooftop;
@@ -171,5 +171,30 @@ describe("the boots in the street", () => {
     expect(torchOn(p, at(42, GUTTER, DUCK), true)).toBeLessThan(0.15);
     expect(torchOn(p, at(42, 3, SNEAK), false)).toBe(0);
     expect(torchOn(p, at(46, GUTTER, SNEAK), false)).toBe(0);
+  });
+});
+
+describe("what you hear and see of the street", () => {
+  it("a boot comes down for every pace they walk, and none while they stand still", () => {
+    const p = createPatrol(20);
+    let n = 0, was = p.x;
+    for (let i = 0; i < 60 * 10; i++) (stepPatrol(p, 15, DT), (n += boots(was, p.x)), (was = p.x));
+    // two men, a little out of step
+    expect(n).toBeGreaterThan((10 * T.patrol.walk) / 0.75);
+    expect(n).toBeLessThan((10 * T.patrol.walk) / 0.3);
+    expect(boots(20, 20)).toBe(0);
+  });
+
+  it("the van comes down the street, never backward, and is at the door when the time is up", () => {
+    expect(vanX(0)).toBeCloseTo(T.raid.door + T.raid.far, 5);
+    let was = vanX(0);
+    for (let t = 0; t < T.raid.time; t += 0.05) {
+      const x = vanX(t);
+      expect(x).toBeLessThanOrEqual(was + 1e-9);
+      expect((was - x) / 0.05, `speed at ${t}`).toBeLessThan(11);
+      was = x;
+    }
+    expect(vanX(T.raid.time)).toBeCloseTo(T.raid.door, 5);
+    expect(vanX(T.raid.time + 30)).toBe(vanX(T.raid.time));
   });
 });

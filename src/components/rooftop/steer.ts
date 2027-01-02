@@ -16,7 +16,7 @@ export interface RoofInput {
   side: number;
 }
 /** Why somebody stands at an edge: they only came sneaking, the other side is too high here, or it is too far. */
-export type Stop = "edge" | "high" | "wide";
+export type Stop = "edge" | "high" | "wide" | "kees";
 export interface Plan {
   want: Want;
   jump: Gap | null;
@@ -112,7 +112,19 @@ export function around(at: Mover, want: { vx: number; vz: number }, side = 0, mo
   return slides;
 }
 
-/** What to do with the thumb there. `hand`: somebody stands on the far side of the widest alley to pull you up. */
+/** The line nearest to `dz` on which nothing stands in the way for the next `far` metres. */
+export function clearLine(x: number, dz: number, far: number) {
+  const { max } = floorOf(x);
+  let line = dz;
+  for (const b of THINGS) {
+    const [d0, d1] = [b.d0 - BODY - 0.04, b.d1 + BODY + 0.04];
+    if (b.x1 + BODY < x || b.x0 - BODY > x + far || line <= d0 || line >= d1) continue;
+    line = d0 >= 0 && (line - d0 < d1 - line || d1 > max) ? d0 : d1;
+  }
+  return line;
+}
+
+/** What to do with the thumb there. `hand`: how much quicker you are up at the widest alley with somebody to pull you; 0: Kees is not over yet. */
 export function steer(at: Mover & { low: number }, input: RoofInput, hand = 1): Plan {
   const dz = at.z - RIDGE_Z;
   const pull = Math.min(1, Math.hypot(input.ahead, input.side));
@@ -162,8 +174,9 @@ function cross(at: Mover, dz: number, i: number, running: boolean, hand: number)
   const top = height(a.to + 0.3, far), rise = top - height(a.from - 0.3, far);
   const wide = i === WIDE;
   const can = wide ? dz <= 0.7 : rise <= T.jump.up;
-  if (can && running) return { stop: null, jump: wide ? { from: a.from, to: a.to, top: height(a.to + 0.3, RIDGE_Z), short: true, hand } : { from: a.from, to: a.to, top } };
   const there = at.x > a.from - T.jump.stop - 0.35;
+  if (wide && can && !hand) return { jump: null, stop: there ? "kees" : null };
+  if (can && running) return { stop: null, jump: wide ? { from: a.from, to: a.to, top: height(a.to + 0.3, RIDGE_Z), short: true, hand } : { from: a.from, to: a.to, top } };
   return { jump: null, stop: !there ? null : can ? "edge" : wide ? "wide" : "high" };
 }
 

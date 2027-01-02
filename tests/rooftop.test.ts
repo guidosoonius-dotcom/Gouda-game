@@ -342,35 +342,80 @@ describe("the end", () => {
 });
 
 describe("Kees", () => {
-  it("keeps up with you, over every alley, and is there at the end", () => {
-    const s = put(0.4, 0, { kees: true });
+  const ride = (input: RoofInput, each: (s: RoofSim) => void, x = 0.4, lane = 0) => {
+    const s = put(x, lane, { kees: true });
     s.tiles.fill(2);
     s.birds.fill(true);
+    go(s, input, input === RUN ? 60 : 150, each);
+    return s;
+  };
+  const apart = (s: RoofSim) => {
+    const [a, b] = [s.me.walk, s.kees!.me.walk];
+    return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+  };
+
+  it("goes ahead of you over every alley, and is there at the end", () => {
     let far = 0;
-    go(s, RUN, 60, () => {
-      const k = s.kees!;
-      if (s.x < 56 || s.x > 82) far = Math.max(far, Math.abs(s.x - k.me.walk.x));
+    const lead: number[] = [];
+    const s = ride(RUN, (q) => {
+      const k = q.kees!;
+      if (q.x < 52 || q.x > 82) far = Math.max(far, Math.abs(q.x - k.me.walk.x));
+      if (q.x < 50 && q.me.walk.speed > 3) lead.push(k.me.walk.x - q.x);
       const y = height(k.me.walk.x, k.me.walk.z);
       if (k.me.doing === "ground" && !k.me.leaping) expect(y, `Kees at ${k.me.walk.x.toFixed(1)}`).toBeGreaterThan(0);
     });
     expect(s.status).toBe("done");
     expect(far).toBeLessThan(7);
+    lead.sort((a, b) => a - b);
+    expect(lead[Math.floor(lead.length / 4)]).toBeGreaterThan(1.2);
     expect(Math.abs(s.x - s.kees!.me.walk.x)).toBeLessThan(5);
   });
 
-  it("ducks when you duck, and his steps count too", () => {
+  it("never stands in you, hanging at the widest alley included", () => {
+    for (const [input, from] of [[RUN, 0.4], [RUN, 60], [RUN, 66], [{ ahead: 0.45, side: 0 }, 30], [RUN, 90]] as [RoofInput, number][]) {
+      let near = 9, at = 0;
+      ride(input, (q) => void (apart(q) < near && ((near = apart(q)), (at = q.x))), from);
+      expect(near, `from ${from}, at ${at.toFixed(1)}`).toBeGreaterThan(0.5);
+    }
+  });
+
+  it("at the widest alley he goes first: whoever is at the edge too soon waits for him", () => {
+    const s = put(66, 0, { kees: true });
+    let waited = 0;
+    go(s, RUN, 9, (q) => {
+      if (q.stop === "kees") waited += DT;
+      if (q.me.doing === "hang") expect(q.kees!.across).toBe(true);
+      return q.x > ALLEYS[WIDE].to + 0.5;
+    });
+    expect(s.x).toBeGreaterThan(ALLEYS[WIDE].to + 0.4);
+    expect(waited).toBeGreaterThan(0.3);
+    expect(waited).toBeLessThan(4);
+  });
+
+  it("waits when you wait or turn back, and ducks when you duck", () => {
+    const s = put(76.2, 0.6, { kees: true });
+    go(s, RUN, 2);
+    go(s, STILL, 2.4);
+    expect(s.kees!.me.walk.low).toBeGreaterThan(0.8);
+    expect(s.kees!.me.walk.speed).toBeLessThan(0.2);
+    const there = s.kees!.me.walk.x;
+    go(s, { ahead: -0.5, side: 0 }, 1.5);
+    expect(Math.abs(s.kees!.me.walk.x - there)).toBeLessThan(0.4);
+  });
+
+  it("his steps count too, but he knows these roofs: no pigeon and no tile wakes up because of him", () => {
     const loud = (kees: boolean) => {
       const s = put(76.2, 0.6, { kees });
       s.tiles.fill(2);
       s.birds.fill(true);
       let n = 0;
       go(s, RUN, 2, () => void (n = Math.max(n, s.noise)));
-      if (!kees) return n;
-      go(s, STILL, 2.4);
-      expect(s.kees!.me.walk.low).toBeGreaterThan(0.8);
-      expect(s.kees!.me.walk.speed).toBeLessThan(0.2);
       return n;
     };
     expect(loud(true)).toBeGreaterThan(loud(false) + 0.05);
+    const s = put(17, 1, { kees: true });
+    const heard = go(s, SNEAK, 9, (q) => q.kees!.me.walk.x > 23.6);
+    expect(s.kees!.me.walk.x).toBeGreaterThan(23.6);
+    expect(heard.filter((e) => "kees" in e && e.kees && e.type !== "step")).toEqual([]);
   });
 });

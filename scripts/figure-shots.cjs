@@ -29,10 +29,14 @@ const OUT = path.join(__dirname, "..", "test-results");
   if (!only || only === "roof") {
     await open("roof=1", /Het dak op/i);
     await shot("50-figuur-hurkt", { x: 60, y: 380, width: 220, height: 220 });
-    await page.keyboard.press("Space");
+    await page.keyboard.down("Space");
+    await page.keyboard.down("ArrowUp");
     await page.waitForTimeout(700);
-    await shot("51-figuur-rent", { x: 60, y: 330, width: 260, height: 260 });
-    await shot("52-figuur-wacht", { x: 100, y: 180, width: 180, height: 120 });
+    await shot("51-figuur-rent", { x: 60, y: 330, width: 260, height: 300 });
+    await page.keyboard.up("Space");
+    await page.waitForTimeout(700);
+    await shot("52-figuur-sluipt", { x: 60, y: 330, width: 260, height: 300 });
+    await page.keyboard.up("ArrowUp");
   }
   if (!only || only === "canal") {
     await open("canal=1", /Afvaren/i);

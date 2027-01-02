@@ -1,17 +1,18 @@
 import { expect, test } from "vitest";
 import { ALLEY, SKYLIGHT, darkness, endView, knock, lightX, pressing, readNow, settle, stepEnd, underDoor, type EndEvent } from "@/components/rooftop/arrive";
-import { RIDGE_Z, roofAt } from "@/components/rooftop/layout";
-import { ROOF, beamX, createRoof, stepRoof, type RoofOutcome, type RoofSim } from "@/components/rooftop/sim";
+import { GUTTER, RIDGE_Z, height, roofAt } from "@/components/rooftop/layout";
+import { FINISH, createRoof, place, stepRoof, type RoofOutcome, type RoofSim } from "@/components/rooftop/sim";
 import { TUNING } from "@/game/tuning";
 
 const E = TUNING.rooftop.end;
-const last = ROOF.covers.length - 1;
+const LANES = [0.1, 1.6, 3.3, GUTTER];
 
-/** A run set down just before its end. */
-function run(outcome: RoofOutcome, kees = false): RoofSim {
+/** A run set down just before its end, on the ridge or `dz` metres below it. */
+function run(outcome: RoofOutcome, kees = false, dz = 0.1): RoofSim {
   const s = createRoof(kees);
-  Object.assign(s, { status: "play", t: 3, cover: last - 1, x: ROOF.covers[last] - 0.4, moving: true, crossed: true, caught: outcome === "gezien" ? 1 : 0, timeLeft: outcome === "telaat" ? 0.01 : 40 });
-  for (let i = 0; i < 60 && s.status !== "done"; i++) stepRoof(s, { tap: false, hold: false }, 1 / 60);
+  place(s, FINISH - 1, dz);
+  Object.assign(s, { status: "play", t: 3, raid: 5, caught: outcome === "gezien" ? 1 : 0, timeLeft: outcome === "telaat" ? 0.2 : 40 });
+  for (let i = 0; i < 600 && s.status !== "done"; i++) stepRoof(s, { ahead: outcome === "telaat" ? 0 : 1, side: 0 }, 1 / 60);
   expect(s.outcome).toBe(outcome);
   return s;
 }
@@ -26,14 +27,16 @@ function play(s: RoofSim, dt = 1 / 60, each?: (s: RoofSim) => void) {
 }
 const count = (heard: EndEvent[], what: EndEvent) => heard.filter((e) => e === what).length;
 
-test("every ending gets to its text, and soon enough", () => {
-  for (const [outcome, kind, within] of [["ongezien", "raam", 6.5], ["gezien", "klep", 5], ["telaat", "steeg", 5]] as const) {
+test("every ending gets to its text, and soon enough, wherever the run ended", () => {
+  for (const [outcome, kind, within] of [["ongezien", "raam", 8.5], ["gezien", "klep", 7.5], ["telaat", "steeg", 5]] as const) {
     for (const kees of [false, true]) {
-      const s = run(outcome, kees);
-      play(s);
-      expect(s.end!.kind).toBe(kind);
-      expect(s.end!.text, `${kind}, Kees ${kees}`).toBeGreaterThan(2.5);
-      expect(s.end!.text, `${kind}, Kees ${kees}`).toBeLessThan(within);
+      for (const dz of LANES) {
+        const s = run(outcome, kees, dz), what = `${kind}, Kees ${kees}, ${dz} m below the ridge`;
+        play(s);
+        expect(s.end!.kind).toBe(kind);
+        expect(s.end!.age, what).toBeGreaterThan(2.5);
+        expect(s.end!.age, what).toBeLessThan(within);
+      }
     }
   }
 });
@@ -48,8 +51,8 @@ test("three taps, the press stops, the curtain goes, and then the light", () => 
     if (e.curtain > 0.95 && e.lamp > 0.95) shown += 1 / 60;
     if (e.t > E.lamp + 0.2) expect(e.lamp).toBe(0);
     if (e.t > E.hush) expect(pressing(e)).toBe(1);
-    // nobody looks for you: the light stays far from the skylight
-    if (e.t > 1) expect(Math.abs(lightX(1, r) - SKYLIGHT.x)).toBeGreaterThan(12);
+    // nobody looks for you: by the time you tap the light has gone away
+    if (e.t > E.taps[0]) expect(SKYLIGHT.x - lightX(1, r)).toBeGreaterThan(12);
     expect(e.who.every((w) => w.on)).toBe(true);
   });
   expect(shown).toBeGreaterThan(1.3);
@@ -57,30 +60,41 @@ test("three taps, the press stops, the curtain goes, and then the light", () => 
   expect(count(heard, "press")).toBeGreaterThan(1);
   expect(heard.slice(heard.lastIndexOf("tap") + 1)).toEqual(expect.arrayContaining(["curtain", "lamp"]));
   expect(heard.indexOf("curtain")).toBeLessThan(heard.indexOf("lamp"));
-  // on their knees on either side of the glass, the hand on it at each tap
+  // on their knees on either side of the glass, looking at each other, the hand on it at each tap
   const { who } = s.end!;
   expect(who.map((w) => w.knee)).toEqual([1, 1]);
   expect(who[0].x - SKYLIGHT.x).toBeGreaterThan(SKYLIGHT.w / 2);
   expect(SKYLIGHT.x - who[1].x).toBeGreaterThan(SKYLIGHT.w / 2);
+  expect(Math.sin(who[0].yaw)).toBeLessThan(-0.95);
+  expect(Math.sin(who[1].yaw)).toBeGreaterThan(0.95);
   expect(knock({ ...s.end!, t: E.taps[1] })).toBe(0);
   expect(knock({ ...s.end!, t: E.taps[0] - 0.5 })).toBe(1);
 });
 
+test("nobody kneels before they are at the glass", () => {
+  for (const dz of LANES) {
+    play(run("ongezien", true, dz), 1 / 60, (r) => {
+      for (const [i, w] of r.end!.who.entries()) if (w.knee > 0) expect(Math.hypot(w.x - (SKYLIGHT.x + (i ? -0.98 : 1)), w.z - RIDGE_Z - SKYLIGHT.down), `from ${dz}`).toBeLessThan(0.3);
+    });
+  }
+});
+
 test("seen: everybody is inside before the light gets there, and the casement is shut", () => {
   for (const kees of [false, true]) {
-    const s = run("gezien", kees);
-    const heard = play(s, 1 / 60, (r) => {
-      const e = r.end!;
-      const out = e.who.some((w) => w.on);
-      if (out) expect(lightX(1, r)).toBeLessThan(SKYLIGHT.x - 4);
-      if (e.who.some((w) => w.on && w.hang > 0.2)) expect(e.casement).toBeGreaterThan(0.6);
-    });
-    expect(s.end!.who.some((w) => w.on)).toBe(false);
-    expect(s.end!.casement).toBe(0);
-    expect(count(heard, "climb")).toBe(kees ? 2 : 1);
-    expect(count(heard, "shut")).toBe(1);
-    expect(lightX(1, s)).toBeGreaterThan(SKYLIGHT.x - 3);
-    expect(lightX(0, s)).toBe(beamX(0, s.t));
+    for (const from of [70, 118]) {
+      const s = run("gezien", kees);
+      s.lights[1].x = from;
+      const heard = play(s, 1 / 60, (r) => {
+        const e = r.end!;
+        if (e.t > E.lift && e.who.some((w) => w.on)) expect(lightX(1, r)).toBeLessThan(SKYLIGHT.x - 4);
+        if (e.who.some((w) => w.on && w.hang > 0.2)) expect(e.casement).toBeGreaterThan(0.6);
+      });
+      expect(s.end!.who.some((w) => w.on)).toBe(false);
+      expect(s.end!.casement).toBe(0);
+      expect(count(heard, "climb")).toBe(kees ? 2 : 1);
+      expect(count(heard, "shut")).toBe(1);
+      expect(lightX(1, s)).toBeGreaterThan(SKYLIGHT.x - 3);
+    }
   }
 });
 
@@ -100,22 +114,26 @@ test("too late: black between the roofs and the alley, six blows, and somebody c
   expect(endView(s.end!).k).toBe(1);
 });
 
-test("nobody jumps, hovers or goes through the tiles on the way to the glass", () => {
+test("nobody jumps, hovers or goes through the glass on the way to it", () => {
   for (const outcome of ["ongezien", "gezien"] as const) {
-    const was = new Map<object, { x: number; z: number; yaw: number }>();
-    play(run(outcome, true), 1 / 60, (r) => {
-      for (const w of r.end!.who) {
-        const b = was.get(w);
-        was.set(w, { x: w.x, z: w.z, yaw: w.yaw });
-        if (!w.on || w.hang > 0) continue;
-        expect(w.y).toBeCloseTo(roofAt(w.x, w.z - RIDGE_Z), 5);
-        // not over the glass, only beside it
-        if (Math.abs(w.x - SKYLIGHT.x) < SKYLIGHT.w / 2) expect(w.z - RIDGE_Z).toBeLessThan(SKYLIGHT.down - SKYLIGHT.l * 0.42);
-        if (!b) continue;
-        expect(Math.hypot(w.x - b.x, w.z - b.z) * 60).toBeLessThan(6.5);
-        expect(Math.abs(Math.atan2(Math.sin(w.yaw - b.yaw), Math.cos(w.yaw - b.yaw))) * 60).toBeLessThan(32);
-      }
-    });
+    for (const dz of LANES) {
+      const was = new Map<object, { x: number; z: number; yaw: number }>();
+      play(run(outcome, true, dz), 1 / 60, (r) => {
+        for (const w of r.end!.who) {
+          const b = was.get(w);
+          was.set(w, { x: w.x, z: w.z, yaw: w.yaw });
+          if (!w.on || w.hang > 0) continue;
+          const what = `${outcome} from ${dz} at ${w.x.toFixed(2)}, ${(w.z - RIDGE_Z).toFixed(2)}`;
+          expect(Math.abs(w.y - height(w.x, w.z)), what).toBeLessThan(0.3);
+          // not over the glass, only round it
+          const over = Math.abs(w.x - SKYLIGHT.x) < SKYLIGHT.w / 2 && Math.abs(w.z - RIDGE_Z - SKYLIGHT.down) < SKYLIGHT.l / 2;
+          expect(over, what).toBe(false);
+          if (!b) continue;
+          expect(Math.hypot(w.x - b.x, w.z - b.z) * 60, what).toBeLessThan(6.5);
+          expect(Math.abs(Math.atan2(Math.sin(w.yaw - b.yaw), Math.cos(w.yaw - b.yaw))) * 60, what).toBeLessThan(32);
+        }
+      });
+    }
   }
 });
 
@@ -124,9 +142,9 @@ test("the last pictures take as long at 30 as at 144 pictures a second", () => {
     const [slow, fast] = [30, 144].map((rate) => {
       const s = run(outcome, true);
       const heard = play(s, 1 / rate);
-      return { text: s.end!.text, heard: heard.join(), beam: s.end!.beam };
+      return { age: s.end!.age, heard: heard.join(), beam: s.end!.beam };
     });
-    expect(slow.text).toBeCloseTo(fast.text, 1);
+    expect(Math.abs(slow.age - fast.age)).toBeLessThan(0.15);
     expect(slow.heard).toBe(fast.heard);
     expect(Math.abs(slow.beam - fast.beam)).toBeLessThan(0.8);
   }
@@ -147,13 +165,11 @@ test("a tap brings the text at once, less motion goes straight to the last pictu
   expect(createRoof(false).end).toBeNull();
 });
 
-test("nobody is caught in mid-air: whoever jumps comes down first", () => {
-  for (let seed = 0; seed < 60; seed++) {
-    const s = createRoof(false);
-    Object.assign(s, { status: "play", t: seed * 0.37 });
-    for (let i = 0; i < 60 * 100 && s.status !== "done"; i++) {
-      stepRoof(s, { tap: !s.moving || s.leap === "open", hold: false }, 1 / 60);
-      if (s.status === "caught") expect(s.leap).not.toBe("air");
-    }
+test("the camera never looks from inside the roof", () => {
+  for (const outcome of ["ongezien", "gezien"] as const) {
+    play(run(outcome, true), 1 / 30, (r) => {
+      const { from } = endView(r.end!);
+      expect(from[1]).toBeGreaterThan(roofAt(from[0], from[2] - RIDGE_Z) + 0.5);
+    });
   }
 });

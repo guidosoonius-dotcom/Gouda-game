@@ -12,6 +12,8 @@ export interface Want {
   low: number;
   /** Where to look: the turn of the head from straight ahead (radians, to the left). */
   look?: number;
+  /** Which way to turn while they stand still (radians). */
+  face?: number;
 }
 /** How fast they pick up speed and lose it again (m/s2), running and sneaking; and how fast they turn (rad/s). */
 const PICKUP = { run: 5.2, sneak: 2.6 };
@@ -89,8 +91,9 @@ export class Walker implements Ground {
     this.az = (this.vz - oz) / Math.max(dt, 1e-4);
     this.x += ((ox + this.vx) / 2) * dt;
     this.z += ((oz + this.vz) / 2) * dt;
-    if (Math.hypot(want.vx, want.vz) > 0.1) {
-      const to = Math.atan2(want.vx, want.vz);
+    const goes = Math.hypot(want.vx, want.vz) > 0.1;
+    if (goes || want.face !== undefined) {
+      const to = goes ? Math.atan2(want.vx, want.vz) : want.face!;
       const off = Math.atan2(Math.sin(to - this.yaw), Math.cos(to - this.yaw));
       this.yaw += clamp(off * k(7), -TURN * dt, TURN * dt);
     }

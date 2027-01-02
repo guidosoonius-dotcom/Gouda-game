@@ -96,18 +96,18 @@ export const nightSfx = {
     for (const [i, at] of [0, 0.5, 1.05, 1.6].entries()) strain(78 + i * 7, 0.5, 0.075, at);
     noise({ dur: 3.6, freq: 700, q: 0.4, gain: 0.2, sweepTo: 1300, attack: 1 }, 0.5);
   },
-  /** A footstep on the ridge. */
-  step() {
-    play(TILE, 0.2, { gain: 0.15 * between(0.75, 1.1), rate: between(0.92, 1.1) });
+  /** A footstep on the tiles: `loud` is 1 for somebody who walks on. */
+  step(loud = 1) {
+    play(TILE, 0.2, { gain: 0.15 * Math.min(1.5, loud) * between(0.75, 1.1), rate: between(0.92, 1.1), dull: loud < 0.7 ? 2800 : undefined });
   },
   /** Both feet down after a jump. */
-  land() {
-    play(CLATTER, 0.6, { gain: 0.26, dull: 2600 });
+  land(loud = 1) {
+    play(CLATTER, 0.6, { gain: 0.26 * Math.min(1.5, loud), dull: 2600 });
   },
-  /** Too early: hands on the far edge, tiles clattering. */
-  scramble() {
-    play(CLATTER, 0.6, { gain: 0.4 });
-    noise({ dur: 0.45, freq: 900, q: 0.6, gain: 0.12, sweepTo: 500, attack: 0.03 }, 0.12);
+  /** Hands on the far edge, tiles clattering. */
+  scramble(loud = 1) {
+    play(CLATTER, 0.6, { gain: 0.4 * loud });
+    noise({ dur: 0.45, freq: 900, q: 0.6, gain: 0.12 * loud, sweepTo: 500, attack: 0.03 }, 0.12);
   },
   /** The end on the roofs: at the skylight, through it, or at the back door. */
   tap: () => play(TAP, 0.2, { gain: 0.34 }),

@@ -6,9 +6,9 @@ import * as THREE from "three";
 import { Instanced, place } from "@/components/canal/Kit";
 import { Cards } from "@/components/canal/cards";
 import { rng } from "@/components/canal/layout";
-import { sfx } from "@/lib/sound";
-import { CHIMNEY_Z, HOUSES, RIDGE_Z, roofAt } from "./layout";
-import { ROOF, type RoofSim } from "./sim";
+import { BIRDS, CHIMNEYS } from "./course";
+import { CHIMNEY_Z, RIDGE_Z, height, roofAt } from "./layout";
+import type { RoofSim } from "./sim";
 
 type SimRef = React.RefObject<RoofSim>;
 
@@ -16,7 +16,7 @@ type SimRef = React.RefObject<RoofSim>;
 
 const PUFFS = 8; // per smoking chimney
 /** Chimneys with a fire lit below (November 1942: coal is rationed, so not all of them). */
-const SMOKING = ROOF.covers.filter((_, i) => i % 3 !== 2).map((x) => new THREE.Vector3(x + 0.3, roofAt(x, RIDGE_Z - CHIMNEY_Z) + 2.8, CHIMNEY_Z));
+const SMOKING = CHIMNEYS.filter((_, i) => i % 3 !== 2).map((x) => new THREE.Vector3(x + 0.3, roofAt(x, RIDGE_Z - CHIMNEY_Z) + 2.8, CHIMNEY_Z));
 
 /** Coal smoke from a few chimneys, leaning with the wind, pale where the moon catches it. One draw call. */
 function Smoke() {
@@ -45,43 +45,27 @@ function Smoke() {
 
 // ---------- pigeons ----------
 
-interface Pigeon { hx: number; hy: number; hz: number; yaw: number; seed: number; flown: number; dir: number }
+interface Pigeon { flock: number; hx: number; hy: number; hz: number; yaw: number; seed: number; flown: number; dir: number }
 
-/** Pigeons asleep on the ridges. When the courier runs up they clatter off into the dark. */
+/** Pigeons asleep on the roofs (`BIRDS`). Whoever comes too near sends them off into the dark, and everybody hears it. */
 function Pigeons({ sim }: { sim: SimRef }) {
   const birds = useMemo<Pigeon[]>(() => {
     const r = rng(1311);
-    const c = ROOF.covers;
-    const out: Pigeon[] = [];
-    // A few metres past most chimneys, on the ridge the courier is about to cross.
-    for (let i = 1; i < c.length - 1; i++) {
-      if (r() > 0.65) continue;
-      const x = c[i] + 2.6 + r();
-      const h = HOUSES.find((house) => x > house.x0 + 0.3 && x < house.x1 - 0.3);
-      if (!h) continue;
-      const count = 2 + Math.floor(r() * 3);
-      for (let j = 0; j < count; j++) {
-        out.push({ hx: x + j * 0.42 + r() * 0.15, hy: h.ridge + 0.06, hz: RIDGE_Z, yaw: r() * Math.PI * 2, seed: r() * 10, flown: -1, dir: r() < 0.5 ? -1 : 1 });
-      }
-    }
-    return out;
+    return BIRDS.flatMap((b, flock) =>
+      Array.from({ length: b.n }, (_, j) => {
+        const [hx, hz] = b.dz ? [b.x + (j % 2) * 0.4 - 0.2, RIDGE_Z + b.dz + Math.floor(j / 2) * 0.36 - 0.2] : [b.x + (j - (b.n - 1) / 2) * 0.34 + r() * 0.08, RIDGE_Z];
+        return { flock, hx, hy: height(hx, hz), hz, yaw: r() * Math.PI * 2, seed: r() * 10, flown: -1, dir: j % 2 ? -1 : 1 };
+      }),
+    );
   }, []);
   const placements = useMemo(() => birds.map((b) => place(b.hx, b.hy, b.hz, { yaw: b.yaw, s: 1.3 })), [birds]);
 
   useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
-    const s = sim.current;
-    let started = false;
-    birds.forEach((b) => {
-      const ahead = b.hx - s.x;
-      if (b.flown < 0 && s.status === "play" && ahead < 4.5 && ahead > -1) {
-        b.flown = t + Math.random() * 0.3;
-        started = true;
-      }
-      // Back on the ridge once the courier is long gone (a respawn behind them, or a replay).
-      if (b.flown > 0 && t - b.flown > 20 && Math.abs(b.hx - s.x) > 14) b.flown = -1;
-    });
-    if (started) sfx.flutter();
+    const { birds: up } = sim.current;
+    for (const b of birds) {
+      if (!up[b.flock]) b.flown = -1;
+      else if (b.flown < 0) b.flown = clock.elapsedTime + (b.seed % 1) * 0.22;
+    }
   });
 
   return (

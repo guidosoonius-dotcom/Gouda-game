@@ -6,13 +6,17 @@ import { TUNING } from "@/game/tuning";
 import { roofStars } from "@/game/stars";
 import { useGameStore } from "@/store/useGameStore";
 import { prefersStill } from "@/lib/still";
+import { roofSfx } from "@/lib/roofSound";
 import { ambience, sfx, unlockAudio } from "@/lib/sound";
 import { Briefing, Ending, Rules } from "@/components/ui/Briefing";
-import { Spotted } from "@/components/ui/Spotted";
 import { RoofActors } from "./RoofActors";
-import { RoofHud, ROOF_HUD_START, type RoofHudState } from "./RoofHud";
+import { Drag } from "./Drag";
+import { Marks } from "./Marks";
+import { RoofCamera } from "./RoofCamera";
+import { RoofHud } from "./RoofHud";
+import { ROOF_HUD_START, type RoofHudState } from "./words";
 import { HendrikKnows } from "./HendrikKnows";
-import { RoofLoop, type RoofPress } from "./RoofLoop";
+import { RoofLoop, type RoofPull } from "./RoofLoop";
 import { ALLEY, settle } from "./arrive";
 import { heroLight } from "./heroLight";
 import { RoofWorld } from "./RoofWorld";
@@ -23,8 +27,9 @@ import { PauseLayer } from "@/components/ui/PauseLayer";
 import { GameCanvas, type Grade } from "@/components/canal/GameCanvas";
 import { useWindowGlow } from "@/components/canal/Kit";
 import { RoofLife } from "./RoofLife";
-import { HOUSES, ridgeAt } from "./layout";
-import { ROOF, createRoof, type RoofOutcome, type RoofSim } from "./sim";
+import { START } from "./course";
+import { RIDGE_Z, ridgeAt } from "./layout";
+import { createRoof, place, type RoofEvent, type RoofOutcome, type RoofSim } from "./sim";
 import { endCrane, wakeUp } from "@/components/canal/crane";
 import { useRelease } from "@/lib/pause";
 
@@ -40,77 +45,107 @@ const DRIVEN_OFF = { title: "De daken zijn niet meer veilig", body: "Alle lichte
 /** Mist fills the streets below the roofs and glows toward the moon. */
 const GRADE: Grade = {
   contrast: 1.12, saturate: 1.06, night: 0.55, lift: [0.012, 0.016, 0.026],
-  air: { mist: 0.2, height: 2.9, mistColor: "#33465c", sun: [1, 0.12, -0.25], glow: "#6f8aa8", scatter: 0.4, focus: 5 },
+  air: { mist: 0.045, height: 2.4, mistColor: "#33465c", sun: [1, 0.12, -0.25], glow: "#6f8aa8", scatter: 0.4, focus: 5 },
 };
 /** Ahead of the courier and a little to the right: the wet tiles shine toward the camera. */
 const MOON: [number, number, number] = [17, 22, 7];
 
+/** Keys: which way, and with shift or space at a run. */
+const KEYS: Record<string, [number, number]> = { ArrowUp: [1, 0], KeyW: [1, 0], ArrowDown: [-1, 0], KeyS: [-1, 0], ArrowLeft: [0, -1], KeyA: [0, -1], ArrowRight: [0, 1], KeyD: [0, 1] };
+const DEV = process.env.NODE_ENV !== "production";
+
+/** What the thumb or the keys ask for; it all stops when the phone is locked or the game is paused. */
+function usePull(pull: React.RefObject<RoofPull>) {
+  const held = useRef(new Set<string>());
+  const release = useCallback(() => {
+    held.current.clear();
+    pull.current = { ahead: 0, side: 0, hold: false };
+  }, [pull]);
+  useRelease(release);
+  useEffect(() => {
+    const keys = held.current;
+    const steer = () => {
+      const fast = ["ShiftLeft", "ShiftRight", "Space"].some((k) => keys.has(k));
+      let [ahead, side] = [0, 0];
+      for (const k of keys) (ahead += KEYS[k]?.[0] ?? 0), (side += KEYS[k]?.[1] ?? 0);
+      const far = Math.hypot(ahead, side) || 1;
+      const much = fast ? 1 : 0.5;
+      pull.current = { ahead: (ahead / far) * much, side: (side / far) * much, hold: fast || ahead > 0 };
+    };
+    const change = (down: boolean) => (e: KeyboardEvent) => {
+      if (!KEYS[e.code] && !/^Shift|^Space/.test(e.code)) return;
+      // (a focused button keeps its space bar)
+      if (e.code === "Space" && (e.target as HTMLElement | null)?.tagName === "BUTTON") return;
+      e.preventDefault();
+      if (down) (keys.add(e.code), wakeUp());
+      else keys.delete(e.code);
+      steer();
+    };
+    const [kd, ku] = [change(true), change(false)];
+    window.addEventListener("keydown", kd);
+    window.addEventListener("keyup", ku);
+    return () => (window.removeEventListener("keydown", kd), window.removeEventListener("keyup", ku));
+  }, [pull]);
+  return release;
+}
+
 export function RoofGame() {
   const { go, finishTask, advance, scoreGame } = useGameStore();
   const kees = useGameStore((s) => s.flags["ch2.kees"] === "mee");
+  const oneButton = useGameStore((s) => s.settings.oneButton);
   // Willem's key to the church attic (chapter 1): you start two roofs further.
-  const startCover = useGameStore((s) => (s.flags["ch1.pass"] === "glazen" ? 2 : 0));
-  const sim = useRef<RoofSim>(createRoof(kees, startCover));
+  const from = useGameStore((s) => (s.flags["ch1.pass"] === "glazen" ? 1 : 0));
+  const sim = useRef<RoofSim>(createRoof(kees, from));
   // A dim lamp behind a few blackout curtains.
   useWindowGlow(0.55);
-  const input = useRef<RoofPress>({ tap: false, downAt: 0 });
+  const pull = useRef<RoofPull>({ ahead: 0, side: 0, hold: false });
+  const one = useRef(oneButton);
+  const marks = useRef<RoofEvent[]>([]);
   const dark = useRef<HTMLDivElement>(null);
-  const [phase, setPhase] = useState<"intro" | "play" | "caught" | "arrive" | "done">("intro");
+  const [phase, setPhase] = useState<"intro" | "play" | "arrive" | "done">("intro");
   const [hud, setHud] = useState<RoofHudState>(ROOF_HUD_START);
   const [outcome, setOutcome] = useState<RoofOutcome>("ongezien");
+  const release = usePull(pull);
+  useEffect(() => void (one.current = oneButton), [oneButton]);
+  useEffect(() => () => (ambience.stop(), roofSfx.stop()), []);
 
-  const down = useCallback(() => {
-    wakeUp();
-    input.current.tap = true;
-    input.current.downAt = performance.now();
+  const onPull = useCallback((ahead: number, side: number) => void (pull.current = { ahead, side, hold: false }), []);
+  const onHold = useCallback((hold: boolean) => {
+    if (hold) wakeUp();
+    pull.current = { ahead: 0, side: 0, hold };
   }, []);
-  const up = useCallback(() => void (input.current.downAt = 0), []);
-  const release = useCallback(() => void (input.current = { tap: false, downAt: 0 }), []);
-  useRelease(release);
-
-  useEffect(() => {
-    const kd = (e: KeyboardEvent) => e.code === "Space" && !e.repeat && down();
-    const ku = (e: KeyboardEvent) => e.code === "Space" && up();
-    window.addEventListener("keydown", kd);
-    window.addEventListener("keyup", ku);
-    return () => (window.removeEventListener("keydown", kd), window.removeEventListener("keyup", ku), ambience.stop());
-  }, [down, up]);
 
   const start = () => {
     unlockAudio();
     sfx.paper();
     ambience.start();
     release();
-    sim.current = createRoof(kees, startCover);
+    sim.current = createRoof(kees, from);
     sim.current.status = "play";
-    // Dev aid: /?cover=7 starts further along the roofs (ignored in production builds).
-    const c = process.env.NODE_ENV !== "production" ? Number(new URLSearchParams(window.location.search).get("cover")) : 0;
-    if (c > 0 && c < ROOF.covers.length - 1) (Object.assign(sim.current, { cover: c, x: ROOF.covers[c] }), endCrane());
-    // dev aid: scripts can pose the courier (e.g. halfway over an alley, with status "ready")
-    if (process.env.NODE_ENV !== "production") Object.assign(window, { __sim: sim.current, __houses: HOUSES });
-    setHud({ ...ROOF_HUD_START, kees });
+    // Dev aid: /?roof=1&x=78&dz=2 starts further along, so many metres below the ridge (ignored in production builds).
+    const q = new URLSearchParams(DEV ? window.location.search : "");
+    if (q.has("x")) (place(sim.current, Number(q.get("x")), Number(q.get("dz") ?? 0.1)), endCrane());
+    if (DEV) Object.assign(window, { __sim: sim.current, __pull: pull });
+    setHud({ ...ROOF_HUD_START });
     setPhase("play");
   };
 
   const onEvent = useCallback(
-    (type: "caught" | "respawn" | "done", result?: RoofOutcome) => {
-      if (type === "caught") setPhase("caught");
-      if (type === "respawn") setPhase("play");
-      if (type === "done" && result) {
-        setOutcome(result);
-        finishTask("ch2.task", result);
-        scoreGame(2, roofStars(result));
-        // the last pictures first; the story follows when they have been seen
-        if (prefersStill()) (settle(sim.current), setPhase("done"));
-        else setPhase("arrive");
-      }
+    (type: "seen" | "hide" | "raid" | "done", result?: RoofOutcome) => {
+      if (type !== "done" || !result) return;
+      setOutcome(result);
+      finishTask("ch2.task", result);
+      scoreGame(2, roofStars(result));
+      // the last pictures first; the story follows when they have been seen
+      if (prefersStill()) (settle(sim.current), setPhase("done"));
+      else setPhase("arrive");
     },
     [finishTask, scoreGame],
   );
 
   const ending = outcome === "telaat" && hud.caught >= TUNING.rooftop.maxCaught ? DRIVEN_OFF : ENDINGS[outcome];
-  const x0 = ROOF.covers[startCover];
-  const camera = useMemo(() => ({ fov: 58, near: 0.5, far: 420, position: [x0 - 12, ridgeAt(x0) + 5.2, 4.2] as [number, number, number] }), [x0]);
+  const x0 = START[from];
+  const camera = useMemo(() => ({ fov: TUNING.rooftop.camera.fov, near: 0.3, far: 420, position: [x0 - 5, ridgeAt(x0) + 3, RIDGE_Z + 1] as [number, number, number] }), [x0]);
   // Memoised so the HUD (10 updates a second) never re-renders the 3D scene.
   const scene = useMemo(
     () => (
@@ -122,8 +157,11 @@ export function RoofGame() {
         <RoofSkyline />
         <RoofWorld sim={sim} />
         <RoofLife sim={sim} />
+        {/* first the rules, then who and what they move, and the camera last: it follows what it sees */}
+        <RoofLoop sim={sim} pull={pull} oneButton={one} dark={dark} onHud={setHud} onEvent={onEvent} marks={marks} />
         <RoofActors sim={sim} />
-        <RoofLoop sim={sim} input={input} dark={dark} onHud={setHud} onEvent={onEvent} />
+        <Marks sim={sim} events={marks} />
+        <RoofCamera sim={sim} />
       </>
     ),
     [onEvent],
@@ -136,12 +174,12 @@ export function RoofGame() {
 
       <Cinema grain={0.1} />
       <div ref={dark} className="pointer-events-none absolute inset-0 bg-night opacity-0" />
-      <PauseLayer active={phase === "play" || phase === "caught" || phase === "arrive"} title="Over de daken" onRestart={start} at="right-4 top-[calc(max(30px,env(safe-area-inset-top))+90px)]" />
-      {(phase === "play" || phase === "caught") && <RoofHud hud={hud} onDown={down} onUp={up} />}
+      <PauseLayer active={phase === "play" || phase === "arrive"} title="Over de daken" onRestart={start} at="right-4 top-[calc(max(30px,env(safe-area-inset-top))+54px*var(--ts,1)+74px)]" />
+      {phase === "play" && !oneButton && <Drag onPull={onPull} onDown={wakeUp} />}
+      {phase === "play" && <RoofHud hud={hud} oneButton={oneButton} onHold={onHold} />}
 
       <AnimatePresence>
         {phase === "arrive" && <HendrikKnows key="arrive" sim={sim} onDone={() => setPhase("done")} />}
-        {phase === "caught" && <Spotted key="caught" why="Te lang in het licht." then={hud.caught >= TUNING.rooftop.maxCaught ? "De daken zijn niet meer veilig." : "Terug achter de schoorsteen."} />}
         {(phase === "intro" || phase === "done") && (
           <Briefing
             key={phase}
@@ -154,12 +192,11 @@ export function RoofGame() {
             {phase === "intro" ? (
               <Rules
                 lines={[
-                  "Tik om naar de volgende schoorsteen te rennen.",
-                  "Achter een schoorsteen ziet niemand je. Wacht tot het zoeklicht weg is.",
-                  "Komt het licht toch: houd vast en ga plat op de pannen liggen.",
-                  "Om acht uur begint de spertijd. Dan moet Hendrik gewaarschuwd zijn.",
-                  kees && "Kees loopt achter je aan en fluistert wanneer het veilig is.",
-                  startCover > 0 && "Willems sleutel van de kerkzolder: je begint twee daken verder.",
+                  oneButton ? "Houd de knop vast om te gaan. Je zoekt zelf het donker en springt zelf." : "Sleep met je duim. Een klein stukje is sluipen, ver is rennen.",
+                  "Laat los en je duikt weg. Wie stil ligt, lijkt een schoorsteen.",
+                  "Rennen is snel, maar ze horen je. Dan komt het zoeklicht kijken.",
+                  kees ? "Kees gaat voorop. Hij trekt je op bij de breedste steeg, maar twee maken meer lawaai dan één." : "Je bent alleen. Stil, maar niemand helpt je over de breedste steeg.",
+                  from > 0 && "Willems sleutel van de kerkzolder: je begint twee daken verder.",
                 ]}
               />
             ) : (

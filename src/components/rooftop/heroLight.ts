@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { ALLEY, SKYLIGHT, underDoor } from "./arrive";
-import { RIDGE_Z, ridgeAt, roofAt } from "./layout";
+import { RIDGE_Z, roofAt } from "./layout";
 import type { RoofSim } from "./sim";
 
 const COOL = new THREE.Color("#a9c0e8");
@@ -17,7 +17,11 @@ export function heroLight(s: RoofSim, out: THREE.Vector3, light: THREE.PointLigh
   const you = e?.who[0];
   light.color.copy(COOL);
   light.intensity = 9;
-  if (!e || !you || (e.kind === "steeg" && !e.cut)) return void out.set(s.x - 0.6, ridgeAt(s.x), 1.6);
+  if (!e || !you || (e.kind === "steeg" && !e.cut)) {
+    // beside them, toward the street: it follows the body, so they stay readable on the dark side too
+    out.set(s.x - 0.9, s.me.walk.y + 1.9, s.z + 1.5);
+    return true;
+  }
   if (e.kind === "steeg") {
     out.set(ALLEY.door.x - 0.42, 2.32, ALLEY.door.z + 0.1);
     light.color.copy(WARM);

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { AT, LEFT, SIDES, foot, hand, out, turned, type Pose, type Side } from "./pose";
+import { AT, BODY, LEFT, SIDES, foot, hand, out, turned, type Pose, type Side } from "./pose";
 
 const X = new THREE.Vector3(1, 0, 0);
 const Y = new THREE.Vector3(0, 1, 0);
@@ -47,7 +47,8 @@ export class Wearer {
   private joints: Joint[];
   private limbs: { upper: number; lower: number; long: [number, number]; rest: [THREE.Quaternion, THREE.Quaternion] }[] = [];
 
-  constructor(bones: Record<string, THREE.Bone>) {
+  /** `size`: how tall they are, compared with the courier. Their feet still come down where they should: only the body is smaller. */
+  constructor(bones: Record<string, THREE.Bone>, private readonly size = 1) {
     const root = bones.Hips.parent!;
     root.updateWorldMatrix(true, true);
     const turn = root.getWorldQuaternion(new THREE.Quaternion()).invert();
@@ -128,7 +129,7 @@ export class Wearer {
   private leg(p: Pose, side: Side) {
     const f = foot(side);
     const yaw = p[f + 4];
-    const target = new THREE.Vector3(p[f], p[f + 1], p[f + 2]);
+    const target = new THREE.Vector3(p[f], p[f + 1] - BODY.ankle.y * (1 - this.size), p[f + 2]).divideScalar(this.size);
     const pole = new THREE.Vector3(Math.sin(yaw) + out(side) * p[f + 7], 0.15, Math.cos(yaw));
     this.reach(side, target, pole);
     const up = side === LEFT ? J.LeftUpLeg : J.RightUpLeg;

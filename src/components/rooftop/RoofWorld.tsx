@@ -1,43 +1,40 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useEffect, useLayoutEffect, useMemo } from "react";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { useRim } from "@/components/canal/Figure";
-import { Post } from "@/components/canal/CanalGuards";
-import { Instanced, Model, place, preload, spotOnly, type ModelName } from "@/components/canal/Kit";
+import { Instanced, Model, place, preload, type ModelName } from "@/components/canal/Kit";
 import { rng } from "@/components/canal/layout";
-import { setPlace } from "@/components/canal/materials";
-import { useBeam } from "@/components/canal/Beam";
-import { Cards } from "@/components/canal/cards";
-import { TUNING } from "@/game/tuning";
-import { lightX } from "./arrive";
-import { CHIMNEY_Z, HOUSES, RIDGE_Z, TOWERS, TOWER_TOP, ridgeAt, roofAt, type RoofKind } from "./layout";
+import { kitBox } from "@/components/canal/kitBox";
+import { MATERIALS, setPlace } from "@/components/canal/materials";
+import { CHIMNEYS, TOWER, TOWERS } from "./course";
+import { CHIMNEY_Z, HOUSES, RIDGE_Z, roofAt, type RoofKind } from "./layout";
 import { PrintShop } from "./PrintShop";
 import { roofProps } from "./props";
-import { ROOF, type RoofSim } from "./sim";
+import { RoofLights } from "./RoofLights";
+import { RoofThings } from "./RoofThings";
+import { Street } from "./Street";
+import type { RoofSim } from "./sim";
 
 const GABLES: ModelName[] = ["gevel_trap", "gevel_klok", "gevel_tuit"];
 const ROOFS: RoofKind[] = ["dakhuis", "dakhuis_steil", "dakhuis_plat"];
-preload([...GABLES, ...ROOFS, "waag", "zalm", "schoorsteen", "koerier", "uitkijk", "soldaat", "zoeklicht", "boom", "duif", "moves", "windvaan", "dakladder", "waslijn", "ton", "dakluik", "kat", "drukkerij"]);
+preload([...GABLES, ...ROOFS, "waag", "zalm", "schoorsteen", "koerier", "uitkijk", "soldaat", "zoeklicht", "boom", "duif", "moves", "windvaan", "dakladder", "ton", "dakluik", "kat", "drukkerij", "pan", "overvalwagen", "verduisterlamp"]);
 /** Blocks of this many metres along the roofs are culled on their own (camera and shadow maps). */
 const CHUNK = 48;
 /** The props are few and small: bigger blocks, fewer draw calls. */
 const PROP_CHUNK = 96;
 const UP = new THREE.Vector3(0, 1, 0);
-const RIGHT = new THREE.Vector3(1, 0, 0);
 
-/** Weathervanes, ladders, washing, barrels, a hatch and a cat (see props.ts): one instanced batch per model. */
+/** Weathervanes, barrels, a hatch and a cat (see props.ts): one instanced batch per model. */
 function Props() {
   const batches = useMemo(() => {
     const by = new Map<ModelName, THREE.Matrix4[]>();
     const q = new THREE.Quaternion();
-    const tilt = new THREE.Quaternion();
     const at = new THREE.Vector3();
     const scale = new THREE.Vector3();
     for (const p of roofProps()) {
       q.setFromAxisAngle(UP, p.yaw);
-      if (p.tilt) q.premultiply(tilt.setFromAxisAngle(RIGHT, p.tilt));
       const m = new THREE.Matrix4().compose(at.set(p.x, p.y, p.z), q, scale.setScalar(p.s));
       by.set(p.name, [...(by.get(p.name) ?? []), m]);
     }
@@ -58,6 +55,23 @@ function Props() {
  * they show above the roofs.
  */
 const MARKT = { x: 125, z: -32, yaw: 0.45, from: 66, to: 112 };
+
+/** The street in front: between the houses of the row and those across it, and where their fronts stand (z). */
+const ACROSS = 16.2;
+const ROAD = { from: -40, to: 176, z0: 3.9, walk: 1.5 };
+/** Setts, and a pavement of brick along either side. */
+function Road() {
+  const ground = useMemo(() => {
+    const long = ROAD.to - ROAD.from, x = (ROAD.from + ROAD.to) / 2;
+    const wide = ACROSS - ROAD.z0;
+    return mergeGeometries([
+      kitBox(long, 0.04, wide, "#45423e", "cobble").translate(x, 0.0, ROAD.z0 + wide / 2),
+      ...[ROAD.z0 + ROAD.walk / 2, ACROSS - ROAD.walk / 2].map((z) => kitBox(long, 0.14, ROAD.walk, "#4f453f", "stone").translate(x, 0.07, z)),
+    ])!;
+  }, []);
+  useEffect(() => () => ground.dispose(), [ground]);
+  return <mesh geometry={ground} material={MATERIALS.flat} receiveShadow />;
+}
 
 /** The streets far below. Further off they dissolve, so that the painted roofs of the skyline take over from them. */
 function Streets() {
@@ -91,6 +105,7 @@ function Town() {
       };
     });
     const back: THREE.Matrix4[][] = [[], [], []];
+    const across: THREE.Matrix4[][] = [[], [], []];
     for (let x = -40; x < 175; ) {
       const kind = Math.floor(r() * 3);
       const w = [5.6, 6.2, 5.0][kind];
@@ -99,13 +114,22 @@ function Town() {
       back[kind].push(place(x + w / 2, -3.5 + r() * 2.5, -19, { yaw: Math.PI / 2, sy: 0.95 + r() * 0.25 }));
       x += w + 0.05;
     }
+    // across the street, and on this side beyond the last roof
+    for (let x = -38; x < ROAD.to; ) {
+      const kind = Math.floor(r() * 3);
+      const w = [5.6, 6.2, 5.0][kind];
+      across[kind].push(place(x + w / 2, 0, ACROSS, { yaw: -Math.PI / 2, sy: 0.86 + r() * 0.16 }));
+      if (x > HOUSES[HOUSES.length - 1].x1) across[kind].push(place(x + w / 2, 0, ROAD.z0, { yaw: Math.PI / 2, sy: 0.8 + r() * 0.16 }));
+      x += w + 0.05;
+    }
     return {
       roofs,
-      back,
+      back: back.map((list, i) => [...list, ...across[i]]),
       // just behind the ridge, between the courier and the towers
-      chimneys: ROOF.covers.map((x) => place(x, roofAt(x, RIDGE_Z - CHIMNEY_Z) - 0.05, CHIMNEY_Z, { yaw: (r() - 0.5) * 0.1 })),
-      towers: TOWERS.map((t) => place(t.x, 0, t.z)),
-      trees: [8, 52, 104].map((x) => place(x, 0, 9.5, { s: 1.5, yaw: x })),
+      chimneys: CHIMNEYS.map((x) => place(x, roofAt(x, RIDGE_Z - CHIMNEY_Z) - 0.05, CHIMNEY_Z, { yaw: (r() - 0.5) * 0.1 })),
+      towers: TOWERS.map((t) => place(t.x, 0, TOWER.z - 1.2)),
+      trees: [8, 52, 104].map((x) => place(x, 0, 12.6, { s: 1.25, yaw: x })),
+      lamps: [-6, 24, 54, 84, 114, 144].map((x) => place(x, 0.14, ACROSS - 1.2, { yaw: Math.PI / 2 })),
     };
   }, []);
   return (
@@ -116,6 +140,7 @@ function Town() {
       <Instanced name="schoorsteen" placements={p.chimneys} spot chunk={CHUNK} axis="x" />
       <Instanced name="uitkijk" placements={p.towers} chunk={CHUNK} axis="x" />
       <Instanced name="boom" placements={p.trees} chunk={CHUNK} axis="x" />
+      <Instanced name="verduisterlamp" placements={p.lamps} chunk={CHUNK} axis="x" />
       {GABLES.map((name, i) => (
         <Instanced key={name} name={name} placements={p.back[i]} chunk={CHUNK} axis="x" />
       ))}
@@ -124,54 +149,7 @@ function Town() {
         <Model name="zalm" position={[-17, 0, 1.5]} />
       </group>
       <Streets />
-    </>
-  );
-}
-
-/** One searchlight on its tower: the beam in the damp air, the light on the tiles, the crew. */
-function Searchlight({ sim, i, halo }: { sim: React.RefObject<RoofSim>; i: number; halo: Cards }) {
-  const t = TOWERS[i];
-  const beam = useBeam(ROOF.beams[i].r, 0.62, "#ffe4b0");
-  const foot = useMemo(() => new THREE.Vector3(t.x, TOWER_TOP, t.z + 1.2), [t]);
-  const lens = useMemo(() => foot.clone().setY(TOWER_TOP + 1.35), [foot]);
-  const aim = useRef(new THREE.Vector3());
-  const target = useMemo(() => new THREE.Object3D(), []);
-  useFrame(({ camera }) => {
-    const x = lightX(i, sim.current);
-    aim.current.set(x, ridgeAt(x) + 0.2, RIDGE_Z + 0.9);
-    target.position.copy(aim.current);
-    target.updateMatrixWorld();
-    beam.aim(lens, aim.current);
-    // the lens flares when it looks our way
-    const facing = Math.max(0, aim.current.clone().sub(lens).normalize().dot(camera.position.clone().sub(lens).normalize()));
-    const size = 3.2 + 5 * facing * facing;
-    halo.set(i, lens.x, lens.y, lens.z, size, size, 0.75 + 0.6 * facing);
-  });
-  return (
-    <>
-      <Post foot={foot} aim={aim} />
-      <primitive object={target} />
-      <primitive object={beam.mesh} />
-      <spotLight ref={spotOnly} position={lens} target={target} color="#ffe0ab" intensity={900} angle={0.13} penumbra={0.45} distance={90} decay={1.5} castShadow={TUNING.gfx.spotShadows} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} />
-    </>
-  );
-}
-
-/** The searchlights on the lookout towers and the glare of their lenses. */
-function Lights({ sim }: { sim: React.RefObject<RoofSim> }) {
-  const halo = useMemo(() => {
-    const cards = new Cards(TOWERS.length, "halo");
-    TOWERS.forEach((_, i) => cards.color(i, 1, 0.78, 0.42));
-    return cards;
-  }, []);
-  useEffect(() => () => halo.dispose(), [halo]);
-  useFrame(({ clock }) => halo.commit(clock.elapsedTime));
-  return (
-    <>
-      {TOWERS.map((_, i) => (
-        <Searchlight key={i} sim={sim} i={i} halo={halo} />
-      ))}
-      <primitive object={halo.mesh} />
+      <Road />
     </>
   );
 }
@@ -187,7 +165,9 @@ export function RoofWorld({ sim }: { sim: React.RefObject<RoofSim> }) {
       <Town />
       <Props />
       <PrintShop sim={sim} />
-      <Lights sim={sim} />
+      <RoofThings sim={sim} />
+      <Street sim={sim} />
+      <RoofLights sim={sim} />
     </group>
   );
 }

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { bend, level, patter, roar, shot } from "@/lib/knocks";
 import { CRACKLE, RATTLE } from "@/lib/streetSound";
 import { BANG, CASEMENT, CLATTER, CURTAIN, OAR, PRESS, TAP, TILE } from "@/lib/nightSound";
+import { BOOT, BREAK, CREAK, MOTOR, WINGS, ZINC } from "@/lib/roofSound";
 import { HOOF, TYRE } from "@/lib/wagonSound";
 import { fireHeard, FIRES } from "@/components/bike/street";
 
@@ -51,7 +52,7 @@ describe("sounds made of knocks", () => {
   });
 
   it("an oar and a shoe on the tiles can be heard on a phone as well", () => {
-    for (const [name, make, seconds] of [["oar", OAR, 1.1], ["tile", TILE, 0.2], ["clatter", CLATTER, 0.6], ["tap", TAP, 0.2], ["press", PRESS, 0.9], ["curtain", CURTAIN, 0.8], ["casement", CASEMENT, 0.5], ["bang", BANG, 0.4]] as const) {
+    for (const [name, make, seconds] of [["oar", OAR, 1.1], ["tile", TILE, 0.2], ["clatter", CLATTER, 0.6], ["tap", TAP, 0.2], ["press", PRESS, 0.9], ["curtain", CURTAIN, 0.8], ["casement", CASEMENT, 0.5], ["bang", BANG, 0.4], ["boot", BOOT, 0.3], ["zinc", ZINC, 0.4], ["creak", CREAK, 0.4], ["break", BREAK, 1.5], ["wings", WINGS, 1.2], ["motor", () => Array.from({ length: 12 }, MOTOR), 0.3]] as const) {
       let part = 0;
       for (let i = 0; i < 20; i++) {
         const d = level(shot(RATE, seconds, make()));

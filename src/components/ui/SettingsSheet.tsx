@@ -142,7 +142,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           <section className="flex flex-col gap-1 border-t border-rule pt-4">
             <span className={`label ${t(11)} text-bone`}>Spelen</span>
             <Switch label="Hulpmodus" note="Meer tijd, tragere zoeklichten, ruimere sprongen en minder bommen. Het verhaal blijft hetzelfde." on={settings.assist} onChange={flip("assist")} />
-            <Switch label="Eén knop voor stil liggen en remmen" note="Een knop Stil of Rem, in plaats van twee duimen tegelijk vasthouden." on={settings.oneButton} onChange={flip("oneButton")} />
+            <Switch label="Spelen met één knop" note="Vasthouden en loslaten is genoeg: geen slepen op de daken en op de bok, en een knop Stil of Rem in de boot en op de fiets." on={settings.oneButton} onChange={flip("oneButton")} />
           </section>
         </div>
       </motion.section>

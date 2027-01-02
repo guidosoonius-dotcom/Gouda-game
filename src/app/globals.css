@@ -157,6 +157,14 @@
   0%, 100% { box-shadow: 0 0 0 0 rgb(226 169 58 / 0.55); }
   55% { box-shadow: 0 0 0 14px rgb(226 169 58 / 0); }
 }
+/* the heart in your throat (Over de daken): twice and a rest, about once a second */
+@keyframes heart {
+  0%, 100% { opacity: 0.62; }
+  12% { opacity: 1; }
+  26% { opacity: 0.74; }
+  38% { opacity: 0.94; }
+  60% { opacity: 0.62; }
+}
 @keyframes march { to { stroke-dashoffset: -22; } }
 @keyframes ping {
   0% { transform: scale(0.6); opacity: 0.8; }
@@ -193,6 +201,7 @@
 .anim-seal { transform-box: fill-box; transform-origin: center; animation: breathe 3.2s ease-in-out infinite; }
 .anim-halo { transform-box: fill-box; transform-origin: center; animation: halo 3.2s ease-in-out infinite; }
 .anim-call { animation: call 0.9s ease-out infinite; }
+.anim-heart { animation: heart 1.05s ease-in-out infinite; }
 .anim-route { animation: march 1.6s linear infinite; }
 .anim-ping { transform-box: fill-box; transform-origin: center; animation: ping 2.4s ease-out infinite; }
 .anim-slam { animation: slam 0.55s 0.9s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
@@ -205,7 +214,7 @@
 @media (prefers-reduced-motion: reduce) {
   .anim-kenburns, .anim-sweep, .anim-fog, .anim-caret, .anim-grain, .anim-lantern,
   .anim-lantern-inv, .anim-seal, .anim-halo, .anim-route, .anim-ping, .anim-slam,
-  .anim-print, .anim-print-late, .anim-tremble, .anim-call, .anim-wait {
+  .anim-print, .anim-print-late, .anim-tremble, .anim-call, .anim-wait, .anim-heart {
     animation: none;
   }
   .anim-slam { opacity: 0.88; transform: rotate(-9deg); }
@@ -213,7 +222,7 @@
 /* the same for the in-game setting "Minder beweging" (class on <html>) */
 .still :is(.anim-kenburns, .anim-sweep, .anim-fog, .anim-caret, .anim-grain, .anim-lantern,
   .anim-lantern-inv, .anim-seal, .anim-halo, .anim-route, .anim-ping, .anim-slam,
-  .anim-print, .anim-print-late, .anim-tremble, .anim-call, .anim-wait) {
+  .anim-print, .anim-print-late, .anim-tremble, .anim-call, .anim-wait, .anim-heart) {
   animation: none;
 }
 .still .anim-slam { opacity: 0.88; transform: rotate(-9deg); }

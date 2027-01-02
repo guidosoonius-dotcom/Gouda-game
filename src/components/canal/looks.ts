@@ -25,7 +25,6 @@ export interface Look extends Tone {
 export const LOOKS: Record<string, Look> = {
   windvaan: { sat: 0.1, gain: 0.2 },
   dakladder: { sat: 0.75, gain: 0.55, kind: "wood" },
-  waslijn: { sat: 0.25, gain: 1.1 },
   ton: { sat: 0.6, gain: 0.65, kind: "wood" },
   drukkerij: { tone: { Lead: { sat: 0.6, gain: 0.4 }, Metal: { sat: 0.5, gain: 0.75 }, Soot: { gain: 0 } } },
   dakluik: { sat: 0.5, gain: 0.24, kind: "wood" },
@@ -51,6 +50,7 @@ export const LOOKS: Record<string, Look> = {
   vliegtuig: { own: true },
   eend: { own: true, smooth: 1.1 },
   duif: { own: true, smooth: 1.1 },
+  overvalwagen: { own: true, smooth: 0.5, tone: { Uniform: { sat: 0.8, gain: 0.62 }, Paper: { sat: 0.8, gain: 0.5 } } },
   zoeklicht: { own: true },
   // bombed: every pane is out, and the heaps are the insides of a house
   gevel_trap_schade: { made: { WindowDark: "broken" } },

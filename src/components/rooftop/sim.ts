@@ -66,7 +66,7 @@ export interface RoofSim {
   end: RoofEnd | null;
 }
 
-/** Puts you (and Kees behind you) on the roof at `x`, `dz` metres below the ridge. */
+/** Puts you (and Kees ahead of you) on the roof at `x`, `dz` metres below the ridge. */
 export function place(s: RoofSim, x: number, dz: number) {
   s.me = new Courier(x, RIDGE_Z + dz, Math.PI / 2, height, RIDGE_Z, RIDGE_Z + GUTTER);
   s.me.walk.low = 1;
@@ -127,10 +127,10 @@ function listen(s: RoofSim, me: Courier, kees: boolean, ev: RoofEvent[]) {
       say("step", (N.sneak + (N.run - N.sneak) * clamp01((walk.speed - 1.5) / 2.2)) * zinc, f.x, f.z);
     } else say(q, ((LOUD[q] ?? 0) + (q === "land" ? N.drop * me.fell : 0)) * (q === "land" ? zinc : 1));
   }
-  if (me.doing !== "ground" || me.leaping) return;
+  if (kees || me.doing !== "ground" || me.leaping) return;
   TILES.forEach((q, i) => {
     if (s.tiles[i] === 2 || Math.hypot(walk.x - q.x, walk.z - RIDGE_Z - q.dz) > 0.42) return;
-    if (walk.speed > 2.4 && !kees) {
+    if (walk.speed > 2.4) {
       s.tiles[i] = 2;
       me.slip();
       say("slip", N.slip, q.x, RIDGE_Z + q.dz);
@@ -144,7 +144,7 @@ function listen(s: RoofSim, me: Courier, kees: boolean, ev: RoofEvent[]) {
     const near = Math.hypot(walk.x - b.x, walk.z - RIDGE_Z - b.dz);
     if (near > (walk.speed > 2.4 ? T.birds.run : T.birds.sneak)) return;
     s.birds[i] = true;
-    say("birds", N.birds / part, b.x, RIDGE_Z + b.dz);
+    say("birds", N.birds, b.x, RIDGE_Z + b.dz);
   });
 }
 
@@ -191,7 +191,7 @@ export function stepRoof(s: RoofSim, input: RoofInput, dt: number): RoofEvent[] 
   s.t += dt;
   s.timeLeft = Math.max(0, s.timeLeft - dt);
   const { me } = s, { walk } = me;
-  const plan = steer(walk, input, s.kees?.across ? T.jump.hand : 1);
+  const plan = steer(walk, input, s.kees ? (s.kees.across ? T.jump.hand : 0) : 1);
   s.stop = me.leaping ? null : plan.stop;
   if (plan.jump && me.doing === "ground" && !me.leaping) me.jump(plan.jump);
   me.step(plan.want, dt);
@@ -204,7 +204,7 @@ export function stepRoof(s: RoofSim, input: RoofInput, dt: number): RoofEvent[] 
   listen(s, me, false, ev);
   if (s.kees) {
     const { across } = s.kees;
-    stepKees(s.kees, s.x, dzOf(s), input.ahead === 0 && input.side === 0, dt);
+    stepKees(s.kees, s.x, dzOf(s), s.me.walk.vx, input.ahead === 0 && input.side === 0, dt);
     if (s.kees.across && !across) ev.push({ type: "across", x: s.kees.me.walk.x });
     listen(s, s.kees.me, true, ev);
   }

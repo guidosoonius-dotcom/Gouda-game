@@ -109,9 +109,12 @@ def flat(name, h):
     b = Builder(name)
     b.box((W, D, h), (0, 0, h / 2), "Brick")
     b.box((W - 0.4, D - 0.4, 0.06), (0, 0, h + 0.03), "Lead")
-    for x, y, w, d in ((0, -D / 2 + 0.15, W, 0.3), (0, D / 2 - 0.15, W, 0.3), (-W / 2 + 0.15, 0, 0.3, D), (W / 2 - 0.15, 0, 0.3, D)):
-        b.box((w, d, 0.5), (x, y, h + 0.25), "Brick")
-        b.box((w + 0.06, d + 0.06, 0.08), (x, y, h + 0.54), "Sandstone")
+    for y in (-D / 2 + 0.15, D / 2 - 0.15):
+        b.box((W, 0.3, 0.5), (0, y, h + 0.25), "Brick")
+        b.box((W + 0.06, 0.36, 0.08), (0, y, h + 0.54), "Sandstone")
+    # the ends are open, with a low roll of lead: that is where you step and jump across
+    for s in (-1, 1):
+        b.box((0.16, D - 0.6, 0.1), (s * (W / 2 - 0.08), 0, h + 0.03), "Lead")
     b.box((1.2, 1.0, 0.7), (W * 0.28, D * 0.2, h + 0.35), "WoodDark")
     b.box((1.3, 1.1, 0.08), (W * 0.28, D * 0.2, h + 0.74), "Lead")
     # skylight: a dark wooden curb, a sloping glass pane with two glazing bars
