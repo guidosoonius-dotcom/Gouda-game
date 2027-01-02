@@ -40,7 +40,7 @@ const GRADE: Grade = {
   air: { mist: 0.045, height: 2.4, mistColor: "#33465c", sun: [1, 0.12, -0.25], glow: "#6f8aa8", scatter: 0.4, focus: 5 },
 };
 /** Ahead of the courier and a little to the right: the wet tiles shine toward the camera. */
-const MOON: [number, number, number] = [17, 22, 7];
+const MOON: [number, number, number] = [22, 15.5, 10];
 
 /** Keys: which way, and with shift or space at a run. */
 const KEYS: Record<string, [number, number]> = { ArrowUp: [1, 0], KeyW: [1, 0], ArrowDown: [-1, 0], KeyS: [-1, 0], ArrowLeft: [0, -1], KeyA: [0, -1], ArrowRight: [0, 1], KeyD: [0, 1] };
@@ -147,7 +147,7 @@ export function RoofGame() {
       <>
         <color attach="background" args={["#1a2430"]} />
         <fogExp2 attach="fog" args={["#1a2430", 0.0065]} />
-        <Night moon={MOON} focus={(out) => out.set((sim.current.end?.cut ? ALLEY.x : sim.current.x) + 9, ridgeAt(sim.current.x), 0)} subject={(out, light) => heroLight(sim.current, out, light)} extent={34} keyIntensity={3} skyEnv={false} />
+        <Night moon={MOON} focus={(out) => out.set((sim.current.end?.cut ? ALLEY.x : sim.current.x) + 9, ridgeAt(sim.current.x), 0)} subject={(out, light) => heroLight(sim.current, out, light)} extent={34} keyIntensity={5} ambient={["#5d7399", 0.45]} hemi={["#6f8cb8", "#0a0e14", 1.35]} skyEnv={false} />
         <Sky from="rooftop" yaw={-Math.PI / 2} turn={0.1} dist={380} width={420} height={281} y={92} env={0.9} tint="#8fa9cf" sat={0.4} haze="#2a3c50" hazeTop={0.3} />
         <RoofSkyline />
         <RoofWorld sim={sim} />

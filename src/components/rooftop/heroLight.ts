@@ -16,10 +16,10 @@ export function heroLight(s: RoofSim, out: THREE.Vector3, light: THREE.PointLigh
   const e = s.end;
   const you = e?.who[0];
   light.color.copy(COOL);
-  light.intensity = 9;
+  light.intensity = 11;
   if (!e || !you || (e.kind === "steeg" && !e.cut)) {
     // beside them, toward the street: it follows the body, so they stay readable on the dark side too
-    out.set(s.x - 0.9, s.me.walk.y + 1.9, s.z + 1.5);
+    out.set(s.x - 0.55, s.me.walk.y + 1.55, s.z + 1.9);
     return true;
   }
   if (e.kind === "steeg") {

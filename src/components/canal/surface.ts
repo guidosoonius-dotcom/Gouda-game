@@ -65,10 +65,11 @@ vec2 spot(int layer, vec2 q, vec2 seed) {
   return q + seed * vec2(0.37, 0.61);
 }
 
-Stof stofAt(int layer, vec2 uv, vec2 seed) {
+/** As \`stofAt\`, for a place that jumps: \`plain\` are the unbroken coordinates it was worked out from. */
+Stof stofBy(int layer, vec2 uv, vec2 seed, vec2 plain) {
   vec2 s = uSize[layer];
   // a little sharper than the rules say: the picture moves, and film grain covers what shimmers
-  vec2 dx = dFdx(uv) / s * 0.8, dy = dFdy(uv) / s * 0.8;
+  vec2 dx = dFdx(plain) / s * 0.8, dy = dFdy(plain) / s * 0.8;
   vec3 at = vec3(spot(layer, uv / s, seed), float(layer));
   Stof o;
   o.col = textureGrad(uStof, at, dx, dy).rgb * 3.0;
@@ -89,7 +90,8 @@ Stof stofAt(int layer, vec2 uv, vec2 seed) {
     o.h = mix(o.h, 0.55, gone);
   }
   return o;
-}`;
+}
+Stof stofAt(int layer, vec2 uv, vec2 seed) { return stofBy(layer, uv, seed, uv); }`;
 
 /** Bends a view-space normal by the slopes of a pattern laid out along `uv` (in metres). */
 export const BEND = /* glsl */ `

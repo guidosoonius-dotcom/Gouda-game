@@ -33,7 +33,8 @@ Read only the section you need; do not load whole documents by default.
    allowed only for what Higgsfield made: backdrops (also cut out, like the far bank of the river), ground, the
    material library and its heights, plants and leaves, rooms behind the windows, flames and smoke
    (`public/img/<minigame>/*.webp`, `public/img/kit/*.webp`, <= 250 KB each, made by `assets/textures/*.py`
-   from `assets/textures/bron/`, never presented as archive photographs). Props use `build(bevel=...)` for rounded, smooth
+   from `assets/textures/bron/`, never presented as archive photographs), and for the folds of the clothes
+   (`public/img/people/*.webp`, worked out by `assets/blender/cloth.py`, worn through `canal/cloth.ts`; run it again when a figure's GLB changes). Props use `build(bevel=...)` for rounded, smooth
    edges; big architecture stays unbevelled. Lighting is designed in R3F, not in Blender.
    Exception, the people: each character starts from a sheet (`docs/characters/*.webp`), is lifted to a
    textured mesh and rigged with Higgsfield (originals in `assets/characters/`) and is then made
@@ -55,7 +56,7 @@ Read only the section you need; do not load whole documents by default.
    canvas: each costs a full-screen compositing pass), colour grade and split toning in the tone
    mapping (`Grade` in `GameCanvas`). Shared effects, reuse them: `canal/mirror.ts` (reflections from one
    baked strip), `canal/cards.ts` (instanced flames, smoke, halos, drops), `canal/air.ts` (low mist in every
-   kit material), `canal/looks.ts` (surfaces per model), `useBeam` in `canal/Beam.tsx` (searchlight cones;
+   kit material), `canal/looks.ts` (surfaces per model), `canal/tiles.ts` (roofs, lead, fur: depth between the tiles), `useBeam` in `canal/Beam.tsx` (searchlight cones;
    pass `floor` above water), `canal/Contact.tsx` (the dark spot where wheels, hooves, feet and things touch the
    ground, all in one draw call: `<Contact />` last in the scene; footprints per model in `canal/contact.ts`). Every 3D game opens with one shot while the briefing is open (`canal/crane.ts`):
    clocks and dangers wait for it (`craning()`), the first input ends it (`wakeUp()`).

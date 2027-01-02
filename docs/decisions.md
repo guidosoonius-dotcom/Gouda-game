@@ -960,6 +960,18 @@ feiten zijn er nu 149 gecontroleerd. De meetlat, wat er fout was, waar bronnen e
 - **Eigen overvalwagen en losse pan** uit Blender (`build_overvalwagen.py`, `build_pan.py`). De ladders van Polyfork die je niet kon gebruiken zijn weg, net als de waslijn: de lakens
   waarachter je schuilt zijn nu zo breed als hun schaduw.
 
+## Stof en dakpannen (2 januari 2027)
+- **Waarom het glad was.** De figuren hadden een plaatje van 17 KB zonder plooien, vingen geen schaduw en kregen van alle kanten evenveel licht. De daken waren een foto op
+  een plat vlak: het licht boog mee, maar geen pan stond de volgende in de weg.
+- **Plooien komen uit een proef, niet uit een tekening** (`assets/blender/cloth.py`). Blender maakt de kleren iets te ruim en laat ze vallen: vast bij schouders, zomen
+  en riem. Wat er ontstaat, wordt gemeten als hoogte boven het gladde lichaam. Daar komen de naden van een kleermaker bij. Het spel krijgt één grijs plaatje per persoon
+  (155–208 KB): hoe steil de stof loopt, en hoeveel licht erin komt (`canal/cloth.ts`). De modellen blijven zoals ze waren; De rit heeft geen ruimte voor meer.
+- **Zonder plaatje speelt het ook.** Komt het niet aan, dan is de jas glad. Is een figuur opnieuw gemaakt, dan zegt `tests/cloth.test.ts` dat het plaatje niet meer past.
+- **Pannen met diepte** (`canal/tiles.ts`). Dichtbij volgt de shader je blik tot in de holte tussen de pannen, en van daar de lijn naar de maan: zo valt er schaduw van pan op
+  pan. Verder weg dan 17 m is een pan een paar beeldpunten en doet het gemiddelde het werk. Met ‘hoge beeldkwaliteit’ uit is de bolling geschilderd.
+- **De maan staat lager** (32° in plaats van 50°) en er is minder licht van alle kanten. Strijklicht laat vorm zien; het donkere dakvlak blijft de kant van de straat.
+- **Alleen de vier hoofdfiguren hebben een plooiplaatje.** De voorbijgangers uit de dronegame hebben hun plooien al in het model; zij krijgen alleen de ruwheid van wol.
+
 ## Open vragen
 - Mag een archiefstuk zelf genoeg zijn? Een affiche dat we laten zien, bewijst zijn eigen tekst. Nu blijven die feiten gemarkeerd, want er is geen tweede
   bron (vier affiches, de programma’s van de zeilweek, het gastenboek, de toespraak van burgemeester Verhoeve).

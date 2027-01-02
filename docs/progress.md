@@ -7,8 +7,11 @@ Kies "Speel thuis".
 - **Over de daken is een nieuw spel (2 januari 2027):** sluipen met je hart in je keel, en aan het eind één sprint. Sleep over het hele scherm: een klein
   stukje is sluipen, ver is rennen, loslaten is wegduiken. Elk dak heeft een snelle weg waar ze je zien en een donkere die iets kost. Geluid lokt het zoeklicht, in de straat
   blijven de laarzen staan, en op het laatst rijdt de overvalwagen voor. Kees gaat voorop en trekt je op bij de breedste steeg. De bewegingen zijn zelf gemaakt
-  (`src/components/rooftop/moves/`), zonder Higgsfield-credits. Gemeten: hoogstens 141 draw calls en 236k driehoeken; 914 KB 3D. Nog te doen: speeltest
+  (`src/components/rooftop/moves/`), zonder Higgsfield-credits. Gemeten: hoogstens 143 draw calls en 233k driehoeken; 914 KB 3D. Nog te doen: speeltest
   met echte kinderen, en luisteren op een echte telefoon.
+- **Stof en pannen in plaats van plastic (2 januari 2027):** de vier hoofdfiguren (koerier, soldaat, man, vrouw) dragen kleren met plooien, naden en slijtage, in
+  alle 3D-spellen; op de daken werpt elke pan schaduw op de volgende, met een eigen tint, mos en roet; ronde vorsten, lood met naden, een kat met
+  een vacht, en een lagere, strakkere maan. Zonder Higgsfield-credits, en zonder extra driehoeken. Nog te doen: op een echte telefoon kijken of de daken soepel blijven.
 - **Het Joodse schooltje, Carla en Mieke (27 december 2026):** de gedenkpagina van het zijspoor over de synagoge vertelt nu over de mensen die er hoorden:
   de klas van Ies Cohen, juf Carla Mogendorff, haar hartsvriendin Mieke Steensma die haar hielp, en Margarete Dieckhoff. Zes struikelstenen, 22 feiten, waarvan
   vijftien in twee bronnen (`src/data/facts-schooltje.ts`). Nog te doen: toestemming vragen voor de schoolfoto, en de herinneringen van Ies Cohen lezen.

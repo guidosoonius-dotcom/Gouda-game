@@ -4,7 +4,7 @@
  */
 import * as THREE from "three";
 import { TUNING } from "@/game/tuning";
-import { fragColor, fragCommon, fragLight, fragNormal, fragRoughness, KIND, SEED } from "./detailShader";
+import { fragColor, fragCommon, fragHollow, fragLight, fragLights, fragNormal, fragRoughness, KIND, SEED } from "./detailShader";
 import { leafMaterial, plantMaterial, plantShadow, sway } from "./foliage";
 import { pictures, stof } from "./library";
 import { OWN } from "./looks";
@@ -50,7 +50,11 @@ const place = {
   uRoomLight: { value: new THREE.Color(0, 0, 0) },
   uRooms: { value: pictures.rooms },
   uFlames: { value: pictures.flames },
+  uKey: { value: new THREE.Vector3(0, 1, 0) },
 };
+
+/** Where the key light of the scene stands (`Night`). */
+export const setKey = (x: number, y: number, z: number) => void place.uKey.value.set(x, y, z).normalize();
 
 /** Sets the place of the scene that is mounted; call it without one when the scene goes. */
 export function setPlace(p: Place = {}) {
@@ -109,6 +113,8 @@ function detailMaterial() {
       .replace("#include <color_fragment>", `#include <color_fragment>\n${fragColor}`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>\n${fragRoughness}`)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n${fragNormal}`)
+      .replace("#include <lights_fragment_begin>", fragLights)
+      .replace("#include <aomap_fragment>", `#include <aomap_fragment>\n${fragHollow}`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${fragLight}`);
   };
   return m;

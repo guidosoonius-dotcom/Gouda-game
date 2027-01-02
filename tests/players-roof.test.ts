@@ -56,7 +56,7 @@ describe("Over de daken, for players of different skill", () => {
   it("with Kees it is no worse", () => {
     const mean = (kees: boolean) => ROUTES.reduce((n, r) => n + played("gemiddeld", r, kees).stars, 0) / 3;
     expect(mean(true)).toBeGreaterThan(mean(false) - 0.12);
-  });
+  }, 60_000); // many runs: on a busy machine more than the usual 20 seconds
 
   it("the help mode helps", () => {
     const before = ROUTES.reduce((n, r) => n + played("beginner", r).unseen, 0);

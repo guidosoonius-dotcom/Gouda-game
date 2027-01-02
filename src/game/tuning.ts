@@ -33,6 +33,11 @@ export const TUNING = {
       { name: "jute", size: [0.21, 0.21], rise: 0.0014 },
       { name: "rubble", size: [1.9, 1.9], rise: 0.0297 },
     ],
+    /**
+     * Depth between the pantiles (`canal/tiles.ts`, with relief on): whole up to `near` metres, gone at `far`; the steps down
+     * the line of sight and up to the moon, and the flattest angle that line of sight is followed at.
+     */
+    tiles: { near: 9, far: 17, view: 6, light: 4, deepest: 0.3 },
     /** Ambient life in the bicycle chapter: extra people, aircraft, debris, embers and ash. */
     life: true,
     /** Render resolution (device pixels per CSS pixel): starts at dprStart (or the device's own if

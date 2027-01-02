@@ -28,7 +28,7 @@ export const LOOKS: Record<string, Look> = {
   ton: { sat: 0.6, gain: 0.65, kind: "wood" },
   drukkerij: { tone: { Lead: { sat: 0.6, gain: 0.4 }, Metal: { sat: 0.5, gain: 0.75 }, Soot: { gain: 0 } } },
   dakluik: { sat: 0.5, gain: 0.24, kind: "wood" },
-  kat: { sat: 0.5, gain: 1, own: true, smooth: 1.1 },
+  kat: { sat: 0.5, gain: 1, own: true, smooth: 1.1, kind: "fur" },
   wagen: { sat: 0.45, gain: 0.8, kind: "wood", own: true },
   boerderij: { sat: 0.72 },
   molen: { sat: 0.8 },
@@ -49,7 +49,7 @@ export const LOOKS: Record<string, Look> = {
   handkar: { own: true, tone: { Metal: { sat: 0.3, gain: 0.7 }, Wood: { sat: 0.75, gain: 0.9 } } },
   vliegtuig: { own: true },
   eend: { own: true, smooth: 1.1 },
-  duif: { own: true, smooth: 1.1 },
+  duif: { own: true, smooth: 1.1, made: { FeatherGrey: "fur" }, tone: { FeatherGrey: { sat: 0.5, gain: 0.8 } } },
   overvalwagen: { own: true, smooth: 0.5, tone: { Uniform: { sat: 0.8, gain: 0.62 }, Paper: { sat: 0.8, gain: 0.5 } } },
   zoeklicht: { own: true },
   // bombed: every pane is out, and the heaps are the insides of a house

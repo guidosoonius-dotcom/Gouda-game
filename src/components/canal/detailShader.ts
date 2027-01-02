@@ -4,11 +4,13 @@
  * picture library (`surface.ts`), laid out from the position in the world or on the part (`parts.ts`),
  * and what weather, water and fire did to it.
  */
+import { ShaderChunk } from "three";
 import { NOISE, STOF, BEND } from "./surface";
 import { PANE, PANE_PARS } from "./panes";
+import { FUR, LEAD, TILE_LOOK, TILE_PARS, TILE_SHADE } from "./tiles";
 
 /** Surface families, stored per vertex as `kind` (see SURFACE in materials.ts); the fraction is a random number per part. */
-export const KIND = { brick: 1, roof: 2, wood: 3, stone: 4, window: 5, soot: 6, cobble: 7, plaster: 8, metal: 9, bark: 10, cloth: 11, jute: 12, rubble: 13, paint: 14, broken: 15 } as const;
+export const KIND = { brick: 1, roof: 2, wood: 3, stone: 4, window: 5, soot: 6, cobble: 7, plaster: 8, metal: 9, bark: 10, cloth: 11, jute: 12, rubble: 13, paint: 14, broken: 15, clay: 16, fur: 17 } as const;
 /** The part's random number is stored as this much of a whole `kind`. */
 export const SEED = 0.4;
 
@@ -34,12 +36,15 @@ ${NOISE}
 ${STOF}
 ${BEND}
 ${PANE_PARS}
+${TILE_PARS}
 // kind -> layer of the library, and how much of its colour and relief shows
-const int LAYER[16] = int[16](-1, 0, 1, 2, 3, -1, 2, 4, 5, 5, 6, 7, 7, 8, 2, -1);
-const float SHOW[16] = float[16](0.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.9, 1.0, 1.0, 0.5, 1.0, 0.3, 1.0, 1.0, 0.3, 0.0);`;
+const int LAYER[18] = int[18](-1, 0, 1, 2, 3, -1, 2, 4, 5, 5, 6, 7, 7, 8, 2, -1, 5, -1);
+const float SHOW[18] = float[18](0.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.9, 1.0, 1.0, 0.5, 1.0, 0.3, 1.0, 1.0, 0.3, 0.0, 1.0, 0.0);`;
 
 export const fragColor = /* glsl */ `
 dRough = -1.0;
+dKey = 1.0;
+dAo = 1.0;
 gRoom = vec3(0.0);
 gGlass = 0.0;
 {
@@ -49,7 +54,7 @@ gGlass = 0.0;
   // each face gets its own plane: u along the face, v up it (up the slope on a roof)
   vec3 t = abs(n.y) > 0.99 ? vec3(1.0, 0.0, 0.0) : normalize(cross(vec3(0.0, 1.0, 0.0), n));
   vec2 uv = vec2(dot(vPat, t), dot(vPat, cross(n, t)));
-  if (k == 10.0 || k == 12.0 || k == 13.0) {
+  if (k == 10.0 || k == 12.0 || k == 13.0 || k == 16.0) {
     // round and lumpy things: that plane would turn along with every curve and wring the picture out
     vec3 a = abs(n);
     uv = a.y > max(a.x, a.z) ? vPat.xz : a.x > a.z ? vPat.zy : vPat.xy;
@@ -69,7 +74,8 @@ gGlass = 0.0;
   } else if (layer >= 5) seed = vec2(sd);
   if (k == 11.0) at *= 0.5;
   gUv = at;
-  Stof st = stofAt(max(layer, 0), at, seed);
+  ${TILE_LOOK}
+  Stof st = stofBy(max(layer, 0), at, seed, gUv);
   float show = SHOW[int(k)];
   vec3 detail = mix(vec3(1.0), st.col, layer < 0 ? 0.0 : show);
   gSlope = layer < 0 ? vec2(0.0) : st.slope * show;
@@ -98,7 +104,7 @@ gGlass = 0.0;
   float patina = broad.x - 0.5;
   detail *= (0.94 + 0.12 * grain) * (1.0 + 0.3 * patina) * mix(vec3(1.0), vec3(1.06, 1.0, 0.92), clamp(patina * 2.0, -1.0, 1.0));
   float wall = 1.0 - smoothstep(0.3, 0.6, abs(n.y));
-  float dWet = 0.0;
+  float dWet = 0.0, puddle = 0.0, gRough = -1.0;
   if (wall > 0.0 && (k == 1.0 || k == 3.0 || k == 4.0 || k == 8.0)) {
     // rising damp at the foot of walls and quays, rain streaks running down from sills and eaves
     float damp = 1.0 - smoothstep(0.0, 0.7 + 0.8 * vnoise(vec2(uv.x * 1.7, 0.0)), vWPos.y);
@@ -128,42 +134,25 @@ gGlass = 0.0;
     detail *= mix(vec3(1.0), vec3(0.5, 0.86, 0.32), max(algae * 0.85, moss * 0.8));
     gSlope *= 1.0 - 0.6 * algae;
   }
-  if (k == 2.0) {
-    // moss gathers under the edges of the tiles and in the hollows; lichen in round spots
-    float moss = smoothstep(0.5, 0.75, 0.6 * broad.z + 0.25 * mid.y + 0.3 * low);
-    detail *= mix(vec3(1.0), vec3(0.66, 0.88, 0.4), moss * 0.75);
-    float lichen = smoothstep(0.7, 0.76, fine.z * 0.35 + mid.w * 0.65) * smoothstep(0.45, 0.7, broad.w);
-    detail *= mix(vec3(1.0), vec3(1.5, 1.6, 1.45), lichen * 0.6);
-  }
+  ${TILE_SHADE}
   if (k == 6.0) detail *= vec3(0.55, 0.52, 0.5) * (0.6 + 0.6 * st.h);
-  float puddle = 0.0;
-  if (k == 9.0) {
-    // lead: sheets with raised seams every 0.6 m, dull grey with a white bloom; on a flat roof
-    // the rain stands in shallow puddles that mirror the moon and the searchlight
-    float wide = fwidth(uv.x / 0.6);
-    float seam = smoothstep(0.475 - wide, 0.5, abs(fract(uv.x / 0.6) - 0.5)) * smoothstep(0.5, 0.1, wide);
-    detail *= (0.86 + 0.28 * vnoise(uv * vec2(2.0, 0.4))) * mix(1.0, 1.14, seam);
-    if (n.y > 0.9) {
-      puddle = smoothstep(0.55, 0.68, 0.6 * vnoise(uv * 0.45) + 0.4 * vnoise(uv * 1.6 + 3.0)) * (1.0 - seam);
-      detail *= mix(1.0, 0.55, puddle);
-      gSlope *= 1.0 - puddle;
-    }
-  }
+  ${LEAD}
+  ${FUR}
+  if (k == 1.0 || k == 4.0) dAo = 1.0 - 0.4 * low;                      // hardly any light lies in the joints
   diffuseColor.rgb *= detail;
   // roughness per material: joints stay matt, tiles are damp, glass and lead shine
   if (k == 1.0) dRough = 0.86 + 0.12 * low;
-  else if (k == 2.0) dRough = mix(0.62 + 0.3 * low, 0.25 + 0.5 * low + 0.3 * smoothstep(0.35, 0.75, broad.y), uWet);
+  else if (gRough >= 0.0) dRough = gRough;
   // tarred boards (dark, and hardly brown) stay dull, whatever the angle of the sun
   else if (k == 3.0) dRough = max(0.74 + 0.2 * low, 0.97 * step(vColor.r, 2.4 * vColor.b) * smoothstep(0.075, 0.06, vColor.r));
   else if (k == 4.0) dRough = 0.78 + 0.14 * low;
   else if (k == 6.0) dRough = 0.93;
   else if (k == 7.0) dRough = 0.62 + 0.3 * low;
   else if (k == 8.0) dRough = 0.9;
-  else if (k == 9.0) dRough = mix(0.5, 0.04, puddle);
   else if (k == 14.0) dRough = 0.42 + 0.3 * mid.x;
   else if (k >= 10.0) dRough = 0.95;
   if (dWet > 0.0) dRough = mix(dRough < 0.0 ? 0.86 : dRough, 0.18, dWet);
-  if (uFrost > 0.0 && (k == 1.0 || k == 2.0 || k == 4.0 || k == 7.0 || k == 10.0 || k == 13.0)) {
+  if (uFrost > 0.0 && (k == 1.0 || k == 2.0 || k == 4.0 || k == 7.0 || k == 10.0 || k == 13.0 || k == 16.0)) {
     // what is left of the snow, on what lies flat or slopes a little: it shrinks back into the hollows
     float lies = smoothstep(0.35, 0.75, n.y);
     float close = 1.0 - smoothstep(16.0, 42.0, dist);                    // far off the hollows of single tiles run together
@@ -198,3 +187,12 @@ if (uWindowGlow > 0.0 && gGlass > 0.0) {
   float flick = 0.75 + 0.25 * sin(uTimeW * (6.0 + 5.0 * fr.x) + fr.y * 40.0);
   totalEmissiveRadiance += vec3(1.0, 0.4, 0.11) * fire * flick * 0.16 * (0.25 + 0.75 * fr.z) * gGlass;
 }`;
+
+/** The light itself: what stands beside a place keeps the moon off it, and a hollow gets little light from the sky. */
+export const fragLights = ShaderChunk.lights_fragment_begin.replace(
+  "getDirectionalLightInfo( directionalLight, directLight );",
+  "getDirectionalLightInfo( directionalLight, directLight );\n\t\tif ( UNROLLED_LOOP_INDEX == 0 ) directLight.color *= dKey;",
+);
+export const fragHollow = /* glsl */ `
+reflectedLight.indirectDiffuse *= dAo;
+reflectedLight.indirectSpecular *= dAo * dAo;`;

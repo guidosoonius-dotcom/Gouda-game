@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { url, type ModelName } from "./Kit";
 import { useMoves, type CrowdClip, type Moves } from "./moves";
+import { isWorn, PLAIN, SMOOTH, useWear, WEAR_COLOUR, WEAR_HOLLOW, WEAR_NORMAL, WEAR_PARS, wearUniforms } from "./cloth";
 
 /**
  * The people of the game: skinned, textured figures (see assets/blender/_figure.py) with real motion
@@ -51,13 +52,17 @@ export function useRim(color: string, strength: number, from: [number, number, n
     return () => void rim.uRim.value.setRGB(0, 0, 0);
   }, [color, strength, x, y, z]);
 }
-export function rimmed<M extends THREE.MeshStandardMaterial>(m: M): M {
+/** `sheet`: the folds and seams of what they wear (`cloth.ts`). */
+export function rimmed<M extends THREE.MeshStandardMaterial>(m: M, sheet = SMOOTH): M {
   if (m.userData.rimmed) return m;
   m.userData.rimmed = true;
   m.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, rim);
+    Object.assign(shader.uniforms, rim, wearUniforms(sheet));
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform vec3 uRim;\nuniform vec3 uRimFrom;")
+      .replace("#include <common>", `#include <common>\nuniform vec3 uRim;\nuniform vec3 uRimFrom;\n${WEAR_PARS}`)
+      .replace("#include <map_fragment>", `#include <map_fragment>\n${WEAR_COLOUR}`)
+      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n${WEAR_NORMAL}`)
+      .replace("#include <aomap_fragment>", `#include <aomap_fragment>\n${WEAR_HOLLOW}`)
       .replace(
         "#include <opaque_fragment>",
         `vec3 toEye = normalize(vViewPosition);
@@ -65,7 +70,7 @@ export function rimmed<M extends THREE.MeshStandardMaterial>(m: M): M {
         float flatness = abs(dot(normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), toEye));
         float edge = min(1.0 - max(dot(normal, toEye), 0.0), 1.25 - flatness);
         float lit = smoothstep(-0.35, 0.7, dot(normal, normalize((viewMatrix * vec4(uRimFrom, 0.0)).xyz)));
-        if (gl_FrontFacing) outgoingLight += uRim * edge * edge * edge * lit * (0.35 + diffuseColor.rgb * 2.0);
+        if (gl_FrontFacing) outgoingLight += uRim * edge * edge * edge * lit * (0.35 + diffuseColor.rgb * 2.0) * mix(min(worn.z, 1.1), 0.3, bare);
         // a coat is one layer of cloth: its inside lies in the dark (lit, it drew a dotted line along every fold)
         else outgoingLight *= 0.06;
         #include <opaque_fragment>`,
@@ -99,7 +104,7 @@ export class Figure {
   private moves?: Moves;
   private size: number;
 
-  constructor(source: THREE.Object3D, clips: THREE.AnimationClip[] | Moves, scale = 1, tint?: string) {
+  constructor(source: THREE.Object3D, clips: THREE.AnimationClip[] | Moves, scale = 1, tint?: string, sheet = PLAIN) {
     this.root = clone(source);
     this.size = scale;
     this.root.scale.multiplyScalar(scale);
@@ -113,7 +118,7 @@ export class Figure {
       }
       const mesh = o as THREE.SkinnedMesh;
       if (mesh.isSkinnedMesh) {
-        mesh.castShadow = true;
+        mesh.castShadow = mesh.receiveShadow = true;
         // the bounding sphere is that of the rest pose; a figure lying down would be culled
         mesh.frustumCulled = false;
         if (tint) {
@@ -122,7 +127,7 @@ export class Figure {
           own.color.set(tint);
           mesh.material = own;
         }
-        rimmed(mesh.material as THREE.MeshStandardMaterial);
+        rimmed(mesh.material as THREE.MeshStandardMaterial, sheet);
       }
     });
     this.hips = this.bone.Hips;
@@ -272,5 +277,6 @@ export class Figure {
 export function useFigure(name: AnyoneName, scale = 1, tint?: string) {
   const model = useGLTF(url(name));
   const moves = isCrowd(name) ? useMoves() : useGLTF(url(CLIPS_FROM[name])).animations;
-  return useMemo(() => new Figure(model.scene, moves, scale, tint), [model, moves, scale, tint]);
+  const sheet = isWorn(name) ? useWear(name) : undefined;
+  return useMemo(() => new Figure(model.scene, moves, scale, tint, sheet), [model, moves, scale, tint, sheet]);
 }

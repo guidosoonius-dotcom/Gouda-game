@@ -68,6 +68,21 @@ function reachOf(points: THREE.Vector3[], c: THREE.Vector3, axis: THREE.Vector3)
   return [(hi - lo) / 2, (hi + lo) / 2];
 }
 
+/** A number of its own for every thing of clay that is no bigger than a ridge tile; -1 for the roof itself. */
+export function looseTiles(g: THREE.BufferGeometry, most = 0.6) {
+  const pos = g.attributes.position as THREE.BufferAttribute;
+  const seed = new Float32Array(pos.count).fill(-1);
+  const p = new V();
+  for (const list of components(pos, g.index ? g.index.array : Uint32Array.from({ length: pos.count }, (_, i) => i))) {
+    const box = new THREE.Box3().setFromPoints(list.map((i) => p.fromBufferAttribute(pos, i).clone()));
+    const [size, c] = [box.getSize(new V()), box.getCenter(new V())];
+    if (Math.max(size.x, size.y, size.z) > most) continue;
+    const s = Math.abs(Math.sin(c.x * 12.9898 + c.y * 78.233 + c.z * 37.719) * 43758.5453) % 1;
+    for (const i of list) seed[i] = s;
+  }
+  return seed;
+}
+
 /**
  * Adds `part` to a geometry and returns a random number per vertex, the same for all of one part.
  * `upright`: the parts are panes, their length is always measured up.

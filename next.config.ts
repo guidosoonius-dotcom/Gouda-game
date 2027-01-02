@@ -4,7 +4,7 @@ import { join } from "node:path";
 import type { NextConfig } from "next";
 
 /** Files of the 3D scenes keep their name when they change: each gets a stamp of its contents (`src/lib/asset.ts`). */
-const STAMPED = ["models", "img/kit", "img/canal", "img/bike", "img/rit", "img/rooftop"];
+const STAMPED = ["models", "img/kit", "img/canal", "img/bike", "img/rit", "img/rooftop", "img/people"];
 const stamps = Object.fromEntries(
   STAMPED.flatMap((dir) =>
     readdirSync(join(process.cwd(), "public", dir)).map((file) => {

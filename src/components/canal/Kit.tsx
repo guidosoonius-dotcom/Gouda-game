@@ -1,5 +1,6 @@
 "use client";
 
+import { preloadWear } from "./cloth";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
@@ -28,7 +29,10 @@ export type ModelName = (typeof NAMES)[number];
 
 export const url = (name: ModelName) => asset(`/models/${name}.glb`);
 /** Fetch the models of one minigame before its scene mounts. */
-export const preload = (names: ModelName[]) => names.forEach((n) => useGLTF.preload(url(n)));
+export const preload = (names: ModelName[]) => {
+  names.forEach((n) => useGLTF.preload(url(n)));
+  preloadWear(names);
+};
 
 /**
  * Searchlight shadows only render the objects on this layer (people, boats, reeds, chimneys): the

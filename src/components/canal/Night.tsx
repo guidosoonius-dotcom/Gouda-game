@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { TUNING } from "@/game/tuning";
+import { setKey } from "./materials";
 import { useGameStore } from "@/store/useGameStore";
 import { FilmGrain } from "@/components/ui/Grain";
 
@@ -63,6 +64,7 @@ export function Night({
   const centre = useMemo(() => new THREE.Vector3(), []);
   const offset = useMemo(() => new THREE.Vector3(...moon), [moon]);
 
+  useEffect(() => setKey(...moon), [moon]);
   useEffect(() => {
     if (!skyEnv) return;
     const pmrem = new THREE.PMREMGenerator(gl);

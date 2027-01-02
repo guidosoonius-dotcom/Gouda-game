@@ -8,7 +8,7 @@ import { mergeGeometries, toCreasedNormals } from "three/examples/jsm/utils/Buff
 import { KIND, SEED } from "./detailShader";
 import { OWN, type Look } from "./looks";
 import { kindOf, MATERIALS, SURFACE, type Kind } from "./materials";
-import { addParts } from "./parts";
+import { addParts, looseTiles } from "./parts";
 
 /** Surfaces that are laid out on the part they belong to (a beam, a lintel, a pane), not in the world. */
 const ON_PART = new Set<number>([KIND.wood, KIND.stone, KIND.soot, KIND.paint, KIND.window, KIND.broken]);
@@ -54,6 +54,13 @@ function bake(mesh: THREE.Mesh, look: Look) {
   if (src.index) g.setIndex(Array.from(src.index.array));
   if (!src.attributes.normal) g.computeVertexNormals();
   if (look.smooth) g = toCreasedNormals(g, look.smooth);
+  const surface = look.made?.[material.name] ? KIND[look.made[material.name]] : (SURFACE[material.name] ?? (look.kind ? KIND[look.kind] : 0));
+  let clay = surface === KIND.roof ? looseTiles(g) : null;
+  if (clay?.some((v) => v >= 0) && !look.smooth) {
+    // a ridge tile is round; the model has a few flat strips for it
+    g = toCreasedNormals(g, 0.7);
+    clay = looseTiles(g);
+  }
   if (under) {
     const [col, nor] = [g.attributes.color, g.attributes.normal];
     for (let i = 0; i < col.count; i++) {
@@ -62,12 +69,14 @@ function bake(mesh: THREE.Mesh, look: Look) {
     }
   }
   if (leaf) return g;
-  const surface = look.made?.[material.name] ? KIND[look.made[material.name]] : (SURFACE[material.name] ?? (look.kind ? KIND[look.kind] : 0));
   const n = g.attributes.position.count;
   const seed = ON_PART.has(surface) ? addParts(g, surface === KIND.window || surface === KIND.broken) : null;
   if (!seed) g.setAttribute("part", new THREE.BufferAttribute(new Float32Array(n * 4), 4));
   const kinds = new Float32Array(n);
-  for (let i = 0; i < n; i++) kinds[i] = surface + (seed ? seed[i] * SEED : 0) + (look.own ? OWN : 0);
+  for (let i = 0; i < n; i++) {
+    const own = clay && clay[i] >= 0 ? KIND.clay + clay[i] * SEED : surface + (seed ? seed[i] * SEED : 0);
+    kinds[i] = own + (look.own ? OWN : 0);
+  }
   g.setAttribute("kind", new THREE.BufferAttribute(kinds, 1));
   return g;
 }
