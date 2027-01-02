@@ -45,6 +45,13 @@ describe("the one line on the screen", () => {
     s.raid = null;
     expect(lineOf(s)).toMatch(/Laat los|Stil/);
   });
+  it("does not tell you to lie down while you are in the air", () => {
+    const s = at(10.5, 0);
+    for (let i = 0; i < 300 && s.me.doing !== "air"; i++) stepRoof(s, { ahead: 1, side: 0 }, 1 / 60);
+    expect(s.me.doing).toBe("air");
+    Object.assign(s, { seen: 0.6, hide: 0 });
+    expect(lineOf(s)).toMatch(/zodra je landt/);
+  });
   it("says why you stop at an alley", () => {
     const wide = ALLEYS[LADDER.alley];
     for (const [x, dz, kees, word] of [[12.2, 0, false, /spring/], [wide.from - 0.9, 3.5, false, /ladder/], [wide.from - 0.9, 3.5, true, /Kees/]] as const) {

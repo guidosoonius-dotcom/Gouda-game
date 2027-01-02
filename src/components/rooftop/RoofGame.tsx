@@ -12,6 +12,7 @@ import { Briefing, Ending, Rules } from "@/components/ui/Briefing";
 import { RoofActors } from "./RoofActors";
 import { Drag } from "./Drag";
 import { Marks } from "./Marks";
+import { Contact } from "@/components/canal/Contact";
 import { RoofCamera } from "./RoofCamera";
 import { RoofHud } from "./RoofHud";
 import { ROOF_HUD_START, type RoofHudState } from "./words";
@@ -162,6 +163,7 @@ export function RoofGame() {
         <RoofActors sim={sim} />
         <Marks sim={sim} events={marks} />
         <RoofCamera sim={sim} />
+        <Contact />
       </>
     ),
     [onEvent],

@@ -338,7 +338,8 @@ export const TUNING = {
     /** The camera: behind and above the courier (m), to the side of them (more with Kees, who walks in between), where it
      *  looks (ahead, above their feet, and how far it turns along with them toward the street), its angle (degrees), wider in
      *  the last stretch and narrower in the last pictures; and how much it shakes when somebody has seen you (m). */
-    camera: { back: 5.4, up: 2.75, beside: 0.75, ahead: 7, high: 0.55, along: 0.72, fov: 62, rush: 9, close: 4, shake: 0.05 },
+    /** (`street`: in the gutter it looks this much further to the street and down, at the boots below you.) */
+    camera: { back: 5.4, up: 2.75, street: [2, 0.9], beside: 0.75, ahead: 7, high: 0.55, along: 0.72, fov: 62, rush: 9, close: 4, shake: 0.05 },
     /** Seconds until curfew (19:52 to 20:00 on the clock). */
     time: 130,
     /** Seconds in the full light until the guard is sure. */

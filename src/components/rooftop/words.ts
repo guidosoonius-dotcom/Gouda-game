@@ -57,6 +57,7 @@ export function lineOf(s: RoofSim, one = false): string {
   if (s.hide > 0) return kees ? "‘Ze zien ons! Weg uit het licht!’" : "Gezien! Weg uit het licht!";
   if (s.me.doing === "hang") return kees ? "‘Pak mijn hand. Ik trek je op.’" : "Je hangt aan de goot. Optrekken…";
   if (s.raid !== null) return s.raid < 3.4 ? "Een overvalwagen! Hij rijdt naar Hendrik. Rennen!" : "Harder! Jij moet er eerder zijn.";
+  if (s.seen > 0.2 && s.me.doing === "air") return "Het licht! Ga liggen zodra je landt.";
   if (s.seen > 0.2) return still ? "Stil… niet ademen." : "Het licht! Laat los en blijf liggen.";
   if (dz > 2.6 && bootsOf(s) === "stil") return "De laarzen staan stil. Ze luisteren.";
   if (dz > 2.6 && bootsOf(s) === "lamp") return "Een zaklamp langs de goot. Wacht tot ze doorlopen.";

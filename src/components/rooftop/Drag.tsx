@@ -38,7 +38,8 @@ export function Drag({ onPull, onDown }: { onPull: (ahead: number, side: number)
       aria-label="Sturen: sleep met je duim, waar je wilt op het scherm. Een klein stukje is sluipen, ver is rennen, loslaten is wegduiken."
       className="pointer-events-auto absolute inset-0 touch-none select-none"
       onPointerDown={(e) => {
-        if (drag.current) return;
+        // (a new first finger means the old one is gone, also when the phone was locked and never said so)
+        if (drag.current && !e.isPrimary) return;
         e.currentTarget.setPointerCapture(e.pointerId);
         drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
         place(e.currentTarget.getBoundingClientRect());

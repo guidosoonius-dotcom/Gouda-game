@@ -40,7 +40,8 @@ export function RoofCamera({ sim }: { sim: React.RefObject<RoofSim> }) {
     const far = cam.z > 900 || Math.abs(cam.x + C.back - x) > 25;
     if (far && x > 30) endCrane();
     GOAL.set(x - C.back, Math.max(y + C.up, ridgeAt(x - C.back * 0.6) + (z - RIDGE_Z < 2.6 ? 1.1 : -2)), z + C.beside);
-    TMP.set(x + C.ahead, y + C.high, RIDGE_Z + (z - RIDGE_Z) * C.along);
+    const gutter = THREE.MathUtils.smoothstep(z - RIDGE_Z, 3.2, 4.7);
+    TMP.set(x + C.ahead, y + C.high - C.street[1] * gutter, RIDGE_Z + (z - RIDGE_Z) * C.along + C.street[0] * gutter);
     if (far) (cam.copy(GOAL), look.current.copy(TMP));
     cam.x += (GOAL.x - cam.x) * k(7);
     cam.y += (GOAL.y - cam.y) * k(3.4);

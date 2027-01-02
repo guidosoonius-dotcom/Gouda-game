@@ -77,7 +77,7 @@ Kleurtokens v1 blijven geldig (`night-slate #14181D`, `canal-deep #1C252C`, `par
 
 ### 2 · Drukinkt in het Donker — november 1942
 - **Locatie:** De Waag / Markt. **Anker:** [detail aan de gevel van de Waag].
-- **Spel (3D):** *Over de daken*, van dekking naar dekking (zie §5.1).
+- **Spel (3D):** *Over de daken*, sluipen in het donker en één sprint (zie §5.1).
 - **Dilemma:** Kees (14) wil mee als uitkijk. A: *Hij gaat mee* (ziet patrouilles eerder, maar
   is langzamer en jouw verantwoordelijkheid). B: *Je gaat alleen.*
 - **Echo:** Kees komt terug in hoofdstuk 5, als koerier (A) of als boze jongen die je niet
@@ -121,13 +121,12 @@ Alle getallen staan in `src/game/tuning.ts` en worden pas vastgezet na een speel
 Beweging en demping zijn frame-onafhankelijk.
 
 ### 5.1 Over de daken (H2)
-- 2.5D zijaanzicht. Je springt **van dekking naar dekking**: tik = naar de volgende
-  schoorsteen, vasthouden = wegduiken. Eén duim volstaat.
-- Het zoeklicht kondigt zich aan (geluid, lichtrand), zodat de speler leest en niet gokt.
-- Met Kees: hij fluistert eerder een waarschuwing, maar heeft bij één sprong je hulp nodig
-  (tik-ritme).
-- Betrapt: terug naar de vorige dekking. Na 3 keer betrapt kiest het verhaal een andere route
-  (geen game over).
+- 3D, camera vlak achter de koerier. Eén duim, overal op het scherm: een klein stukje slepen is sluipen, ver is rennen, loslaten is wegduiken. Rennend spring je over een
+  steeg; sluipend stop je aan de rand.
+- Per dak een keuze: over de **nok** (snel, zichtbaar), in het **donker** eronder (trager, losse pannen) of door de **goot** (onzichtbaar, vlak boven de patrouille).
+- **Geluid** lokt het zoeklicht en de patrouille: rennen, een losse pan, duiven. Wie stil ligt, laat het gevaar voorbijgaan. Gezien worden is niet meteen af: je kunt nog weg uit het licht.
+- Met Kees: hij gaat voorop en trekt je op bij de breedste steeg, maar twee maken meer lawaai. Alleen is stiller, maar dan moet je klimmen of de ladder zoeken.
+- Slot: de overvalwagen rijdt de straat in en het laatste stuk is rennen. Drie keer gezien of te laat: het verhaal gaat anders verder (geen game over).
 
 ### 5.2 Nachtvaart (H4)
 - Isometrisch. LINKS en RECHTS roeien en sturen; beide vasthouden remt en duikt.

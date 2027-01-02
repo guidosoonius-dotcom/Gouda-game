@@ -939,6 +939,24 @@ feiten zijn er nu 149 gecontroleerd. De meetlat, wat er fout was, waar bronnen e
   geldt voor de mensen in alle 3D-spellen.
 - **Gereedschap.** `scripts/moves/` toont de bewegingen los van het spel (`node scripts/moves/sheet.cjs uit.png sneak 0 2 12`).
 
+## Over de daken: een nieuw spel (2 januari 2027)
+- **Waarom het oude weg moest.** Je tikte en wachtte van schoorsteen naar schoorsteen: er viel niets te kiezen en niets te voelen. Wie nu alleen wacht of alleen
+  rent, komt te laat of wordt gezien (`tests/players-roof.test.ts`).
+- **Elk dak stelt een andere vraag** (`rooftop/course.ts`). Eerst twee gewone daken om het te voelen; dan steile, donker vlak onder de nok maar met losse pannen; dan lage,
+  waar alleen de goot donker is, vlak boven de patrouille; dan platte, met alleen was en schoorstenen; na de breedste steeg twee zoeklichten; en de sprint.
+  De testspelers bewaken dat nok, donkere kant en goot elk voor iemand de beste weg zijn.
+- **Gezien is niet af.** De wachter heeft even nodig, en daarna kun je nog uit het licht. Drie keer gezien, of de klok op acht, en het verhaal gaat verder met ‘te laat’.
+- **Stilliggen werkt altijd een beetje.** Wie helemaal niet beweegt, lijkt een schoorsteen: het licht laat los. Anders was er op een open stuk geen uitweg.
+- **Wat je hoort, zie je ook.** Elke stap is een ring zo groot als het geluid, met een meter die zegt wanneer ze het horen. De laarzen staan in woorden op het scherm.
+- **Niemand valt.** Waar je niet over een steeg kunt, sta je stil en zegt het scherm waarom. Een sprong die begonnen is, maak je af, ook als je loslaat of het scherm op slot gaat.
+- **Kees gaat voorop.** In het plan liep hij achter je; dan liep hij steeds tussen jou en de camera. Nu wijst hij de weg, een halve meter opzij. Hij maakt geen duif en geen pan wakker, maar zijn
+  stappen tellen mee. Bij de breedste steeg gaat hij eerst; wie te vroeg bij de rand is, wacht op hem.
+- **Twee lampen met wisselende rollen** (`RoofLights.tsx`, `streetLight.ts`): toren, zaklamp, tweede toren, koplampen. Het aantal lampen blijft gelijk, dus er wordt niets opnieuw gecompileerd.
+  Een onzichtbare muur onder elke nok zorgt dat de schaduwkant echt donker is.
+- **Spelen met één knop** kiest zelf de donkere weg en springt zelf (`auto.ts`); jij kiest wanneer. Blind vasthouden is niet genoeg.
+- **Eigen overvalwagen en losse pan** uit Blender (`build_overvalwagen.py`, `build_pan.py`). De ladders van Polyfork die je niet kon gebruiken zijn weg, net als de waslijn: de lakens
+  waarachter je schuilt zijn nu zo breed als hun schaduw.
+
 ## Open vragen
 - Mag een archiefstuk zelf genoeg zijn? Een affiche dat we laten zien, bewijst zijn eigen tekst. Nu blijven die feiten gemarkeerd, want er is geen tweede
   bron (vier affiches, de programma’s van de zeilweek, het gastenboek, de toespraak van burgemeester Verhoeve).
