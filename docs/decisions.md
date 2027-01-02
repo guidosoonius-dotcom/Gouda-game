@@ -969,6 +969,8 @@ feiten zijn er nu 149 gecontroleerd. De meetlat, wat er fout was, waar bronnen e
 - **Zonder plaatje speelt het ook.** Komt het niet aan, dan is de jas glad. Is een figuur opnieuw gemaakt, dan zegt `tests/cloth.test.ts` dat het plaatje niet meer past.
 - **Pannen met diepte** (`canal/tiles.ts`). Dichtbij volgt de shader je blik tot in de holte tussen de pannen, en van daar de lijn naar de maan: zo valt er schaduw van pan op
   pan. Verder weg dan 17 m is een pan een paar beeldpunten en doet het gemiddelde het werk. Met ‘hoge beeldkwaliteit’ uit is de bolling geschilderd.
+- **Losse pannen** geven geen schaduw op de schaduwkaart: ze zijn dunner dan één punt ervan (`thin` in `canal/looks.ts`). Ze zijn wat warmer van kleur dan het dak, want je moet
+  ze op tijd zien. Waar het patroon van een rond ding van vlak wisselt, telt het reliëf daar niet mee; dat gaf stippellijntjes.
 - **De maan staat lager** (32° in plaats van 50°) en er is minder licht van alle kanten. Strijklicht laat vorm zien; het donkere dakvlak blijft de kant van de straat.
 - **Alleen de vier hoofdfiguren hebben een plooiplaatje.** De voorbijgangers uit de dronegame hebben hun plooien al in het model; zij krijgen alleen de ruwheid van wol.
 

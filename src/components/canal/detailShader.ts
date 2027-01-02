@@ -170,6 +170,10 @@ if (dRough >= 0.0) roughnessFactor = dRough;`;
 
 export const fragNormal = /* glsl */ `
 #ifdef HIFI
+// where the pattern of a round thing goes over from one plane to the next, its slope means nothing: specks along the seam
+vec2 gJump = fwidth(gUv);
+vec3 gStep = fwidth(vPat);
+if (dot(gJump, gJump) > 4.0 * dot(gStep, gStep)) gSlope = vec2(0.0);
 normal = bendNormal(normal, -vViewPosition, gUv, gSlope);
 roughnessFactor = calmRoughness(roughnessFactor, normal);
 #endif`;

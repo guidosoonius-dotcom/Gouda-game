@@ -92,7 +92,7 @@ export function flatten(root: THREE.Object3D, look: Look = {}) {
   const merged = new Map<THREE.Object3D, Partial<Record<Kind, THREE.BufferGeometry[]>>>();
   const dress = (mesh: THREE.Mesh, kind: Kind) => {
     mesh.material = MATERIALS[kind];
-    mesh.castShadow = kind !== "lamp";
+    mesh.castShadow = kind !== "lamp" && !look.thin;
     mesh.receiveShadow = kind === "flat";
     return mesh;
   };

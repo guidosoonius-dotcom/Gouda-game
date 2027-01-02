@@ -20,6 +20,8 @@ export interface Look extends Tone {
   made?: Record<string, keyof typeof KIND>;
   /** The model moves: its pattern sticks to the model instead of to the world, or the grain would swim over it. */
   own?: boolean;
+  /** Thinner than one point of the shadow map: it would only draw specks on itself. */
+  thin?: boolean;
 }
 
 export const LOOKS: Record<string, Look> = {
@@ -28,6 +30,7 @@ export const LOOKS: Record<string, Look> = {
   ton: { sat: 0.6, gain: 0.65, kind: "wood" },
   drukkerij: { tone: { Lead: { sat: 0.6, gain: 0.4 }, Metal: { sat: 0.5, gain: 0.75 }, Soot: { gain: 0 } } },
   dakluik: { sat: 0.5, gain: 0.24, kind: "wood" },
+  pan: { sat: 1, gain: 0.85, smooth: 0.9, thin: true },
   kat: { sat: 0.5, gain: 1, own: true, smooth: 1.1, kind: "fur" },
   wagen: { sat: 0.45, gain: 0.8, kind: "wood", own: true },
   boerderij: { sat: 0.72 },

@@ -80,6 +80,8 @@ const ASKEW = [
   { x: 0.09, z: -0.14, yaw: -0.16, up: 0.035, tip: 0.05 },
   { x: 0.13, z: 0.2, yaw: 0.42, up: 0.02, tip: -0.02 },
 ];
+/** No two came out of the oven alike. */
+const BAKED = [new THREE.Color(1.25, 1, 0.72), new THREE.Color(1, 0.96, 0.95), new THREE.Color(1.2, 0.9, 0.62)];
 const SPOTS = TILES.map((q) => {
   const h = HOUSES[houseAt(q.x)];
   return { ...q, y: height(q.x, RIDGE_Z + q.dz), pitch: Math.atan(h.slope), tint: h.tint };
@@ -91,7 +93,7 @@ function LooseTiles({ sim }: { sim: SimRef }) {
   const turns = useMemo(() => SPOTS.map(() => r() * 0.5 - 0.25), [r]);
   const gone = useRef<number[]>(SPOTS.map(() => -1));
   const placements = useMemo(() => SPOTS.flatMap(() => ASKEW.map(() => new THREE.Matrix4())), []);
-  const tints = useMemo(() => SPOTS.flatMap(({ tint }) => ASKEW.map((_, j) => new THREE.Color(...tint).multiplyScalar(0.95 + j * 0.16))), []);
+  const tints = useMemo(() => SPOTS.flatMap(({ tint }) => ASKEW.map((_, j) => new THREE.Color(...tint).multiplyScalar(0.95 + j * 0.16).multiply(BAKED[j]))), []);
   const holes = useRef<THREE.InstancedMesh>(null);
   useEffect(() => {
     const m = new THREE.Matrix4();

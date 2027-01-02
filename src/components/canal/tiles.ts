@@ -103,10 +103,12 @@ export const TILE_SHADE = /* glsl */ `
   if (k == 16.0) {
     // a ridge tile, or one that came loose: plain clay, each another one, dark where it dips under the next
     vec4 r = pick(vec2(sd, 41.0));
-    detail *= mix(0.6, 1.0, r.x) * mix(vec3(0.95, 1.0, 1.08), vec3(1.08, 1.0, 0.88), r.y);
+    detail *= mix(0.6, 0.95, r.x) * mix(vec3(1.0, 1.0, 1.0), vec3(1.2, 1.0, 0.76), r.y);
     detail *= (0.62 + 0.5 * fine.x + 0.5 * (mid.z - 0.5)) * mix(0.8, 1.15, smoothstep(0.3, 0.7, broad.y));
     float moss = smoothstep(0.52, 0.72, 0.5 * broad.z + 0.5 * mid.y);
     detail *= mix(vec3(1.0), vec3(0.6, 0.84, 0.4), moss * 0.75);
+    // soot where the rain ran, and chips along the edges
+    detail *= 1.0 - 0.45 * smoothstep(0.45, 0.75, vnoise(uv * vec2(13.0, 3.0) + sd * 40.0)) * (0.5 + 0.5 * mid.x);
     gSlope = (fine.yz - 0.5) * (0.5 + 0.7 * moss) + (mid.xy - 0.5) * 0.4;
     dAo = mix(0.45, 1.0, smoothstep(-0.5, 0.6, n.y));
     gRough = mix(0.9, 0.55 + 0.3 * mid.w + 0.25 * moss, uWet);
