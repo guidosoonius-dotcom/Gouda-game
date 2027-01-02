@@ -953,6 +953,9 @@ feiten zijn er nu 149 gecontroleerd. De meetlat, wat er fout was, waar bronnen e
   stappen tellen mee. Bij de breedste steeg gaat hij eerst; wie te vroeg bij de rand is, wacht op hem.
 - **Twee lampen met wisselende rollen** (`RoofLights.tsx`, `streetLight.ts`): toren, zaklamp, tweede toren, koplampen. Het aantal lampen blijft gelijk, dus er wordt niets opnieuw gecompileerd.
   Een onzichtbare muur onder elke nok zorgt dat de schaduwkant echt donker is.
+- **In de goot draait de camera naar de straat.** Je hoorde de patrouille daar wel, maar zag hem niet. Nu lopen ze onder je door.
+- **Te laat heeft drie redenen** (`words.ts`): de klok, de overvalwagen of drie keer gezien. Kaart en zin zeggen welke het was; de krant zegt alleen dat de bel al ging.
+- **Donkere plek onder de voeten alleen op vlakke grond:** op platte daken, in de steeg en op straat. Die plek ligt waterpas en zou door een schuin dak steken; daar doet de maanschaduw het werk.
 - **Spelen met één knop** kiest zelf de donkere weg en springt zelf (`auto.ts`); jij kiest wanneer. Blind vasthouden is niet genoeg.
 - **Eigen overvalwagen en losse pan** uit Blender (`build_overvalwagen.py`, `build_pan.py`). De ladders van Polyfork die je niet kon gebruiken zijn weg, net als de waslijn: de lakens
   waarachter je schuilt zijn nu zo breed als hun schaduw.
