@@ -72,21 +72,14 @@ test("De rit: left, right and straight on, over the bumps", () => {
   );
 });
 
-test("Over de daken: a tap every so often", () => {
+test("Over de daken: run, sneak, wait, aside and over the first alley", () => {
+  const thumb = [{ ahead: 1, side: 0 }, { ahead: 0.4, side: 0.3 }, { ahead: 0, side: 0 }, { ahead: 0.9, side: -0.4 }];
   same(
-    ends(20, () => {
-      const s = Roof.createRoof(false, 0);
+    ends(16, () => {
+      const s = Roof.createRoof(true, 0);
       s.status = "play";
-      let taps = 0;
-      return {
-        step: (dt) => {
-          const tap = s.t > 1 + taps * 2.4;
-          if (tap) taps++;
-          Roof.stepRoof(s, { tap, hold: false }, dt);
-        },
-        at: () => [s.x, s.caught],
-      };
+      return { step: (dt) => void Roof.stepRoof(s, thumb[Math.floor(s.t / 1.7) % 4], dt), at: () => [s.x, s.z, s.kees!.me.walk.x, s.caught] };
     }),
-    [0.6, 0],
+    [0.7, 0.4, 0.9, 0],
   );
 });

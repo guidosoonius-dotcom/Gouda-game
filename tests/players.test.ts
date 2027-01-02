@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { applyAssist } from "@/game/assist";
 import { bikeStars, rideStars } from "@/game/stars";
-import { BIKE, CANAL, RIDE, ROOF, playBike, playCanal, playRide, playRoof } from "./players";
+import { BIKE, CANAL, RIDE, playBike, playCanal, playRide } from "./players";
 
 /**
- * Difficulty as a promise: a beginner gets through and wants another go, someone who does not look or
+ * Difficulty as a promise (Over de daken: players-roof.test.ts): a beginner gets through and wants another go, someone who does not look or
  * listen notices it, and someone who is good at it is rewarded. The players are simulations (players.ts);
  * the margins are wide, so ordinary tuning passes and a change that breaks a game does not.
  */
@@ -37,24 +37,6 @@ describe("Nachtvaart, for players of different skill", () => {
       const t = mean(many((i) => playCanal(p, i)), (r) => r.time);
       expect(t).toBeGreaterThan(55);
       expect(t).toBeLessThan(120);
-    }
-  });
-});
-
-describe("Over de daken, for players of different skill", () => {
-  it("running without looking gets you seen", () => {
-    expect(share(many((i) => playRoof(ROOF.tikker, i)), (r) => r.outcome === "ongezien")).toBeLessThan(0.05);
-  });
-
-  it("a beginner who waits gets across in time", () => {
-    const runs = many((i) => playRoof(ROOF.beginner, i));
-    expect(share(runs, (r) => r.outcome === "ongezien")).toBeGreaterThan(0.7);
-    expect(share(runs, (r) => r.outcome === "telaat")).toBeLessThan(0.05);
-  });
-
-  it("Kees can be trusted: go when he whispers and you stay in the dark", () => {
-    for (const p of [ROOF.beginner, ROOF.gemiddeld, ROOF.goed]) {
-      expect(share(many((i) => playRoof(p, i, true)), (r) => r.outcome === "ongezien")).toBeGreaterThan(0.8);
     }
   });
 });

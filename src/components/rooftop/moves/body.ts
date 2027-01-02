@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import type { Feet } from "./feet";
+import { runs, type Feet } from "./feet";
 import type { Walker } from "./ground";
 import { AT, BODY, SIDES, foot, hand, hipJoint, makePose, out, shoulder, type Pose, type Side } from "./pose";
 import { reach } from "./reach";
 import { RUN, WALK, at } from "./stride";
-import { drift, ease, lerp } from "./spring";
+import { clamp, drift, ease, lerp } from "./spring";
 
 const LEG = BODY.leg.upper + BODY.leg.lower;
 const ARM = BODY.arm.upper + BODY.arm.lower;
@@ -24,8 +24,8 @@ export class Body {
   /** The pose at this moment, seen from (x, y, z) and facing `yaw`. */
   pose(p: Pose = makePose()): Pose {
     const { gait, phase, feet } = this.w.feet;
-    const { run } = gait;
-    const low = this.w.low, pace = ease(0.05, 0.9, this.w.speed);
+    const run = runs(this.w.show);
+    const low = this.w.low, pace = ease(0.05, 0.9, this.w.show);
     const calm = 1 - pace;
     const both = (name: Parameters<typeof at>[1], ph: number) => lerp(at(WALK, name, ph), at(RUN, name, ph), run);
     const [, left] = this.w.slope(this.w.x, this.w.z);
@@ -68,7 +68,7 @@ export class Body {
   }
 
   private leg(p: Pose, side: Side, f: Feet["feet"][number]) {
-    const { run } = this.w.feet.gait;
+    const run = runs(this.w.show);
     const i = foot(side), o = out(side), low = this.w.low;
     const moving = ease(0.12, 0.6, this.w.speed);
     const [rise, left] = this.w.slope(f.x, f.z);
@@ -157,7 +157,7 @@ export class Body {
     }
     let flat = 0;
     // waiting low on a ridge: the arms rest on the knees
-    const wait = ease(0.5, 1, low) * ease(0.6, 0.05, pace) * ease(0.5, 1, this.w.narrow);
+    const wait = clamp(this.w.wait.x, 0, 1);
     if (wait > 0) {
       const f = foot(side);
       const over = side === 0 ? -0.07 : 0.2;

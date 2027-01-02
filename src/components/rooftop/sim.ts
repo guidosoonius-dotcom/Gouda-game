@@ -1,229 +1,228 @@
 /**
- * Over de daken: pure simulation, no rendering, frame-rate independent.
- * The courier runs along the ridges (x in metres) from chimney to chimney while searchlights
- * sweep the roofs. One thumb: tap to dash to the next chimney, hold to lie flat on the tiles.
+ * Over de daken: pure simulation, no rendering, frame-rate independent. The body in it is the real one (`moves/`): where
+ * it is, how low and how fast is what the searchlights and the street see and hear. One thumb: a little is sneaking, far
+ * is running, letting go is ducking.
  */
 import { TUNING } from "@/game/tuning";
 import type { RoofEnd } from "./arrive";
+import { ALLEYS, BIRDS, CHIMNEYS, START, TILES } from "./course";
+import { createKees, stepKees, type Kees } from "./kees";
+import { GUTTER, RIDGE_Z, floorOf, height } from "./layout";
+import { createLight, hears, litBy, stepLight, type Body, type Light } from "./light";
+import { Courier, type Sound } from "./moves/courier";
+import { backTo, groundAt, keep, steer, type RoofInput, type Stop } from "./steer";
+import { createPatrol, patrolHears, stepPatrol, torchOn, type Patrol } from "./street";
 
+export type { RoofInput };
 const T = TUNING.rooftop;
+const N = T.noise;
 
-export const ROOF = {
-  /** Chimneys to hide behind; the last one is the skylight of the print shop. */
-  covers: [0, 9, 19, 27, 38, 47, 58, 66, 77, 88, 97, 108, 118],
-  /**
-   * Alleys between two houses, crossed with a timed jump: `after` is the chimney before it, `w` the
-   * width of the gap (m). The gap is centred between the two chimneys.
-   */
-  alleys: [
-    { after: 1, w: 1.8 },
-    { after: 3, w: 2.2 },
-    { after: 5, w: 2.0 },
-    { after: 7, w: 2.4 },
-    { after: 10, w: 1.7 },
-  ],
-  /** Searchlights sweep back and forth between `from` and `to`; `r` is the half-width of the light. */
-  beams: [
-    { from: 4, to: 72, period: 26, phase: 0.6, r: 3.0 },
-    { from: 62, to: 124, period: 19, phase: 2.4, r: 2.7 },
-  ],
-} as const;
+/** Here you are at the skylight of the print shop: the rest is the last picture. */
+export const FINISH = CHIMNEYS[CHIMNEYS.length - 1] - 4.2;
 
-export type RoofStatus = "ready" | "play" | "caught" | "done";
+export type RoofStatus = "ready" | "play" | "done";
 export type RoofOutcome = "ongezien" | "gezien" | "telaat";
-export type RoofEvent =
-  | { type: "dash" | "arrive" | "flat" | "caught" | "respawn" | "jumpCue" | "balk" | "land" | "scramble" }
-  | { type: "jump"; clean: boolean; standing: boolean }
-  | { type: "done"; outcome: RoofOutcome };
-/** Where you are in crossing an alley: not near one, in the tap window, in the air, or hesitating at the edge. */
-export type Leap = "none" | "open" | "air" | "balk";
-
-/** Run-up between the take-off point and the edge of the gap, and between the gap and landing (m). */
-export const RUNUP = 0.45;
-
-/** The alley on the dash that starts at chimney `cover`, as take-off and landing points, if any. */
-export function alleyAfter(cover: number) {
-  const a = ROOF.alleys.find((al) => al.after === cover);
-  if (!a) return null;
-  const mid = (ROOF.covers[cover] + ROOF.covers[cover + 1]) / 2;
-  return { from: mid - a.w / 2, to: mid + a.w / 2, takeoff: mid - a.w / 2 - RUNUP, land: mid + a.w / 2 + RUNUP };
+export type Made = Sound | "creak" | "birds";
+/** A sound on the roofs: where, how loud (0 to 1) and whose. */
+export interface Noise {
+  type: Made | "tile";
+  x: number;
+  z: number;
+  loud: number;
+  kees?: boolean;
 }
+export type RoofEvent =
+  | Noise
+  | { type: "heard" | "halt" | "shine" | "seen" | "hide" | "raid" | "across"; x: number }
+  | { type: "done"; outcome: RoofOutcome };
 
 export interface RoofSim {
   status: RoofStatus;
   t: number;
   x: number;
-  /** Index of the chimney the courier is at, or left last. */
-  cover: number;
-  moving: boolean;
-  flat: boolean;
-  lit: boolean;
-  exposure: number;
+  z: number;
+  me: Courier;
+  kees: Kees | null;
+  lights: Light[];
+  patrol: Patrol;
+  /** How loud it is around you (0 to 1), and how much of a light falls on you (0 to 1). */
+  noise: number;
+  lit: number;
+  /** How sure the guard is that there is somebody (0 to 1), how often he was, and seconds left to get away after that. */
+  seen: number;
   caught: number;
+  hide: number;
+  stop: Stop | null;
   timeLeft: number;
-  /** Kees comes along: he trails behind and must stay out of the light too. */
-  kees: boolean;
-  caughtUntil: number;
+  /** Seconds since the raid van turned into the street, or null. */
+  raid: number | null;
+  /** Loose tiles (0 loose, 1 creaked, 2 gone) and pigeons (true: flown). */
+  tiles: number[];
+  birds: boolean[];
+  /** Ready for the next noise to be heard. */
+  quiet: boolean;
   outcome: RoofOutcome | null;
-  leap: Leap;
-  /** The alley ahead has been crossed on this dash. */
-  crossed: boolean;
-  standing: boolean;
-  /** Seconds left hanging from the far edge after a jump that came too early. */
-  hang: number;
-  /** Was the last jump too early (you grab the edge when you land)? */
-  short: boolean;
   /** The last pictures, once the run is over (`arrive.ts`). */
   end: RoofEnd | null;
 }
 
-export function createRoof(kees = false, startCover = 0): RoofSim {
-  return {
-    status: "ready", t: 0, x: ROOF.covers[startCover], cover: startCover, moving: false, flat: false, lit: false,
-    exposure: 0, caught: 0, timeLeft: T.time, kees, caughtUntil: 0, outcome: null,
-    leap: "none", crossed: false, standing: false, hang: 0, short: false, end: null,
-  };
+/** Puts you (and Kees behind you) on the roof at `x`, `dz` metres below the ridge. */
+export function place(s: RoofSim, x: number, dz: number) {
+  s.me = new Courier(x, RIDGE_Z + dz, Math.PI / 2, height, RIDGE_Z, RIDGE_Z + GUTTER);
+  s.me.walk.low = 1;
+  s.me.walk.bend.put(1);
+  Object.assign(s, { x, z: RIDGE_Z + dz });
+  if (s.kees) s.kees = createKees(x, dz);
 }
 
-export function beamX(i: number, t: number): number {
-  const b = ROOF.beams[i];
-  return (b.from + b.to) / 2 + ((b.to - b.from) / 2) * Math.sin((2 * Math.PI * t) / b.period + b.phase);
-}
-
-/** Is someone at x (with Kees trailing behind) in a searchlight at time t? */
-export function inLight(x: number, t: number, kees: boolean): boolean {
-  const tail = kees ? T.keesGap : 0;
-  return ROOF.beams.some((b, i) => {
-    const bx = beamX(i, t);
-    return bx > x - tail - b.r && bx < x + b.r;
-  });
+export function createRoof(kees = false, start: 0 | 1 = 0): RoofSim {
+  const x = START[start];
+  const s = {
+    status: "ready", t: 0, x, z: RIDGE_Z, kees: kees ? createKees(x, 0.1) : null, lights: [createLight(0), createLight(1)],
+    patrol: createPatrol(x + 16), noise: 0, lit: 0, seen: 0, caught: 0, hide: 0, stop: null, timeLeft: T.time, raid: null,
+    tiles: TILES.map(() => 0), birds: BIRDS.map(() => false), quiet: true, outcome: null, end: null,
+  } as unknown as RoofSim;
+  place(s, x, 0.1);
+  return s;
 }
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+const dzOf = (s: RoofSim) => s.z - RIDGE_Z;
+/** Ducked and not moving: one dark lump among the others. */
+export const isStill = (s: RoofSim) => s.me.doing === "ground" && s.me.walk.speed < 0.3 && s.me.walk.low > 0.75;
+const isRunning = (s: RoofSim) => s.me.doing === "air" || s.me.walk.speed > 2.4;
 
-/** How near the danger is, 0..1, for the music: a beam coming closer, standing in it, caught. */
+/** From their soles to the top of their head: 1.74 m upright, 1.12 sneaking, less when they duck and wait. */
+export function bodyOf(s: RoofSim): Body {
+  const { walk, doing } = s.me;
+  const tall = doing === "slip" ? 0.5 : doing === "hang" ? 0.6 : 1.74 - 0.62 * walk.low - 0.2 * walk.low * clamp01(1 - walk.speed / 0.6);
+  return { x: s.x, z: s.z, tall };
+}
+
+/** How near the danger is, 0..1, for the music: a beam or a patrol that comes to look, standing in the light, seen. */
 export function roofDanger(s: RoofSim): number {
-  if (s.status === "caught") return 1;
   if (s.status !== "play") return 0;
-  const gap = Math.min(...ROOF.beams.map((b, i) => Math.abs(beamX(i, s.t) - s.x) - b.r));
-  const near = clamp01(1 - gap / TUNING.music.roofNear) * 0.6;
-  const seen = s.exposure > 0 ? 0.7 + 0.3 * clamp01(s.exposure / T.exposureLimit) : 0;
-  return Math.max(near, s.lit ? 0.7 : 0, seen);
+  if (s.hide > 0) return 1;
+  const near = Math.max(0, ...s.lights.map((l) => clamp01(1 - (Math.abs(l.x - s.x) - T.light.r) / TUNING.music.roofNear) * (l.mode === "sweep" ? 0.45 : 0.65)));
+  const boots = s.patrol.mode === "walk" || dzOf(s) < 3 ? 0 : 0.6;
+  return Math.max(near, boots, s.lit > 0.15 ? 0.7 : 0, s.seen > 0.05 ? 0.65 + 0.35 * s.seen : 0, s.raid === null ? 0 : 0.8);
 }
 
-export const speedOf = (s: RoofSim) => (s.kees ? T.keesSpeed : T.runSpeed);
+const LOUD: Partial<Record<Sound, number>> = { jump: N.jump, land: N.land, catch: N.climb, top: N.climb * 0.4, slip: N.slip, hold: N.sneak };
 
-/** Would a straight dash to the next chimney, started `wait` seconds from now, stay unseen? */
-export function dashIsSafe(s: RoofSim, wait = 0): boolean {
-  const next = ROOF.covers[s.cover + 1];
-  if (next === undefined) return false;
-  const v = speedOf(s);
-  let exposure = 0;
-  for (let tau = 0; tau <= (next - s.x) / v; tau += 0.04) {
-    if (inLight(s.x + v * tau, s.t + wait + tau, s.kees)) exposure += 0.04;
-    else exposure = Math.max(0, exposure - 0.08);
-    if (exposure > T.exposureLimit * 0.6) return false;
+/** What the courier (or Kees) is heard to do in this step. */
+function listen(s: RoofSim, me: Courier, kees: boolean, ev: RoofEvent[]) {
+  const { walk } = me;
+  const part = kees ? N.kees : 1;
+  const zinc = groundAt(walk.x, walk.z - RIDGE_Z) === "gutter" ? N.gutter : 1;
+  const engine = s.raid === null ? 1 : N.engine;
+  const say = (type: Noise["type"], loud: number, x = walk.x, z = walk.z) => {
+    const l = loud * part * engine;
+    s.noise = Math.min(1, s.noise + l);
+    ev.push({ type, x, z, loud: l, ...(kees && { kees }) });
+  };
+  for (const q of me.sounds) {
+    if (q === "step") {
+      const f = walk.feet.landed === null ? walk : walk.feet.feet[walk.feet.landed];
+      say("step", (N.sneak + (N.run - N.sneak) * clamp01((walk.speed - 1.5) / 2.2)) * zinc, f.x, f.z);
+    } else say(q, ((LOUD[q] ?? 0) + (q === "land" ? N.drop * me.fell : 0)) * (q === "land" ? zinc : 1));
   }
-  return true;
+  if (me.doing !== "ground" || me.leaping) return;
+  TILES.forEach((q, i) => {
+    if (s.tiles[i] === 2 || Math.hypot(walk.x - q.x, walk.z - RIDGE_Z - q.dz) > 0.42) return;
+    if (walk.speed > 2.4 && !kees) {
+      s.tiles[i] = 2;
+      me.slip();
+      say("slip", N.slip, q.x, RIDGE_Z + q.dz);
+    } else if (s.tiles[i] === 0) {
+      s.tiles[i] = 1;
+      say("tile", N.creak, q.x, RIDGE_Z + q.dz);
+    }
+  });
+  BIRDS.forEach((b, i) => {
+    if (s.birds[i]) return;
+    const near = Math.hypot(walk.x - b.x, walk.z - RIDGE_Z - b.dz);
+    if (near > (walk.speed > 2.4 ? T.birds.run : T.birds.sneak)) return;
+    s.birds[i] = true;
+    say("birds", N.birds / part, b.x, RIDGE_Z + b.dz);
+  });
 }
 
-/** Kees whispers "nu" only while there is still time to hear it and get going. */
-export const whispers = (s: RoofSim) => !s.moving && dashIsSafe(s) && dashIsSafe(s, T.whisper / 2) && dashIsSafe(s, T.whisper);
-
-export interface RoofInput {
-  tap: boolean;
-  hold: boolean;
-}
-
-/**
- * Crossing an alley. Inside the window before the take-off point a tap jumps: in its last stretch a
- * clean jump, earlier and you land short and hang from the far edge for a moment. Without a tap
- * you stop at the edge, in the open, until you tap and jump from standing. Never a fall.
- */
-function jump(s: RoofSim, input: RoofInput, dt: number, ev: RoofEvent[]) {
-  const al = alleyAfter(s.cover);
-  if (s.hang > 0) {
-    s.hang -= dt;
-    if (s.hang <= 0) ev.push({ type: "land" });
+/** What the guards on the towers and in the street make of it. */
+function watch(s: RoofSim, dt: number, ev: RoofEvent[]) {
+  const me = bodyOf(s), still = isStill(s);
+  if (s.noise > N.heard) {
+    // (who goes on making noise leads them along)
+    const came = s.lights.filter((l) => hears(l, s.x)).length > 0;
+    if (came && s.quiet) ev.push({ type: "heard", x: s.x });
+    s.quiet = false;
+  } else if (s.noise < N.heard * 0.7) s.quiet = true;
+  const was = s.patrol.mode;
+  patrolHears(s.patrol, s.x, dzOf(s), s.noise);
+  stepPatrol(s.patrol, s.x, dt);
+  if (was !== s.patrol.mode && s.patrol.mode !== "walk") ev.push({ type: s.patrol.mode, x: s.patrol.x });
+  s.lit = s.raid === null ? torchOn(s.patrol, me, still) : 0;
+  for (const l of s.lights) {
+    const lit = litBy(l.i, l.x, me);
+    stepLight(l, me, lit, dt, s.seen, still);
+    s.lit = Math.max(s.lit, lit);
+  }
+  if (s.hide > 0) {
+    s.hide -= dt;
+    if (s.hide <= 0) {
+      s.seen = s.lit > 0.15 ? 0.3 : 0;
+      ev.push({ type: "hide", x: s.x });
+    }
     return;
   }
-  if (!al || s.crossed) return;
-  const take = (standing: boolean) => {
-    const clean = !standing && al.takeoff - s.x <= T.jumpClean;
-    Object.assign(s, { leap: "air", standing, short: !standing && !clean });
-    ev.push({ type: "jump", clean: clean || standing, standing });
-  };
-  if (s.leap === "none" && s.x >= al.takeoff - T.jumpWindow) {
-    s.leap = "open";
-    ev.push({ type: "jumpCue" });
-  }
-  // the tap that starts the dash does not also jump
-  const tap = input.tap && !(s.leap === "open" && ev.some((e) => e.type === "dash"));
-  if (s.leap === "open" && tap) take(false);
-  else if (s.leap === "balk" && tap) take(true);
-  else if (s.leap === "open" && s.x >= al.takeoff) {
-    s.x = al.takeoff;
-    s.leap = "balk";
-    ev.push({ type: "balk" });
-  }
-  if (s.leap === "air" && s.x >= al.land) {
-    Object.assign(s, { x: al.land, leap: "none", crossed: true, standing: false });
-    if (s.short) {
-      s.hang = T.scramble;
-      ev.push({ type: "scramble" });
-    } else ev.push({ type: "land" });
-  }
+  const pose = still ? T.seen.pose.still : s.me.doing === "hang" ? T.seen.pose.hang : isRunning(s) ? T.seen.pose.run : T.seen.pose.sneak;
+  const more = s.lit > 0.08 ? (s.lit * pose) / T.limit : -1 / T.seen.forget;
+  // (ducked and still in the light: it stays at "is that somebody?")
+  s.seen = still && more > 0 && s.seen + more * dt > T.seen.most ? Math.max(T.seen.most, s.seen - 0.15 * dt) : clamp01(s.seen + more * dt);
+  if (s.seen < 1) return;
+  s.caught++;
+  s.hide = T.seen.grace;
+  ev.push({ type: "seen", x: s.x });
 }
 
 export function stepRoof(s: RoofSim, input: RoofInput, dt: number): RoofEvent[] {
   const ev: RoofEvent[] = [];
-  if (s.status === "ready" || s.status === "done") return ev;
+  if (s.status !== "play") return ev;
   s.t += dt;
   s.timeLeft = Math.max(0, s.timeLeft - dt);
-  const finish = (outcome: RoofOutcome) => {
-    s.status = "done";
-    s.outcome = outcome;
-    ev.push({ type: "done", outcome });
-  };
-
-  if (s.status === "caught") {
-    if (s.t >= s.caughtUntil) {
-      if (s.caught >= T.maxCaught) return finish("telaat"), ev;
-      Object.assign(s, { status: "play", x: ROOF.covers[s.cover], moving: false, flat: false, exposure: 0, leap: "none", crossed: false, hang: 0 });
-      ev.push({ type: "respawn" });
-    }
-    return ev;
+  const { me } = s, { walk } = me;
+  const plan = steer(walk, input, s.kees?.across ? T.jump.hand : 1);
+  s.stop = me.leaping ? null : plan.stop;
+  if (plan.jump && me.doing === "ground" && !me.leaping) me.jump(plan.jump);
+  me.step(plan.want, dt);
+  if (me.doing === "ground" && !me.leaping) keep(walk, backTo(walk.x));
+  // (nobody slides, jumps or lands past the gutter)
+  walk.z = Math.min(walk.z, RIDGE_Z + floorOf(walk.x).max);
+  s.x = walk.x;
+  s.z = walk.z;
+  s.noise *= Math.exp(-N.fade * dt);
+  listen(s, me, false, ev);
+  if (s.kees) {
+    const { across } = s.kees;
+    stepKees(s.kees, s.x, dzOf(s), input.ahead === 0 && input.side === 0, dt);
+    if (s.kees.across && !across) ev.push({ type: "across", x: s.kees.me.walk.x });
+    listen(s, s.kees.me, true, ev);
   }
-  if (s.timeLeft <= 0) return finish("telaat"), ev;
-
-  if (!s.moving && input.tap && s.cover < ROOF.covers.length - 1) {
-    s.moving = true;
-    ev.push({ type: "dash" });
+  watch(s, dt, ev);
+  if (s.raid !== null) s.raid += dt;
+  else if (s.x > T.raid.from) {
+    s.raid = 0;
+    const l = s.lights[1];
+    if (l) Object.assign(l, { mode: "chase", x: Math.min(l.x, s.x - T.light.after), v: 0 });
+    ev.push({ type: "raid", x: s.x });
   }
-  if (s.moving) jump(s, input, dt, ev);
-  if (s.moving) {
-    // no lying down in mid-air or while hanging from an edge
-    const flat = input.hold && s.leap !== "air" && s.hang <= 0;
-    if (flat && !s.flat) ev.push({ type: "flat" });
-    s.flat = flat;
-    if (!flat && s.leap !== "balk" && s.hang <= 0) s.x += speedOf(s) * (s.leap === "air" && s.standing ? T.standingJump : 1) * dt;
-    const next = ROOF.covers[s.cover + 1];
-    if (s.x >= next) {
-      Object.assign(s, { x: next, cover: s.cover + 1, moving: false, flat: false, leap: "none", crossed: false });
-      ev.push({ type: "arrive" });
-      if (s.cover === ROOF.covers.length - 1) return finish(s.caught === 0 ? "ongezien" : "gezien"), ev;
-    }
-  }
-
-  // Behind a chimney nobody sees you; on the open ridge (or at the edge of an alley) the light
-  // counts, less so lying flat.
-  s.lit = s.moving && inLight(s.x, s.t, s.kees);
-  if (s.lit) s.exposure += dt * (s.flat ? T.flatFactor : 1);
-  else s.exposure = Math.max(0, s.exposure - 2 * dt);
+  const late = s.timeLeft <= 0 || s.caught >= T.maxCaught || (s.raid ?? 0) > T.raid.time;
   // (whoever is in the air comes down first: nobody hangs still over an alley)
-  if (s.exposure >= T.exposureLimit && s.leap !== "air") {
-    Object.assign(s, { status: "caught", caught: s.caught + 1, caughtUntil: s.t + 1.6, moving: false, flat: false });
-    ev.push({ type: "caught" });
-  }
+  if (me.doing !== "ground" || (!late && s.x < FINISH)) return ev;
+  s.status = "done";
+  s.outcome = late ? "telaat" : s.caught ? "gezien" : "ongezien";
+  ev.push({ type: "done", outcome: s.outcome });
   return ev;
 }
+/** The alley you are at or the next one, for the hints on the screen. */
+export const nextAlley = (x: number) => ALLEYS.find((a) => x < a.to) ?? null;

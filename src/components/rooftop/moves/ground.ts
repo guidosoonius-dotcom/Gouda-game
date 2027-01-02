@@ -29,6 +29,11 @@ export class Walker implements Ground {
   y: number;
   low = 0;
   narrow = 0;
+  groove = 0;
+  /** Pushing off as hard as they can (m/s2), for a jump from standing. */
+  kick = 0;
+  /** How fast the body holds itself for: who pushes off hard is running before they look it (m/s). */
+  show = 0;
   t = 0;
   readonly feet: Feet;
   /** The weight coming down after a jump: how far the hips sink (m). */
@@ -39,6 +44,8 @@ export class Walker implements Ground {
   readonly fold = new Spring(0, 17, 0.8);
   readonly head = new Spring(0, 7, 0.9);
   readonly sway = new Spring(0, 5, 0.5);
+  /** Waiting low on a ridge (0 to 1): the arms come to rest on the knees. */
+  readonly wait = new Spring(0, 9, 1);
   /** In the air: seconds since the jump, how long it takes, and the arc of it. */
   flight: { t: number; long: number; from: number; up: number; top: number } | null = null;
   /** How out of breath they are (0 to 1). */
@@ -47,12 +54,17 @@ export class Walker implements Ground {
   readonly rail = new Rail();
   private readonly body = new Body(this);
 
-  constructor(public x: number, public z: number, public yaw: number, readonly height: Height, readonly line: number) {
+  constructor(public x: number, public z: number, public yaw: number, readonly height: Height, readonly line: number, readonly gutter = NaN) {
     this.y = height(x, z);
+    if (this.inGutter() > 0.5) this.groove = 1;
     this.feet = new Feet(this);
   }
   get speed() {
     return Math.hypot(this.vx, this.vz);
+  }
+
+  private inGutter() {
+    return Number.isNaN(this.gutter) ? 0 : ease(0.3, 0.1, Math.abs(this.z - this.gutter)) * Math.abs(Math.sin(this.yaw));
   }
 
   step(want: Want, dt: number) {
@@ -61,14 +73,15 @@ export class Walker implements Ground {
     this.low = clamp(this.bend.to(want.low, dt), 0, 1);
     const on = ease(0.3, 0.1, Math.abs(this.z - this.line)) * Math.abs(Math.sin(this.yaw));
     this.narrow += (on - this.narrow) * k(6);
+    this.groove += (this.inGutter() - this.groove) * k(6);
     // speed: never at once
     const [dx, dz] = [want.vx - this.vx, want.vz - this.vz];
     const far = Math.hypot(dx, dz);
     const slower = dx * this.vx + dz * this.vz < 0;
     const quick = ease(1, 3, Math.max(this.speed, Math.hypot(want.vx, want.vz)));
-    const most = slower ? lerp(BRAKE.sneak, BRAKE.run, quick) : lerp(PICKUP.sneak, PICKUP.run, quick);
+    const most = slower ? lerp(BRAKE.sneak, BRAKE.run, quick) : Math.max(this.kick, lerp(PICKUP.sneak, PICKUP.run, quick));
     // nobody changes their mind in the air
-    const change = far > 1e-6 && !this.flight ? Math.min(1, (most * dt) / far, k(9)) : 0;
+    const change = far > 1e-6 && !this.flight ? Math.min(1, (most * dt) / far, this.kick ? 1 : k(9)) : 0;
     const [ox, oz] = [this.vx, this.vz];
     this.vx += dx * change;
     this.vz += dz * change;
@@ -81,6 +94,8 @@ export class Walker implements Ground {
       const off = Math.atan2(Math.sin(to - this.yaw), Math.cos(to - this.yaw));
       this.yaw += clamp(off * k(7), -TURN * dt, TURN * dt);
     }
+    this.show += Math.min(this.speed - this.show, 6 * dt);
+    this.wait.to(ease(0.5, 1, this.low) * ease(0.55, 0.1, this.show) * ease(0.5, 1, this.narrow), dt);
     this.feet.step(this, dt);
     if (this.flight) {
       const f = this.flight;
@@ -103,7 +118,7 @@ export class Walker implements Ground {
     this.sway.to(drift(this.t * 1.6, 3) * this.narrow, dt);
     const tired = ease(2.5, 4.5, this.speed);
     this.breath += (tired - this.breath) * (1 - Math.exp(-dt / (tired > this.breath ? 3 : 6)));
-    this.rail.step(this, this.slope(this.x, this.z)[1], dt);
+    this.rail.step(this, this.bank(), dt);
   }
 
   /** How high the roof is at a spot; where there is none, as high as where they are (nobody aims for the street). */
@@ -120,6 +135,13 @@ export class Walker implements Ground {
     const hz = (this.solid(x, z + d, h) - this.solid(x, z - d, h)) / (2 * d);
     const [s, c] = [Math.sin(this.yaw), Math.cos(this.yaw)];
     return [clamp(hx * s + hz * c, -1.2, 1.2), clamp(hx * c - hz * s, -1.2, 1.2)];
+  }
+  /** How steeply the roof rises to the left within an arm's length: in the gutter that is the roof above it. */
+  private bank() {
+    const d = 0.45, h = this.height(this.x, this.z);
+    const [s, c] = [Math.sin(this.yaw) * d, Math.cos(this.yaw) * d];
+    const [a, b] = [this.height(this.x + c, this.z - s), this.height(this.x - c, this.z + s)].map((q) => (q < h - 2.5 || q > h + 1.2 ? null : (q - h) / d));
+    return clamp(((a ?? -(b ?? 0)) - (b ?? -(a ?? 0))) / 2, -1.2, 1.2);
   }
   /** From the world to what the body sees. */
   local(x: number, y: number, z: number, to: THREE.Vector3) {

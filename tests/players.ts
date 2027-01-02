@@ -4,6 +4,9 @@
  * and still worth it for someone who is good at it. Seeded, so a run always gives the same result.
  */
 import * as Canal from "@/components/canal/sim";
+import { ALLEYS, BIRDS, CHIMNEYS, LADDER, SHEETS, TILES, TOWER, TOWERS, WIDE } from "@/components/rooftop/course";
+import { BLOCKS, RIDGE_Z, floorOf, height } from "@/components/rooftop/layout";
+import { SHEET_Z, shadeAt } from "@/components/rooftop/light";
 import * as Roof from "@/components/rooftop/sim";
 import * as Bike from "@/components/bike/sim";
 import * as Ride from "@/components/ride/sim";
@@ -88,54 +91,138 @@ export function playCanal(p: CanalPlayer, seed: number, crew: 2 | 3 = 2, watch?:
   return { outcome: s.outcome, time: s.t, caught: s.caught, alerts, caughtAt };
 }
 
-export interface RoofPlayer { lag: number; /** Looks this far beyond the next chimney (m); 0: just runs. */ look: number; /** Aims to jump this far before the edge (m), give or take `spread`. */ jump: number; spread: number; think: number }
+/** Along the ridge, where it is dark nearest to it, or down in the gutter. */
+export type RoofRoute = "nok" | "kant" | "goot";
+export interface RoofPlayer {
+  lag: number;
+  /** Seconds of warning they want before a light is there; 0: never looks. */
+  look: number;
+  /** Runs until it is this loud; and how much of the time they dare to run at all. */
+  hush: number;
+  bold: number;
+  /** Chance of seeing a loose tile or a row of pigeons in time. */
+  eye: number;
+  /** Runs and waits by turns, whatever happens (s). */
+  beat?: [number, number];
+}
 export const ROOF: Record<string, RoofPlayer> = {
-  tikker: { lag: 0.35, look: 0, jump: 0.9, spread: 0.9, think: 0.3 },
-  beginner: { lag: 0.45, look: 4, jump: 1.4, spread: 0.8, think: 1.2 },
-  gemiddeld: { lag: 0.33, look: 7, jump: 1.0, spread: 0.5, think: 0.7 },
-  goed: { lag: 0.24, look: 9, jump: 0.7, spread: 0.3, think: 0.35 },
+  tikker: { lag: 0.35, look: 0, hush: 9, bold: 1, eye: 0 },
+  wachter: { lag: 0.35, look: 0, hush: 9, bold: 1, eye: 0, beat: [1.1, 2.2] },
+  beginner: { lag: 0.5, look: 0.9, hush: 0.5, bold: 0.4, eye: 0.4 },
+  gemiddeld: { lag: 0.35, look: 1.2, hush: 0.4, bold: 0.65, eye: 0.75 },
+  goed: { lag: 0.24, look: 1.5, hush: 0.36, bold: 0.9, eye: 0.95 },
+  // quiet, but never looks up; and quick, with nerves of steel
+  dromer: { lag: 0.4, look: 0, hush: 0.3, bold: 0.4, eye: 0.8 },
+  durfal: { lag: 0.2, look: 0.9, hush: 0.44, bold: 1, eye: 0.97 },
 };
 
-/** With Kees along, players go by his whisper instead of their own judgement. */
-export function playRoof(p: RoofPlayer, seed: number, kees = false) {
-  const { next, gauss } = random(seed);
-  const s = Roof.createRoof(kees, 0);
-  begin(s);
-  let aim = p.jump + gauss() * p.spread, wait = p.think, look = p.look, hesitate = 0, scrambles = 0, balks = 0;
-  const see = memory<{ t: number; safe: boolean }>(p.lag);
-  const caughtAt: number[] = [];
-  const running = () => s.status !== "done" && s.t < 400;
-  while (running()) {
-    let tap = false, hold = false;
-    const heard = see({ t: s.t, safe: Roof.whispers(s) });
-    if (s.status === "play" && !s.moving) {
-      const span = Roof.ROOF.covers[s.cover + 1] - s.x;
-      const seen = s.t - p.lag;
-      const clear = look === 0 || (kees ? heard.safe : Roof.ROOF.beams.every((b, i) => {
-        const d = Roof.beamX(i, seen) - s.x;
-        const later = d + ((Roof.beamX(i, seen) - Roof.beamX(i, seen - 0.2)) / 0.2) * (span / Roof.speedOf(s)) * 0.8;
-        const near = (q: number) => q > -b.r - 0.5 && q < span + look * 0.3;
-        return !near(d) && !near(later);
-      }));
-      wait -= DT;
-      if (clear && wait <= 0) {
-        tap = true;
-        aim = p.jump + gauss() * p.spread;
-        wait = p.think * (0.6 + next() * 0.8);
-      }
-    } else if (s.status === "play") {
-      const al = Roof.alleyAfter(s.cover);
-      if (al && s.leap === "open" && al.takeoff - s.x <= aim) tap = true;
-      if (s.leap === "balk" && (hesitate += DT) > p.lag + 0.1) (tap = true), (hesitate = 0);
-      if (s.lit && look > 0 && s.exposure > 0.05 && s.leap !== "air") hold = true;
-    }
-    for (const e of Roof.stepRoof(s, { tap, hold }, DT)) {
-      if (e.type === "scramble") scrambles++;
-      if (e.type === "balk") balks++;
-      if (e.type === "caught") (caughtAt.push(s.cover), (look = Math.max(look, 5)));
-    }
+/** (Worked out once per half metre.) */
+const shades = new Map<number, number | null>();
+const dark = (x: number, tall: number) => {
+  const key = Math.round(x * 2) * 10 + (tall > 1 ? 1 : 0);
+  if (!shades.has(key)) shades.set(key, shadeAt(Math.round(x * 2) / 2, tall));
+  return shades.get(key)!;
+};
+/** Where the shadow of a chimney or of the washing falls on the flat roofs, a step in front of the ridge. */
+const COVERS = [...SHEETS.map((q) => [q.x, SHEET_Z]), ...CHIMNEYS.filter((x) => floorOf(x).flat).map((x) => [x, -2])]
+  .map(([x, z]) => x + ((x - TOWERS[0].x) / (z - TOWER.z)) * (RIDGE_Z + 0.2 - z))
+  .sort((a, b) => a - b);
+/** How far below the ridge this route goes at `x`, and where the next alley can be crossed from there. */
+function roofLane(route: RoofRoute, x: number, late: boolean) {
+  const { flat, max } = floorOf(x);
+  const shade = dark(x, 1.12);
+  let dz = route === "nok" || flat || late ? 0.1 : route === "goot" ? max : Math.min(max, (shade ?? max) + 0.25);
+  const i = ALLEYS.findIndex((q) => x < q.to), a = ALLEYS[i];
+  if (a && a.from - x < 6) {
+    if (i === WIDE) return route === "nok" ? 0.1 : LADDER.dz;
+    const fits = (q: number) => height(a.to + 0.3, RIDGE_Z + q) - height(a.from - 0.3, RIDGE_Z + q) < TUNING.rooftop.jump.up - 0.1;
+    while (dz > 0 && !fits(dz)) dz = Math.max(0, dz - 0.1);
   }
-  return { outcome: s.outcome, time: s.t, left: s.timeLeft, caught: s.caught, scrambles, balks, caughtAt };
+  return dz;
+}
+
+export function playRoof(p: RoofPlayer, seed: number, o: { kees?: boolean; route?: RoofRoute; start?: 0 | 1; watch?: (s: Roof.RoofSim, e: Roof.RoofEvent[]) => void } = {}) {
+  const { next } = random(seed);
+  const route = o.route ?? "kant";
+  const s = Roof.createRoof(!!o.kees, o.start ?? 0);
+  begin(s);
+  // no two people set off at the same moment, or dare the same; so neither does one kind of player
+  s.lights[0].x += next() * 12;
+  const first = next() * 4, nerve = () => p.look && p.look * (0.8 + 0.4 * next());
+  let look = nerve();
+  const see = memory<{ t: number; lights: { x: number; v: number; mode: string }[]; boots: string; seen: number; lit: number; noise: number }>(p.lag);
+  const count: Record<string, number> = {};
+  const seenAt: number[] = [];
+  const spots = new Map<string, boolean>();
+  const spot = (key: string) => (spots.has(key) || spots.set(key, next() < p.eye), spots.get(key)!);
+  let dare = next() < p.bold, mood = 1, loud = false, hiding = false;
+  while (s.status !== "done" && s.t < 400) {
+    const now = see({ t: s.t, lights: s.lights.map((l) => ({ x: l.x, v: l.v, mode: l.mode })), boots: s.patrol.mode, seen: s.seen, lit: s.lit, noise: s.noise });
+    const dz = s.z - RIDGE_Z, raid = s.raid !== null;
+    if ((mood -= DT) < 0) ((dare = next() < p.bold), (mood = 0.8 + next() * 1.4), (look = nerve()));
+    const lane = roofLane(route, s.x + 0.4, raid);
+    let ahead = 1, side = 0;
+    const alley = ALLEYS.find((q) => s.x < q.to);
+    const near = alley ? alley.from - s.x : 99;
+    loud = now.noise > (loud ? 0.2 : p.hush);
+    let run = raid || (dare && !loud);
+    if (p.beat) ((run = true), s.t % (p.beat[0] + p.beat[1]) > p.beat[0] && near > 2.5 && !raid && (ahead = 0));
+    let to = lane;
+    TILES.forEach((q, i) => {
+      if (!raid && s.tiles[i] < 2 && q.x > s.x - 0.3 && q.x < s.x + 2.4 && Math.abs(q.dz - dz) < 0.7 && spot(`t${i}`)) run = false;
+    });
+    BIRDS.forEach((q, i) => {
+      if (raid || s.birds[i] || q.x < s.x - 1 || q.x > s.x + 4.5 || Math.abs(q.dz - dz) > 2.6 || !spot(`b${i}`)) return;
+      run = false;
+      if (Math.abs(q.dz - lane) < 1.1) to = q.dz + 1.15;
+    });
+    if (look > 0) {
+      const shade = dark(s.x, 0.95);
+      const open = shade === null || dz < shade - 0.1;
+      const { flat } = floorOf(s.x);
+      const comes = (within: number) => now.lights.some((l) => {
+        const off = s.x - l.x, gap = Math.abs(off) - TUNING.rooftop.light.r;
+        if (gap <= 0.3) return true;
+        return l.v * off > 0 ? gap / Math.abs(l.v) < within : gap < 1.2;
+      });
+      const coming = comes(look + (hiding ? 0.3 : 0));
+      // on the flat roofs: from one shadow to the next; on the ladder and at an alley there is none at all
+      const here = flat && dz < 0.6 && COVERS.some((c) => s.x - c > -0.3 - s.me.walk.speed * 0.25 && s.x - c < 0.7), next = COVERS.find((c) => c > s.x + 0.5) ?? 99;
+      if (here && near > 0.3 && comes(look + (next > alley!.from ? 2.4 : (next - s.x) / 5)) && !raid) ahead = 0;
+      if (flat && !here && next - s.x < 7) run = true;
+      const ladder = alley === ALLEYS[WIDE] && lane === LADDER.dz;
+      if (!raid && look > 0 && near > (ladder ? 0.2 : 2.6) && near < (ladder ? 1.3 : alley === ALLEYS[WIDE] ? 6 : 4) && comes(look + (ladder ? 2 : alley === ALLEYS[WIDE] ? 3.6 : floorOf(s.x + 6).flat ? 1.6 : 0.6))) ahead = 0;
+      const danger = open && !here && !raid && (coming || now.seen > 0.3 || s.hide > 0);
+      hiding = danger && near > -0.1;
+      if (danger && near > 1.6) {
+        // off to the dark if it is near, or else a lump on the tiles; and out of it when that does not help
+        const far = shade === null ? 9 : shade + 0.15 - dz;
+        if (flat && next - s.x < 4) run = true;
+        else if (far < 2.6) {
+          // (a dormer may stand there: then as far down as you get)
+          const wall = BLOCKS.find((b) => b.d0 > dz && b.x0 < s.x + 0.4 && b.x1 > s.x - 0.4);
+          to = Math.min(shade! + 0.2, wall ? wall.d0 - 0.32 : 9);
+          if (to - dz < 0.12) ahead = 0;
+          else ((ahead = 0.1), (run = true));
+        } else ahead = 0;
+      }
+      if (dz > 3.2 && now.boots !== "walk" && Math.abs(s.patrol.x - s.x) < 9 && !raid) ahead = 0;
+    }
+    if (near < 3.4 && near > -0.2 && !(ALLEYS[WIDE] === alley && lane === LADDER.dz)) run = true;
+    const off = to - dz;
+    if (ahead > 0 && Math.abs(off) > 0.12) side = Math.max(-1, Math.min(1, off * 1.6));
+    // (what stands in the way you go round without thinking about it)
+    if (BLOCKS.some((b) => b.x1 > s.x - 0.3 && b.x0 < s.x + 0.8 && b.d1 > Math.min(dz, to) - 0.3 && b.d0 < Math.max(dz, to) + 0.3 && b.d0 > 0) && ahead === 1 && !s.stop) side = 0;
+    if (s.t < first) ahead = side = 0;
+    const size = Math.hypot(ahead, side) || 1, pull = ahead === 0 ? 0 : run ? 1 : 0.45;
+    const events = Roof.stepRoof(s, { ahead: (ahead / size) * pull, side: (side / size) * pull }, DT);
+    for (const e of events) {
+      count[e.type] = (count[e.type] ?? 0) + 1;
+      if (e.type === "seen") seenAt.push(Math.round(s.x));
+    }
+    o.watch?.(s, events);
+  }
+  return { outcome: s.outcome!, time: s.t, left: s.timeLeft, caught: s.caught, seenAt, x: s.x, count };
 }
 
 export interface BikePlayer { lag: number; /** Chance of ringing for people in time, and of braking for a bomb. */ bell: number; dodge: number; /** Sloppy steering (m). */ wobble: number }

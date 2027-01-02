@@ -61,9 +61,9 @@ describe("danger for the music", () => {
     const d = roofDanger(s);
     expect(d).toBeGreaterThanOrEqual(0);
     expect(d).toBeLessThanOrEqual(1);
-    s.lit = true;
+    s.lit = 1;
     expect(roofDanger(s)).toBeGreaterThanOrEqual(0.7);
-    s.status = "caught";
+    s.hide = 1;
     expect(roofDanger(s)).toBe(1);
   });
 

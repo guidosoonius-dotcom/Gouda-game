@@ -12,24 +12,22 @@ describe("hulpmodus", () => {
   afterEach(() => applyAssist(false));
 
   it("makes the minigames gentler and restores the designed values exactly", () => {
-    const before = { exp: TUNING.canal.exposureLimit, time: TUNING.bike.time, jump: TUNING.rooftop.jumpWindow, rumble: TUNING.packing.rumbleInterval };
+    const before = { exp: TUNING.canal.exposureLimit, time: TUNING.bike.time, limit: TUNING.rooftop.limit, rumble: TUNING.packing.rumbleInterval };
     applyAssist(true);
     expect(assistOn()).toBe(true);
     expect(TUNING.canal.exposureLimit).toBeGreaterThan(before.exp);
     expect(TUNING.bike.time).toBeGreaterThan(before.time);
-    expect(TUNING.rooftop.jumpWindow).toBeGreaterThan(before.jump);
+    expect(TUNING.rooftop.limit).toBeGreaterThan(before.limit);
     expect(TUNING.packing.rumbleInterval).toBeGreaterThan(before.rumble);
     // the guard still reacts before the noise meter is full
     expect(TUNING.canal.noiseAlert).toBeLessThan(1);
-    // a clean jump stays inside the jump window
-    expect(TUNING.rooftop.jumpClean).toBeLessThanOrEqual(TUNING.rooftop.jumpWindow);
     applyAssist(false);
-    expect({ exp: TUNING.canal.exposureLimit, time: TUNING.bike.time, jump: TUNING.rooftop.jumpWindow, rumble: TUNING.packing.rumbleInterval }).toEqual(before);
+    expect({ exp: TUNING.canal.exposureLimit, time: TUNING.bike.time, limit: TUNING.rooftop.limit, rumble: TUNING.packing.rumbleInterval }).toEqual(before);
   });
 
   it("only touches numbers that exist, and makes things easier, never harder", () => {
     const live = TUNING as unknown as Record<string, Record<string, number>>;
-    const easier = new Set(["exposureLimit", "noiseAlert", "sweepPeriod", "jumpWindow", "jumpClean", "time", "bombEvery", "bombWarn", "bellRange", "rumbleInterval", "tolerance", "rein"]);
+    const easier = new Set(["exposureLimit", "noiseAlert", "sweepPeriod", "limit", "time", "bombEvery", "bombWarn", "bellRange", "rumbleInterval", "tolerance", "rein"]);
     for (const [game, table] of Object.entries(TUNING.assist)) {
       for (const [key, f] of Object.entries(table)) {
         expect(typeof live[game][key], `${game}.${key}`).toBe("number");

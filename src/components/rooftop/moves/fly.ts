@@ -10,6 +10,8 @@ export interface Gap {
   top: number;
   /** Too far: only the hands get there. */
   short?: boolean;
+  /** Somebody on the other side pulls them up: how many times as fast. */
+  hand?: number;
 }
 
 const V = new THREE.Vector3();

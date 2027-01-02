@@ -1,23 +1,31 @@
 /**
- * Where the roofs stand. Derived from the chimneys of the course: one house per chimney, with the
- * alleys of `ROOF.alleys` between some of them. The simulation knows only x; the heights, roof
- * kinds and the hops up and down a step are scenery.
+ * Where the roofs stand, how high they are everywhere and what stands on them. The rules and the picture both read it
+ * here: what you see is what counts. The houses are Blender models (assets/blender/_dakhuis.py), stretched per house.
  */
-import { rng } from "@/components/canal/layout";
-import { ROOF, RUNUP, beamX } from "./sim";
+import { ALLEYS, CHIMNEYS, LADDER } from "./course";
 
 export type RoofKind = "dakhuis" | "dakhuis_steil" | "dakhuis_plat";
 
-/** Per kind at scale 1: height of the walking line (ridge or flat roof) and the roof's rise per metre. */
-const KINDS: Record<RoofKind, { top: number; slope: number }> = {
-  dakhuis: { top: 10.2, slope: 3.2 / (4.8 * 1.05) },
-  dakhuis_steil: { top: 11.0, slope: 4.6 / (4.8 * 1.05) },
-  dakhuis_plat: { top: 9.0, slope: 0 },
-};
+/** How deep the houses are, compared with the model; and half of a model's width and of its roof, from ridge to eave. */
+export const DEEP = 1.05;
 const WIDTH = 9;
-/** The ridges run along z = RIDGE_Z; the courier runs on them, chimneys stand just behind. */
+const HALF = 4.8 * DEEP;
+/** Per kind at scale 1: the height of the walls, and how much higher the ridge is. */
+const KINDS: Record<RoofKind, { walls: number; rise: number }> = {
+  dakhuis: { walls: 7.0, rise: 3.2 },
+  dakhuis_steil: { walls: 6.4, rise: 4.6 },
+  dakhuis_plat: { walls: 9.0, rise: 0 },
+};
+/** The ridges run along z = RIDGE_Z; chimneys stand just behind. */
 export const RIDGE_Z = -1.2;
 export const CHIMNEY_Z = -2.0;
+/** The gutter: metres from the ridge to its middle. */
+export const GUTTER = 4.9 * DEEP;
+/** On a flat roof you get this far toward the street before the parapet stops you. */
+const PARAPET = 4.05;
+/** The round tops of the ridge tiles, the tiles themselves and the lead, above the lines of the model. */
+const CAP = 0.07;
+const TILED = 0.05;
 
 export interface RoofHouse {
   x0: number;
@@ -25,106 +33,99 @@ export interface RoofHouse {
   kind: RoofKind;
   sx: number;
   sy: number;
-  /** Height of the walking line: the ridge, or the lead of a flat roof. */
+  /** Height of the ridge, or of a flat roof. */
   ridge: number;
-  /** Rise per metre away from the ridge (0 on a flat roof). */
+  /** Fall per metre away from the ridge (0 on a flat roof). */
   slope: number;
   tint: [number, number, number];
 }
 
-function build(): RoofHouse[] {
-  const r = rng(1942);
-  const c = ROOF.covers;
-  // scenery houses before the first and after the last chimney
-  const centres = [c[0] - 27, c[0] - 18, c[0] - 9, ...c, c[c.length - 1] + 9, c[c.length - 1] + 19, c[c.length - 1] + 28];
-  const edges = centres.map((x, i) => (i === 0 ? x - 5 : (centres[i - 1] + x) / 2 + (r() - 0.5) * 1.2));
-  edges.push(centres[centres.length - 1] + 5);
-  // the alleys (stegen) of the course sit exactly where the simulation expects the jumps
-  const alley = edges.map(() => 0.06);
-  for (const a of ROOF.alleys) {
-    const e = 3 + a.after + 1;
-    edges[e] = (c[a.after] + c[a.after + 1]) / 2;
-    alley[e] = a.w / 2;
-  }
-  let last = 10.2;
-  const order: RoofKind[] = ["dakhuis", "dakhuis_steil", "dakhuis", "dakhuis_plat"];
-  let before: RoofKind = "dakhuis";
-  return centres.map((_, i) => {
-    // never the same kind twice in a row
-    let kind = order[Math.floor(r() * order.length)];
-    if (kind === before) kind = order[(order.indexOf(kind) + 1 + Math.floor(r() * 3)) % order.length];
-    if (kind === before) kind = before === "dakhuis" ? "dakhuis_steil" : "dakhuis";
-    before = kind;
-    const k = KINDS[kind];
-    const x0 = edges[i] + alley[i];
-    const x1 = edges[i + 1] - alley[i + 1];
-    // heights vary from house to house, but never more than a climb of 2.2 m from the last one
-    const want = (0.78 + r() * 0.5) * k.top;
-    const ridge = Math.max(last - 2.2, Math.min(last + 2.2, want));
-    last = ridge;
-    const sy = ridge / k.top;
-    const shade = 1.15 + r() * 0.6;
-    return { x0, x1, kind, sx: (x1 - x0) / WIDTH, sy, ridge, slope: k.slope * sy, tint: [shade * (0.95 + r() * 0.12), shade, shade * 0.95] };
-  });
-}
+const P = "dakhuis", S = "dakhuis_steil", F = "dakhuis_plat";
+/** Kind, from and to along the row, height of the ridge, tint. The first three and the last three are only to look at. */
+const ROW: [RoofKind, number, number, number, number, number, number][] = [
+  [F, -31.94, -21.97, 9.79, 1.59, 1.48, 1.41],
+  [P, -21.85, -13.65, 11.99, 1.38, 1.31, 1.24],
+  [S, -13.53, -4.53, 9.79, 1.73, 1.72, 1.64],
+  [P, -4.41, 4.5, 11.4, 1.6, 1.56, 1.49],
+  [P, 4.62, 13.1, 11.7, 1.26, 1.21, 1.15],
+  [S, 14.9, 23.15, 11.3, 1.65, 1.55, 1.48],
+  [S, 23.27, 31.4, 11.0, 1.38, 1.33, 1.26],
+  [P, 33.6, 42.81, 11.0, 1.81, 1.71, 1.63],
+  [P, 42.93, 51.5, 11.2, 1.3, 1.24, 1.17],
+  [F, 53.5, 61.52, 10.3, 1.41, 1.37, 1.3],
+  [F, 61.64, 69.8, 10.6, 1.69, 1.66, 1.58],
+  [S, 73.2, 82.61, 11.9, 1.58, 1.65, 1.57],
+  [S, 82.73, 92.65, 11.9, 1.36, 1.37, 1.3],
+  [S, 92.77, 101.65, 11.6, 1.2, 1.22, 1.16],
+  [P, 103.35, 112.84, 10.6, 1.7, 1.63, 1.55],
+  [P, 112.96, 122.65, 10.31, 1.15, 1.18, 1.12],
+  [S, 122.77, 131.5, 10.1, 1.24, 1.23, 1.17],
+  [F, 131.62, 141.84, 7.9, 1.2, 1.21, 1.15],
+  [S, 141.96, 150.94, 10.1, 1.73, 1.63, 1.55],
+];
+export const HOUSES: RoofHouse[] = ROW.map(([kind, x0, x1, ridge, r, g, b]) => {
+  const k = KINDS[kind];
+  const sy = ridge / (k.walls + k.rise);
+  return { x0, x1, kind, sx: (x1 - x0) / WIDTH, sy, ridge, slope: (k.rise / HALF) * sy, tint: [r, g, b] };
+});
 
-export const HOUSES = build();
-export const houseAt = (x: number) => Math.max(0, HOUSES.findIndex((h) => x < h.x1 + 0.4));
+/** The house at `x`, or the nearest one when there is none. */
+export function houseAt(x: number) {
+  let at = 0;
+  for (let i = 1; i < HOUSES.length && x > (HOUSES[i - 1].x1 + HOUSES[i].x0) / 2; i++) at = i;
+  return at;
+}
 export const ridgeAt = (x: number) => HOUSES[houseAt(x)].ridge;
-/** Height of the roof `dz` metres in front of (positive) or behind the ridge line at x. */
+/** Height of the roof `dz` metres in front of (positive) or behind the ridge at x. */
 export const roofAt = (x: number, dz: number) => {
   const h = HOUSES[houseAt(x)];
   return h.ridge - h.slope * Math.abs(dz);
 };
+/** How far toward the street you can go at `x`, and whether the roof is flat there. */
+export const floorOf = (x: number) => {
+  const flat = HOUSES[houseAt(x)].slope === 0;
+  return { flat, max: flat ? PARAPET : GUTTER };
+};
 
-/** Between houses that touch, the hop up or down a step starts further back for a big step. */
-const TAKEOFF_PER_METRE = 0.35;
-
-/**
- * Height of the courier's feet at x, and how far into a jump they are (0 on a roof, 1 at the top
- * of the arc). Over an alley the feet follow a parabola from one walking line to the next; between
- * houses that touch, a small hop takes them up or down the step.
- */
-export function stride(x: number) {
-  for (let i = 0; i < HOUSES.length - 1; i++) {
-    const a = HOUSES[i];
-    const b = HOUSES[i + 1];
-    const gap = b.x0 - a.x1;
-    // over an alley exactly the simulation's take-off and landing points; at a step a longer hop
-    const run = gap > 0.5 ? RUNUP : RUNUP + TAKEOFF_PER_METRE * Math.abs(b.ridge - a.ridge);
-    const from = a.x1 - run;
-    const to = b.x0 + run;
-    if (x <= from || x >= to) continue;
-    const u = (x - from) / (to - from);
-    const apex = 0.25 + gap * 0.32 + Math.max(0, b.ridge - a.ridge) * 0.55;
-    return { y: a.ridge + (b.ridge - a.ridge) * u + apex * 4 * u * (1 - u), air: Math.sin(Math.PI * u), gap };
+const wide = ALLEYS[LADDER.alley];
+export const NOTHING = -20;
+/** What you stand on at (x, z): the ridge, the tiles, the gutter, a flat roof or the ladder. Over an alley: nothing. */
+export function height(x: number, z: number): number {
+  const d = Math.abs(z - RIDGE_Z);
+  const h = HOUSES[houseAt(x)];
+  if (x < h.x0 - 0.06 || x > h.x1 + 0.06) {
+    if (Math.abs(z - RIDGE_Z - LADDER.dz) > LADDER.half || x < wide.from || x > wide.to) return NOTHING;
+    const [a, b] = [height(wide.from, z), height(wide.to, z)];
+    return a + ((b - a) * (x - wide.from)) / (wide.to - wide.from);
   }
-  return { y: ridgeAt(x), air: 0, gap: 0 };
+  if (h.slope === 0) return d > PARAPET + 0.6 ? NOTHING : h.ridge + TILED;
+  if (d > GUTTER + 0.16) return NOTHING;
+  if (d > GUTTER - 0.15) return h.ridge - h.slope * HALF + 0.032 * h.sy;
+  // the ridge tiles stand out a little
+  return Math.max(h.ridge - h.slope * d + TILED, h.ridge + CAP - h.slope * 0.35 * d - Math.max(0, d - 0.12) * 9);
 }
 
-/** The two lookout towers behind the roofs, each with a searchlight. */
-export const TOWERS = ROOF.beams.map((b) => ({ x: (b.from + b.to) / 2, z: -13 }));
+/** Something you cannot walk through: along the row from `x0` to `x1`, from `d0` to `d1` metres from the ridge. */
+export interface Block {
+  x0: number;
+  x1: number;
+  d0: number;
+  d1: number;
+}
+/** Of each model: the middle along the row, half the width, and from where to where down the roof (as in _dakhuis.py). */
+const THINGS: Record<RoofKind, [number, number, number, number][]> = {
+  dakhuis: [[1.8, 0.93, 1.46, 3.26], [-1.08, 0.31, 1.49, 2.16], [3.06, 0.13, 0.83, 1.09], [-3.6, 0.13, 3.23, 3.49]],
+  dakhuis_steil: [[-1.98, 0.75, 2.0, 3.8], [2.16, 0.75, 2.0, 3.8], [-1.08, 0.31, 1.54, 2.11], [3.06, 0.13, 0.83, 1.09], [-3.6, 0.13, 3.23, 3.49]],
+  dakhuis_plat: [[-2.25, 0.7, 0.58, 1.58]],
+};
+export const BLOCKS: Block[] = [
+  ...CHIMNEYS.map((x) => ({ x0: x - 0.6, x1: x + 0.6, d0: -1.3, d1: -0.3 })),
+  ...HOUSES.flatMap((h) => {
+    const c = (h.x0 + h.x1) / 2;
+    return THINGS[h.kind].map(([x, half, d0, d1]) => ({ x0: c + (x - half) * h.sx, x1: c + (x + half) * h.sx, d0: d0 * DEEP, d1: d1 * DEEP }));
+  }),
+].sort((a, b) => a.x0 - b.x0);
+
+/** A beam to hoist goods sticks out over the gutter of the steep houses: you duck under it. */
+export const HOISTS = HOUSES.filter((h) => h.kind === S).map((h) => (h.x0 + h.x1) / 2 - 2.7 * h.sx);
 export const TOWER_TOP = 14.3;
-
-/** How far from the middle of the chimney someone crouches (m): in front of it (their head leans toward the
- *  bricks), past it, and beside it. */
-const HIDE = { before: 1.35, past: 0.95, beside: 1.05 };
-/**
- * The side of the chimney at `x` that lies in the dark: away from the searchlight whose light is
- * nearest. The rules say nobody sees you there; this keeps the picture true to them, so the courier
- * shuffles round the chimney as the light comes by. Writes the offset from (x, RIDGE_Z) to `out`.
- */
-export function hideAt(x: number, t: number, out: { x: number; z: number }) {
-  let dx = 0;
-  let dz = 0;
-  TOWERS.forEach((tower, i) => {
-    const lx = x - tower.x;
-    const lz = CHIMNEY_Z - (tower.z + 1.2);
-    const near = 1 / (1 + (beamX(i, t) - x) ** 2) / Math.hypot(lx, lz);
-    dx += lx * near;
-    dz += lz * near;
-  });
-  const len = Math.hypot(dx, dz) || 1;
-  out.x = (dx / len) * (dx < 0 ? HIDE.before : HIDE.past);
-  out.z = CHIMNEY_Z - RIDGE_Z + (dz / len) * HIDE.beside;
-}

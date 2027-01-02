@@ -38,14 +38,14 @@ function stroll(z: number, want: (t: number) => Want): () => Take {
 }
 
 /** Running over two roofs with an alley between them. */
-function alley(gap: Gap, want: (t: number, c: Courier) => Want, start = -9): () => Take {
+function alley(gap: Gap, want: (t: number, c: Courier) => Want, start = -9, after = 0): () => Take {
   return () => {
     const height = (x: number, z: number) => (x < gap.from ? 5 : x > gap.to ? gap.top : -20) - SLOPE * Math.abs(z);
     const c = new Courier(start, 0, Math.PI / 2, height, 0);
     let t = 0, asked = false;
     return {
       step(dt) {
-        if (!asked && gap.from - c.walk.x < 4) (c.jump(gap), (asked = true));
+        if (!asked && t >= after && gap.from - c.walk.x < 4) (c.jump(gap), (asked = true));
         c.step(want(t, c), dt);
         t += dt;
       },
@@ -77,6 +77,9 @@ export const TAKES: Record<string, () => Take> = {
   jump: alley({ from: 0, to: 2.3, top: 5.3 }, () => ({ vx: 4.4, vz: 0, low: 0 })),
   drop: alley({ from: 0, to: 2, top: 3.9 }, (_, c) => ({ vx: c.walk.x > 2 ? 0 : 4.4, vz: 0, low: c.walk.x > 2 ? 1 : 0 })),
   hang: alley({ from: 0, to: 3.1, top: 5.4, short: true }, (_, c) => ({ vx: c.walk.x > 2.5 ? 0 : 4.2, vz: 0, low: c.walk.x > 2.5 ? 1 : 0 })),
+  // a second at the edge, then over from there
+  stand: alley({ from: 0, to: 2.2, top: 5.2 }, (t, c) => ({ vx: t > 1 && c.walk.x < 2.2 ? 4.4 : 0, vz: 0, low: t > 1 && c.walk.x < 2.2 ? 0 : 1 }), -1.15, 1),
+  hand: alley({ from: 0, to: 3.4, top: 5.4, short: true, hand: 1.9 }, (_, c) => ({ vx: c.walk.x > 2.5 ? 0 : 4.2, vz: 0, low: c.walk.x > 2.5 ? 1 : 0 })),
   slip: slide,
   climbout: stroll(1.8, (t) => ({ vx: 0.9, vz: t < 2 ? -0.7 : 0, low: t < 2.4 ? 1 : 0.3 })),
 };

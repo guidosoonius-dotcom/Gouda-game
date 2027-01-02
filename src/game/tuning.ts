@@ -98,7 +98,7 @@ export const TUNING = {
    */
   assist: {
     canal: { exposureLimit: 1.6, strokeNoise: 0.8, noiseAlert: 1.15, sweepPeriod: 1.25 },
-    rooftop: { exposureLimit: 1.8, jumpWindow: 1.3, jumpClean: 1.5, time: 1.2 },
+    rooftop: { time: 1.2, limit: 1.5 },
     bike: { time: 1.25, bombEvery: 1.35, bombWarn: 1.4, bellRange: 1.25 },
     packing: { rumbleInterval: 1.5 },
     toonbank: { unrestPerSecond: 0.6, tolerance: 1.5 },
@@ -336,28 +336,104 @@ export const TUNING = {
      *  (negative: left), height of its centre and width, in metres; its tint. */
     skyline: { dist: 300, side: -75, y: 8, width: 300, tint: "#aab4c4" },
     /** Seconds until curfew (19:52 to 20:00 on the clock). */
-    time: 80,
-    /** Running speed along the ridge (m/s), alone and with Kees in tow. */
-    runSpeed: 4.6,
-    keesSpeed: 4.0,
-    /** How far Kees trails behind (m): he must be out of the light as well. */
-    keesGap: 2.0,
-    /** Kees whispers "nu" only if the dash is still safe this much later (s): time to hear it and tap. */
-    whisper: 0.45,
-    /** Seconds in the light before the guard whistles. */
-    exposureLimit: 0.3,
-    /** Lying flat on the tiles, the light counts only this much. */
-    flatFactor: 0.3,
-    /** Times caught before you give up the roofs and take the alley (no game over). */
+    time: 130,
+    /** Seconds in the full light until the guard is sure. */
+    limit: 1.9,
+    /** The thumb: below `dead` you duck and wait, up to `run` you sneak, beyond it you run. */
+    thumb: { dead: 0.14, run: 0.58 },
+    /** How fast (m/s), from the smallest to the largest pull of the thumb. */
+    sneak: [0.75, 1.6],
+    run: [3.4, 4.7],
+    /** Backward you only ever go slowly (m/s). */
+    back: 1.3,
+    /** What is left of that speed on the tiles, in the gutter and on the ladder; and sideways, up or down the roof. */
+    pace: { ridge: 1, tiles: 0.8, flat: 0.94, gutter: 0.66, ladder: 1, side: 0.7 },
+    jump: {
+      /** From this far before the edge (m) somebody who runs will jump; who sneaks stops this far before it. */
+      from: 2.3,
+      stop: 1.15,
+      /** Higher than this (m) above your feet you cannot jump. */
+      up: 0.75,
+      /** A jump from standing still: the push gives at least this speed (m/s). */
+      push: 3.2,
+      /** With Kees's hand you are up this many times as fast. */
+      hand: 1.9,
+    },
+    /** How much noise each thing makes (0 to 1); it dies away at `fade` a second. Above `heard` the searchlight comes. */
+    noise: {
+      fade: 1,
+      heard: 0.5,
+      run: 0.17,
+      sneak: 0.018,
+      jump: 0.2,
+      land: 0.36,
+      /** More for every metre you come down. */
+      drop: 0.08,
+      climb: 0.16,
+      slip: 0.9,
+      creak: 0.22,
+      birds: 0.8,
+      /** On zinc, and by Kees. */
+      gutter: 1.3,
+      kees: 0.3,
+      /** The engine of the van drowns most of it. */
+      engine: 0.35,
+    },
+    /** Pigeons fly up for whoever comes this near (m) at a run, or right through them. */
+    birds: { run: 2.6, sneak: 0.8 },
+    light: {
+      /** Half the width of the beam where it crosses the ridge (m). */
+      r: 3,
+      /** Along the roofs, toward a noise, and after somebody it sees (m/s). */
+      sweep: 5.6,
+      turn: 13,
+      follow: 5,
+      /** It watches from this far behind you to this far ahead (m), and rests a moment at either end (s). */
+      behind: 7,
+      ahead: 15,
+      rest: 0.6,
+      /** How long it searches a spot (s), and how wide (m). */
+      look: 2.6,
+      wander: 1.7,
+      /** How much of `seen` it takes before it stops and follows you, and how long it takes to lose you (s). */
+      lock: 0.35,
+      lose: 0.45,
+      /** Whoever does not move at all is taken for a chimney after this long (s). */
+      doubt: 2.6,
+      /** In the last stretch it comes after you this fast (m/s), from this far behind (m). */
+      chase: 3.9,
+      after: 13,
+    },
+    seen: {
+      /** Seconds in the dark until it is forgotten. */
+      forget: 2.4,
+      /** How much you stand out running, sneaking, ducked and hanging against a wall; who does not move never gets him surer than `most`. */
+      pose: { run: 1.25, sneak: 0.85, still: 0.2, hang: 0.4 },
+      most: 0.5,
+      /** After the whistle: this long to get away before it counts again (s). */
+      grace: 3.2,
+    },
+    /** Times seen before you give up the roofs and take the alley (no game over). */
     maxCaught: 3,
-    /** Alleys: how far before the take-off point a tap counts as a jump (m), and the last stretch
-     *  of that in which it is a clean jump. Earlier is too early: you grab the far edge. */
-    jumpWindow: 2.6,
-    jumpClean: 1.3,
-    /** Seconds hanging from the far edge after a jump that came too early. */
-    scramble: 0.9,
-    /** A jump from standing (after hesitating at the edge) crosses at this fraction of the speed. */
-    standingJump: 0.7,
+    patrol: {
+      /** The middle of the street (z) and how fast they walk (m/s). */
+      z: 7.2,
+      walk: 1.3,
+      behind: 9,
+      ahead: 17,
+      /** They hear you this far off (m), and above this much noise. */
+      near: 8.5,
+      heard: 0.16,
+      /** First they stand and listen (s), then they shine; the torch reaches this far to either side (m). */
+      halt: 0.9,
+      shine: 2.8,
+      r: 1.7,
+      wander: 1.5,
+      turn: 3.2,
+    },
+    /** The raid van: it turns into the street when you are this far (m along the roofs) and is at the door after so many seconds. */
+    raid: { from: 90, time: 11.5 },
+    kees: { gap: 1.7, speed: 4.9, ahead: 57 },
     /** The last pictures (`rooftop/arrive.ts`), in seconds after the run unless it says otherwise. */
     end: {
       /** Down the tiles to the skylight, and how long the camera takes to come round. */

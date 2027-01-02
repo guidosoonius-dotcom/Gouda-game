@@ -56,10 +56,12 @@ export const WALK: Stride = {
 
 /** The value of a wave at `phase` (0 to 1 is one stride, counted from where the recording starts). */
 export function wave(w: Wave, phase: number) {
-  let v = w[0];
-  for (let h = 1, i = 1; i < w.length; h++, i += 2) {
-    const a = 2 * Math.PI * h * phase;
-    v += w[i] * Math.cos(a) + w[i + 1] * Math.sin(a);
+  // (each next wave is the last one turned a little further: one sine and cosine will do)
+  const c = Math.cos(2 * Math.PI * phase), s = Math.sin(2 * Math.PI * phase);
+  let v = w[0], a = c, b = s;
+  for (let i = 1; i < w.length; i += 2) {
+    v += w[i] * a + w[i + 1] * b;
+    [a, b] = [a * c - b * s, a * s + b * c];
   }
   return v;
 }

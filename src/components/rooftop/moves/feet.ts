@@ -47,6 +47,8 @@ const smooth = (a: number, b: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 
+/** How much of a run it is at this speed (0 a walk, 1 a run). */
+export const runs = (speed: number) => smooth(1.7, 3, speed);
 export function gaitAt(speed: number, to: Gait): Gait {
   let i = 1;
   while (i < GAITS.length - 1 && speed > GAITS[i][0]) i++;
@@ -57,7 +59,7 @@ export function gaitAt(speed: number, to: Gait): Gait {
   to.stand = a[2] + (b[2] - a[2]) * k;
   // at a crawl a step does not take forever
   to.time = Math.min(1.5, to.stride / Math.max(0.05, speed));
-  to.run = smooth(1.7, 3, speed);
+  to.run = runs(speed);
   return to;
 }
 
@@ -76,6 +78,9 @@ export interface Ground {
   /** The line the feet keep to, if they are on a ridge (z), and how strictly (0 to 1). */
   line: number;
   narrow: number;
+  /** The same for the gutter: both feet beside each other, but inside it. */
+  gutter: number;
+  groove: number;
   /** 0 upright, 1 sneaking: wider steps, feet put down with care. */
   low: number;
 }
@@ -113,10 +118,10 @@ export class Feet {
   /** How far from the middle a foot is put, and where that is when the body stands still. */
   private width(g: Ground) {
     const w = (0.095 + 0.05 * g.low) * (1 - 0.55 * this.gait.run);
-    return w + (0.035 - w) * g.narrow;
+    return w + (0.035 - w) * g.narrow + (0.06 - w) * g.groove;
   }
   private home(g: Ground, side: Side) {
-    const w = out(side) * (this.width(g) + 0.025 * (1 - g.narrow));
+    const w = out(side) * (this.width(g) + 0.025 * (1 - g.narrow) * (1 - g.groove));
     // on a ridge one foot stands before the other
     const ahead = BODY.ankle.z + 0.03 + out(side) * (0.05 * g.low + 0.16 * g.narrow);
     return this.place(g, w, ahead);
@@ -126,6 +131,7 @@ export class Feet {
     const to = { x: x + c * left + s * ahead, z: z - s * left + c * ahead };
     // on a ridge the feet keep to the ridge, wherever the body sways
     to.z += (g.line - s * left - to.z) * g.narrow * Math.abs(s);
+    if (g.groove > 0) to.z += (g.gutter - s * left - to.z) * g.groove * Math.abs(s);
     return to;
   }
 
@@ -207,7 +213,8 @@ export class Feet {
     const f = this.feet[side];
     const [s, c] = [Math.sin(g.yaw), Math.cos(g.yaw)];
     const [dx, dz] = [f.x - g.x, f.z - g.z];
-    f.from = [dx * c - dz * s, g.height(f.x, f.z) - g.y, dx * s + dz * c];
+    const up = g.height(f.x, f.z) - g.y;
+    f.from = [dx * c - dz * s, up < -2.5 ? 0 : up, dx * s + dz * c];
     Object.assign(f, { down: false, u: 0, tipped: f.tip, turned: f.yaw, off: Math.min(0.95, (this.phase + 0.5 * side) % 1) });
   }
   private land(side: Side) {
