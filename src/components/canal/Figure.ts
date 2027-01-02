@@ -60,7 +60,10 @@ export function rimmed<M extends THREE.MeshStandardMaterial>(m: M): M {
       .replace("#include <common>", "#include <common>\nuniform vec3 uRim;\nuniform vec3 uRimFrom;")
       .replace(
         "#include <opaque_fragment>",
-        `float edge = 1.0 - max(dot(normal, normalize(vViewPosition)), 0.0);
+        `vec3 toEye = normalize(vViewPosition);
+        // in a deep fold (a bent hip) the smoothed normal looks away while the cloth itself faces us: that is no edge
+        float flatness = abs(dot(normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), toEye));
+        float edge = min(1.0 - max(dot(normal, toEye), 0.0), 1.25 - flatness);
         float lit = smoothstep(-0.35, 0.7, dot(normal, normalize((viewMatrix * vec4(uRimFrom, 0.0)).xyz)));
         if (gl_FrontFacing) outgoingLight += uRim * edge * edge * edge * lit * (0.35 + diffuseColor.rgb * 2.0);
         // a coat is one layer of cloth: its inside lies in the dark (lit, it drew a dotted line along every fold)
