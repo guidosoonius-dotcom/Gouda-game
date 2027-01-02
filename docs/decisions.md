@@ -925,6 +925,20 @@ feiten zijn er nu 149 gecontroleerd. De meetlat, wat er fout was, waar bronnen e
 - **Eén bronvenster voor alles.** Het venster ‘Bronnen verschillen’ zat in de krant zelf en werd onderaan afgesneden. Het hangt nu, net als het bronvenster,
   één keer boven elk scherm (`SourceSheets` in `Game.tsx`).
 
+## Bewegingen op het dak worden uitgerekend (2 januari 2027)
+- **Waarom niet de clips van het model.** Die zijn gemaakt voor een vlakke vloer: op een schuin dak zweven de voeten of glijden ze weg, en de overgang van
+  rennen naar springen naar hangen is een sprong in het beeld. Nu staat elke voet stil op zijn pan tot hij echt opstapt.
+- **Hoe het werkt.** Een houding is een rij van 44 getallen (heup, borst, hoofd, voeten, handen; `moves/pose.ts`). `feet.ts` kiest waar de voeten komen,
+  `ground.ts` laat het lichaam volgen met veren, `body.ts` maakt er een houding van en `wear.ts` zet die op het skelet. Hangen en uitglijden zijn met de hand gemaakte
+  reeksen (`hang.ts`, `slip.ts`). `carry.ts` neemt plaats én snelheid mee van de ene beweging in de andere. Er wordt niets gedownload.
+- **Een hand die iets vasthoudt, blijft daar.** Is de arm te kort, dan komt het lichaam naar de hand (`reach.ts`). Wat veel te ver weg is, wordt niet vastgehouden:
+  op de nok trok een hand die naar de pannen zocht de koerier anders tot 4 cm boven het dak.
+- **Wat de test bewaakt.** Geen schokken, handen en voeten binnen bereik, een staande voet die niet schuift, de heupen boven het dak, een sprong vanaf elke
+  aanloop, en hetzelfde bij 30 en 144 beelden per seconde. De klap bij het vangen van een rand mag groter zijn dan de rest: die hoort erbij.
+- **Lichte rand om mensen.** De rand in `canal/Figure.ts` kijkt nu ook naar de echte vorm van het vlak. Gebogen heupen en knieën kregen anders bleke vlekken. Dit
+  geldt voor de mensen in alle 3D-spellen.
+- **Gereedschap.** `scripts/moves/` toont de bewegingen los van het spel (`node scripts/moves/sheet.cjs uit.png sneak 0 2 12`).
+
 ## Open vragen
 - Mag een archiefstuk zelf genoeg zijn? Een affiche dat we laten zien, bewijst zijn eigen tekst. Nu blijven die feiten gemarkeerd, want er is geen tweede
   bron (vier affiches, de programma’s van de zeilweek, het gastenboek, de toespraak van burgemeester Verhoeve).

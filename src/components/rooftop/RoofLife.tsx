@@ -74,7 +74,7 @@ function Pigeons({ sim }: { sim: SimRef }) {
     let started = false;
     birds.forEach((b) => {
       const ahead = b.hx - s.x;
-      if (b.flown < 0 && (s.status === "play" || "__roll" in window) && ahead < 4.5 && ahead > -1) {
+      if (b.flown < 0 && s.status === "play" && ahead < 4.5 && ahead > -1) {
         b.flown = t + Math.random() * 0.3;
         started = true;
       }

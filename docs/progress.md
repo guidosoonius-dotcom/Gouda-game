@@ -1,9 +1,13 @@
 # Voortgang
 
-Laatste update: 27 december 2026 (zes hoofdstukken, zeven zijsporen en de epiloog speelbaar). Start: `npm install && npm run dev` → http://localhost:3000.
+Laatste update: 2 januari 2027 (zes hoofdstukken, zeven zijsporen en de epiloog speelbaar). Start: `npm install && npm run dev` → http://localhost:3000.
 Kies "Speel thuis".
 
 ## Af
+- **Over de daken, stap 1: nieuwe bewegingen (2 januari 2027):** sluipen, balanceren, rennen, springen, optrekken, uitglijden en afremmen zijn zelf gemaakt,
+  zonder Higgsfield-credits en zonder extra downloads (`src/components/rooftop/moves/`, getest in `tests/roof-moves.test.ts`). Het spel zelf gebruikt ze nog
+  niet: eerst beoordeelt de opdrachtgever het filmpje. Daarna stap 2, het nieuwe spel eromheen:
+  `docs/superpowers/specs/2027-01-02-over-de-daken-design.md`.
 - **Het Joodse schooltje, Carla en Mieke (27 december 2026):** de gedenkpagina van het zijspoor over de synagoge vertelt nu over de mensen die er hoorden:
   de klas van Ies Cohen, juf Carla Mogendorff, haar hartsvriendin Mieke Steensma die haar hielp, en Margarete Dieckhoff. Zes struikelstenen, 22 feiten, waarvan
   vijftien in twee bronnen (`src/data/facts-schooltje.ts`). Nog te doen: toestemming vragen voor de schoolfoto, en de herinneringen van Ies Cohen lezen.
