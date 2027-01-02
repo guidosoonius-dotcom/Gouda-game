@@ -12,6 +12,7 @@ import { nightSfx } from "@/lib/nightSound";
 import { endView, textView } from "./arrive";
 import { finale } from "./finale";
 import { HOUSES, RIDGE_Z, hideAt, houseAt, ridgeAt, roofAt, stride } from "./layout";
+import { SHOT, film } from "./moves/film";
 import { ROOF, speedOf, type Leap, type RoofSim } from "./sim";
 
 interface Runner {
@@ -99,6 +100,7 @@ export function RoofActors({ sim }: { sim: React.RefObject<RoofSim> }) {
   useFrame((_, delta) => {
     const s = sim.current;
     const dt = Math.min(delta, 0.05);
+    if (SHOT) return a.current.group && film(me.bone, me.root, a.current.group, camera as THREE.PerspectiveCamera, s, dt);
     const at = ROOF.covers[s.cover];
     const chimney = !s.moving && Math.abs(s.x - at) < 0.3 ? at : null;
     const e = s.end && (s.end.kind !== "steeg" || s.end.cut) ? s.end : null;
