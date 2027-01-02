@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ALLEYS, LADDER, TILES } from "@/components/rooftop/course";
 import { Rings } from "@/components/rooftop/Marks";
 import { createRoof, place, stepRoof, type RoofSim } from "@/components/rooftop/sim";
-import { clockOf, hudOf, lineOf } from "@/components/rooftop/words";
+import { clockOf, endingOf, hudOf, lateLine, lineOf } from "@/components/rooftop/words";
 import { TUNING } from "@/game/tuning";
 
 const at = (x: number, dz: number, kees = false) => {
@@ -96,5 +96,21 @@ describe("the rings of sound", () => {
     for (let i = 0; i < 200; i++) r.add(i / 10, 0, 0.3, 0.3);
     r.step(1 / 60);
     expect(r.mesh.geometry.instanceCount).toBeLessThanOrEqual(28);
+  });
+});
+
+describe("how it ended", () => {
+  const over = (o: Partial<RoofSim>) => Object.assign(at(90, 0), { status: "done", ...o });
+  it("says that it strikes eight only when it does", () => {
+    const clock = over({ outcome: "telaat", timeLeft: 0 });
+    expect(endingOf(clock).title + lateLine(clock)).toMatch(/slaat acht.*slaat acht/);
+    for (const [why, word] of [[{ raid: TUNING.rooftop.raid.time + 0.1 }, /overvalwagen/], [{ caught: TUNING.rooftop.maxCaught }, /daken/]] as const) {
+      const s = over({ outcome: "telaat", timeLeft: 30, ...why });
+      expect(endingOf(s).title).toMatch(word);
+      expect(endingOf(s).title + endingOf(s).body + lateLine(s)).not.toMatch(/slaat acht|acht uur/);
+    }
+  });
+  it("keeps the other two apart", () => {
+    expect(endingOf(over({ outcome: "ongezien" })).title).not.toBe(endingOf(over({ outcome: "gezien", caught: 1 })).title);
   });
 });

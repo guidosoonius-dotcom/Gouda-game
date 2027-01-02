@@ -15,7 +15,7 @@ import { Marks } from "./Marks";
 import { Contact } from "@/components/canal/Contact";
 import { RoofCamera } from "./RoofCamera";
 import { RoofHud } from "./RoofHud";
-import { ROOF_HUD_START, type RoofHudState } from "./words";
+import { endingOf, ROOF_HUD_START, type RoofHudState } from "./words";
 import { HendrikKnows } from "./HendrikKnows";
 import { RoofLoop, type RoofPull } from "./RoofLoop";
 import { ALLEY, settle } from "./arrive";
@@ -34,15 +34,6 @@ import { createRoof, place, type RoofEvent, type RoofOutcome, type RoofSim } fro
 import { endCrane, wakeUp } from "@/components/canal/crane";
 import { useRelease } from "@/lib/pause";
 
-const ENDINGS: Record<RoofOutcome, { title: string; body: string }> = {
-  ongezien: { title: "Niemand keek omhoog", body: "Je tikt op het dakraam. Hendrik kijkt op van de pers en begrijpt het meteen." },
-  gezien: { title: "Gezien, maar op tijd", body: "Beneden klinkt een fluit. Je laat je door het dakraam zakken. ‘Controle,’ zeg je. Meer is niet nodig." },
-  telaat: { title: "De klok slaat acht", body: "Te laat voor de daken. Je neemt de steeg en bonst op de achterdeur, terwijl aan de voorkant al wordt aangebeld." },
-};
-
-/** Seen three times: the clock has not run out, but the roofs are no longer safe. */
-const DRIVEN_OFF = { title: "De daken zijn niet meer veilig", body: "Alle lichten zoeken nu naar jou. Je laat je zakken in een steeg, wacht tot de laarzen voorbij zijn en bonst op de achterdeur, terwijl aan de voorkant al wordt aangebeld." };
-
 /** Mist fills the streets below the roofs and glows toward the moon. */
 const GRADE: Grade = {
   contrast: 1.12, saturate: 1.06, night: 0.55, lift: [0.012, 0.016, 0.026],
@@ -56,7 +47,7 @@ const KEYS: Record<string, [number, number]> = { ArrowUp: [1, 0], KeyW: [1, 0], 
 const DEV = process.env.NODE_ENV !== "production";
 
 /** What the thumb or the keys ask for; it all stops when the phone is locked or the game is paused. */
-function usePull(pull: React.RefObject<RoofPull>) {
+function usePull(pull: React.RefObject<RoofPull>, playing: boolean) {
   const held = useRef(new Set<string>());
   const release = useCallback(() => {
     held.current.clear();
@@ -64,6 +55,8 @@ function usePull(pull: React.RefObject<RoofPull>) {
   }, [pull]);
   useRelease(release);
   useEffect(() => {
+    // (before and after the run the arrows scroll the card)
+    if (!playing) return;
     const keys = held.current;
     const steer = () => {
       const fast = ["ShiftLeft", "ShiftRight", "Space"].some((k) => keys.has(k));
@@ -86,7 +79,7 @@ function usePull(pull: React.RefObject<RoofPull>) {
     window.addEventListener("keydown", kd);
     window.addEventListener("keyup", ku);
     return () => (window.removeEventListener("keydown", kd), window.removeEventListener("keyup", ku));
-  }, [pull]);
+  }, [pull, playing]);
   return release;
 }
 
@@ -106,7 +99,8 @@ export function RoofGame() {
   const [phase, setPhase] = useState<"intro" | "play" | "arrive" | "done">("intro");
   const [hud, setHud] = useState<RoofHudState>(ROOF_HUD_START);
   const [outcome, setOutcome] = useState<RoofOutcome>("ongezien");
-  const release = usePull(pull);
+  const [ending, setEnding] = useState({ title: "", body: "" });
+  const release = usePull(pull, phase === "play");
   useEffect(() => void (one.current = oneButton), [oneButton]);
   useEffect(() => () => (ambience.stop(), roofSfx.stop()), []);
 
@@ -135,6 +129,7 @@ export function RoofGame() {
     (type: "seen" | "hide" | "raid" | "done", result?: RoofOutcome) => {
       if (type !== "done" || !result) return;
       setOutcome(result);
+      setEnding(endingOf(sim.current));
       finishTask("ch2.task", result);
       scoreGame(2, roofStars(result));
       // the last pictures first; the story follows when they have been seen
@@ -144,7 +139,6 @@ export function RoofGame() {
     [finishTask, scoreGame],
   );
 
-  const ending = outcome === "telaat" && hud.caught >= TUNING.rooftop.maxCaught ? DRIVEN_OFF : ENDINGS[outcome];
   const x0 = START[from];
   const camera = useMemo(() => ({ fov: TUNING.rooftop.camera.fov, near: 0.3, far: 420, position: [x0 - 5, ridgeAt(x0) + 3, RIDGE_Z + 1] as [number, number, number] }), [x0]);
   // Memoised so the HUD (10 updates a second) never re-renders the 3D scene.

@@ -82,3 +82,20 @@ export function clockOf(timeLeft: number) {
   const m = 52 + Math.floor((480 * (1 - Math.min(1, timeLeft / T.time))) / 60 + 1e-6);
   return m >= 60 ? "20:00" : `19:${m}`;
 }
+
+/** Too late is the clock, the van that got there first, or roofs where every light is looking for you. */
+const whyLate = (s: RoofSim) => (s.caught >= T.maxCaught ? "gejaagd" : s.timeLeft <= 0 ? "klok" : "wagen");
+const LATE = {
+  klok: { line: "De klok slaat acht.", title: "De klok slaat acht", body: "Te laat voor de daken. Je neemt de steeg en bonst op de achterdeur, terwijl aan de voorkant al wordt aangebeld." },
+  wagen: { line: "Onder je piepen de remmen.", title: "De overvalwagen was eerder", body: "Ze staan al voor de deur. Je laat je zakken in de steeg en bonst op de achterdeur, terwijl aan de voorkant wordt aangebeld." },
+  // seen three times: the clock has not run out, but the roofs are no longer safe
+  gejaagd: { line: "Alle lichten zoeken nu naar jou.", title: "De daken zijn niet meer veilig", body: "Alle lichten zoeken nu naar jou. Je laat je zakken in een steeg, wacht tot de laarzen voorbij zijn en bonst op de achterdeur, terwijl aan de voorkant al wordt aangebeld." },
+};
+/** What is said when somebody has to leave the roofs. */
+export const lateLine = (s: RoofSim) => LATE[whyLate(s)].line;
+/** The card after the run. */
+export function endingOf(s: RoofSim): { title: string; body: string } {
+  if (s.outcome === "telaat") return LATE[whyLate(s)];
+  if (s.outcome === "gezien") return { title: "Gezien, maar op tijd", body: "Beneden klinkt een fluit. Je laat je door het dakraam zakken. ‘Controle,’ zeg je. Meer is niet nodig." };
+  return { title: "Niemand keek omhoog", body: "Je tikt op het dakraam. Hendrik kijkt op van de pers en begrijpt het meteen." };
+}

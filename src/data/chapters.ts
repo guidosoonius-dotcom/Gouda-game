@@ -280,7 +280,7 @@ export const CHAPTERS: Chapter[] = [
                 : "Koerier ongezien over de daken; drukkerij gewaarschuwd",
           body:
             (run === "telaat"
-              ? "Het sloeg acht uur toen je bij de drukkerij aankwam. Hendrik kon alleen nog het zetsel in de kachel gooien. "
+              ? "Aan de voorkant ging de bel al toen je bij de achterdeur aankwam. Hendrik kon alleen nog het zetsel in de kachel gooien. "
               : run === "gezien"
                 ? "Iemand heeft een schim op het dak gezien. Toen de controle kwam, lag het lood al onder de vloer. "
                 : "Niemand keek omhoog. Toen de controle aanbelde, stond de pers stil en rook het naar soep. ") +

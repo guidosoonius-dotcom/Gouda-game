@@ -1,7 +1,7 @@
 # Over de daken: een nieuw spel op dezelfde daken
 
-Status: aanpak en ontwerp goedgekeurd op 2 januari 2027. Stap 1 (de bewegingen) gaat eerst; stap 2 (het spel)
-begint pas als de gebruiker het filmpje van de bewegingen heeft gezien en goed vindt.
+Status: aanpak en ontwerp goedgekeurd op 2 januari 2027. Stap 1 (de bewegingen) en stap 2 (het spel) zijn gebouwd;
+waarom iets anders werd dan hier staat, staat in `docs/decisions.md`.
 
 ## Waarom
 De gebruiker: "De bewegingen blijven niet zo realistisch en het is ook niet echt leuk of spannend."
